@@ -181,11 +181,11 @@
         <option value="expedition">Expedition list</option>
         <option value="local">Closer to home</option>
       </select>
-      <button type="button" class="dl-btn" onclick="download('gpx')">GPX</button>
-      <button type="button" class="dl-btn" onclick="download('kml')">KML</button>
+      <button type="button" class="dl-btn" onclick="download('gpx')">GPX — Gaia, OsmAnd, Tracks4Africa</button>
+      <button type="button" class="dl-btn" onclick="download('kml')">KML — Google My Maps (computer)</button>
       <button type="button" class="dl-btn" onclick="download('csv')">CSV</button>
     </div>
-    <p><b>GPX</b> — import into Gaia, OsmAnd or Tracks4Africa: one pin per place. <b>KML</b> — import into Google My Maps (on a computer) to see every place on one map; it then shows in the Google Maps app under your saved maps. <b>CSV</b> — the whole list as a spreadsheet. Each file is a copy of the list at the moment you tap: download again when places are added. Places without a position (routes, areas, and anything the library keeps private) are left out of GPX and KML, and are in the CSV with the position blank. Dropped places are left out.</p>
+    <p><b>On the iPhone</b> the share sheet opens: pick Gaia GPS, OsmAnd or Tracks4Africa where it is offered, or <i>Save to Files</i> and import it from inside the app. A file already saved: open the Files app › Downloads, <b>press and hold</b> the file (a plain tap opens it in whatever app the phone has chosen), tap Share and pick the app. On a computer the file is saved to Downloads. <b>GPX</b> — for Gaia, OsmAnd or Tracks4Africa on the phone: one pin per place. <b>KML</b> — for Google My Maps on a computer, to see every place on one map; it then shows in the Google Maps app under your saved maps. <b>CSV</b> — the whole list as a spreadsheet. Each file is a copy of the list at the moment you tap: download again when places are added. Places without a position (routes, areas, and anything the library keeps private) are left out of GPX and KML, and are in the CSV with the position blank. Dropped places are left out.</p>
     <p id="dlNote"></p>
   </div>
 
@@ -358,13 +358,13 @@
     }
     var day = new Date().toISOString().slice(0,10), body, type;
     if (kind === 'gpx') {
-      type = 'application/gpx+xml';
+      type = 'application/octet-stream'; // save, never open (owner, 2 Dec 2026)
       body = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="LC76 Overland Library" xmlns="http://www.topografix.com/GPX/1/1">\n' +
         '<metadata><name>LC76 Places — ' + xml(name) + ' — ' + day + '</name></metadata>\n' +
         pos.map(function(p){ return '<wpt lat="' + p.position.lat + '" lon="' + p.position.lon + '"><name>' + xml(p.id + ' ' + p.name) + '</name><desc>' + xml(about(p)) + '</desc><type>' + xml(p.kind) + '</type></wpt>'; }).join('\n') +
         '\n</gpx>\n';
     } else if (kind === 'kml') {
-      type = 'application/vnd.google-earth.kml+xml';
+      type = 'application/octet-stream'; // save, never open (owner, 2 Dec 2026)
       var col = { must:'ff1c1cb9', want:'ff0078e0', maybe:'ff80706a' };
       body = '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>LC76 Places — ' + xml(name) + ' — ' + day + '</name>\n' +
         ['must','want','maybe'].map(function(k){ return '<Style id="' + k + '"><IconStyle><color>' + col[k] + '</color></IconStyle></Style>'; }).join('') + '\n' +
@@ -379,15 +379,28 @@
                 h ? p.position.lat : '', h ? p.position.lon : '', h ? p.position.source : '', mapsLink(p)].map(csvCell).join(',');
       }).join('\n') + '\n';
     }
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([body], { type: type }));
-    a.download = 'LC76_Places_' + name + '_' + day + '.' + kind;
-    document.body.appendChild(a); a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 30000);
+    var fname = 'LC76_Places_' + name + '_' + day + '.' + kind;
+    function save(){
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([body], { type: type }));
+      a.download = fname;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 30000);
+    }
+    // GPX and KML: on a phone that can share files (iPhone, iOS 15 on), open
+    // the share sheet so the crew picks the app — Gaia, OsmAnd, Tracks4Africa
+    // or Save to Files. Elsewhere, or if sharing fails, save the file.
+    var file = null;
+    try { file = new File([body], fname, { type: type }); } catch (e) {}
+    if (kind !== 'csv' && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: fname }).catch(function(err){ if (!err || err.name !== 'AbortError') save(); });
+    } else {
+      save();
+    }
     var left = list.length - pos.length;
     document.getElementById('dlNote').textContent = kind === 'csv'
       ? list.length + ' place(s) in the file.'
-      : pos.length + ' place(s) in the file' + (left ? '; ' + left + ' without a position left out: ' + list.filter(function(p){ return !hasPos(p); }).map(function(p){ return p.name; }).join(', ') + '.' : '.');
+      : pos.length + ' place(s) in the file' + (left ? '; ' + left + ' without a position left out' + (left <= 8 ? ': ' + list.filter(function(p){ return !hasPos(p); }).map(function(p){ return p.name; }).join(', ') + '.' : ' — the CSV lists them.') : '.');
   }
 
   function linkify(s){
