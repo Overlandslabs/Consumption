@@ -85,7 +85,7 @@ def main():
         for k in ('name', 'why', 'country', 'kind', 'trip', 'priority', 'status'):
             if not val(k):
                 errs.append(f'{tag}: {k} must be a non-blank text value')
-        for k in ('region', 'source', 'best_months', 'best_months_source', 'added'):
+        for k in ('region', 'source', 'best_months', 'best_months_source', 'added', 'note', 'contact'):
             if k in p and not isinstance(p[k], str):
                 errs.append(f'{tag}: {k} must be text (use "" for none)')
         if val('best_months'):

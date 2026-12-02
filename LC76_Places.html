@@ -251,7 +251,7 @@
       html += '<div id="' + id + '" class="sa"></div><h2 class="section-head"><span>' + esc(c) + '</span>' +
               (prof ? '<a class="profile-link" href="' + esc(prof) + '">Country profile →</a>' : '') + '</h2>';
       var regions = {}, rorder = [];
-      list.forEach(function(p){ var r = p.region || 'Region not given'; if (!regions[r]) { regions[r] = []; rorder.push(r); } regions[r].push(p); });
+      list.forEach(function(p){ var r = mainRegion(p.region); if (!regions[r]) { regions[r] = []; rorder.push(r); } regions[r].push(p); });
       rorder.sort();
       rorder.forEach(function(r){
         html += '<div class="region-head">' + esc(r) + '</div><div class="place-grid">';
@@ -267,6 +267,10 @@
     wireToc();
   }
 
+  // Group under the main region name: the part before any bracket or comma.
+  // The full region (with its detail) is shown on the card itself.
+  function mainRegion(s){ s = (s || '').split(' (')[0].split(',')[0].trim(); return s || 'Region not given'; }
+
   function card(p){
     var cls = 'place p-' + p.priority + (p.status !== 'idea' ? ' s-' + p.status : '');
     var tags = '<span class="tag ' + esc(p.priority) + '">' + esc(p.priority) + '</span><span class="tag">' + esc(p.kind) + '</span>';
@@ -276,9 +280,11 @@
       ? '<div class="pl-line"><b>Best time:</b> ' + esc(p.best_months) + ' <span title="' + esc(p.best_months_source) + '">— ' + esc(p.best_months_source) + '</span></div>'
       : '<div class="pl-line todo">Best time: not yet researched</div>';
     var src = p.source ? '<div class="pl-line"><b>Where we read about it:</b> ' + linkify(p.source) + '</div>' : '';
+    var rg = (p.region && p.region !== mainRegion(p.region)) ? '<div class="pl-line"><b>Where:</b> ' + esc(p.region) + '</div>' : '';
+    var ct = p.contact ? '<div class="pl-line"><b>Contact:</b> ' + esc(p.contact) + '</div>' : '';
     var nt = p.note ? '<div class="pl-line">' + esc(p.note) + '</div>' : '';
     return '<div class="' + cls + '"><div class="pl-top"><div class="pl-name">' + esc(p.name) + '</div><div class="pl-id">' + esc(p.id) + '</div></div>' +
-           '<div class="pl-tags">' + tags + '</div><div class="pl-why">' + esc(p.why) + '</div>' + best + src + nt + '</div>';
+           '<div class="pl-tags">' + tags + '</div><div class="pl-why">' + esc(p.why) + '</div>' + rg + best + src + ct + nt + '</div>';
   }
 
   function linkify(s){
