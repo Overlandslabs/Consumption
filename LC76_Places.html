@@ -238,7 +238,8 @@
     }
 
     // Group: country (in list order) → region
-    var order = DATA.countries, groups = {};
+    // Countries A–Z, with 'Other' last, whatever the order in the master file.
+    var order = DATA.countries.slice().sort(function(a, b){ return (a === 'Other') - (b === 'Other') || a.localeCompare(b); }), groups = {};
     rows.forEach(function(p){ (groups[p.country] = groups[p.country] || []).push(p); });
     var html = '', toc = '';
     sectionIds = [];
@@ -253,9 +254,9 @@
       var regions = {}, rorder = [];
       list.forEach(function(p){ var r = mainRegion(p.region); if (!regions[r]) { regions[r] = []; rorder.push(r); } regions[r].push(p); });
       // Always alphabetical (owner, 2 Dec 2026): regions A–Z, and places A–Z within each region.
-      rorder.sort(function(a, b){ return a.localeCompare(b); });
+      rorder.sort(function(a, b){ var na = 'Region not given'; return (a === na) - (b === na) || a.localeCompare(b); });
       rorder.forEach(function(r){
-        regions[r].sort(function(a, b){ return a.name.localeCompare(b.name); });
+        regions[r].sort(function(a, b){ return (a.name || '').localeCompare(b.name || ''); });
         html += '<div class="region-head">' + esc(r) + '</div><div class="place-grid">';
         regions[r].forEach(function(p){ html += card(p); });
         html += '</div>';
