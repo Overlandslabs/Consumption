@@ -17,13 +17,15 @@ WHAT IT RUNS, in this order:
   5. Laden pressures   lc76_laden_check.py        calculator copy = R14
   6. Page structure    lc76_structure_check.py    tags, ids, script syntax
   7. Dashboard         lc76_dashboard_build.py    dashboard = the register
+  7b. Places list      lc76_places_check.py       R44 master well formed, linked,
+                                                 precached (added 2 Dec 2026)
   8. Screen margins    lc76_margin_check.py       nothing runs to the edge
   9. Negative claims   lc76_basis_scan.py         REPORT ONLY — never blocks
  10. Printed book      book/lc76_book_check.py    REPORT ONLY — lists chapters changed since
                                                  the printed edition was built (27 Nov 2026)
 Each check's own output is printed in full, then one summary table.
 
-Exit code 1 if any of checks 1–8 fails, or cannot run. A check that cannot
+Exit code 1 if any of checks 1–8 (with 7b) fails, or cannot run. A check that cannot
 run is a FAIL, not a skip: a probe that reads nothing has found nothing.
 
 ONE STANDING EXCLUSION. The stale-terms check is run without
@@ -63,6 +65,7 @@ def checks(fast):
         ('Laden pressures', ['lc76_laden_check.py'], True),
         ('Page structure', ['lc76_structure_check.py'], True),
         ('Dashboard', ['lc76_dashboard_build.py', '--check'], True),
+        ('Places list', ['lc76_places_check.py'], True),
     ]
     if not fast:
         out.append(('Screen margins', ['lc76_margin_check.py'], True))

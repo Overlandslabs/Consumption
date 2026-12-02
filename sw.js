@@ -22,7 +22,7 @@
 // but any tiles fetched successfully while online are cached opportunistically
 // for later offline reuse via the same runtime fetch handler.
 
-const CACHE = 'lc76-library-v34';
+const CACHE = 'lc76-library-v35';
 
 const CDN_HOSTS = [
   'cdnjs.cloudflare.com',
@@ -39,6 +39,7 @@ const PRECACHE = [
   './manifest-card.json',   // Reference Card home-screen tile (3 Nov 2026)
   './manifest-emergency.json',   // R10 home-screen tile (3 Nov 2026)
   './manifest-satphone.json',    // R43 home-screen tile (3 Nov 2026)
+  './manifest-places.json',      // R44 home-screen tile (2 Dec 2026)
   './icon-index-192.svg',
   './apple-touch-icon-index.png',   // iPhone home-screen icon (3 Nov 2026)
   './Angola_Overland_Profile_2026-04.html',
@@ -75,6 +76,8 @@ const PRECACHE = [
   './LC76_Open_Items_Dashboard.html',
   './LC76_Insurance_Medevac.html',
   './LC76_IsatPhone_Operating_Guide.html',
+  './LC76_Places.html',          // R44 Places list (2 Dec 2026)
+  './LC76_Places.json',          // R44 master list the page reads
   './LC76_Kalahari_Profile_2026-04.html',
   './LC76_Karoo_Winter_Loop_2026.html',
   './LC76_LiFePO4_Calculator.html',
