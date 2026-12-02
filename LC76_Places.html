@@ -102,6 +102,13 @@
   .pl-line.todo { font-style:italic; }
   .map-btn { display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; text-decoration:none; color:var(--ink); border:1px solid var(--steelmd); border-radius:2px; padding:8px 12px; min-height:36px; }
   .map-btn:active { background:var(--paper2); }
+  .dl-box { border:1px solid var(--rule); background:#fff; padding:14px 16px; margin:0 0 18px; }
+  .dl-box h3 { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--steeldk); margin:0 0 8px; }
+  .dl-box p { font-size:12.5px; line-height:1.5; color:var(--steelmd); margin:6px 0 0; }
+  .dl-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .dl-row select { font-family:'Oswald','Arial Narrow',sans-serif; font-size:14px; padding:6px 8px; min-height:38px; }
+  .dl-btn { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:#fff; background:var(--steeldk); border:0; border-radius:2px; padding:9px 14px; min-height:38px; cursor:pointer; }
+  .dl-btn:active { background:var(--steelmd); }
   .list-title { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--steelmd); margin:14px 0 0; }
   .view-toggle.off { opacity:.4; pointer-events:none; }
   .tag.trip { background:#e8eef8; color:#1a2f5a; border-color:#c3d0ea; }
@@ -123,7 +130,7 @@
     .lib-home-btn { display:none !important; }
     .sticky-wrap { position: static; }
     .sticky-wrap::before { content: none; }
-    .toc-bar, .controls, .filter-note, .map-btn { display: none !important; }
+    .toc-bar, .controls, .filter-note, .map-btn, .dl-box { display: none !important; }
     .masthead { background: #1C1410 !important; color: #fff !important; }
     .mh-title { color: #e07800 !important; }
     .section-head { border-bottom: 2pt solid #e07800 !important; break-after: avoid; }
@@ -167,6 +174,21 @@
     <a class="add-btn" id="addBtn" href="https://github.com/Overlandslabs/Consumption/issues/new?template=add-place.yml" target="_blank" rel="noopener">＋ Add a place</a>
   </div>
 
+  <div class="dl-box" id="dlBox">
+    <h3>Download for a map app</h3>
+    <div class="dl-row">
+      <select id="dlList" aria-label="Which list to download">
+        <option value="expedition">Expedition list</option>
+        <option value="local">Closer to home</option>
+      </select>
+      <button type="button" class="dl-btn" onclick="download('gpx')">GPX</button>
+      <button type="button" class="dl-btn" onclick="download('kml')">KML</button>
+      <button type="button" class="dl-btn" onclick="download('csv')">CSV</button>
+    </div>
+    <p><b>GPX</b> — import into Gaia, OsmAnd or Tracks4Africa: one pin per place. <b>KML</b> — import into Google My Maps (on a computer) to see every place on one map; it then shows in the Google Maps app under your saved maps. <b>CSV</b> — the whole list as a spreadsheet. Each file is a copy of the list at the moment you tap: download again when places are added. Places without a position (routes, areas, and anything the library keeps private) are left out of GPX and KML, and are in the CSV with the position blank. Dropped places are left out.</p>
+    <p id="dlNote"></p>
+  </div>
+
   <div class="filter-note" id="filterNote"></div>
 
   <div class="list-title" id="listTitle"></div>
@@ -204,6 +226,7 @@
     VIEW = v;
     document.getElementById('vExp').classList.toggle('on', v === 'expedition');
     document.getElementById('vLoc').classList.toggle('on', v === 'local');
+    document.getElementById('dlList').value = v;
     render();
   }
 
@@ -288,10 +311,11 @@
     var rg = (p.region && p.region !== mainRegion(p.region)) ? '<div class="pl-line"><b>Where:</b> ' + esc(p.region) + '</div>' : '';
     var ct = p.contact ? '<div class="pl-line"><b>Contact:</b> ' + esc(p.contact) + '</div>' : '';
     var nt = p.note ? '<div class="pl-line">' + esc(p.note) + '</div>' : '';
+    var ps = hasPos(p) ? '<div class="pl-line"><b>Position:</b> ' + p.position.lat + ', ' + p.position.lon + ' <span>— ' + esc(p.position.source) + '</span></div>' : '';
     var mp = mapsLink(p);
     mp = mp ? '<a class="map-btn" href="' + esc(mp) + '" target="_blank" rel="noopener">Open in Google Maps</a>' : '';
     return '<div class="' + cls + '"><div class="pl-top"><div class="pl-name">' + esc(p.name) + '</div><div class="pl-id">' + esc(p.id) + '</div></div>' +
-           '<div class="pl-tags">' + tags + '</div><div class="pl-why">' + esc(p.why) + '</div>' + rg + best + src + ct + nt + mp + '</div>';
+           '<div class="pl-tags">' + tags + '</div><div class="pl-why">' + esc(p.why) + '</div>' + rg + best + src + ct + nt + ps + mp + '</div>';
   }
 
   // Google Maps link. The api=1 address opens the Google Maps app on a phone
@@ -305,6 +329,65 @@
     if (r !== 'Region not given') q.push(r);
     if (p.country && p.country !== 'Other') q.push(p.country);
     return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q.join(', '));
+  }
+
+  // Downloads (owner, 2 Dec 2026): GPX, KML and CSV of one list, made from
+  // the list as loaded. Only places with a position go into GPX and KML.
+  function xml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c];}); }
+  function dlPlaces(){
+    var v = document.getElementById('dlList').value;
+    return DATA.places.filter(function(p){ return p.trip === v && p.status !== 'dropped'; })
+      .sort(function(a, b){ return (a.country + a.name).localeCompare(b.country + b.name); });
+  }
+  function hasPos(p){ return p.position && typeof p.position.lat === 'number' && typeof p.position.lon === 'number'; }
+  function about(p){
+    var t = [p.why, 'Kind: ' + p.kind, 'Priority: ' + p.priority, 'Where: ' + [p.region, p.country].filter(Boolean).join(', ')];
+    if (p.best_months) t.push('Best time: ' + p.best_months);
+    if (p.contact) t.push('Contact: ' + p.contact);
+    if (p.note) t.push(p.note);
+    return t.join('\n');
+  }
+  function csvCell(s){ s = String(s == null ? '' : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; }
+  function download(kind){
+    if (!DATA) return;
+    var list = dlPlaces(), pos = list.filter(hasPos), name = document.getElementById('dlList').value;
+    var note = document.getElementById('dlNote');
+    if (!list.length || (kind !== 'csv' && !pos.length)) {
+      note.textContent = !list.length ? 'No places on this list yet — nothing to download.' : 'No place on this list has a position yet — try the CSV.';
+      return;
+    }
+    var day = new Date().toISOString().slice(0,10), body, type;
+    if (kind === 'gpx') {
+      type = 'application/gpx+xml';
+      body = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="LC76 Overland Library" xmlns="http://www.topografix.com/GPX/1/1">\n' +
+        '<metadata><name>LC76 Places — ' + xml(name) + ' — ' + day + '</name></metadata>\n' +
+        pos.map(function(p){ return '<wpt lat="' + p.position.lat + '" lon="' + p.position.lon + '"><name>' + xml(p.id + ' ' + p.name) + '</name><desc>' + xml(about(p)) + '</desc><type>' + xml(p.kind) + '</type></wpt>'; }).join('\n') +
+        '\n</gpx>\n';
+    } else if (kind === 'kml') {
+      type = 'application/vnd.google-earth.kml+xml';
+      var col = { must:'ff1c1cb9', want:'ff0078e0', maybe:'ff80706a' };
+      body = '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>LC76 Places — ' + xml(name) + ' — ' + day + '</name>\n' +
+        ['must','want','maybe'].map(function(k){ return '<Style id="' + k + '"><IconStyle><color>' + col[k] + '</color></IconStyle></Style>'; }).join('') + '\n' +
+        pos.map(function(p){ return '<Placemark><name>' + xml(p.id + ' ' + p.name) + '</name><description>' + xml(about(p)) + '</description><styleUrl>#' + xml(p.priority) + '</styleUrl><Point><coordinates>' + p.position.lon + ',' + p.position.lat + '</coordinates></Point></Placemark>'; }).join('\n') +
+        '\n</Document></kml>\n';
+    } else {
+      type = 'text/csv';
+      var head = ['id','name','country','region','kind','trip','priority','status','why','best_months','contact','note','latitude','longitude','position_source','google_maps'];
+      body = '﻿' + head.join(',') + '\n' + list.map(function(p){
+        var h = hasPos(p);
+        return [p.id, p.name, p.country, p.region, p.kind, p.trip, p.priority, p.status, p.why, p.best_months, p.contact, p.note,
+                h ? p.position.lat : '', h ? p.position.lon : '', h ? p.position.source : '', mapsLink(p)].map(csvCell).join(',');
+      }).join('\n') + '\n';
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([body], { type: type }));
+    a.download = 'LC76_Places_' + name + '_' + day + '.' + kind;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 30000);
+    var left = list.length - pos.length;
+    document.getElementById('dlNote').textContent = kind === 'csv'
+      ? list.length + ' place(s) in the file.'
+      : pos.length + ' place(s) in the file' + (left ? '; ' + left + ' without a position left out: ' + list.filter(function(p){ return !hasPos(p); }).map(function(p){ return p.name; }).join(', ') + '.' : '.');
   }
 
   function linkify(s){
