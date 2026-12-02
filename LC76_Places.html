@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R44 — Places We Want to Visit | LC76</title>
+<link rel="manifest" href="manifest-places.json">
+<link rel="apple-touch-icon" href="apple-touch-icon-places.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=Oswald:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* R44 Places — built 2 Dec 2026 on the R42 pattern (DG v2.0). The places
+     themselves live in LC76_Places.json (the master); this page only shows them. */
+  :root {
+    --ink:      #1C1410;
+    --paper:    #F5EDDA;
+    --paper2:   #EDE5D0;
+    --amber:    #b86800;
+    --amber2:   #e07800;
+    --rule:     #d4cfc4;
+    --steeldk:  #2a2f3a;
+    --steelmd:  #6a7080;
+    --red-warn: #B91C1C;
+    --green-ok: #059669;
+    --border:   #c8bfad;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
+
+  body {
+    font-family: 'Oswald', 'Arial Narrow', sans-serif;
+    font-weight: 300;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+
+  /* STICKY WRAP */
+  .sticky-wrap { position: sticky; top: 0; z-index: 100; background: var(--ink); padding-top: env(safe-area-inset-top); }
+  .sticky-wrap::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: var(--ink); }
+
+  /* MASTHEAD */
+  .masthead { position: relative; background: var(--ink); color: #fff; padding: 18px 24px 14px; }
+  .lib-home-btn { position:absolute; top:50%; right:16px; transform:translateY(-50%); display:inline-flex; align-items:center; gap:5px; font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; text-decoration:none; color:var(--amber2); background:rgba(232,120,0,.15); border:1px solid var(--amber2); border-radius:20px; padding:6px 12px; min-height:32px; white-space:nowrap; z-index:10; transition:background .2s; }
+  .lib-home-btn:hover, .lib-home-btn:active { background:rgba(232,120,0,.30); }
+  .mh-eyebrow  { font-family:'IBM Plex Mono',monospace; font-size:.5rem; letter-spacing:.28em; text-transform:uppercase; color:var(--steelmd); margin-bottom:6px; }
+  .mh-title    { font-family:'Bebas Neue',sans-serif; font-size:clamp(1.8rem,5vw,2.6rem); letter-spacing:.06em; color:var(--amber2); line-height:1; }
+  .mh-sub      { font-family:'IBM Plex Mono',monospace; font-size:.54rem; letter-spacing:.12em; color:rgba(255,200,100,.65); margin-top:5px; }
+
+  /* TOC BAR — one row at every width (DG v1.8) */
+  .toc-bar { background: var(--steeldk); border-top: 3px solid var(--amber2); border-bottom: 1px solid rgba(255,255,255,.08); padding: 0 20px; display: flex; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; min-height: 36px; }
+  .toc-bar::-webkit-scrollbar { display: none; }
+  .toc-btn { font-family: 'IBM Plex Mono', monospace; font-size: .52rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--steelmd); background: none; border: none; padding: 10px 12px; cursor: pointer; white-space: nowrap; transition: color 0.15s; }
+  .toc-btn:hover  { color: #c8bfad; }
+  .toc-btn.active { color: var(--amber2); }
+
+  /* MAIN */
+  .main { padding: 28px 5% 80px; max-width: 100%; }
+  .sa { scroll-margin-top: 150px; }
+  .section-head { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--ink); letter-spacing: 0.04em; border-bottom: 2px solid var(--amber2); padding-bottom: 4px; margin-bottom: 10px; margin-top: 28px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .section-head .profile-link { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--amber); text-decoration:none; }
+  .region-head { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--steelmd); margin:14px 0 6px; }
+  .info-box { background:#e8eef8; border-left:3px solid #3b6abf; padding:9px 12px; font-size:12.5px; color:#1a2f5a; margin:10px 0; }
+  .note-box { background:#fef9e7; border-left:3px solid var(--amber); padding:9px 12px; font-size:12.5px; color:#5a3800; margin:10px 0; }
+
+  /* CONTROLS */
+  .controls { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; background:#fff; border:1px solid var(--border); padding:10px 12px; margin:12px 0 4px; }
+  .view-toggle { display:inline-flex; border:1px solid var(--steeldk); border-radius:2px; overflow:hidden; }
+  .view-toggle button { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; border:none; background:#fff; color:var(--steeldk); padding:8px 12px; min-height:36px; cursor:pointer; }
+  .view-toggle button.on { background:var(--steeldk); color:var(--amber2); }
+  .controls label { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--steelmd); display:inline-flex; align-items:center; gap:6px; }
+  .controls select { font-family:'Oswald',sans-serif; font-size:13px; padding:5px 6px; min-height:34px; border:1px solid var(--border); background:var(--paper2); color:var(--ink); }
+  .controls input[type=checkbox] { width:18px; height:18px; accent-color:var(--amber); }
+  .add-btn { margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; text-decoration:none; color:#fff; background:var(--amber); border-radius:2px; padding:9px 14px; min-height:38px; }
+  .add-btn:active { background:var(--amber2); }
+  .filter-note { font-size:12.5px; color:#5a3800; background:#fef9e7; border-left:3px solid var(--amber); padding:7px 12px; margin:8px 0; display:none; }
+  .filter-note a { color:var(--amber); font-weight:500; }
+
+  /* PLACE CARDS */
+  .place-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; margin:6px 0 10px; }
+  .place { background:#fff; border:1px solid var(--border); border-top:3px solid var(--amber2); border-radius:2px; padding:12px 14px 10px; }
+  .place.p-must  { border-top-color: var(--red-warn); }
+  .place.p-maybe { border-top-color: var(--steelmd); }
+  .place.s-visited, .place.s-dropped { opacity:.6; }
+  .pl-top { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+  .pl-name { font-family:'Bebas Neue',sans-serif; font-size:19px; letter-spacing:.04em; color:var(--ink); line-height:1.1; }
+  .pl-id { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--steelmd); white-space:nowrap; }
+  .pl-tags { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 6px; }
+  .tag { font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; padding:2px 7px; border-radius:2px; background:var(--paper2); color:var(--steeldk); border:1px solid var(--border); }
+  .tag.must  { background:#fde8e8; color:#7a1010; border-color:#f3b9b9; }
+  .tag.want  { background:#fef3e0; color:#7a4a00; border-color:#f0d2a0; }
+  .tag.maybe { background:#eef0f3; color:#3a4050; border-color:#d4d8de; }
+  .tag.status { background:#e8f5e9; color:#0d4a28; border-color:#b7dfc0; }
+  .pl-why { font-size:13.5px; line-height:1.5; margin-bottom:6px; }
+  .pl-line { font-size:12px; color:var(--steelmd); line-height:1.45; margin-top:3px; }
+  .pl-line b { font-weight:500; color:var(--ink); }
+  .pl-line.todo { font-style:italic; }
+  .list-title { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--steelmd); margin:14px 0 0; }
+  .view-toggle.off { opacity:.4; pointer-events:none; }
+  .tag.trip { background:#e8eef8; color:#1a2f5a; border-color:#c3d0ea; }
+  .empty { font-size:13px; color:var(--steelmd); font-style:italic; padding:14px 0; }
+
+  @media(max-width:600px){
+    .masthead { padding:14px 16px 12px; }
+    .lib-home-btn { top:14px; transform:none; }
+    .mh-title { font-size:clamp(1.5rem,6vw,2.2rem); }
+    .toc-bar { padding:0 12px; }
+    .toc-btn { font-size:.46rem; padding:8px 9px; }
+    .main { padding:14px 4% 60px; }
+    .place-grid { grid-template-columns:1fr; }
+    .add-btn { margin-left:0; width:100%; justify-content:center; }
+  }
+
+  /* PRINT — colour PDF; sizes come from LC76_Library.css (DG v2.0 S11) */
+  @media print {
+    .lib-home-btn { display:none !important; }
+    .sticky-wrap { position: static; }
+    .sticky-wrap::before { content: none; }
+    .toc-bar, .controls, .filter-note { display: none !important; }
+    .masthead { background: #1C1410 !important; color: #fff !important; }
+    .mh-title { color: #e07800 !important; }
+    .section-head { border-bottom: 2pt solid #e07800 !important; break-after: avoid; }
+    .section-head .profile-link { display:none; }
+    .region-head { break-after: avoid; }
+    .place { break-inside: avoid; border-top-color: #e07800 !important; }
+    .place.p-must { border-top-color: #B91C1C !important; }
+    .place.p-maybe { border-top-color: #6a7080 !important; }
+    .tag.must { background:#fde8e8 !important; color:#7a1010 !important; }
+    .tag.want { background:#fef3e0 !important; color:#7a4a00 !important; }
+  }
+</style>
+<link rel="stylesheet" href="LC76_Library.css">
+</head>
+<body>
+
+<div class="sticky-wrap">
+  <div class="masthead">
+    <a href="index.html" class="lib-home-btn">⌂ Index</a>
+    <div class="mh-eyebrow">Itinerary · R44<span class="mh-date">Last updated: 2 December 2026</span></div>
+    <div class="mh-title">Places We Want to Visit</div>
+    <div class="mh-sub">Our wishlist, by country and region — expedition and closer to home</div>
+  </div>
+  <nav class="toc-bar" id="tocBar" aria-label="Countries"></nav>
+</div>
+
+<div class="main">
+
+  <div class="info-box">
+    <b>Our wishlist</b>, by country and region. <b>Expedition</b> is the 2028 trip; <b>Closer to home</b> is South Africa and short trips. No dates and no order — the route is decided separately. Tap <b>Add a place</b> (needs a signal) or tell Claude; best months are looked up afterwards.
+  </div>
+
+  <div class="controls" id="controls">
+    <div class="view-toggle" role="group" aria-label="Which list">
+      <button type="button" id="vExp" class="on" onclick="setView('expedition')">Expedition</button>
+      <button type="button" id="vLoc" onclick="setView('local')">Closer to home</button>
+    </div>
+    <label>Kind <select id="fKind" onchange="render()"><option value="">All</option></select></label>
+    <label>Priority <select id="fPri" onchange="render()"><option value="">All</option><option value="must">Must</option><option value="want">Want</option><option value="maybe">Maybe</option></select></label>
+    <label><input type="checkbox" id="fDone" onchange="render()"> Show visited &amp; dropped</label>
+    <a class="add-btn" id="addBtn" href="https://github.com/Overlandslabs/Consumption/issues/new?template=add-place.yml" target="_blank" rel="noopener">＋ Add a place</a>
+  </div>
+
+  <div class="filter-note" id="filterNote"></div>
+
+  <div class="list-title" id="listTitle"></div>
+  <div id="list"><p class="empty">Loading the list…</p></div>
+
+</div>
+
+<script>
+  // R44 Places — reads the master list (LC76_Places.json, precached by sw.js)
+  // and draws it. The page holds no places of its own.
+  var FORM = 'https://github.com/Overlandslabs/Consumption/issues/new?template=add-place.yml';
+  var DATA = null, VIEW = 'expedition', ONLY = null; // ONLY = {type:'country'|'region', value:'...'}
+  var sectionIds = [];
+
+  function slug(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  function readHash(){
+    var h = (location.hash||'').slice(1);
+    try { h = decodeURIComponent(h); } catch (e) {}
+    h = h.toLowerCase();
+    ONLY = null;
+    if (!h) return;
+    if (h.indexOf('region-') === 0) { ONLY = {type:'region', value:h.slice(7).replace(/-/g,' ')}; return; }
+    if (DATA) DATA.countries.forEach(function(c){ if (slug(c) === h) ONLY = {type:'country', value:c}; });
+  }
+
+  function matchesOnly(p){
+    if (!ONLY) return true;
+    if (ONLY.type === 'country') return p.country === ONLY.value;
+    return (p.region||'').toLowerCase().indexOf(ONLY.value) !== -1;
+  }
+
+  function setView(v){
+    VIEW = v;
+    document.getElementById('vExp').classList.toggle('on', v === 'expedition');
+    document.getElementById('vLoc').classList.toggle('on', v === 'local');
+    render();
+  }
+
+  function showAll(){ history.replaceState(null,'',location.pathname); ONLY = null; render(); return false; }
+
+  function render(){
+    if (!DATA) return;
+    var kind = document.getElementById('fKind').value;
+    var pri  = document.getElementById('fPri').value;
+    var done = document.getElementById('fDone').checked;
+
+    var rows = DATA.places.filter(function(p){
+      if (ONLY) { if (!matchesOnly(p)) return false; }  // a country link shows both trips
+      else if (p.trip !== VIEW) return false;
+      if (kind && p.kind !== kind) return false;
+      if (pri && p.priority !== pri) return false;
+      if (!done && (p.status === 'visited' || p.status === 'dropped')) return false;
+      return true;
+    });
+
+    // Filter note + Add button carries the country when one is chosen
+    var note = document.getElementById('filterNote'), add = document.getElementById('addBtn');
+    document.querySelector('.view-toggle').classList.toggle('off', !!ONLY);
+    if (ONLY) {
+      var label = ONLY.type === 'country' ? ONLY.value : 'the ' + ONLY.value.replace(/\b\w/g,function(c){return c.toUpperCase();});
+      note.innerHTML = 'Showing places in <b>' + esc(label) + '</b> only. <a href="#" onclick="return showAll()">Show the whole list</a>';
+      note.style.display = 'block';
+      add.href = FORM + (ONLY.type === 'country' ? '&country=' + encodeURIComponent(ONLY.value) : '');
+      document.getElementById('listTitle').textContent = label + ' — both lists (expedition and closer to home)';
+    } else {
+      note.style.display = 'none';
+      add.href = FORM;
+      document.getElementById('listTitle').textContent = VIEW === 'local' ? 'Closer to home — South Africa and short trips' : 'Expedition list — the 2028 trip';
+    }
+
+    // Group: country (in list order) → region
+    var order = DATA.countries, groups = {};
+    rows.forEach(function(p){ (groups[p.country] = groups[p.country] || []).push(p); });
+    var html = '', toc = '';
+    sectionIds = [];
+    order.forEach(function(c){
+      var list = groups[c]; if (!list) return;
+      var id = 'c-' + slug(c);
+      sectionIds.push(id);
+      toc += '<button class="toc-btn" data-target="' + id + '">' + esc(c) + '</button>';
+      var prof = DATA.profiles[c];
+      html += '<div id="' + id + '" class="sa"></div><h2 class="section-head"><span>' + esc(c) + '</span>' +
+              (prof ? '<a class="profile-link" href="' + esc(prof) + '">Country profile →</a>' : '') + '</h2>';
+      var regions = {}, rorder = [];
+      list.forEach(function(p){ var r = p.region || 'Region not given'; if (!regions[r]) { regions[r] = []; rorder.push(r); } regions[r].push(p); });
+      rorder.sort();
+      rorder.forEach(function(r){
+        html += '<div class="region-head">' + esc(r) + '</div><div class="place-grid">';
+        regions[r].forEach(function(p){ html += card(p); });
+        html += '</div>';
+      });
+    });
+    if (!rows.length) {
+      html = '<p class="empty">No places here yet' + (ONLY ? '' : ' in this list') + '. Tap <b>Add a place</b> to add one.</p>';
+    }
+    document.getElementById('list').innerHTML = html;
+    document.getElementById('tocBar').innerHTML = toc;
+    wireToc();
+  }
+
+  function card(p){
+    var cls = 'place p-' + p.priority + (p.status !== 'idea' ? ' s-' + p.status : '');
+    var tags = '<span class="tag ' + esc(p.priority) + '">' + esc(p.priority) + '</span><span class="tag">' + esc(p.kind) + '</span>';
+    if (ONLY) tags += '<span class="tag trip">' + (p.trip === 'local' ? 'closer to home' : 'expedition') + '</span>';
+    if (p.status !== 'idea') tags += '<span class="tag status">' + esc(p.status) + '</span>';
+    var best = p.best_months
+      ? '<div class="pl-line"><b>Best time:</b> ' + esc(p.best_months) + ' <span title="' + esc(p.best_months_source) + '">— ' + esc(p.best_months_source) + '</span></div>'
+      : '<div class="pl-line todo">Best time: not yet researched</div>';
+    var src = p.source ? '<div class="pl-line"><b>Where we read about it:</b> ' + linkify(p.source) + '</div>' : '';
+    var nt = p.note ? '<div class="pl-line">' + esc(p.note) + '</div>' : '';
+    return '<div class="' + cls + '"><div class="pl-top"><div class="pl-name">' + esc(p.name) + '</div><div class="pl-id">' + esc(p.id) + '</div></div>' +
+           '<div class="pl-tags">' + tags + '</div><div class="pl-why">' + esc(p.why) + '</div>' + best + src + nt + '</div>';
+  }
+
+  function linkify(s){
+    return /^https?:\/\//.test(s) ? '<a href="' + esc(s) + '" target="_blank" rel="noopener">' + esc(s.replace(/^https?:\/\//,'').slice(0,60)) + '</a>' : esc(s);
+  }
+
+  // Menu: scroll on tap; light the section in view by position, the same way
+  // the shared script does (it finds no menu at load because this one is built
+  // from the data, so the page does it itself).
+  var items = [], current = null, ticking = false;
+  function light(btn){
+    if (btn === current) return;
+    if (current) current.classList.remove('active');
+    current = btn; if (!btn) return;
+    btn.classList.add('active');
+    var bar = document.getElementById('tocBar');
+    var left = btn.offsetLeft - (bar.clientWidth - btn.offsetWidth) / 2;
+    try { bar.scrollTo({ left: Math.max(0, left), behavior: 'smooth' }); } catch (e) { bar.scrollLeft = Math.max(0, left); }
+  }
+  function update(){
+    ticking = false;
+    if (!items.length) return;
+    var line = document.querySelector('.sticky-wrap').getBoundingClientRect().bottom + 24, act = items[0];
+    for (var i = 0; i < items.length; i++) { if (items[i].sec.getBoundingClientRect().top <= line) act = items[i]; }
+    if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4) act = items[items.length - 1];
+    light(act.btn);
+  }
+  function wireToc(){
+    current = null;
+    items = [].slice.call(document.querySelectorAll('.toc-btn')).map(function(btn){
+      var sec = document.getElementById(btn.getAttribute('data-target'));
+      btn.addEventListener('click', function(){
+        if (!sec) return;
+        var stickyH = document.querySelector('.sticky-wrap').offsetHeight;
+        window.scrollTo({ top: sec.getBoundingClientRect().top + window.scrollY - stickyH - 8, behavior: 'smooth' });
+        light(btn);
+      });
+      return sec ? { btn: btn, sec: sec } : null;
+    }).filter(Boolean);
+    update();
+  }
+  window.addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', update);
+
+  fetch('LC76_Places.json').then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
+    DATA = d;
+    var k = document.getElementById('fKind');
+    d.kinds.forEach(function(x){ var o = document.createElement('option'); o.value = x; o.textContent = x; k.appendChild(o); });
+    readHash(); render();
+  }).catch(function(){
+    document.getElementById('list').innerHTML = '<p class="empty">The list could not be loaded. Open this page once with a signal and it will be kept for offline use.</p>';
+  });
+  window.addEventListener('hashchange', function(){ readHash(); render(); window.scrollTo(0,0); });
+</script>
+<script src="LC76_Library.js"></script>
+</body>
+</html>
