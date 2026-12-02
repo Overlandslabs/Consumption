@@ -28,6 +28,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MASTER = 'LC76_Places.json'
 REQUIRED = ['id', 'name', 'country', 'region', 'kind', 'trip', 'priority', 'why',
             'source', 'best_months', 'best_months_source', 'status', 'added']
+# Only a full www.google.com/maps/ link (a short maps.app.goo.gl link hides
+# where it points, so it is refused).
+MAPS_URL = re.compile(r'^https://www\.google\.com/maps/')
+# Any position in the link: '@', Google's !3d/!4d place data, or two
+# decimal numbers joined by a comma, plus or space (encoded or not).
+MAPS_COORD = re.compile(r'@|![34]d-?\d|-?\d{1,3}\.\d+\s*(,|%2C|\+|%20|\s)\s*-?\d{1,3}\.\d+', re.I)
 COORD = re.compile(r'^(lat|latitude|lon|lng|long|longitude|gps|coord|coords|coordinates)$', re.I)
 PRECACHE = ['./LC76_Places.html', './LC76_Places.json', './manifest-places.json']
 LINK = 'class="places-link"'
@@ -88,6 +94,12 @@ def main():
         for k in ('region', 'source', 'best_months', 'best_months_source', 'added', 'note', 'contact'):
             if k in p and not isinstance(p[k], str):
                 errs.append(f'{tag}: {k} must be text (use "" for none)')
+        if 'maps' in p:
+            m = p['maps'] if isinstance(p['maps'], str) else None
+            if m is None or not (m == 'none' or MAPS_URL.match(m)):
+                errs.append(f'{tag}: maps must be "none" or a Google Maps link')
+            elif m != 'none' and MAPS_COORD.search(m):
+                errs.append(f'{tag}: maps link carries coordinates — the list holds no coordinates')
         if val('best_months'):
             if not val('best_months_source'):
                 errs.append(f'{tag}: best_months has no best_months_source (a fact that drives a decision carries its basis)')
@@ -128,6 +140,10 @@ def main():
             errs.append(f'sw.js: {u} is not precached')
         if not os.path.exists(os.path.join(HERE, u[2:])):
             errs.append(f'{u[2:]} does not exist')
+    i_net = sw.find('LC76_Places\\.(json|html)$/.test(url.pathname)')
+    i_gen = sw.find('caches.open(CACHE).then(function (cache) {\n      return cache.match(req)')
+    if i_net < 0 or i_gen < 0 or i_net > i_gen:
+        errs.append('sw.js: the Places list is not network-first (it must always show the latest list)')
 
     print(f'{len(places)} place(s) in {MASTER}; {len(pages)} profile page(s) checked for the link line.')
     print(f'REPORT  {waiting} place(s) still waiting for best months.')
