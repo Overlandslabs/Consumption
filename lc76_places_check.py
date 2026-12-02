@@ -12,8 +12,12 @@ FAILS on:
   - a duplicate id, or an id not of the form P-nnn
   - a country, kind, trip, priority or status not in the file's own lists
   - best_months filled in without best_months_source
-  - any coordinate field (lat, lon, lng, gps, coordinates) — the list holds
-    no coordinates (PI §6 GPS policy; no map was asked for)
+  - a loose coordinate field (lat, lon, lng, gps, coordinates) — a position
+    lives ONLY in the 'position' object (owner ruling, 2 Dec 2026, S161)
+  - a position that is not {lat, lon, source} with numbers inside southern
+    and east Africa and a source; a position on a kind the GPS policy keeps
+    private (rock art, cultural — PI §6) or on an entry that is not one spot
+    (maps "none")
   - a profile named in "profiles" that does not exist
   - a country profile (or the Kalahari profile) without its Places link line
   - LC76_Places.html, LC76_Places.json or manifest-places.json missing from
@@ -28,6 +32,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MASTER = 'LC76_Places.json'
 REQUIRED = ['id', 'name', 'country', 'region', 'kind', 'trip', 'priority', 'why',
             'source', 'best_months', 'best_months_source', 'status', 'added']
+# Only a full www.google.com/maps/ link (a short maps.app.goo.gl link hides
+# where it points, so it is refused).
+MAPS_URL = re.compile(r'^https://www\.google\.com/maps/')
+# Any position in the link: '@', Google's !3d/!4d place data, or two
+# decimal numbers joined by a comma, plus or space (encoded or not).
+MAPS_COORD = re.compile(r'@|![34]d-?\d|-?\d{1,3}\.\d+\s*(,|%2C|\+|%20|\s)\s*-?\d{1,3}\.\d+', re.I)
+PRIVATE_KINDS = ('rock art', 'cultural')
 COORD = re.compile(r'^(lat|latitude|lon|lng|long|longitude|gps|coord|coords|coordinates)$', re.I)
 PRECACHE = ['./LC76_Places.html', './LC76_Places.json', './manifest-places.json']
 LINK = 'class="places-link"'
@@ -68,7 +79,7 @@ def main():
                 errs.append(f'{tag}: field "{k}" missing')
         for k in p:
             if COORD.match(k):
-                errs.append(f'{tag}: coordinate field "{k}" — the list holds no coordinates')
+                errs.append(f'{tag}: loose coordinate field "{k}" — a position goes only in the "position" object')
         pid = p.get('id', '')
         if not re.fullmatch(r'P-\d{3,}', pid or ''):
             errs.append(f'{tag}: id "{pid}" is not of the form P-001')
@@ -88,6 +99,26 @@ def main():
         for k in ('region', 'source', 'best_months', 'best_months_source', 'added', 'note', 'contact'):
             if k in p and not isinstance(p[k], str):
                 errs.append(f'{tag}: {k} must be text (use "" for none)')
+        if 'maps' in p:
+            m = p['maps'] if isinstance(p['maps'], str) else None
+            if m is None or not (m == 'none' or MAPS_URL.match(m)):
+                errs.append(f'{tag}: maps must be "none" or a Google Maps link')
+            elif m != 'none' and MAPS_COORD.search(m):
+                errs.append(f'{tag}: maps link carries coordinates — a position goes only in the "position" object')
+        if 'position' in p:
+            pos = p['position']
+            ok = (isinstance(pos, dict) and set(pos) == {'lat', 'lon', 'source'}
+                  and all(isinstance(pos[k], (int, float)) and not isinstance(pos[k], bool) for k in ('lat', 'lon'))
+                  and isinstance(pos['source'], str) and pos['source'].strip())
+            if not ok:
+                errs.append(f'{tag}: position must be {{"lat": number, "lon": number, "source": text}}')
+            else:
+                if not (-35.0 <= pos['lat'] <= 18.0 and 10.0 <= pos['lon'] <= 52.0):
+                    errs.append(f'{tag}: position {pos["lat"]}, {pos["lon"]} is outside southern and east Africa')
+                if p.get('kind') in PRIVATE_KINDS:
+                    errs.append(f'{tag}: no position for kind "{p.get("kind")}" — PI §6 GPS policy')
+                if p.get('maps') == 'none':
+                    errs.append(f'{tag}: a position on an entry marked maps "none" (not one spot)')
         if val('best_months'):
             if not val('best_months_source'):
                 errs.append(f'{tag}: best_months has no best_months_source (a fact that drives a decision carries its basis)')
@@ -128,6 +159,10 @@ def main():
             errs.append(f'sw.js: {u} is not precached')
         if not os.path.exists(os.path.join(HERE, u[2:])):
             errs.append(f'{u[2:]} does not exist')
+    i_net = sw.find('LC76_Places\\.(json|html)$/.test(url.pathname)')
+    i_gen = sw.find('caches.open(CACHE).then(function (cache) {\n      return cache.match(req)')
+    if i_net < 0 or i_gen < 0 or i_net > i_gen:
+        errs.append('sw.js: the Places list is not network-first (it must always show the latest list)')
 
     print(f'{len(places)} place(s) in {MASTER}; {len(pages)} profile page(s) checked for the link line.')
     print(f'REPORT  {waiting} place(s) still waiting for best months.')

@@ -2,7 +2,9 @@
 // Caches the ENTIRE library for offline field use. Cache-first with
 // background revalidation (stale-while-revalidate). Offline navigation
 // falls back to the library index, never to an unrelated page.
-// Bump CACHE (v1 -> v2 ...) whenever library files change to force refresh.
+// Bump CACHE (v1 -> v2 ...) when a library file is added, removed or renamed
+// (plain edits refresh by themselves). EXCEPTION (2 Dec 2026): the Places
+// page and its list are NETWORK-FIRST — see the fetch handler.
 //
 // CROSS-ORIGIN MAP ASSETS (added 7 Jul 2026): the interactive Leaflet maps
 // in Profiles 007/008/009 depend on the Leaflet library (cdnjs.cloudflare.com)
@@ -258,7 +260,8 @@ self.addEventListener('activate', function (e) {
 // library + tiles) via CDN_HOSTS above. Everything else cross-origin is left
 // alone (this worker never touches it). Cache-first for instant offline load,
 // with a background network refresh. If both cache and network fail on a
-// navigation, fall back to the library index.
+// navigation, fall back to the library index. The Places page and list are
+// the exception: network-first (below).
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
@@ -266,6 +269,31 @@ self.addEventListener('fetch', function (e) {
   var sameOrigin = (url.origin === self.location.origin);
   var isAllowedCdn = CDN_HOSTS.indexOf(url.hostname) !== -1;
   if (!sameOrigin && !isAllowedCdn) return;
+
+  // The Places list (R44) is NETWORK-FIRST: online, it always shows the
+  // latest list and page; offline, the cached copy (owner, 2 Dec 2026).
+  if (sameOrigin && /\/LC76_Places\.(json|html)$/.test(url.pathname)) {
+    e.respondWith(
+      caches.open(CACHE).then(function (cache) {
+        // The saved copy: used when offline, on a bad answer, or when the
+        // network takes longer than 6 seconds (a weak signal in the field).
+        function saved() {
+          return cache.match(req, { ignoreSearch: true }).then(function (c) {
+            if (c) { return c; }
+            if (req.mode === 'navigate') { return cache.match('./index.html'); }
+            return new Response('', { status: 504, statusText: 'Offline' });
+          });
+        }
+        var net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (resp) {
+          if (resp && resp.ok && resp.type === 'basic') { cache.put(req, resp.clone()); return resp; }
+          throw new Error('not ok');
+        });
+        var timer = new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error('slow')); }, 6000); });
+        return Promise.race([net, timer]).catch(saved);
+      })
+    );
+    return;
+  }
 
   e.respondWith(
     caches.open(CACHE).then(function (cache) {
