@@ -20,12 +20,20 @@ WHAT IT RUNS, in this order:
   7b. Places list      lc76_places_check.py       R44 master well formed, linked,
                                                  precached (added 2 Dec 2026)
   8. Screen margins    lc76_margin_check.py       nothing runs to the edge
+  8b. Design          lc76_design_check.py       the phone standard: text size,
+                                                 tap targets, faces, contrast —
+                                                 no page worse than its baseline
+                                                 (added 3 Dec 2026, DG S12)
+  8c. Words kept      lc76_text_integrity.py     a page moved to the standard
+                      --changed                  keeps every word and figure
+                                                 a reader sees, in order
+                                                 (added 3 Dec 2026, DG S12.6)
   9. Negative claims   lc76_basis_scan.py         REPORT ONLY — never blocks
  10. Printed book      book/lc76_book_check.py    REPORT ONLY — lists chapters changed since
                                                  the printed edition was built (27 Nov 2026)
 Each check's own output is printed in full, then one summary table.
 
-Exit code 1 if any of checks 1–8 (with 7b) fails, or cannot run. A check that cannot
+Exit code 1 if any of checks 1–8 (with 7b, 8b and 8c) fails, or cannot run. A check that cannot
 run is a FAIL, not a skip: a probe that reads nothing has found nothing.
 
 ONE STANDING EXCLUSION. The stale-terms check is run without
@@ -34,14 +42,14 @@ quotes retired terms on purpose (three fail-tier hits, all in that file, at
 HEAD 9946fba, 16 Nov 2026). Run lc76_currency_gate.py on its own to see them.
 
 HONEST LIMIT. These checks catch SHAPE and DRIFT, not TRUTH: an invented
-figure in a well-formed sentence passes all nine. The TOC index contract,
+figure in a well-formed sentence passes them all. The TOC index contract,
 the colour-PDF print check and reading a changed page by eye are still done
-in session. --fast leaves out the margin check (the only one that needs a
-browser, about a minute) and says so in the summary.
+in session. --fast leaves out the margin, design and words checks (the
+three that need a browser) and says so in the summary.
 
 USAGE
-  python3 lc76_run_checks.py          all nine
-  python3 lc76_run_checks.py --fast   without the margin check
+  python3 lc76_run_checks.py          every check
+  python3 lc76_run_checks.py --fast   without the browser checks
 Governance tool — NOT precached, no CACHE bump.
 """
 import glob, os, subprocess, sys
@@ -69,6 +77,8 @@ def checks(fast):
     ]
     if not fast:
         out.append(('Screen margins', ['lc76_margin_check.py'], True))
+        out.append(('Design', ['lc76_design_check.py'], True))
+        out.append(('Words kept', ['lc76_text_integrity.py', '--changed'], True))
     out.append(('Negative claims', ['lc76_basis_scan.py'], False))
     out.append(('Printed book', ['book/lc76_book_check.py'], False))
     return out
@@ -99,10 +109,10 @@ def main(argv):
     for name, verdict, code in rows:
         print(f'  {verdict:<7} {name}' + (f'  (exit {code})' if verdict == 'FAIL' else ''))
     if fast:
-        print('  NOT RUN Screen margins  (--fast)')
+        print('  NOT RUN Screen margins, Design, Words kept  (--fast)')
     print(f'\nRUN CHECKS: {"FAIL" if failed else "PASS"}'
           + (f' — {failed} check(s) failed' if failed else '')
-          + (' — margin check not run' if fast else ''))
+          + (' — browser checks not run' if fast else ''))
     return 1 if failed else 0
 
 

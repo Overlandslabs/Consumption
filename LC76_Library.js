@@ -43,7 +43,7 @@
    never falls back to a system font. */
 (function(){
   if(!document.fonts||!document.fonts.load) return;
-  ['400 10pt Oswald','600 10pt Oswald','700 10pt Oswald','400 10pt "Bebas Neue"','400 10pt "IBM Plex Mono"','600 10pt "IBM Plex Mono"']
+  ['400 10pt Oswald','500 10pt Oswald','600 10pt Oswald','700 10pt Oswald','400 10pt "Bebas Neue"','400 10pt "IBM Plex Mono"','500 10pt "IBM Plex Mono"','600 10pt "IBM Plex Mono"']
     .forEach(function(f){ try{ document.fonts.load(f); }catch(e){} });
 })();
 
@@ -90,4 +90,67 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',check); else check();
   window.addEventListener('load',soon); window.addEventListener('resize',soon);
   document.addEventListener('click',soon,true); document.addEventListener('toggle',soon,true);
+})();
+
+/* Rows (Design Guidelines v2.1, S12.5): a label and its value share a
+   line when the value's main line fits beside the label; otherwise the
+   value goes under the label, as an iPhone does with long text. A second
+   part of the fact (.lc-sub) always sits on its own line; if that line
+   itself wraps beside the label, the value goes under the label too. All rows are reset, then all read, then all
+   written, so the page is laid out once. Re-fitted when the screen turns,
+   the fonts arrive, a hidden section opens or a card's content changes. */
+(function(){
+  var pending=false;
+  function fit(){
+    pending=false;
+    var rows=[].slice.call(document.querySelectorAll('.lc-row'));
+    if(!rows.length) return;
+    rows.forEach(function(r){ r.classList.remove('lc-row--stack'); r.classList.add('lc-measure'); });
+    var stack=rows.map(function(r){
+      var v=r.querySelector('.lc-row-value'), l=r.querySelector('.lc-row-label');
+      if(!v||!l||!v.offsetParent) return false;                 // hidden: decided when it is shown
+      var lh=parseFloat(getComputedStyle(v).lineHeight)||20;
+      return v.getBoundingClientRect().height>lh*1.5;           // main line wrapped beside the label
+    });
+    rows.forEach(function(r){ r.classList.remove('lc-measure'); });
+    // a second line (.lc-sub) that wraps beside the label also sends the value under it
+    var subWraps=rows.map(function(r,i){
+      if(stack[i]) return false;
+      var sub=r.querySelector('.lc-row-value .lc-sub'); if(!sub||!sub.offsetParent) return false;
+      var lh=parseFloat(getComputedStyle(sub).lineHeight)||17;
+      return sub.getBoundingClientRect().height>lh*1.5;
+    });
+    rows.forEach(function(r,i){ if(stack[i]||subWraps[i]) r.classList.add('lc-row--stack'); });
+  }
+  function later(){ if(!pending){ pending=true; requestAnimationFrame(fit); } }
+  function start(){
+    fit();
+    if(window.ResizeObserver){
+      var ro=new ResizeObserver(later);
+      [].forEach.call(document.querySelectorAll('.lc-card-body,.lc-cards,.lc-content'),function(e){ ro.observe(e); });
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+  window.addEventListener('resize',later);
+  window.addEventListener('load',later);
+  document.addEventListener('toggle',later,true);
+  document.addEventListener('click',function(){ setTimeout(later,60); },true);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(later);
+  window.addEventListener('beforeprint',function(){
+    [].forEach.call(document.querySelectorAll('.lc-row--stack'),function(r){ r.classList.remove('lc-row--stack'); });
+  });
+  window.addEventListener('afterprint',later);
+})();
+
+/* Phone-standard pages (S12): the menu jumps stop just below the sticky
+   masthead and menu, whatever their height on this screen. */
+(function(){
+  function set(){
+    var u=document.querySelector('.lc-sticky'); if(!u) return;
+    document.documentElement.style.setProperty('--lc-sticky-h',(u.offsetHeight+6)+'px');
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',set); else set();
+  window.addEventListener('resize',set);
+  window.addEventListener('load',set);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(set);
 })();
