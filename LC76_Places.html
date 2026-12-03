@@ -113,6 +113,16 @@
   .view-toggle.off { opacity:.4; pointer-events:none; }
   .tag.trip { background:#e8eef8; color:#1a2f5a; border-color:#c3d0ea; }
   .empty { font-size:13px; color:var(--steelmd); font-style:italic; padding:14px 0; }
+  /* MAP — Expedition list (owner, 3 Dec 2026). Leaflet + OpenStreetMap, as the country profiles. */
+  .map-box { border:1px solid var(--rule); background:#fff; padding:14px 16px; margin:12px 0 14px; }
+  .map-box h3 { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--steeldk); margin:0 0 8px; }
+  #placesMap { height:440px; border:1px solid var(--rule); background:var(--paper2); }
+  .map-key { display:flex; flex-wrap:wrap; gap:6px 14px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--steelmd); margin:8px 0 0; }
+  .map-key i { display:inline-block; width:10px; height:10px; border-radius:50%; border:1.5px solid #fff; box-shadow:0 0 0 1px #888; margin-right:5px; vertical-align:-1px; }
+  .map-box p { font-size:12.5px; line-height:1.5; color:var(--steelmd); margin:6px 0 0; }
+  .map-pop b { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:.04em; font-weight:400; color:var(--ink); }
+  .map-pop a { color:var(--amber); font-weight:500; }
+  .place.flash { outline:3px solid var(--amber2); outline-offset:2px; }
 
   @media(max-width:600px){
     .masthead { padding:14px 16px 12px; }
@@ -123,6 +133,7 @@
     .main { padding:14px 4% 60px; }
     .place-grid { grid-template-columns:1fr; }
     .add-btn { margin-left:0; width:100%; justify-content:center; }
+    #placesMap { height:320px; }
   }
 
   /* PRINT — colour PDF; sizes come from LC76_Library.css (DG v2.0 S11) */
@@ -130,7 +141,7 @@
     .lib-home-btn { display:none !important; }
     .sticky-wrap { position: static; }
     .sticky-wrap::before { content: none; }
-    .toc-bar, .controls, .filter-note, .map-btn, .dl-box { display: none !important; }
+    .toc-bar, .controls, .filter-note, .map-btn, .dl-box, .map-box { display: none !important; }
     .masthead { background: #1C1410 !important; color: #fff !important; }
     .mh-title { color: #e07800 !important; }
     .section-head { border-bottom: 2pt solid #e07800 !important; break-after: avoid; }
@@ -143,6 +154,8 @@
     .tag.want { background:#fef3e0 !important; color:#7a4a00 !important; }
   }
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <link rel="stylesheet" href="LC76_Library.css">
 </head>
 <body>
@@ -150,7 +163,7 @@
 <div class="sticky-wrap">
   <div class="masthead">
     <a href="index.html" class="lib-home-btn">⌂ Index</a>
-    <div class="mh-eyebrow">Itinerary · R44<span class="mh-date">Last updated: 2 December 2026</span></div>
+    <div class="mh-eyebrow">Itinerary · R44<span class="mh-date">Last updated: 3 December 2026</span></div>
     <div class="mh-title">Places We Want to Visit</div>
     <div class="mh-sub">Our wishlist, by country and region — expedition and closer to home</div>
   </div>
@@ -172,6 +185,14 @@
     <label>Priority <select id="fPri" onchange="render()"><option value="">All</option><option value="must">Must</option><option value="want">Want</option><option value="maybe">Maybe</option></select></label>
     <label><input type="checkbox" id="fDone" onchange="render()"> Show visited &amp; dropped</label>
     <a class="add-btn" id="addBtn" href="https://github.com/Overlandslabs/Consumption/issues/new?template=add-place.yml" target="_blank" rel="noopener">＋ Add a place</a>
+  </div>
+
+  <div class="map-box" id="mapBox">
+    <h3>Map — Expedition list</h3>
+    <div id="placesMap" role="region" aria-label="Map of the Expedition places"></div>
+    <div class="map-key"><span><i style="background:#B91C1C"></i>Must</span><span><i style="background:#e07800"></i>Want</span><span><i style="background:#6a7080"></i>Maybe</span></div>
+    <p>Drawn from the list itself, so a new place shows here as soon as it is added. Tap a pin for the place; <b>Show card</b> takes you to it. It follows the Kind, Priority and visited filters above. Places with no single spot (routes, areas) and cultural sites have no pin. The background map needs a signal; areas already looked at are kept for offline use.</p>
+    <p id="mapNote"></p>
   </div>
 
   <div class="dl-box" id="dlBox">
@@ -293,6 +314,7 @@
     document.getElementById('list').innerHTML = html;
     document.getElementById('tocBar').innerHTML = toc;
     wireToc();
+    drawMap(rows);
   }
 
   // Group under the main region name: the part before any bracket or comma.
@@ -314,7 +336,7 @@
     var ps = hasPos(p) ? '<div class="pl-line"><b>Position:</b> ' + p.position.lat + ', ' + p.position.lon + ' <span>— ' + esc(p.position.source) + '</span></div>' : '';
     var mp = mapsLink(p);
     mp = mp ? '<a class="map-btn" href="' + esc(mp) + '" target="_blank" rel="noopener">Open in Google Maps</a>' : '';
-    return '<div class="' + cls + '"><div class="pl-top"><div class="pl-name">' + esc(p.name) + '</div><div class="pl-id">' + esc(p.id) + '</div></div>' +
+    return '<div class="' + cls + '" id="pl-' + esc(p.id) + '"><div class="pl-top"><div class="pl-name">' + esc(p.name) + '</div><div class="pl-id">' + esc(p.id) + '</div></div>' +
            '<div class="pl-tags">' + tags + '</div><div class="pl-why">' + esc(p.why) + '</div>' + rg + best + src + ct + nt + ps + mp + '</div>';
   }
 
@@ -329,6 +351,55 @@
     if (r !== 'Region not given') q.push(r);
     if (p.country && p.country !== 'Other') q.push(p.country);
     return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q.join(', '));
+  }
+
+  // Map (owner, 3 Dec 2026: 'lets try option B, only expedition for now').
+  // One pin per Expedition place with a position, from the same rows as the
+  // list below. Shown on the Expedition view only.
+  var MAP = null, PINS = null;
+  var PIN_COLOUR = { must:'#B91C1C', want:'#e07800', maybe:'#6a7080' };
+  function drawMap(rows){
+    var box = document.getElementById('mapBox'), note = document.getElementById('mapNote');
+    var pts = rows.filter(function(p){ return p.trip === 'expedition' && hasPos(p); });
+    var show = (VIEW === 'expedition' || (ONLY && pts.length));
+    box.style.display = show ? '' : 'none';
+    if (!show) return;
+    if (typeof L === 'undefined') { note.textContent = 'The map could not be loaded — open this page once with a signal.'; return; }
+    if (!MAP) {
+      MAP = L.map('placesMap', { zoomControl: true, scrollWheelZoom: false }).setView([-15, 25], 4);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors', maxZoom: 18 }).addTo(MAP);
+      PINS = L.layerGroup().addTo(MAP);
+    }
+    PINS.clearLayers();
+    var bounds = [];
+    pts.forEach(function(p){
+      var done = (p.status === 'visited' || p.status === 'dropped');
+      var m = L.circleMarker([p.position.lat, p.position.lon], {
+        radius: 7, color: '#fff', weight: 1.5, fillColor: PIN_COLOUR[p.priority] || '#6a7080', fillOpacity: done ? 0.45 : 0.9
+      });
+      var gm = mapsLink(p);
+      m.bindPopup('<div class="map-pop"><b>' + esc(p.name) + '</b><br>' + esc(p.region || '') + ', ' + esc(p.country) +
+        '<br>' + esc(p.priority) + ' · ' + esc(p.kind) + (done ? ' · ' + esc(p.status) : '') +
+        '<br><a href="#" onclick="return showCard(\'' + esc(p.id) + '\')">Show card ↓</a>' +
+        (gm ? ' &nbsp; <a href="' + esc(gm) + '" target="_blank" rel="noopener">Google Maps</a>' : '') + '</div>', { maxWidth: 240 });
+      m.addTo(PINS);
+      bounds.push([p.position.lat, p.position.lon]);
+    });
+    var without = rows.filter(function(p){ return p.trip === 'expedition' && !hasPos(p); }).length;
+    note.textContent = pts.length + ' place' + (pts.length === 1 ? '' : 's') + ' on the map' + (without ? '; ' + without + ' without a pin (no single spot, or kept private).' : '.');
+    setTimeout(function(){
+      MAP.invalidateSize();
+      if (bounds.length) MAP.fitBounds(bounds, { padding: [24, 24], maxZoom: 9 });
+    }, 0);
+  }
+  function showCard(id){
+    var el = document.getElementById('pl-' + id);
+    if (!el) return false;
+    var stickyH = document.querySelector('.sticky-wrap').offsetHeight;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - stickyH - 12, behavior: 'smooth' });
+    el.classList.add('flash');
+    setTimeout(function(){ el.classList.remove('flash'); }, 2500);
+    return false;
   }
 
   // Downloads (owner, 2 Dec 2026): GPX, KML and CSV of one list, made from
