@@ -116,7 +116,7 @@
   /* MAP — Expedition list (owner, 3 Dec 2026). Leaflet + OpenStreetMap, as the country profiles. */
   .map-box { border:1px solid var(--rule); background:#fff; padding:14px 16px; margin:12px 0 14px; }
   .map-box h3 { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--steeldk); margin:0 0 8px; }
-  #placesMap { height:440px; border:1px solid var(--rule); background:var(--paper2); }
+  #placesMap { height:440px; border:1px solid var(--rule); background:var(--paper2); position:relative; z-index:0; } /* keeps Leaflet's panes under the sticky masthead */
   .map-key { display:flex; flex-wrap:wrap; gap:6px 14px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--steelmd); margin:8px 0 0; }
   .map-key i { display:inline-block; width:10px; height:10px; border-radius:50%; border:1.5px solid #fff; box-shadow:0 0 0 1px #888; margin-right:5px; vertical-align:-1px; }
   .map-box p { font-size:12.5px; line-height:1.5; color:var(--steelmd); margin:6px 0 0; }
@@ -361,10 +361,11 @@
   function drawMap(rows){
     var box = document.getElementById('mapBox'), note = document.getElementById('mapNote');
     var pts = rows.filter(function(p){ return p.trip === 'expedition' && hasPos(p); });
-    var show = (VIEW === 'expedition' || (ONLY && pts.length));
+    var show = ONLY ? pts.length > 0 : VIEW === 'expedition';
     box.style.display = show ? '' : 'none';
     if (!show) return;
-    if (typeof L === 'undefined') { note.textContent = 'The map could not be loaded — open this page once with a signal.'; return; }
+    var mapEl = document.getElementById('placesMap');
+    if (typeof L === 'undefined') { mapEl.style.display = 'none'; note.textContent = 'The map could not be loaded — open this page once with a signal.'; return; }
     if (!MAP) {
       MAP = L.map('placesMap', { zoomControl: true, scrollWheelZoom: false }).setView([-15, 25], 4);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors', maxZoom: 18 }).addTo(MAP);
@@ -378,7 +379,7 @@
         radius: 7, color: '#fff', weight: 1.5, fillColor: PIN_COLOUR[p.priority] || '#6a7080', fillOpacity: done ? 0.45 : 0.9
       });
       var gm = mapsLink(p);
-      m.bindPopup('<div class="map-pop"><b>' + esc(p.name) + '</b><br>' + esc(p.region || '') + ', ' + esc(p.country) +
+      m.bindPopup('<div class="map-pop"><b>' + esc(p.name) + '</b><br>' + esc([p.region, p.country].filter(Boolean).join(', ')) +
         '<br>' + esc(p.priority) + ' · ' + esc(p.kind) + (done ? ' · ' + esc(p.status) : '') +
         '<br><a href="#" onclick="return showCard(\'' + esc(p.id) + '\')">Show card ↓</a>' +
         (gm ? ' &nbsp; <a href="' + esc(gm) + '" target="_blank" rel="noopener">Google Maps</a>' : '') + '</div>', { maxWidth: 240 });
