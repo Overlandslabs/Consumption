@@ -116,13 +116,18 @@
   /* MAP — Expedition list (owner, 3 Dec 2026). Leaflet + OpenStreetMap, as the country profiles. */
   .map-box { border:1px solid var(--rule); background:#fff; padding:14px 16px; margin:12px 0 14px; }
   .map-box h3 { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--steeldk); margin:0 0 8px; }
-  #placesMap { height:440px; border:1px solid var(--rule); background:var(--paper2); position:relative; z-index:0; } /* keeps Leaflet's panes under the sticky masthead */
+  #placesMap { height:440px; border:1px solid var(--rule); background:#dfe9f0; position:relative; z-index:0; } /* keeps Leaflet's panes under the sticky masthead */
   .map-key { display:flex; flex-wrap:wrap; gap:6px 14px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--steelmd); margin:8px 0 0; }
   .map-key i { display:inline-block; width:10px; height:10px; border-radius:50%; border:1.5px solid #fff; box-shadow:0 0 0 1px #888; margin-right:5px; vertical-align:-1px; }
   .map-box p { font-size:12.5px; line-height:1.5; color:var(--steelmd); margin:6px 0 0; }
   .map-pop b { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:.04em; font-weight:400; color:var(--ink); }
   .map-pop a { color:var(--amber); font-weight:500; }
   .place.flash { outline:3px solid var(--amber2); outline-offset:2px; }
+  /* Atlas labels: capitals always; other towns from zoom 6 */
+  .leaflet-tooltip.atlas-lbl { background:transparent; border:0; box-shadow:none; padding:0; font-family:'IBM Plex Mono',monospace; font-size:9px; color:#3a3328; text-shadow:0 0 2px #F5EDDA,0 0 2px #F5EDDA; display:none; }
+  .leaflet-tooltip.atlas-lbl::before { display:none; }
+  .leaflet-tooltip.atlas-lbl.cap { display:block; font-weight:600; font-size:10px; }
+  #placesMap.atlas-near .leaflet-tooltip.atlas-lbl { display:block; }
 
   @media(max-width:600px){
     .masthead { padding:14px 16px 12px; }
@@ -191,7 +196,7 @@
     <h3>Map — Expedition list</h3>
     <div id="placesMap" role="region" aria-label="Map of the Expedition places"></div>
     <div class="map-key"><span><i style="background:#B91C1C"></i>Must</span><span><i style="background:#e07800"></i>Want</span><span><i style="background:#6a7080"></i>Maybe</span></div>
-    <p>Drawn from the list itself, so a new place shows here as soon as it is added. Tap a pin for the place; <b>Show card</b> takes you to it. It follows the Kind, Priority and visited filters above. Places with no single spot (routes, areas) and cultural sites have no pin. The background map needs a signal; areas already looked at are kept for offline use.</p>
+    <p>Drawn from the list itself, so a new place shows here as soon as it is added. Tap a pin for the place; <b>Show card</b> takes you to it. It follows the Kind, Priority and visited filters above. Places with no single spot (routes, areas) and cultural sites have no pin. The background is a simple atlas map kept in the library (borders, main roads, rivers, lakes and towns), so it works offline too. It is for planning, not navigation — for that, load the GPX download into Tracks4Africa, OsmAnd or Gaia.</p>
     <p id="mapNote"></p>
   </div>
 
@@ -367,9 +372,15 @@
     var mapEl = document.getElementById('placesMap');
     if (typeof L === 'undefined') { mapEl.style.display = 'none'; note.textContent = 'The map could not be loaded — open this page once with a signal.'; return; }
     if (!MAP) {
-      MAP = L.map('placesMap', { zoomControl: true, scrollWheelZoom: false }).setView([-15, 25], 4);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors', maxZoom: 18 }).addTo(MAP);
+      // Atlas background (owner, 3 Dec 2026: 'lets do the natural earth map as we
+      // only want it for an overview and planning'): Natural Earth, public domain,
+      // held in the library as LC76_Basemap.json, so it works offline. No tiles.
+      MAP = L.map('placesMap', { zoomControl: true, scrollWheelZoom: false, preferCanvas: true,
+        minZoom: 3, maxZoom: 10, maxBounds: [[-40, 2], [10, 50]] }).setView([-15, 25], 4);
+      MAP.attributionControl.setPrefix(false);
+      MAP.attributionControl.addAttribution('Natural Earth · not for navigation');
       PINS = L.layerGroup().addTo(MAP);
+      drawAtlas();
     }
     PINS.clearLayers();
     var bounds = [];
@@ -393,6 +404,29 @@
       if (bounds.length) MAP.fitBounds(bounds, { padding: [24, 24], maxZoom: 9 });
     }, 0);
   }
+  // The atlas layers, drawn once under the pins.
+  function drawAtlas(){
+    fetch('LC76_Basemap.json').then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(b){
+      var L_ = b.layers, base = L.layerGroup().addTo(MAP);
+      L.geoJSON(L_.countries, { interactive:false, style:{ color:'#8a7f6a', weight:1, fillColor:'#F5EDDA', fillOpacity:1 } }).addTo(base);
+      L.geoJSON(L_.lakes,     { interactive:false, style:{ color:'#7fa7c4', weight:0.6, fillColor:'#c9dceb', fillOpacity:1 } }).addTo(base);
+      L.geoJSON(L_.rivers,    { interactive:false, style:{ color:'#8fb4d0', weight:1 } }).addTo(base);
+      L.geoJSON(L_.roads,     { interactive:false, style:function(f){ return f.properties.major ? { color:'#b86800', weight:1.4, opacity:0.75 } : { color:'#a89c86', weight:0.8, opacity:0.8 }; } }).addTo(base);
+      var towns = L.layerGroup().addTo(base);
+      L_.towns.forEach(function(t){
+        var c = t.geometry.coordinates, cap = t.properties.capital;
+        var m = L.circleMarker([c[1], c[0]], { radius: cap ? 3.5 : 2.2, color:'#1C1410', weight:1, fillColor: cap ? '#1C1410' : '#fff', fillOpacity:1, interactive:false });
+        m.bindTooltip(esc(t.properties.name), { permanent:true, direction:'right', offset:[4,0], className: cap ? 'atlas-lbl cap' : 'atlas-lbl' });
+        m.addTo(towns);
+      });
+      function labels(){ var z = MAP.getZoom(); document.getElementById('placesMap').classList.toggle('atlas-near', z >= 6); }
+      MAP.on('zoomend', labels); labels();
+      if (PINS) PINS.eachLayer(function(l){ l.bringToFront(); });
+    }).catch(function(){
+      document.getElementById('mapNote').textContent += ' The atlas background could not be loaded — open this page once with a signal.';
+    });
+  }
+
   function showCard(id){
     var el = document.getElementById('pl-' + id);
     if (!el) return false;
