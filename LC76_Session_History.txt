@@ -654,10 +654,25 @@ Owner: 'Make the heading larger. Also, there is too much space btw the TOC and
 the row above it'. Done in index.html only: on a phone the title is 2.6rem
 (was 1.6rem), line-height 1, the names in amber on the first line and 'OVERLAND
 LIBRARY' on the second (span .t2, block on a phone only); the menu bar's top
-and bottom padding removed (the iPhone top-bar spacing kept), its buttons 38 px
-(were 44 px) — the bar 58 -> 42 px; the figures row's padding .45rem -> .25rem.
+and bottom padding removed, its buttons 38 px (were 44 px; below Apple's 44 px
+guide, above the 24 px WCAG minimum) — the bar 58 -> 42 px in a browser without a
+clock bar; the figures row's padding .45rem -> .25rem (desktop too). The heading
+is larger on phones only; the desktop rule (3rem) is unchanged. THE GAP'S CAUSE
+(found by the reviewer): #76 kept the iPhone clock-bar space (safe-area inset,
+about 47-59 px when opened from the home-screen icon) as padding inside the menu
+bar at all times, so on the phone a band of that depth sat between the figures
+and the menu labels; Claude's renders had no clock bar and missed it — a fault
+Claude introduced in #76. Fixed: no inset padding in the bar (phone and desktop
+rules); the bar sticks at top: env(safe-area-inset-top); a fixed dark strip
+.notch-cover (height = the inset, zero elsewhere, not printed) covers the clock
+bar; the menu-tap scroll adds the bar's top offset. The empty ::before slabs on
+the bar (clipped by its scroller, so never seen) are left as they were. Tested by
+replacing the inset with 50 px in a scratch copy: figures row bottom = menu top
+(no gap), menu 42 px, stuck at 50 px when scrolled; a menu tap lands the heading
+8 px below the menu, with and without the 50 px. Not yet seen on the owner's
+iPhone.
 Rendered at 390 x 844 with the library's own fonts: header 228 px, figures row
-60 px, menu 42 px, first card at 515 px. The live proofs above were re-run after
+60 px, menu 42 px, first card at 515 px (no clock bar). The live proofs above were re-run after
 the session restarted (REST: #76 merged 13:00:44 UTC as 105a605, checks, build,
 deploy and report-build-status success; WebFetch of the live index and R44,
 3 Dec 2026). lc76_run_checks.py on the branch: PASS (all nine blocking checks;

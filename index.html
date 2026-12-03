@@ -72,9 +72,14 @@ h2#sec-audit{border-bottom-color:var(--sec-governance)}
 .section-intro{font-size:.95rem;color:#4b5160;margin-bottom:1.5rem;max-width:800px;line-height:1.6}
 footer{background:var(--ink);color:var(--steelmd);padding:1rem;text-align:center;font-family:IBM Plex Mono,monospace;font-size:.75rem}
 footer p{color:var(--amber)}
-.toc-bar{position:sticky;top:0;z-index:100;background:var(--steeldk);padding:7px 20px;padding-top:calc(7px + env(safe-area-inset-top));display:flex;align-items:center;gap:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-top:3px solid var(--amber2);border-bottom:1px solid rgba(255,255,255,.08)}
+.toc-bar{position:sticky;top:env(safe-area-inset-top);z-index:100;background:var(--steeldk);padding:7px 20px;display:flex;align-items:center;gap:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-top:3px solid var(--amber2);border-bottom:1px solid rgba(255,255,255,.08)}
 .toc-bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--steeldk)}
 .toc-bar::-webkit-scrollbar{display:none}
+/* iPhone home-screen mode (3 Dec 2026): the menu sticks just below the clock
+   bar (top: safe-area inset) and this strip covers the clock bar, so the menu
+   carries no extra space while it sits in the page. Height 0 elsewhere. */
+.notch-cover{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--ink);z-index:101;pointer-events:none}
+@media print{.notch-cover{display:none}}
 .toc-bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--steeldk)}
 .toc-btn{font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#b9bfca;background:none;border:none;padding:12px 11px;min-height:44px;cursor:pointer;white-space:nowrap;transition:color .2s}
 .toc-btn:hover,.toc-btn.active{color:var(--amber2)}
@@ -87,7 +92,7 @@ header{padding:1.5rem 1rem;padding-top:calc(1.5rem + env(safe-area-inset-top))}
 main{padding:1.5rem 1rem}
 .card-grid{grid-template-columns:1fr}
 h2{font-size:1.6rem}
-.toc-bar{padding:0 4px;padding-top:env(safe-area-inset-top)}
+.toc-bar{padding:0 4px}
 .toc-btn{padding:9px 9px;min-height:38px}
 }
 @media print{
@@ -105,6 +110,7 @@ footer{margin-top:0.5cm;padding:0.3cm;border-top:1pt solid #ccc}
 </style>
 </head>
 <body>
+<div class="notch-cover" aria-hidden="true"></div>
 
 <header>
 <h1 class="header-title"><span class="accent">NEIL &amp; MARY-ANN'S</span> <span class="t2">OVERLAND LIBRARY</span></h1>
@@ -1017,7 +1023,8 @@ document.querySelectorAll('.toc-btn').forEach(function(btn){
   btn.addEventListener('click', function(){
     var target = document.getElementById(btn.dataset.target);
     if(target){
-      var offset = document.getElementById('tocBar').offsetHeight + 8;
+      var bar = document.getElementById('tocBar');
+      var offset = bar.offsetHeight + (parseFloat(getComputedStyle(bar).top) || 0) + 8;
       var top = target.getBoundingClientRect().top + window.pageYOffset - offset;
       window.scrollTo({top:top, behavior:'smooth'});
     }
