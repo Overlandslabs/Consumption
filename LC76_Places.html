@@ -113,7 +113,7 @@
   .view-toggle.off { opacity:.4; pointer-events:none; }
   .tag.trip { background:#e8eef8; color:#1a2f5a; border-color:#c3d0ea; }
   .empty { font-size:13px; color:var(--steelmd); font-style:italic; padding:14px 0; }
-  /* MAP — Expedition list (owner, 3 Dec 2026). Leaflet + OpenStreetMap, as the country profiles. */
+  /* MAP — Expedition list (owner, 3 Dec 2026). Leaflet over the library's own Natural Earth atlas (LC76_Basemap.json). */
   .map-box { border:1px solid var(--rule); background:#fff; padding:14px 16px; margin:12px 0 14px; }
   .map-box h3 { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--steeldk); margin:0 0 8px; }
   #placesMap { height:440px; border:1px solid var(--rule); background:#dfe9f0; position:relative; z-index:0; } /* keeps Leaflet's panes under the sticky masthead */
@@ -123,10 +123,11 @@
   .map-pop b { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:.04em; font-weight:400; color:var(--ink); }
   .map-pop a { color:var(--amber); font-weight:500; }
   .place.flash { outline:3px solid var(--amber2); outline-offset:2px; }
-  /* Atlas labels: capitals always; other towns from zoom 6 */
+  /* Atlas labels: capitals from zoom 5, other towns from zoom 7 (fewer overlaps on a phone) */
   .leaflet-tooltip.atlas-lbl { background:transparent; border:0; box-shadow:none; padding:0; font-family:'IBM Plex Mono',monospace; font-size:9px; color:#3a3328; text-shadow:0 0 2px #F5EDDA,0 0 2px #F5EDDA; display:none; }
   .leaflet-tooltip.atlas-lbl::before { display:none; }
-  .leaflet-tooltip.atlas-lbl.cap { display:block; font-weight:600; font-size:10px; }
+  .leaflet-tooltip.atlas-lbl.cap { font-weight:600; font-size:10px; }
+  #placesMap.atlas-mid .leaflet-tooltip.atlas-lbl.cap,
   #placesMap.atlas-near .leaflet-tooltip.atlas-lbl { display:block; }
 
   @media(max-width:600px){
@@ -361,7 +362,8 @@
   // Map (owner, 3 Dec 2026: 'lets try option B, only expedition for now').
   // One pin per Expedition place with a position, from the same rows as the
   // list below. Shown on the Expedition view only.
-  var MAP = null, PINS = null;
+  var MAP = null, PINS = null, ATLAS_FAILED = false;
+  var ATLAS_NOTE = ' The atlas background could not be loaded — open this page once with a signal.';
   var PIN_COLOUR = { must:'#B91C1C', want:'#e07800', maybe:'#6a7080' };
   function drawMap(rows){
     var box = document.getElementById('mapBox'), note = document.getElementById('mapNote');
@@ -379,6 +381,9 @@
         minZoom: 3, maxZoom: 10, maxBounds: [[-40, 2], [10, 50]] }).setView([-15, 25], 4);
       MAP.attributionControl.setPrefix(false);
       MAP.attributionControl.addAttribution('Natural Earth · not for navigation');
+      MAP.createPane('atlas').style.zIndex = 250;
+      MAP.createPane('atlasLabels').style.zIndex = 300;
+      MAP.getPane('atlasLabels').style.pointerEvents = 'none';
       PINS = L.layerGroup().addTo(MAP);
       drawAtlas();
     }
@@ -398,7 +403,7 @@
       bounds.push([p.position.lat, p.position.lon]);
     });
     var without = rows.filter(function(p){ return p.trip === 'expedition' && !hasPos(p); }).length;
-    note.textContent = pts.length + ' place' + (pts.length === 1 ? '' : 's') + ' on the map' + (without ? '; ' + without + ' without a pin (no single spot, or kept private).' : '.');
+    note.textContent = pts.length + ' place' + (pts.length === 1 ? '' : 's') + ' on the map' + (without ? '; ' + without + ' without a pin (no single spot, or kept private).' : '.') + (ATLAS_FAILED ? ATLAS_NOTE : '');
     setTimeout(function(){
       MAP.invalidateSize();
       if (bounds.length) MAP.fitBounds(bounds, { padding: [24, 24], maxZoom: 9 });
@@ -408,22 +413,24 @@
   function drawAtlas(){
     fetch('LC76_Basemap.json').then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(b){
       var L_ = b.layers, base = L.layerGroup().addTo(MAP);
-      L.geoJSON(L_.countries, { interactive:false, style:{ color:'#8a7f6a', weight:1, fillColor:'#F5EDDA', fillOpacity:1 } }).addTo(base);
-      L.geoJSON(L_.lakes,     { interactive:false, style:{ color:'#7fa7c4', weight:0.6, fillColor:'#c9dceb', fillOpacity:1 } }).addTo(base);
-      L.geoJSON(L_.rivers,    { interactive:false, style:{ color:'#8fb4d0', weight:1 } }).addTo(base);
-      L.geoJSON(L_.roads,     { interactive:false, style:function(f){ return f.properties.major ? { color:'#b86800', weight:1.4, opacity:0.75 } : { color:'#a89c86', weight:0.8, opacity:0.8 }; } }).addTo(base);
+      var R = L.canvas({ pane: 'atlas' }), A = { pane: 'atlas', renderer: R, interactive: false };
+      function lay(data, style){ return L.geoJSON(data, Object.assign({ style: style }, A)).addTo(base); }
+      lay(L_.countries, { color:'#8a7f6a', weight:1, fillColor:'#F5EDDA', fillOpacity:1 });
+      lay(L_.lakes,     { color:'#7fa7c4', weight:0.6, fillColor:'#c9dceb', fillOpacity:1 });
+      lay(L_.rivers,    { color:'#8fb4d0', weight:1 });
+      lay(L_.roads,     function(f){ return f.properties.major ? { color:'#b86800', weight:1.4, opacity:0.75 } : { color:'#a89c86', weight:0.8, opacity:0.8 }; });
       var towns = L.layerGroup().addTo(base);
       L_.towns.forEach(function(t){
         var c = t.geometry.coordinates, cap = t.properties.capital;
-        var m = L.circleMarker([c[1], c[0]], { radius: cap ? 3.5 : 2.2, color:'#1C1410', weight:1, fillColor: cap ? '#1C1410' : '#fff', fillOpacity:1, interactive:false });
-        m.bindTooltip(esc(t.properties.name), { permanent:true, direction:'right', offset:[4,0], className: cap ? 'atlas-lbl cap' : 'atlas-lbl' });
+        var m = L.circleMarker([c[1], c[0]], Object.assign({ radius: cap ? 3.5 : 2.2, color:'#1C1410', weight:1, fillColor: cap ? '#1C1410' : '#fff', fillOpacity:1 }, A));
+        m.bindTooltip(esc(t.properties.name), { permanent:true, direction:'right', offset:[4,0], pane:'atlasLabels', className: cap ? 'atlas-lbl cap' : 'atlas-lbl' });
         m.addTo(towns);
       });
-      function labels(){ var z = MAP.getZoom(); document.getElementById('placesMap').classList.toggle('atlas-near', z >= 6); }
+      function labels(){ var z = MAP.getZoom(), el = document.getElementById('placesMap'); el.classList.toggle('atlas-mid', z >= 5); el.classList.toggle('atlas-near', z >= 7); }
       MAP.on('zoomend', labels); labels();
-      if (PINS) PINS.eachLayer(function(l){ l.bringToFront(); });
     }).catch(function(){
-      document.getElementById('mapNote').textContent += ' The atlas background could not be loaded — open this page once with a signal.';
+      ATLAS_FAILED = true;
+      document.getElementById('mapNote').textContent += ATLAS_NOTE;
     });
   }
 

@@ -3,9 +3,9 @@
 
 Source: Natural Earth 1:10m vector data (public domain — naturalearthdata.com,
 terms of use read 3 Dec 2026), from github.com/nvkelso/natural-earth-vector,
-folder geojson/. Download these six files into one folder and pass it:
+folder geojson/. Download these five files into one folder and pass it:
 
-  ne_10m_admin_0_countries  ne_10m_coastline  ne_10m_lakes
+  ne_10m_admin_0_countries  ne_10m_lakes
   ne_10m_rivers_lake_centerlines  ne_10m_roads  ne_10m_populated_places_simple
 
   python3 lc76_basemap_build.py /path/to/folder
@@ -18,7 +18,7 @@ import json, sys, os
 from shapely.geometry import shape, mapping, box
 
 BBOX = (8.0, -36.0, 44.0, 6.0)        # lon min, lat min, lon max, lat max
-TOL = {'countries': 0.01, 'coast': 0.01, 'lakes': 0.01, 'rivers': 0.01, 'roads': 0.01}
+TOL = {'countries': 0.01, 'lakes': 0.01, 'rivers': 0.01, 'roads': 0.01}
 CLIP = box(*BBOX)
 
 def rnd(o):
@@ -47,7 +47,6 @@ def main(folder):
     layers = {}
     layers['countries'] = cut(load(folder, 'ne_10m_admin_0_countries'), TOL['countries'],
         lambda p: True, lambda p: {'name': p.get('NAME') or p.get('ADMIN')})
-    layers['coast'] = cut(load(folder, 'ne_10m_coastline'), TOL['coast'], lambda p: True, lambda p: {})
     layers['lakes'] = cut(load(folder, 'ne_10m_lakes'), TOL['lakes'],
         lambda p: (p.get('scalerank') or 9) <= 6, lambda p: {'name': p.get('name')})
     layers['rivers'] = cut(load(folder, 'ne_10m_rivers_lake_centerlines'), TOL['rivers'],
