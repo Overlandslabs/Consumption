@@ -142,12 +142,18 @@
   window.addEventListener('afterprint',later);
 })();
 
-/* Phone-standard pages (S12): the menu jumps stop just below the sticky
-   masthead and menu, whatever their height on this screen. */
+/* Phone-standard pages (S12): the menu jumps stop just below what stays
+   pinned — masthead and menu, or on a short screen the menu alone — and
+   the masthead height is handed to the stylesheet for that short-screen
+   rule. */
 (function(){
   function set(){
     var u=document.querySelector('.lc-sticky'); if(!u) return;
-    document.documentElement.style.setProperty('--lc-sticky-h',(u.offsetHeight+6)+'px');
+    var mh=u.querySelector('.lc-mh'), m=mh?mh.offsetHeight:0, root=document.documentElement;
+    root.style.setProperty('--lc-mh-h',m+'px');
+    // on a short screen only the menu stays pinned, so a jump stops below the menu alone
+    var short=window.matchMedia&&window.matchMedia('(max-height:500px)').matches;
+    root.style.setProperty('--lc-sticky-h',((short?u.offsetHeight-m:u.offsetHeight)+6)+'px');
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',set); else set();
   window.addEventListener('resize',set);
