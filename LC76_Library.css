@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=Oswald:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap');
 /* ═══════════════════════════════════════════════════════════════════
    LC76 LIBRARY — SHARED STYLESHEET (Design Guidelines v2.0)
    Linked by every page after its own <style>. Today's look is kept:
@@ -111,7 +111,7 @@ a.xref-pill:hover,a.xref-pill:focus-visible{text-decoration:underline}
   html:not(#_) body :is(.mh-sub,.std-sub){font-size:8pt!important;font-weight:400!important}
 }
 
-/* 5. Places link — the one line at the top of every country profile that
+/* 5b. Places link — the one line at the top of every country profile that
       opens the Places list (R44) filtered to that country (2 Dec 2026) */
 .places-link{margin:0 0 14px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.06em}
 .places-link a{display:inline-block;color:#b86800;text-decoration:none;border:1px solid rgba(184,104,0,.45);background:rgba(224,120,0,.08);border-radius:2px;padding:6px 10px;min-height:32px}
@@ -121,3 +121,153 @@ a.xref-pill:hover,a.xref-pill:focus-visible{text-decoration:underline}
    so without this the map slid over the sticky masthead and caught its taps.
    A stacking layer of its own keeps every page's map underneath. */
 .leaflet-container{z-index:0}
+
+/* ═══════════════════════════════════════════════════════════════════
+   6. PHONE STANDARD — screen type, building blocks, colour meaning
+      (Design Guidelines v2.1, S12; owner ruling 3 Dec 2026)
+      A page that has moved to the standard carries body.lc-std, uses
+      these classes and sets no screen font sizes of its own. Pages not
+      yet moved are untouched: every rule below is scoped to an lc- class
+      or to body.lc-std. (Section 5 is print type; 5b the Places link.)
+   ═══════════════════════════════════════════════════════════════════ */
+:root{
+  --lc-ink:#0d0e12;      /* masthead, section strips, reading text */
+  --lc-steeldk:#2a2f3a;  /* menu bar (DG S4) */
+  --lc-paper:#dad2c0;    /* page background (PI §7) */
+  --lc-card:#ffffff;     /* card background */
+  --lc-card-head:#edeae0;/* card title band */
+  --lc-rule:#d4cfc4;     /* card borders */
+  --lc-line:#ebe7df;     /* lines between rows */
+  --lc-text:#0d0e12;     /* reading text */
+  --lc-text-2:#4b5160;   /* secondary text — 6.6:1 on the band, 7.9:1 on white, 5.3:1 on the page */
+  --lc-accent:#e07800;   /* amber on dark only (masthead, strips, active menu item) */
+  /* colour carries meaning, never decoration — and never alone (S12.3) */
+  --lc-danger:#B91C1C;   /* red: danger, emergency, never do this */
+  --lc-caution:#b86800;  /* amber edge: check this, take care */
+  --lc-caution-text:#8a4e00;
+  --lc-ok:#059669;       /* green edge: good, within limits */
+  --lc-ok-text:#036a4c;  /* 5.5:1 on the band, 6.6:1 on white */
+  --lc-info:#6a7080;     /* steel edge: plain information (the default) */
+  /* type scale — screen */
+  --lc-t-title:32px;     /* page title, Bebas */
+  --lc-t-section:24px;   /* section heading, Bebas */
+  --lc-t-sub:19px;       /* sub-heading, Bebas (not 'large text': needs 4.5:1) */
+  --lc-t-body:16px;      /* reading text and inputs, Oswald */
+  --lc-t-small:13px;     /* secondary text, Oswald */
+  --lc-t-label:12px;     /* small labels, IBM Plex Mono */
+  --lc-t-floor:11px;     /* nothing on screen smaller */
+  --lc-tap:44px;         /* smallest tap target */
+}
+
+/* Page — v1.7 phone pattern built in (PI §7) */
+html:has(body.lc-std){overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
+body.lc-std{margin:0;overflow-x:clip;overscroll-behavior-x:none;background:var(--lc-paper);color:var(--lc-text);font-family:'Oswald','Arial Narrow',sans-serif;font-size:var(--lc-t-body);font-weight:400;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body.lc-std *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* inputs at 16px: Safari zooms the page on any smaller input */
+body.lc-std :is(input,select,textarea,button){font-family:inherit;font-size:var(--lc-t-body)}
+body.lc-std .lib-home-btn{min-height:var(--lc-tap);min-width:var(--lc-tap);display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 14px;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap;color:var(--lc-accent);background:rgba(232,120,0,.15);border:1px solid var(--lc-accent);border-radius:22px}
+body.lc-std .lib-home-btn:active{background:rgba(232,120,0,.30)}
+
+/* Sticky unit — masthead and menu stick together (PI §7). Not used on
+   the index, whose menu carries no safe-area padding (PI §7). */
+.lc-sticky{position:sticky;top:0;z-index:100;background:var(--lc-ink);padding-top:env(safe-area-inset-top)}
+.lc-sticky::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--lc-ink)}
+@media print{.lc-sticky{position:static!important;padding-top:0!important}.lc-sticky::before{content:none!important}}
+
+/* Masthead — the Index button shares the top row with the eyebrow only;
+   the title and subtitle run the full width beneath both, so a long title
+   never runs under the button (with or without a date) */
+.lc-mh{background:var(--lc-ink);color:#fff;padding:14px max(5%,env(safe-area-inset-right)) 12px max(5%,env(safe-area-inset-left));border-bottom:3px solid var(--lc-caution);display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}
+.lc-mh > *{grid-column:1 / -1}                       /* title and subtitle run the full width */
+.lc-mh > .lc-mh-eyebrow{grid-column:1;grid-row:1;align-self:center}
+.lc-mh > .lib-home-btn{grid-column:2;grid-row:1;align-self:start;position:static;margin:0}
+.lc-mh .mh-date{white-space:normal}   /* on a narrow phone the date wraps rather than run under the Index button */
+.lc-mh-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-floor);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#9aa0ae}
+.lc-mh-title{font-family:'Bebas Neue','Arial Narrow',sans-serif;font-size:var(--lc-t-title);font-weight:400;line-height:1;letter-spacing:.03em;color:var(--lc-accent);margin:6px 0 0}
+.lc-mh-sub{font-size:var(--lc-t-small);color:#d6d0c4;margin:4px 0 0}
+
+/* Section menu — one row at every width, scrolls sideways, scrollbar
+   hidden (DG S6). Items are <a> links, 44px tall by line-height. */
+.lc-menu{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:var(--lc-steeldk);border-bottom:2px solid var(--lc-caution);padding:0 max(calc(5% - 10px),env(safe-area-inset-right)) 0 max(calc(5% - 10px),env(safe-area-inset-left))}
+.lc-menu::-webkit-scrollbar{display:none}
+.lc-menu .toc-link.lc-active{color:#f08a1c!important;box-shadow:inset 0 -3px 0 #f08a1c}  /* the library amber is 4.38:1 on the steel bar; this lighter amber is 5.34:1 */
+.lc-menu .toc-link{white-space:nowrap;line-height:var(--lc-tap);padding:0 10px;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.06em;color:#c9c4ba;text-decoration:none;cursor:pointer}
+
+/* Content area (DG S4) */
+/* safe-area sides: on a notched iPhone in landscape the text stays clear of the camera housing */
+.lc-content{padding:28px max(5%,env(safe-area-inset-right)) 80px max(5%,env(safe-area-inset-left))}
+@media (max-width:600px){.lc-content{padding:14px max(4%,env(safe-area-inset-right)) 60px max(4%,env(safe-area-inset-left))}}
+
+/* Section heading (h2) — the dark strip each menu item jumps to */
+.lc-section{font-family:'Bebas Neue','Arial Narrow',sans-serif;font-size:var(--lc-t-section);font-weight:400;letter-spacing:.04em;line-height:1.1;color:var(--lc-accent);background:var(--lc-ink);border-left:4px solid var(--lc-accent);padding:8px 12px 6px;margin:28px 0 10px;scroll-margin-top:var(--lc-sticky-h,120px)}
+.lc-content > .lc-section:first-child{margin-top:0}
+
+/* Sub-heading (h3) and item heading (h4) in running text */
+body.lc-std h3:not(.lc-card-title){font-family:'Bebas Neue','Arial Narrow',sans-serif;font-size:var(--lc-t-sub);font-weight:400;letter-spacing:.04em;line-height:1.15;color:var(--lc-text);margin:20px 0 6px}
+body.lc-std h4{font-family:'Oswald','Arial Narrow',sans-serif;font-size:var(--lc-t-body);font-weight:600;line-height:1.35;color:var(--lc-text);margin:14px 0 4px}  /* DG S4 exception: the content area's own top padding gives the gap */
+
+/* Card grid — one column on a phone, side by side when the screen allows */
+.lc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+
+/* Card — the edge colour carries meaning (none = plain information);
+   a caution or danger card also says so in its title words */
+.lc-card{background:var(--lc-card);border:1px solid var(--lc-rule);border-top:3px solid var(--lc-info)}
+.lc-card--danger{border-top-color:var(--lc-danger)}
+.lc-card--caution{border-top-color:var(--lc-caution)}
+.lc-card--ok{border-top-color:var(--lc-ok)}
+.lc-card-title{font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.35;color:var(--lc-text);background:var(--lc-card-head);border-bottom:1px solid var(--lc-rule);padding:9px 14px;margin:0}
+.lc-card--danger .lc-card-title{color:var(--lc-danger)}
+.lc-card--caution .lc-card-title{color:var(--lc-caution-text)}
+.lc-card--ok .lc-card-title{color:var(--lc-ok-text)}
+.lc-card-body{padding:2px 14px}
+
+/* Row — label and value side by side; when the value's main line (or its
+   second line, .lc-sub) cannot share the line with its label, the value
+   goes under the label, as an iPhone does (LC76_Library.js adds
+   .lc-row--stack). A second part of the fact (.lc-sub) sits on its own
+   line under the value. In print
+   label and value always share the line. */
+.lc-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--lc-line)}
+.lc-row:last-child{border-bottom:0}
+.lc-row-label{flex:0 0 auto;max-width:45%;font-size:var(--lc-t-small);color:var(--lc-text-2);line-height:1.3}
+.lc-row-value{flex:1 1 auto;min-width:0;text-align:right;font-size:var(--lc-t-body);font-weight:500;color:var(--lc-text);line-height:1.35;overflow-wrap:break-word}
+.lc-code{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500;letter-spacing:.02em;white-space:nowrap}
+.lc-row-value .lc-sub{display:block;font-size:var(--lc-t-small);font-weight:400;color:var(--lc-text-2);margin-top:2px}
+.lc-row--stack{flex-direction:column;align-items:stretch;gap:2px}
+.lc-row--stack .lc-row-label{max-width:none}
+.lc-row--stack .lc-row-value{text-align:left}
+.lc-row.lc-measure .lc-sub{display:none}   /* while the script measures the main line */
+
+/* Value colours — only where the words already carry the judgement */
+.lc-good{color:var(--lc-ok-text)!important}
+.lc-warn{color:var(--lc-caution-text)!important}
+.lc-bad{color:var(--lc-danger)!important}
+
+/* Note under a card or section */
+.lc-note{font-size:var(--lc-t-small);color:var(--lc-text-2);line-height:1.45;padding:8px 0}
+
+/* Print: section 5 sets the faces and sizes by role; these rules give
+   the lc- blocks their roles and the layout. */
+@media print{
+  .lc-menu{display:none!important}
+  body.lc-std{background:#fff!important}
+  .lc-mh{padding:4mm 6mm!important}
+  .lc-content{padding:3mm 0 0!important}
+  .lc-section{margin:8pt 0 5pt!important;padding:3pt 8pt 2pt!important}
+  .lc-card-title{padding:3pt 8pt!important}
+  .lc-card-body{padding:1pt 8pt!important}
+  .lc-cards{display:block!important}
+  .lc-cards > .lc-card{margin-bottom:8px!important;break-inside:avoid}
+  .lc-row,.lc-row--stack{flex-direction:row!important;align-items:baseline!important;gap:12px!important;padding:2pt 0!important}
+  .lc-row-label,.lc-row--stack .lc-row-label{max-width:45%!important}
+  .lc-row--stack .lc-row-value{text-align:right!important}
+  html:not(#_) body .lc-mh-title{font-family:'Bebas Neue','Arial Narrow',sans-serif!important;font-size:26pt!important;line-height:1!important;letter-spacing:.03em!important}
+  html:not(#_) body .lc-section{font-family:'Bebas Neue','Arial Narrow',sans-serif!important;font-size:18pt!important;font-weight:400!important;line-height:1.1!important;letter-spacing:.04em!important}
+  html:not(#_) body .lc-card-title{font-family:'Bebas Neue','Arial Narrow',sans-serif!important;font-size:13.5pt!important;font-weight:400!important}
+  html:not(#_) body :is(.lc-row-label,.lc-mh-eyebrow){font-family:'IBM Plex Mono',monospace!important;font-size:7pt!important;font-weight:600!important;letter-spacing:.06em!important}
+  html:not(#_) body .lc-mh-sub{font-family:'IBM Plex Mono',monospace!important;font-size:8pt!important;font-weight:400!important}
+  html:not(#_) body .lc-code{font-family:'IBM Plex Mono',monospace!important}
+  html:not(#_) body :is(.lc-note,.lc-row-value .lc-sub){font-size:9pt!important}
+  html:not(#_) body .lc-row-value .lc-sub{display:inline!important}
+  html:not(#_) body .lc-row-value .lc-sub::before{content:" · "}
+}
