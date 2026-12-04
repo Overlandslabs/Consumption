@@ -149,13 +149,16 @@ a.xref-pill:hover,a.xref-pill:focus-visible{text-decoration:underline}
   --lc-ok-text:#036a4c;  /* 5.5:1 on the band, 6.6:1 on white */
   --lc-info:#6a7080;     /* steel edge: plain information (the default) */
   /* type scale — screen */
-  --lc-t-title:32px;     /* page title, Bebas */
-  --lc-t-section:24px;   /* section heading, Bebas */
-  --lc-t-sub:19px;       /* sub-heading, Bebas (not 'large text': needs 4.5:1) */
-  --lc-t-body:16px;      /* reading text and inputs, Oswald */
-  --lc-t-small:13px;     /* secondary text, Oswald */
-  --lc-t-label:12px;     /* small labels, IBM Plex Mono */
+  /* owner, 4 Dec 2026: the 16 px of the first pilot was 'too big' — the
+     library reads at 14 px, label and value the same size and weight */
+  --lc-t-title:28px;     /* page title, Bebas */
+  --lc-t-section:21px;   /* section heading, Bebas */
+  --lc-t-sub:17px;       /* sub-heading, Bebas (not 'large text': needs 4.5:1) */
+  --lc-t-body:14px;      /* reading text, row labels and values, Oswald */
+  --lc-t-small:12px;     /* secondary text: second lines, notes, subtitles */
+  --lc-t-label:11px;     /* small labels, IBM Plex Mono */
   --lc-t-floor:11px;     /* nothing on screen smaller */
+  --lc-t-input:16px;     /* inputs: Safari zooms the page on any smaller input */
   --lc-tap:44px;         /* smallest tap target */
 }
 
@@ -164,7 +167,7 @@ html:has(body.lc-std){overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:no
 body.lc-std{margin:0;overflow-x:clip;overscroll-behavior-x:none;background:var(--lc-paper);color:var(--lc-text);font-family:'Oswald','Arial Narrow',sans-serif;font-size:var(--lc-t-body);font-weight:400;line-height:1.45;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body.lc-std *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 /* inputs at 16px: Safari zooms the page on any smaller input */
-body.lc-std :is(input,select,textarea,button){font-family:inherit;font-size:var(--lc-t-body)}
+body.lc-std :is(input,select,textarea,button){font-family:inherit;font-size:var(--lc-t-input)}
 body.lc-std .lib-home-btn{min-height:var(--lc-tap);min-width:var(--lc-tap);display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 14px;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap;color:var(--lc-accent);background:rgba(232,120,0,.15);border:1px solid var(--lc-accent);border-radius:22px}
 body.lc-std .lib-home-btn:active{background:rgba(232,120,0,.30)}
 
@@ -172,6 +175,10 @@ body.lc-std .lib-home-btn:active{background:rgba(232,120,0,.30)}
    the index, whose menu carries no safe-area padding (PI §7). */
 .lc-sticky{position:sticky;top:0;z-index:100;background:var(--lc-ink);padding-top:env(safe-area-inset-top)}
 .lc-sticky::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--lc-ink)}
+/* Short screens (landscape, page zoom): only the menu stays pinned — the
+   masthead scrolls away above it (owner ruling D1, 4 Dec 2026; PI §7).
+   LC76_Library.js sets --lc-mh-h to the masthead's height. */
+@media (max-height:500px){.lc-sticky{top:calc(-1 * var(--lc-mh-h,0px))}}
 @media print{.lc-sticky{position:static!important;padding-top:0!important}.lc-sticky::before{content:none!important}}
 
 /* Masthead — the Index button shares the top row with the eyebrow only;
@@ -202,9 +209,11 @@ body.lc-std .lib-home-btn:active{background:rgba(232,120,0,.30)}
 .lc-section{font-family:'Bebas Neue','Arial Narrow',sans-serif;font-size:var(--lc-t-section);font-weight:400;letter-spacing:.04em;line-height:1.1;color:var(--lc-accent);background:var(--lc-ink);border-left:4px solid var(--lc-accent);padding:8px 12px 6px;margin:28px 0 10px;scroll-margin-top:var(--lc-sticky-h,120px)}
 .lc-content > .lc-section:first-child{margin-top:0}
 
+/* (DG S4 exception above: the content area's own top padding gives the gap) */
+
 /* Sub-heading (h3) and item heading (h4) in running text */
 body.lc-std h3:not(.lc-card-title){font-family:'Bebas Neue','Arial Narrow',sans-serif;font-size:var(--lc-t-sub);font-weight:400;letter-spacing:.04em;line-height:1.15;color:var(--lc-text);margin:20px 0 6px}
-body.lc-std h4{font-family:'Oswald','Arial Narrow',sans-serif;font-size:var(--lc-t-body);font-weight:600;line-height:1.35;color:var(--lc-text);margin:14px 0 4px}  /* DG S4 exception: the content area's own top padding gives the gap */
+body.lc-std h4{font-family:'Oswald','Arial Narrow',sans-serif;font-size:var(--lc-t-body);font-weight:600;line-height:1.35;color:var(--lc-text);margin:14px 0 4px}
 
 /* Card grid — one column on a phone, side by side when the screen allows */
 .lc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
@@ -227,11 +236,11 @@ body.lc-std h4{font-family:'Oswald','Arial Narrow',sans-serif;font-size:var(--lc
    .lc-row--stack). A second part of the fact (.lc-sub) sits on its own
    line under the value. In print
    label and value always share the line. */
-.lc-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--lc-line)}
+.lc-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--lc-line)}
 .lc-row:last-child{border-bottom:0}
-.lc-row-label{flex:0 0 auto;max-width:45%;font-size:var(--lc-t-small);color:var(--lc-text-2);line-height:1.3}
-.lc-row-value{flex:1 1 auto;min-width:0;text-align:right;font-size:var(--lc-t-body);font-weight:500;color:var(--lc-text);line-height:1.35;overflow-wrap:break-word}
-.lc-code{font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:500;letter-spacing:.02em;white-space:nowrap}
+.lc-row-label{flex:0 1 auto;max-width:50%;font-size:var(--lc-t-body);font-weight:400;color:var(--lc-text-2);line-height:1.35}
+.lc-row-value{flex:1 1 auto;min-width:0;text-align:right;font-size:var(--lc-t-body);font-weight:400;color:var(--lc-text);line-height:1.35;overflow-wrap:break-word}
+.lc-code{white-space:nowrap}   /* a code (VIN, part number) keeps the page's own face — owner, 4 Dec 2026 — and never breaks across lines */
 .lc-row-value .lc-sub{display:block;font-size:var(--lc-t-small);font-weight:400;color:var(--lc-text-2);margin-top:2px}
 .lc-row--stack{flex-direction:column;align-items:stretch;gap:2px}
 .lc-row--stack .lc-row-label{max-width:none}
@@ -266,7 +275,6 @@ body.lc-std h4{font-family:'Oswald','Arial Narrow',sans-serif;font-size:var(--lc
   html:not(#_) body .lc-card-title{font-family:'Bebas Neue','Arial Narrow',sans-serif!important;font-size:13.5pt!important;font-weight:400!important}
   html:not(#_) body :is(.lc-row-label,.lc-mh-eyebrow){font-family:'IBM Plex Mono',monospace!important;font-size:7pt!important;font-weight:600!important;letter-spacing:.06em!important}
   html:not(#_) body .lc-mh-sub{font-family:'IBM Plex Mono',monospace!important;font-size:8pt!important;font-weight:400!important}
-  html:not(#_) body .lc-code{font-family:'IBM Plex Mono',monospace!important}
   html:not(#_) body :is(.lc-note,.lc-row-value .lc-sub){font-size:9pt!important}
   html:not(#_) body .lc-row-value .lc-sub{display:inline!important}
   html:not(#_) body .lc-row-value .lc-sub::before{content:" · "}
