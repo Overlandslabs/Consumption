@@ -24,7 +24,7 @@
 // but any tiles fetched successfully while online are cached opportunistically
 // for later offline reuse via the same runtime fetch handler.
 
-const CACHE = 'lc76-library-v37';
+const CACHE = 'lc76-library-v38';
 
 const CDN_HOSTS = [
   'cdnjs.cloudflare.com',
@@ -79,6 +79,7 @@ const PRECACHE = [
   './LC76_Open_Items_Dashboard.html',
   './LC76_Insurance_Medevac.html',
   './LC76_IsatPhone_Operating_Guide.html',
+  './LC76_Fuse_Finder.html',     // R45 Fuse Finder (8 Dec 2026)
   './LC76_Places.html',          // R44 Places list (2 Dec 2026)
   './LC76_Places.json',          // R44 master list the page reads
   './LC76_Basemap.json',         // R44 offline atlas map — Natural Earth, public domain (3 Dec 2026)

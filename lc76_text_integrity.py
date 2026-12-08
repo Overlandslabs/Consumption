@@ -246,7 +246,12 @@ def main(argv):
             if not os.path.exists(path):
                 continue
             now = open(path, encoding='utf-8').read()
-            was = git('show', f'{base}:{f}') or ''
+            was = git('show', f'{base}:{f}')
+            if was is None:
+                # A page main does not have is NEW, not moved: it has no earlier
+                # words to keep (owner ruling 8 Dec 2026, 'fix the check', R45).
+                print(f'{f}: new page, not on main ({base[:7]}) — nothing to compare')
+                continue
             if re.search(r'<body[^>]*class="[^"]*\blc-std\b', now) and not re.search(r'<body[^>]*class="[^"]*\blc-std\b', was):
                 files.append(f)
         print(f'pages moved to the standard in this change (against {base[:7]}): {len(files)}')
