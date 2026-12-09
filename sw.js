@@ -222,8 +222,8 @@ self.addEventListener('install', function (e) {
   self.skipWaiting();
 });
 
-// Update whole library (added 19 Nov 2026, owner ruling): the index page's
-// "Update whole library" button sends {type:'lc76-refresh-all'} with a
+// Update library (added 19 Nov 2026, owner ruling): the index page's
+// "Update library" button sends {type:'lc76-refresh-all'} with a
 // MessageChannel port. Every PRECACHE file is fetched fresh from the network
 // (bypassing the browser's HTTP cache) and written over its cached copy, so
 // pages the reader has not opened since an edit are brought up to date too.
