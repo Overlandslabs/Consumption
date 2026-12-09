@@ -190,3 +190,19 @@
     shut.forEach(function(d){ d.removeAttribute('open'); }); shut=[];
   });
 })();
+
+/* calculators: a masthead taller than a quarter of the screen scrolls away and
+   only the tab bar below it stays pinned (9 Dec 2026, batch 2 review) */
+(function(){
+  function set(){
+    if(!document.body||!document.body.classList.contains('lc-calc')) return;
+    var w=document.querySelector('.sticky-wrap'), h=w&&w.querySelector('.calc-masthead'); if(!h) return;
+    var root=document.documentElement, tall=w.offsetHeight>window.innerHeight*0.25;
+    root.classList.toggle('lc-calc-tall',tall);
+    root.style.setProperty('--lc-calc-top',(-h.offsetHeight)+'px');
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',set); else set();
+  window.addEventListener('resize',set);
+  window.addEventListener('load',set);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(set);
+})();
