@@ -1,753 +1,503 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0d0e12">
-<title>LC76 — Drivetrain & Transmission Training</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=Oswald:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta charset="utf-8"/><script>/* Light or Dark, as chosen on the Index (9 Dec 2026); otherwise the phone decides */try{var t=localStorage.getItem('lc76-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="#0d0e12" name="theme-color"/>
+<title>LC76 — Drivetrain &amp; Transmission Training</title>
+
+
+<link href="LC76_Library.css" rel="stylesheet"/>
 <style>
-:root{--ink:#0d0e12;--paper:#dad2c0;--paper2:#edeae0;--amber:#b86800;--amber2:#e07800;--rule:#d4cfc4;--steeldk:#2a2f3a;--steelmd:#6a7080;--red-warn:#B91C1C;--green-ok:#059669;--blue-info:#1d4ed8}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
-body{font-family:Oswald,sans-serif;background:var(--paper);color:var(--steeldk);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;overscroll-behavior-x:none}
-
-/* STICKY HEADER (masthead + TOC together) */
-.sticky-wrap{position:sticky;top:0;z-index:100;background:var(--ink);padding-top:env(safe-area-inset-top)}
-.sticky-wrap::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--ink)}
-.masthead{position:relative;background:var(--ink);color:#fff;padding:18px 24px 14px}
-.mh-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--steelmd);margin-bottom:6px}
-.mh-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,5vw,2.6rem);letter-spacing:.06em;color:var(--amber2);line-height:1}
-.mh-sub{font-family:'IBM Plex Mono',monospace;font-size:.54rem;letter-spacing:.12em;color:rgba(255,200,100,.65);margin-top:5px}
-.mh-vehicle{font-family:'IBM Plex Mono',monospace;font-size:.48rem;letter-spacing:.08em;color:var(--steelmd);margin-top:8px}
-.toc-bar{background:var(--steeldk);border-top:3px solid var(--amber2);border-bottom:1px solid rgba(255,255,255,.08);padding:0 20px;display:flex;gap:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.toc-bar::-webkit-scrollbar{display:none}
-.toc-btn{font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.08em;text-transform:uppercase;color:var(--steelmd);background:none;border:none;padding:10px 12px;cursor:pointer;white-space:nowrap;transition:color .2s}
-.toc-btn:hover,.toc-btn.active{color:var(--amber2)}
-
-/* CONTENT — full width, percentage padding */
-.content{max-width:100%;padding:20px 5% 60px}
-
-/* SECTIONS */
-.section{margin-bottom:24px
-  scroll-margin-top: 130px;
-}
-.section-num{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:2px}
-.section h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.4rem,3.5vw,1.8rem);color:var(--steeldk);letter-spacing:.04em;margin-bottom:8px;line-height:1.1}
-.section h3{font-family:Oswald,sans-serif;font-size:.9rem;font-weight:600;color:var(--steeldk);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
-.section p{font-size:.85rem;color:var(--steelmd);line-height:1.65;margin-bottom:8px}
-.section p strong{color:var(--steeldk)}
-
-/* CARDS */
-.card{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:12px 14px;margin-bottom:8px}
-.card.warn{border-left:4px solid var(--red-warn);background:#fef7f7}
-.card.ok{border-left:4px solid var(--green-ok);background:#f0fdf8}
-.card.info{border-left:4px solid var(--blue-info);background:#eff6ff}
-.card.amber{border-left:4px solid var(--amber2);background:#fffbf0}
-.card p,.card li{font-size:.82rem;color:var(--steelmd);line-height:1.55}
-.card li{margin-bottom:3px}
-/* DRAWINGS (S10, 24 Oct 2026 — R25 pattern) */
-.ss-fig{background:#fff;border:1px solid var(--rule);margin:14px 0 6px;padding:8px 0}
-.ss-fig svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
-.ss-cap{font-size:13px;color:var(--ink);margin:0 0 8px}
-.ss-cap-note{font-size:12px;color:var(--steelmd);margin-bottom:14px}
-
-/* TABLES */
-.tbl-wrap{overflow-x:auto;overscroll-behavior-x:contain;margin-bottom:10px;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;font-size:.78rem}
-th{background:var(--steeldk);color:var(--amber2);font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;padding:8px 10px;text-align:left;white-space:nowrap}
-td{padding:8px 10px;border-bottom:1px solid var(--rule);color:var(--steelmd);background:#fff;vertical-align:top}
-tr:nth-child(even) td{background:var(--paper2)}
-td:first-child{color:var(--steeldk);font-weight:500}
-td.ok{color:var(--green-ok);font-weight:600}
-td.warn{color:var(--red-warn);font-weight:600}
-
-/* STAT GRID */
-.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
-.stat{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px 12px;text-align:center}
-.stat-val{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--amber2);line-height:1}
-.stat-label{font-family:'IBM Plex Mono',monospace;font-size:.48rem;letter-spacing:.12em;text-transform:uppercase;color:var(--steelmd);margin-top:4px}
-
-/* FLOW DECISION */
-.flow-step{display:flex;gap:10px;margin-bottom:6px;align-items:flex-start}
-.flow-num{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--amber2);min-width:24px;text-align:center;line-height:1.3}
-.flow-body{font-size:.82rem;color:var(--steelmd);line-height:1.55;flex:1}
-.flow-body strong{color:var(--steeldk)}footer{background:var(--ink);border-top:4px solid var(--amber2);padding:16px 20px;text-align:center}
-footer div{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.08em;color:var(--steelmd);margin-bottom:4px}
-footer div:first-child{color:var(--amber2)}
-
-/* PRINT */
-@media print{
-*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font-size:7.5pt;background:#fff}
-.sticky-wrap{position:static;padding-top:0}
-.sticky-wrap::before{content:none}
-.toc-bar{display:none}
-.masthead{padding:4mm 8mm;break-after:avoid background: #2a2f3a !important; color: #fff !important; border-bottom: 2pt solid #e07800 !important;}
-.mh-eyebrow{font-size:5pt}
-.mh-title{font-size:16pt color: #e07800 !important;}
-.mh-sub{font-size:5pt}
-.mh-vehicle{font-size:4.5pt}
-.content{max-width:100%;padding:4mm 8mm}
-.section{margin-bottom:2.5mm}
-.section-num{font-size:4.5pt;margin-bottom:0}
-.section h2{font-size:11pt;margin-bottom:1.5mm;break-after:avoid}
-.section h3{font-size:8pt;margin:2mm 0 1mm;break-after:avoid}
-.section p{font-size:7pt;line-height:1.35;margin-bottom:1mm}
-.card{padding:1.5mm 2.5mm;margin-bottom:1.5mm;break-inside:avoid}
-.card p,.card li{font-size:6.5pt;line-height:1.3}
-.stat-grid{gap:1.5mm;margin-bottom:2mm;break-inside:avoid}
-.stat{padding:1.5mm}
-.stat-val{font-size:10pt}
-.stat-label{font-size:4.5pt}
-table{font-size:6pt;break-inside:avoid}
-th{font-size:5pt;padding:1mm 2mm}
-td{padding:1mm 2mm}
-.tbl-wrap{margin-bottom:2mm}
-.flow-step{margin-bottom:1mm;break-inside:avoid}
-.flow-num{font-size:8pt}
-.flow-body{font-size:6.5pt;line-height:1.3}
-footer div{font-size:4.5pt;margin-bottom:1mm}
-#s12{break-before:page}
-.ss-fig{break-inside:avoid;background:#fff !important}
-.ss-fig svg{max-width:110mm}
-@page{size:A4;margin:7mm}
-}
-
-/* MOBILE */
-@media(max-width:600px){
-.masthead{padding:14px 16px 12px}
-.mh-title{font-size:1.6rem}
-.content{padding:16px 14px 40px}
-.stat-grid{grid-template-columns:1fr 1fr}
-}
-
-/* Library home pill */
-.lib-home-btn{
-  position:absolute;
-  top:50%;
-  right:16px;
-  transform:translateY(-50%);
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  font-family:'IBM Plex Mono',monospace;
-  font-size:9px;
-  font-weight:600;
-  letter-spacing:.14em;
-  text-transform:uppercase;
-  text-decoration:none;
-  color:var(--amber2,#e07800);
-  background:rgba(232,120,0,.15);
-  border:1px solid var(--amber2,#e07800);
-  border-radius:20px;
-  padding:6px 12px;
-  min-height:32px;
-  white-space:nowrap;
-  z-index:10;
-  -webkit-tap-highlight-color:transparent;
-  transition:background .2s, border-color .2s;
-}
-.lib-home-btn:hover,
-.lib-home-btn:active{background:rgba(232,120,0,.30);border-color:var(--amber2,#e07800);}
-@media print{.lib-home-btn{display:none!important}}
-</style>
-<link rel="stylesheet" href="LC76_Library.css">
-</head>
-<body>
-
+/* print: A4 with the library's margins (as R1 and R45) */
+@media print{@page{margin:7mm;size:A4 portrait}}
+</style></head>
+<body class="lc-std">
 <!-- ═══ STICKY HEADER (masthead + TOC) ═══ -->
-<div class="sticky-wrap">
-  <div class="masthead">
-  <a href="index.html" class="lib-home-btn" title="Library Index">⌂ Index</a>
-    <div class="mh-eyebrow">Reference · R13<span class="mh-date">Last updated: 1 December 2026</span></div>
-    <div class="mh-title">Drivetrain &amp; Transmission Training</div>
-    <div class="mh-sub">R151F gearbox, HF1A transfer case, diff locks &amp; clutch</div>
-  </div>
-  <div class="toc-bar" id="tocBar">
-    <button class="toc-btn" data-target="s1">Overview</button>
-    <button class="toc-btn" data-target="s2">Gearbox</button>
-    <button class="toc-btn" data-target="s3">Clutch</button>
-    <button class="toc-btn" data-target="s4">Transfer</button>
-    <button class="toc-btn" data-target="s5">Diff Locks</button>
-    <button class="toc-btn" data-target="s6">When to Use</button>
-    <button class="toc-btn" data-target="s7">Diffs</button>
-    <button class="toc-btn" data-target="s8">Props &amp; CVs</button>
-    <button class="toc-btn" data-target="s9">Fluids</button>
-    <button class="toc-btn" data-target="s10">Sounds</button>
-    <button class="toc-btn" data-target="s11">Field Checks</button>
-    <button class="toc-btn" data-target="s12">Field Fixes</button>
-    <button class="toc-btn" data-target="s13">History</button>
-  </div>
-</div>
-
+<div class="sticky-nav-unit lc-sticky"><header class="lc-mh"><a class="lib-home-btn" href="index.html" title="Library Index">⌂ Index</a><div class="lc-mh-eyebrow">Reference · R13<span class="mh-date">Last updated: 1 December 2026</span></div><h1 class="lc-mh-title">Drivetrain &amp; Transmission Training</h1><p class="lc-mh-sub">R151F gearbox, HF1A transfer case, diff locks &amp; clutch</p></header><nav aria-label="Sections" class="toc-bar lc-menu"><a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'});return false;">Overview</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'});return false;">Gearbox</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'});return false;">Clutch</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'});return false;">Transfer</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s5').scrollIntoView({behavior:'smooth'});return false;">Diff Locks</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s6').scrollIntoView({behavior:'smooth'});return false;">When to Use</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s7').scrollIntoView({behavior:'smooth'});return false;">Diffs</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s8').scrollIntoView({behavior:'smooth'});return false;">Props &amp; CVs</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s9').scrollIntoView({behavior:'smooth'});return false;">Fluids</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s10').scrollIntoView({behavior:'smooth'});return false;">Sounds</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s11').scrollIntoView({behavior:'smooth'});return false;">Field Checks</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s12').scrollIntoView({behavior:'smooth'});return false;">Field Fixes</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s13').scrollIntoView({behavior:'smooth'});return false;">History</a>
+</nav></div>
 <!-- ═══ CONTENT ═══ -->
-<div class="content">
-
+<main class="lc-content">
 <!-- ─── 1. DRIVETRAIN OVERVIEW ─── -->
-<div class="section" id="s1">
-  <div class="section-num">Section 1</div>
-  <h2>Drivetrain Overview</h2>
-  <p>Understanding how power flows from the engine to the wheels — and what each component does — is fundamental to driving the LC76 well off-road and diagnosing problems in the field. The drivetrain is the entire chain from the clutch to the tyres.</p>
-
-  <h3>Power Flow</h3>
-  <div class="card">
-    <p><strong>1HZ Engine</strong> (123 kW / 375 Nm with SAC turbo at 0.6 bar — dyno 26 Oct 2026) → <strong>Clutch</strong> (Terrain Tamer 4WD) → <strong>R151F 5-speed manual gearbox</strong> → <strong>HF1A transfer case</strong> (2H / 4H / 4L) → <strong>Front &amp; rear propeller shafts</strong> → <strong>Front &amp; rear differentials</strong> (with selectable diff locks) → <strong>Half-shafts / axle shafts</strong> → <strong>Wheels &amp; tyres</strong> (265/75R16 BFG All-Terrain KO3)</p>
-  </div>
 
 
-  <h3>The Drivetrain at a Glance</h3>
-  <div class="ss-fig"><svg viewBox="0 0 380 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plan view of the drivetrain: engine, clutch, gearbox and transfer case down the middle; front prop shaft to the front diff, rear prop shaft to the rear diff; diff locks in each diff; Birfield joints in the front knuckles; D-ALH hubs at the front wheels"><rect x="0" y="0" width="380" height="720" fill="#fff"/><text x="190" y="18" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#6a7080" text-anchor="middle" font-weight="normal">FRONT OF VEHICLE</text><line x1="59" y1="90" x2="118" y2="90" stroke="#1d4ed8" stroke-width="5"/><line x1="162" y1="90" x2="321" y2="90" stroke="#1d4ed8" stroke-width="5"/><circle cx="48" cy="90" r="11" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><circle cx="332" cy="90" r="11" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/><rect x="30" y="78" width="6" height="24" fill="#1d4ed8"/><rect x="344" y="78" width="6" height="24" fill="#1d4ed8"/><rect x="6" y="58" width="22" height="64" rx="4" fill="#6a7080"/><rect x="352" y="58" width="22" height="64" rx="4" fill="#6a7080"/><circle cx="140" cy="90" r="22" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5"/><rect x="134" y="84" width="12" height="12" fill="#B91C1C"/><text x="172" y="74" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">Front diff + lock</text><text x="196" y="122" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">Front axle: driven</text><text x="196" y="136" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">only in 4H or 4L</text><text x="8" y="140" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">Birfield joint</text><text x="8" y="154" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">inside each knuckle</text><line x1="44" y1="131" x2="48" y2="102" stroke="#6a7080" stroke-width="1"/><text x="8" y="44" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="start" font-weight="normal">D-ALH hub:</text><text x="8" y="56" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="start" font-weight="normal">AUTO or LOCK</text><text x="8" y="236" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">Front prop shaft</text><text x="8" y="250" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">UJ at each end</text><line x1="140" y1="112" x2="140" y2="306" stroke="#1d4ed8" stroke-width="5"/><circle cx="140" cy="120" r="4" fill="#fff" stroke="#2a2f3a" stroke-width="1.5"/><circle cx="140" cy="298" r="4" fill="#fff" stroke="#2a2f3a" stroke-width="1.5"/><line x1="220" y1="220" x2="220" y2="310" stroke="#b86800" stroke-width="5"/><rect x="170" y="150" width="100" height="70" rx="4" fill="#fffbf0" stroke="#b86800" stroke-width="2"/><text x="220.0" y="183.0" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="middle" font-weight="bold">1HZ</text><text x="220.0" y="197.0" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="middle" font-weight="normal">ENGINE</text><rect x="185" y="224" width="70" height="18" rx="4" fill="#fffbf0" stroke="#b86800" stroke-width="2"/><text x="220.0" y="236.5" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="middle" font-weight="bold">CLUTCH</text><rect x="170" y="246" width="100" height="54" rx="4" fill="#fffbf0" stroke="#b86800" stroke-width="2"/><text x="220.0" y="271.0" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="middle" font-weight="bold">R151F</text><text x="220.0" y="285.0" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="middle" font-weight="normal">GEARBOX</text><rect x="120" y="306" width="170" height="50" rx="4" fill="#fffbf0" stroke="#b86800" stroke-width="2"/><text x="205.0" y="329.0" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="middle" font-weight="bold">HF1A TRANSFER</text><text x="205.0" y="343.0" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="middle" font-weight="normal">2H · 4H · 4L</text><text x="278" y="182" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#6a7080" text-anchor="start" font-weight="normal">power</text><text x="278" y="194" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#6a7080" text-anchor="start" font-weight="normal">flows</text><text x="278" y="206" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#6a7080" text-anchor="start" font-weight="normal">down</text><path d="M298 212 L298 290 M292 282 L298 292 L304 282" fill="none" stroke="#6a7080" stroke-width="1.5"/><line x1="230" y1="356" x2="230" y2="538" stroke="#b86800" stroke-width="5"/><circle cx="230" cy="364" r="4" fill="#fff" stroke="#2a2f3a" stroke-width="1.5"/><circle cx="230" cy="530" r="4" fill="#fff" stroke="#2a2f3a" stroke-width="1.5"/><text x="242" y="436" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">Rear prop shaft</text><text x="242" y="450" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">UJ at each end</text><text x="8" y="382" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#6a7080" text-anchor="start" font-weight="normal">In 2H the transfer</text><text x="8" y="396" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#6a7080" text-anchor="start" font-weight="normal">case drives the rear</text><text x="8" y="410" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#6a7080" text-anchor="start" font-weight="normal">prop only. In 4H/4L</text><text x="8" y="424" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#6a7080" text-anchor="start" font-weight="normal">it drives both, locked</text><text x="8" y="438" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#6a7080" text-anchor="start" font-weight="normal">together: no centre</text><text x="8" y="452" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#6a7080" text-anchor="start" font-weight="normal">differential.</text><line x1="28" y1="560" x2="208" y2="560" stroke="#b86800" stroke-width="5"/><line x1="252" y1="560" x2="352" y2="560" stroke="#b86800" stroke-width="5"/><rect x="6" y="528" width="22" height="64" rx="4" fill="#6a7080"/><rect x="352" y="528" width="22" height="64" rx="4" fill="#6a7080"/><circle cx="230" cy="560" r="22" fill="#fffbf0" stroke="#b86800" stroke-width="2.5"/><rect x="224" y="554" width="12" height="12" fill="#B91C1C"/><text x="36" y="548" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">Rear diff + lock</text><text x="190" y="612" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="middle" font-weight="normal">Rear axle: driven in every range</text><text x="190" y="632" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#6a7080" text-anchor="middle" font-weight="normal">REAR OF VEHICLE</text><rect x="12" y="650" width="14" height="12" fill="#b86800"/><text x="32" y="660" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">drives in 2H, 4H and 4L</text><rect x="196" y="650" width="14" height="12" fill="#1d4ed8"/><text x="216" y="660" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">drives only in 4H / 4L</text><rect x="12" y="672" width="14" height="12" fill="#B91C1C"/><text x="32" y="682" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">diff lock (electric)</text><rect x="196" y="672" width="14" height="12" fill="#6a7080"/><text x="216" y="682" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">wheels</text></svg></div>
-  <p class="ss-cap"><strong>How to read it.</strong> In 2H only the amber path turns the wheels: engine, clutch, gearbox, transfer case, rear prop shaft, rear diff, rear axle shafts. In 4H or 4L the transfer case also turns the front prop shaft (blue), locked to the rear one with no centre differential (that is why 4WD binds on a hard surface). The front prop turns the front diff, the front axle shafts and, through the Birfield joint inside each steering knuckle, the front wheels &mdash; once the D-ALH hubs have connected them (&sect;4). Each prop shaft has a plain universal joint (UJ) at each end. The red square in each diff is its lock, worked electrically from one dash switch: rear first, then rear and front (&sect;5).</p>
-  <p class="ss-cap-note">Schematic, not to scale; parts are not drawn where they sit. Front prop shaft: Toyota&rsquo;s parts catalogue lists two UJ spider kits (04371-60070) on the front shaft for the HZJ7# from January 2007 (PartSouq, read 24 Oct 2026). Lock actuation: owner, 24 Oct 2026.</p>
+<h2 class="lc-section" id="s1"><span class="lc-section-num">Section 1</span>Drivetrain Overview</h2>
+<p>Understanding how power flows from the engine to the wheels — and what each component does — is fundamental to driving the LC76 well off-road and diagnosing problems in the field. The drivetrain is the entire chain from the clutch to the tyres.</p>
+<h3>Power Flow</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>1HZ Engine</strong> (123 kW / 375 Nm with SAC turbo at 0.6 bar — dyno 26 Oct 2026) → <strong>Clutch</strong> (Terrain Tamer 4WD) → <strong>R151F 5-speed manual gearbox</strong> → <strong>HF1A transfer case</strong> (2H / 4H / 4L) → <strong>Front &amp; rear propeller shafts</strong> → <strong>Front &amp; rear differentials</strong> (with selectable diff locks) → <strong>Half-shafts / axle shafts</strong> → <strong>Wheels &amp; tyres</strong> (265/75R16 BFG All-Terrain KO3)</p>
+</div></div>
+<h3>The Drivetrain at a Glance</h3>
+<figure class="lc-figure"><svg aria-label="Plan view of the drivetrain: engine, clutch, gearbox and transfer case down the middle; front prop shaft to the front diff, rear prop shaft to the rear diff; diff locks in each diff; Birfield joints in the front knuckles; D-ALH hubs at the front wheels" class="lc-fig" role="img" viewbox="0 0 380 720" xmlns="http://www.w3.org/2000/svg"><rect fill="#fff" height="720" width="380" x="0" y="0"></rect><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="middle" x="190" y="18">FRONT OF VEHICLE</text><line stroke="#1d4ed8" stroke-width="5" x1="59" x2="118" y1="90" y2="90"></line><line stroke="#1d4ed8" stroke-width="5" x1="162" x2="321" y1="90" y2="90"></line><circle cx="48" cy="90" fill="#eff6ff" r="11" stroke="#1d4ed8" stroke-width="2"></circle><circle cx="332" cy="90" fill="#eff6ff" r="11" stroke="#1d4ed8" stroke-width="2"></circle><rect fill="#1d4ed8" height="24" width="6" x="30" y="78"></rect><rect fill="#1d4ed8" height="24" width="6" x="344" y="78"></rect><rect fill="#6a7080" height="64" rx="4" width="22" x="6" y="58"></rect><rect fill="#6a7080" height="64" rx="4" width="22" x="352" y="58"></rect><circle cx="140" cy="90" fill="#eff6ff" r="22" stroke="#1d4ed8" stroke-width="2.5"></circle><rect fill="#B91C1C" height="12" width="12" x="134" y="84"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="normal" text-anchor="start" x="172" y="74">Front diff + lock</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="normal" text-anchor="start" x="196" y="122">Front axle: driven</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="normal" text-anchor="start" x="196" y="136">only in 4H or 4L</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="normal" text-anchor="start" x="8" y="140">Birfield joint</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="normal" text-anchor="start" x="8" y="154">inside each knuckle</text><line stroke="#6a7080" stroke-width="1" x1="44" x2="48" y1="131" y2="102"></line><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="44">D-ALH hub:</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="56">AUTO or LOCK</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="normal" text-anchor="start" x="8" y="236">Front prop shaft</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="normal" text-anchor="start" x="8" y="250">UJ at each end</text><line stroke="#1d4ed8" stroke-width="5" x1="140" x2="140" y1="112" y2="306"></line><circle cx="140" cy="120" fill="#fff" r="4" stroke="#2a2f3a" stroke-width="1.5"></circle><circle cx="140" cy="298" fill="#fff" r="4" stroke="#2a2f3a" stroke-width="1.5"></circle><line stroke="#b86800" stroke-width="5" x1="220" x2="220" y1="220" y2="310"></line><rect fill="#fffbf0" height="70" rx="4" stroke="#b86800" stroke-width="2" width="100" x="170" y="150"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="bold" text-anchor="middle" x="220.0" y="183.0">1HZ</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="middle" x="220.0" y="197.0">ENGINE</text><rect fill="#fffbf0" height="18" rx="4" stroke="#b86800" stroke-width="2" width="70" x="185" y="224"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="bold" text-anchor="middle" x="220.0" y="236.5">CLUTCH</text><rect fill="#fffbf0" height="54" rx="4" stroke="#b86800" stroke-width="2" width="100" x="170" y="246"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="bold" text-anchor="middle" x="220.0" y="271.0">R151F</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="middle" x="220.0" y="285.0">GEARBOX</text><rect fill="#fffbf0" height="50" rx="4" stroke="#b86800" stroke-width="2" width="170" x="120" y="306"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="bold" text-anchor="middle" x="205.0" y="329.0">HF1A TRANSFER</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="middle" x="205.0" y="343.0">2H · 4H · 4L</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="278" y="182">power</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="278" y="194">flows</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="278" y="206">down</text><path d="M298 212 L298 290 M292 282 L298 292 L304 282" fill="none" stroke="#6a7080" stroke-width="1.5"></path><line stroke="#b86800" stroke-width="5" x1="230" x2="230" y1="356" y2="538"></line><circle cx="230" cy="364" fill="#fff" r="4" stroke="#2a2f3a" stroke-width="1.5"></circle><circle cx="230" cy="530" fill="#fff" r="4" stroke="#2a2f3a" stroke-width="1.5"></circle><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="normal" text-anchor="start" x="242" y="436">Rear prop shaft</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="normal" text-anchor="start" x="242" y="450">UJ at each end</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="382">In 2H the transfer</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="396">case drives the rear</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="410">prop only. In 4H/4L</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="424">it drives both, locked</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="438">together: no centre</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="452">differential.</text><line stroke="#b86800" stroke-width="5" x1="28" x2="208" y1="560" y2="560"></line><line stroke="#b86800" stroke-width="5" x1="252" x2="352" y1="560" y2="560"></line><rect fill="#6a7080" height="64" rx="4" width="22" x="6" y="528"></rect><rect fill="#6a7080" height="64" rx="4" width="22" x="352" y="528"></rect><circle cx="230" cy="560" fill="#fffbf0" r="22" stroke="#b86800" stroke-width="2.5"></circle><rect fill="#B91C1C" height="12" width="12" x="224" y="554"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="normal" text-anchor="start" x="36" y="548">Rear diff + lock</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="normal" text-anchor="middle" x="190" y="612">Rear axle: driven in every range</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="middle" x="190" y="632">REAR OF VEHICLE</text><rect fill="#b86800" height="12" width="14" x="12" y="650"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="32" y="660">drives in 2H, 4H and 4L</text><rect fill="#1d4ed8" height="12" width="14" x="196" y="650"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="216" y="660">drives only in 4H / 4L</text><rect fill="#B91C1C" height="12" width="14" x="12" y="672"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="32" y="682">diff lock (electric)</text><rect fill="#6a7080" height="12" width="14" x="196" y="672"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="216" y="682">wheels</text></svg></figure>
+<p class="lc-note"><strong>How to read it.</strong> In 2H only the amber path turns the wheels: engine, clutch, gearbox, transfer case, rear prop shaft, rear diff, rear axle shafts. In 4H or 4L the transfer case also turns the front prop shaft (blue), locked to the rear one with no centre differential (that is why 4WD binds on a hard surface). The front prop turns the front diff, the front axle shafts and, through the Birfield joint inside each steering knuckle, the front wheels — once the D-ALH hubs have connected them (§4). Each prop shaft has a plain universal joint (UJ) at each end. The red square in each diff is its lock, worked electrically from one dash switch: rear first, then rear and front (§5).</p>
+<p class="lc-note">Schematic, not to scale; parts are not drawn where they sit. Front prop shaft: Toyota’s parts catalogue lists two UJ spider kits (04371-60070) on the front shaft for the HZJ7# from January 2007 (PartSouq, read 24 Oct 2026). Lock actuation: owner, 24 Oct 2026.</p>
+<h3>What Each Component Does</h3>
+<p>The <strong>clutch</strong> is a friction disc between the engine flywheel and gearbox input shaft. When you press the clutch pedal, it separates the engine from the gearbox, allowing you to change gears. When released, it re-engages and transmits engine torque to the drivetrain. The LC76 currently runs a Terrain Tamer 4WD clutch with higher clamping force than the standard unit.</p>
+<p>The <strong>gearbox</strong> (R151F) is a set of meshing gears that multiply engine torque at different ratios. Lower gears (1st, 2nd) provide more torque multiplication for starting and climbing; higher gears (4th, 5th) reduce engine RPM for efficient cruising. Synchromesh rings inside the gearbox match gear speeds during shifts for smooth engagement.</p>
+<p>The <strong>transfer case</strong> (HF1A) sits behind the gearbox and splits drive between the rear and front propeller shafts. In 2H, only the rear shaft receives power. In 4H/4L, both shafts are driven at a locked 1:1 ratio (no centre differential). The low range (4L) provides an additional 2.488:1 gear reduction, effectively doubling the torque available at the wheels.</p>
+<p>The <strong>propeller shafts</strong> (prop shafts) are steel tubes with universal joints (UJs) at each end that transmit rotation from the transfer case to the front and rear differentials. They accommodate the angle and movement between the chassis-mounted transfer case and the axle-mounted differentials as the suspension travels.</p>
+<p>The <strong>differentials</strong> are gear assemblies inside each axle housing that serve two functions: they turn the drive 90° from the prop shaft to the wheel half-shafts, and they allow the left and right wheels to rotate at different speeds during turns. The final drive ratio (4.10:1) further multiplies torque before it reaches the wheels. The selectable diff locks override the speed-difference function, forcing both wheels to turn together for maximum traction.</p>
+<p>The <strong>half-shafts</strong> (axle shafts) connect each differential to its wheel. The front axle uses CV (constant velocity) joints to accommodate steering angle. The rear uses simpler solid shafts. The <strong>free-wheeling hubs</strong> on the front axle mechanically connect or disconnect the front wheels from the front half-shafts — when unlocked, the front wheels spin freely regardless of what the front differential is doing.</p>
+<h3>Key Specifications</h3>
+<div class="lc-card"><div class="lc-card-body"><div class="lc-row lc-row--rev"><div class="lc-row-value">R151F</div><div class="lc-row-label">5-Speed Manual</div></div><div class="lc-row lc-row--rev"><div class="lc-row-value">HF1A</div><div class="lc-row-label">Part-Time Transfer</div></div><div class="lc-row lc-row--rev"><div class="lc-row-value">F &amp; R</div><div class="lc-row-label">Selectable Diff Locks</div></div><div class="lc-row lc-row--rev"><div class="lc-row-value">4.10:1</div><div class="lc-row-label">Final Drive Ratio</div></div>
 
-  <h3>What Each Component Does</h3>
-  <p>The <strong>clutch</strong> is a friction disc between the engine flywheel and gearbox input shaft. When you press the clutch pedal, it separates the engine from the gearbox, allowing you to change gears. When released, it re-engages and transmits engine torque to the drivetrain. The LC76 currently runs a Terrain Tamer 4WD clutch with higher clamping force than the standard unit.</p>
-  <p>The <strong>gearbox</strong> (R151F) is a set of meshing gears that multiply engine torque at different ratios. Lower gears (1st, 2nd) provide more torque multiplication for starting and climbing; higher gears (4th, 5th) reduce engine RPM for efficient cruising. Synchromesh rings inside the gearbox match gear speeds during shifts for smooth engagement.</p>
-  <p>The <strong>transfer case</strong> (HF1A) sits behind the gearbox and splits drive between the rear and front propeller shafts. In 2H, only the rear shaft receives power. In 4H/4L, both shafts are driven at a locked 1:1 ratio (no centre differential). The low range (4L) provides an additional 2.488:1 gear reduction, effectively doubling the torque available at the wheels.</p>
-  <p>The <strong>propeller shafts</strong> (prop shafts) are steel tubes with universal joints (UJs) at each end that transmit rotation from the transfer case to the front and rear differentials. They accommodate the angle and movement between the chassis-mounted transfer case and the axle-mounted differentials as the suspension travels.</p>
-  <p>The <strong>differentials</strong> are gear assemblies inside each axle housing that serve two functions: they turn the drive 90° from the prop shaft to the wheel half-shafts, and they allow the left and right wheels to rotate at different speeds during turns. The final drive ratio (4.10:1) further multiplies torque before it reaches the wheels. The selectable diff locks override the speed-difference function, forcing both wheels to turn together for maximum traction.</p>
-  <p>The <strong>half-shafts</strong> (axle shafts) connect each differential to its wheel. The front axle uses CV (constant velocity) joints to accommodate steering angle. The rear uses simpler solid shafts. The <strong>free-wheeling hubs</strong> on the front axle mechanically connect or disconnect the front wheels from the front half-shafts — when unlocked, the front wheels spin freely regardless of what the front differential is doing.</p>
 
-  <h3>Key Specifications</h3>
-  <div class="stat-grid">
-    <div class="stat"><div class="stat-val">R151F</div><div class="stat-label">5-Speed Manual</div></div>
-    <div class="stat"><div class="stat-val">HF1A</div><div class="stat-label">Part-Time Transfer</div></div>
-    <div class="stat"><div class="stat-val">F &amp; R</div><div class="stat-label">Selectable Diff Locks</div></div>
-    <div class="stat"><div class="stat-val">4.10:1</div><div class="stat-label">Final Drive Ratio</div></div>
-  </div>
 
-  <div class="card info">
-    <p><strong>Part-time 4WD means:</strong> The LC76 drives in rear-wheel drive (2H) on tar and hard surfaces. 4WD is engaged manually via the transfer lever for off-road conditions only. 4H and 4L are never used on tar, wet or dry (owner ruling, 1 Dec 2026): on tar they cause drivetrain wind-up — binding in the transfer case and axles that can damage components. This is different from full-time 4WD systems (like the 80 Series HF2A) which have a centre differential allowing permanent 4WD on any surface.</p>
-  </div>
-</div>
+
+</div></div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Part-time 4WD means:</strong> The LC76 drives in rear-wheel drive (2H) on tar and hard surfaces. 4WD is engaged manually via the transfer lever for off-road conditions only. 4H and 4L are never used on tar, wet or dry (owner ruling, 1 Dec 2026): on tar they cause drivetrain wind-up — binding in the transfer case and axles that can damage components. This is different from full-time 4WD systems (like the 80 Series HF2A) which have a centre differential allowing permanent 4WD on any surface.</p>
+</div></div>
 
 <!-- ─── 2. R151F GEARBOX ─── -->
-<div class="section" id="s2">
-  <div class="section-num">Section 2</div>
-  <h2>R151F Gearbox</h2>
-  <p>The R151F is a heavy-duty Aisin-built 5-speed manual transmission used across Toyota's 70 Series and Hilux range. It is a proven, robust unit — but it has specific characteristics worth understanding, particularly with the 1HZ's torque characteristics and the SAC turbo.</p>
 
-  <h3>Gear Ratios</h3>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Gear</th><th>Ratio</th><th>Character</th><th>Typical Use</th></tr>
-    <tr><td><strong>1st</strong></td><td>4.313:1</td><td>Very low — strong pulling power</td><td>Starting from standstill, steep starts, crawling. The R151F has a notably lower 1st than the R150F (3.83:1), giving more crawl capability.</td></tr>
-    <tr><td><strong>2nd</strong></td><td>2.330:1</td><td>Large step from 1st — requires timing</td><td>Low-speed manoeuvring, sand, technical terrain. The 1st-to-2nd gap is significant — let revs build before shifting.</td></tr>
-    <tr><td><strong>3rd</strong></td><td>1.436:1</td><td>Mid-range workhorse</td><td>Gravel roads, moderate inclines, town driving</td></tr>
-    <tr><td><strong>4th</strong></td><td>1.000:1</td><td>Direct drive — no gear reduction</td><td>Open road cruising at moderate speed, efficient highway</td></tr>
-    <tr><td><strong>5th</strong></td><td>0.838:1</td><td>Overdrive — reduces engine RPM</td><td>Highway cruising. Your vehicle has had 5th gear replaced by Terrain Tamer (previous failure).</td></tr>
-    <tr><td><strong>Reverse</strong></td><td>4.220:1</td><td>Similar to 1st — synchromesh equipped</td><td>Reversing. The R151F has reverse synchromesh for smoother engagement.</td></tr>
-  </table>
-  </div>
 
-  <div class="card amber">
-    <p><strong>The 1st-to-2nd gap:</strong> The jump from 4.313 to 2.330 is one of the largest gear steps in any Toyota manual gearbox. With the 1HZ turbo's torque band (peak about 375 Nm at about 2,100 RPM — dyno, 26 Oct 2026), you need to let the engine build revs in 1st before shifting to 2nd — especially when loaded. Short-shifting from 1st to 2nd under load is the fastest way to bog the engine and strain the clutch. In sand or mud, once you are rolling, 2nd may serve better than working through 1st — but always move off from standstill in 1st (Toyota, p. 119).</p>
-  </div>
-
-  <div class="card info">
-    <p><strong>Maximum speed in each gear (Toyota, diesel):</strong> in 2H or 4H — 1st 34, 2nd 63, 3rd 102 km/h; in 4L — 1st 15, 2nd 27, 3rd 44 km/h. Never downshift when going faster than the next lower gear&rsquo;s maximum. Move off forward in 1st only. Stop completely before selecting reverse. Downshift gently on a slippery surface — an abrupt shift can skid or spin the vehicle. <em>Owner&rsquo;s manual p. 119.</em></p>
-  </div>
-
-  <h3>Shifting Best Practice</h3>
-  <div class="card ok">
-    <p><strong>On road:</strong> Smooth, deliberate shifts. The R151F responds to firm but unhurried gear changes — avoid rushed or forced shifts. Double-declutch if the box is cold and notchy (especially into 2nd on cold mornings).</p>
-    <p><strong>Off road:</strong> Select your gear before the obstacle, not during it. In 4L, 1st gear gives extremely low speed control for rock crawling and steep descents. Use engine braking rather than riding the brakes on long descents.</p>
-    <p><strong>Downhill:</strong> Always select a low enough gear before the descent begins. If the engine is over-revving on a steep descent in gear, the incline is too steep for that gear — stop, engage a lower gear or use low range. Never coast downhill in neutral.</p>
-  </div>
-
-  <div class="card warn">
-    <p><strong>GL-4 oil only.</strong> The R151F requires GL-4 rated gear oil (75W-90). GL-5 contains extreme-pressure additives that attack the brass synchromesh components, causing notchy shifting and accelerated wear. This is a well-documented issue across all Toyota R-series gearboxes. Many mechanics default to GL-5 because it's more common — always specify GL-4 when having the gearbox serviced. Cross-reference R1 (Reference Card) and Section 9 of this guide.</p>
-  </div>
+<h2 class="lc-section" id="s2"><span class="lc-section-num">Section 2</span>R151F Gearbox</h2>
+<p>The R151F is a heavy-duty Aisin-built 5-speed manual transmission used across Toyota's 70 Series and Hilux range. It is a proven, robust unit — but it has specific characteristics worth understanding, particularly with the 1HZ's torque characteristics and the SAC turbo.</p>
+<h3>Gear Ratios</h3>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>Gear</th><th>Ratio</th><th>Character</th><th>Typical Use</th></tr>
+<tr><td><strong>1st</strong></td><td>4.313:1</td><td>Very low — strong pulling power</td><td class="lc-long">Starting from standstill, steep starts, crawling. The R151F has a notably lower 1st than the R150F (3.83:1), giving more crawl capability.</td></tr>
+<tr><td><strong>2nd</strong></td><td>2.330:1</td><td>Large step from 1st — requires timing</td><td class="lc-long">Low-speed manoeuvring, sand, technical terrain. The 1st-to-2nd gap is significant — let revs build before shifting.</td></tr>
+<tr><td><strong>3rd</strong></td><td>1.436:1</td><td>Mid-range workhorse</td><td>Gravel roads, moderate inclines, town driving</td></tr>
+<tr><td><strong>4th</strong></td><td>1.000:1</td><td>Direct drive — no gear reduction</td><td>Open road cruising at moderate speed, efficient highway</td></tr>
+<tr><td><strong>5th</strong></td><td>0.838:1</td><td>Overdrive — reduces engine RPM</td><td class="lc-long">Highway cruising. Your vehicle has had 5th gear replaced by Terrain Tamer (previous failure).</td></tr>
+<tr><td><strong>Reverse</strong></td><td>4.220:1</td><td>Similar to 1st — synchromesh equipped</td><td class="lc-long">Reversing. The R151F has reverse synchromesh for smoother engagement.</td></tr>
+</table>
 </div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>The 1st-to-2nd gap:</strong> The jump from 4.313 to 2.330 is one of the largest gear steps in any Toyota manual gearbox. With the 1HZ turbo's torque band (peak about 375 Nm at about 2,100 RPM — dyno, 26 Oct 2026), you need to let the engine build revs in 1st before shifting to 2nd — especially when loaded. Short-shifting from 1st to 2nd under load is the fastest way to bog the engine and strain the clutch. In sand or mud, once you are rolling, 2nd may serve better than working through 1st — but always move off from standstill in 1st (Toyota, p. 119).</p>
+</div></div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Maximum speed in each gear (Toyota, diesel):</strong> in 2H or 4H — 1st 34, 2nd 63, 3rd 102 km/h; in 4L — 1st 15, 2nd 27, 3rd 44 km/h. Never downshift when going faster than the next lower gear’s maximum. Move off forward in 1st only. Stop completely before selecting reverse. Downshift gently on a slippery surface — an abrupt shift can skid or spin the vehicle. <em>Owner’s manual p. 119.</em></p>
+</div></div>
+<h3>Shifting Best Practice</h3>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>On road:</strong> Smooth, deliberate shifts. The R151F responds to firm but unhurried gear changes — avoid rushed or forced shifts. Double-declutch if the box is cold and notchy (especially into 2nd on cold mornings).</p>
+<p><strong>Off road:</strong> Select your gear before the obstacle, not during it. In 4L, 1st gear gives extremely low speed control for rock crawling and steep descents. Use engine braking rather than riding the brakes on long descents.</p>
+<p><strong>Downhill:</strong> Always select a low enough gear before the descent begins. If the engine is over-revving on a steep descent in gear, the incline is too steep for that gear — stop, engage a lower gear or use low range. Never coast downhill in neutral.</p>
+</div></div>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>GL-4 oil only.</strong> The R151F requires GL-4 rated gear oil (75W-90). GL-5 contains extreme-pressure additives that attack the brass synchromesh components, causing notchy shifting and accelerated wear. This is a well-documented issue across all Toyota R-series gearboxes. Many mechanics default to GL-5 because it's more common — always specify GL-4 when having the gearbox serviced. Cross-reference R1 (Reference Card) and Section 9 of this guide.</p>
+</div></div>
 
 <!-- ─── 3. CLUTCH ─── -->
-<div class="section" id="s3">
-  <div class="section-num">Section 3</div>
-  <h2>Terrain Tamer 4WD Clutch</h2>
-  <p>The LC76 had its clutch replaced with a Terrain Tamer 4WD unit in February 2026. The previous clutch was a Toyota heavy-duty unit which had reached the end of its service life. The Terrain Tamer 4WD kit is designed for the increased torque of the turbocharged 1HZ and the demands of overlanding with a loaded vehicle.</p>
 
-  <h3>Characteristics</h3>
-  <div class="card">
-    <p><strong>What the 4WD clutch does differently:</strong> The Terrain Tamer 4WD kit provides approximately 25% more clamping load than the standard Toyota clutch. It uses an anodised cover assembly, extra-strength damper springs, and ultra-premium friction material. This means it handles higher torque loads better — but the pedal is firmer and engagement is less forgiving than a standard clutch.</p>
-  </div>
 
-  <div class="card amber">
-    <p><strong>The trade-off:</strong> Higher clamping force means a heavier pedal feel and a more abrupt bite point compared to the previous Toyota heavy-duty clutch. This is normal and not a fault. It also means that clutch slip — riding the clutch or using it to feather speed on hills — will wear the friction material faster than you'd expect. The Terrain Tamer clutch rewards clean, decisive engagement.</p>
-  </div>
-
-  <h3>Clutch Care — Extending Life</h3>
-  <div class="card ok">
-    <p><strong>Do not ride the clutch.</strong> Foot off the pedal completely when not shifting. Even light pressure on the pedal partially disengages the clutch, generating heat and wearing the friction plate.</p>
-    <p><strong>Hill starts:</strong> Use the handbrake technique. Apply handbrake, find the bite point, apply throttle, release handbrake as the clutch engages. Do not hold the vehicle on the clutch bite point while waiting.</p>
-    <p><strong>Off-road crawling:</strong> In 4L 1st gear, the gearing is low enough that you should be able to crawl at walking pace without slipping the clutch. Use throttle control and engine braking — not clutch slip — to modulate speed.</p>
-    <p><strong>Sand starts:</strong> Higher revs, quick clutch release. The loaded 1HZ needs momentum in sand. Slipping the clutch slowly in sand buries heat into the friction plate. Commit to the start.</p>
-    <p><strong>Steep descents:</strong> Never coast with the clutch in. Select gear, release the clutch fully, and let the engine brake. Holding the clutch in on a steep descent means you have no engine braking and you're relying entirely on the brakes — which can overheat and fade.</p>
-  </div>
-
-  <h3>Warning Signs of Clutch Wear</h3>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Symptom</th><th>Likely Cause</th><th>Action</th></tr>
-    <tr><td>Clutch pedal engagement point is very high (near top of travel)</td><td>Friction plate thinning — normal wear</td><td>Monitor closely. Clutch replacement approaching. Plan around workshop access.</td></tr>
-    <tr><td>Engine RPM rises but vehicle doesn't accelerate proportionally</td><td>Clutch slipping — friction material worn</td><td class="warn">Clutch is failing. Avoid heavy loads and steep inclines. Get to a workshop.</td></tr>
-    <tr><td>Juddering on take-off</td><td>Contaminated friction plate (oil leak), warped flywheel, or worn damper springs</td><td>Inspect for oil leaks at rear main seal. May need clutch and flywheel service.</td></tr>
-    <tr><td>Difficulty engaging gears (grinding)</td><td>Clutch not fully disengaging — hydraulic issue (low fluid, air in system) or worn release bearing</td><td>Check clutch fluid level first. Bleed system if low. If persistent, release bearing or slave cylinder may need replacement.</td></tr>
-    <tr><td>Noise when clutch pedal is pressed (chirping/squealing)</td><td>Release (throw-out) bearing wearing</td><td>Not immediately critical but will eventually fail. Plan replacement at next service stop.</td></tr>
-  </table>
-  </div>
-
-  <h3>Gear Rattle — Diagnosing the Source</h3>
-  <p>Since the Terrain Tamer 4WD clutch was fitted, a light clattering — "gear rattle" — can be heard at low RPM when driving in gear under light load. This is a known characteristic of the heavy-duty clutch, not a fault. But the same noise can have other causes, so it is worth knowing how to confirm it in the field.</p>
-
-  <div class="card info">
-    <p><strong>Why it happens:</strong> The 1HZ is a big, slow diesel — each cylinder fires as a strong, separate pulse. The clutch disc carries damper springs whose job is to smooth those pulses before they reach the gearbox. The Terrain Tamer 4WD disc uses stiffer damper springs than a standard clutch, so it passes more of the pulsing through. At low RPM under light load — where the net torque hovers near zero — the unloaded gears jiggle across their tooth backlash and rattle. Put the engine under load and the rattle disappears.</p>
-  </div>
-
-  <h3>The Clutch-Dip Test</h3>
-  <p>One free test isolates the source. While rolling in gear at low RPM with the noise present, press the clutch pedal in — this <em>disengages</em> the clutch, separating the engine from the gearbox — and listen.</p>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>When you dip the clutch…</th><th>What it means</th></tr>
-    <tr><td>Rattle stops immediately</td><td><strong>Gear rattle through the clutch damper. Benign.</strong> Dipping the pedal removes the engine's pulses from the gearbox, so the rattle stops. This is the LC76's confirmed case (May 2026).</td></tr>
-    <tr><td>Rattle starts or gets worse with the pedal in</td><td class="warn">Release (throw-out) bearing or pressure plate — clutch hardware, not the damper. The bearing is loaded when the pedal is in. Plan a workshop inspection.</td></tr>
-    <tr><td>No change — noise continues with the pedal in</td><td>Not the clutch or gearbox input. Look at the engine (e.g. overdue valve clearances) or, if it tracks road speed rather than RPM, the propshaft, UJs, or a diff.</td></tr>
-  </table>
-  </div>
-
-  <div class="card ok">
-    <p><strong>The neutral check:</strong> At idle in neutral with the pedal out, listen again. If it also rattles there, it is idle/neutral rattle — same root cause. If it is silent in neutral and only rattles in gear, it is pure drive rattle. The LC76 is silent in neutral, which confirms the clutch damper is healthy and the noise is simply its character under light load.</p>
-  </div>
-
-  <div class="card amber">
-    <p><strong>Use it as a driving cue:</strong> Drive rattle lives in the lugging band — too tall a gear for the road speed, low RPM, light throttle. Drop a gear, put positive drive torque through the box, and it goes quiet. That makes it a useful audible reminder that you are lugging the 1HZ, which you want to avoid in any case. Raise it with the transmission workshop as a confirmation note, not a complaint — they will recognise it as normal for this clutch.</p>
-  </div>
+<h2 class="lc-section" id="s3"><span class="lc-section-num">Section 3</span>Terrain Tamer 4WD Clutch</h2>
+<p>The LC76 had its clutch replaced with a Terrain Tamer 4WD unit in February 2026. The previous clutch was a Toyota heavy-duty unit which had reached the end of its service life. The Terrain Tamer 4WD kit is designed for the increased torque of the turbocharged 1HZ and the demands of overlanding with a loaded vehicle.</p>
+<h3>Characteristics</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>What the 4WD clutch does differently:</strong> The Terrain Tamer 4WD kit provides approximately 25% more clamping load than the standard Toyota clutch. It uses an anodised cover assembly, extra-strength damper springs, and ultra-premium friction material. This means it handles higher torque loads better — but the pedal is firmer and engagement is less forgiving than a standard clutch.</p>
+</div></div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>The trade-off:</strong> Higher clamping force means a heavier pedal feel and a more abrupt bite point compared to the previous Toyota heavy-duty clutch. This is normal and not a fault. It also means that clutch slip — riding the clutch or using it to feather speed on hills — will wear the friction material faster than you'd expect. The Terrain Tamer clutch rewards clean, decisive engagement.</p>
+</div></div>
+<h3>Clutch Care — Extending Life</h3>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>Do not ride the clutch.</strong> Foot off the pedal completely when not shifting. Even light pressure on the pedal partially disengages the clutch, generating heat and wearing the friction plate.</p>
+<p><strong>Hill starts:</strong> Use the handbrake technique. Apply handbrake, find the bite point, apply throttle, release handbrake as the clutch engages. Do not hold the vehicle on the clutch bite point while waiting.</p>
+<p><strong>Off-road crawling:</strong> In 4L 1st gear, the gearing is low enough that you should be able to crawl at walking pace without slipping the clutch. Use throttle control and engine braking — not clutch slip — to modulate speed.</p>
+<p><strong>Sand starts:</strong> Higher revs, quick clutch release. The loaded 1HZ needs momentum in sand. Slipping the clutch slowly in sand buries heat into the friction plate. Commit to the start.</p>
+<p><strong>Steep descents:</strong> Never coast with the clutch in. Select gear, release the clutch fully, and let the engine brake. Holding the clutch in on a steep descent means you have no engine braking and you're relying entirely on the brakes — which can overheat and fade.</p>
+</div></div>
+<h3>Warning Signs of Clutch Wear</h3>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>Symptom</th><th>Likely Cause</th><th>Action</th></tr>
+<tr><td class="lc-long">Clutch pedal engagement point is very high (near top of travel)</td><td>Friction plate thinning — normal wear</td><td class="lc-long">Monitor closely. Clutch replacement approaching. Plan around workshop access.</td></tr>
+<tr><td class="lc-long">Engine RPM rises but vehicle doesn't accelerate proportionally</td><td>Clutch slipping — friction material worn</td><td class="lc-bad lc-long">Clutch is failing. Avoid heavy loads and steep inclines. Get to a workshop.</td></tr>
+<tr><td>Juddering on take-off</td><td class="lc-long">Contaminated friction plate (oil leak), warped flywheel, or worn damper springs</td><td class="lc-long">Inspect for oil leaks at rear main seal. May need clutch and flywheel service.</td></tr>
+<tr><td>Difficulty engaging gears (grinding)</td><td class="lc-long">Clutch not fully disengaging — hydraulic issue (low fluid, air in system) or worn release bearing</td><td class="lc-long">Check clutch fluid level first. Bleed system if low. If persistent, release bearing or slave cylinder may need replacement.</td></tr>
+<tr><td>Noise when clutch pedal is pressed (chirping/squealing)</td><td>Release (throw-out) bearing wearing</td><td class="lc-long">Not immediately critical but will eventually fail. Plan replacement at next service stop.</td></tr>
+</table>
 </div>
+<h3>Gear Rattle — Diagnosing the Source</h3>
+<p>Since the Terrain Tamer 4WD clutch was fitted, a light clattering — "gear rattle" — can be heard at low RPM when driving in gear under light load. This is a known characteristic of the heavy-duty clutch, not a fault. But the same noise can have other causes, so it is worth knowing how to confirm it in the field.</p>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Why it happens:</strong> The 1HZ is a big, slow diesel — each cylinder fires as a strong, separate pulse. The clutch disc carries damper springs whose job is to smooth those pulses before they reach the gearbox. The Terrain Tamer 4WD disc uses stiffer damper springs than a standard clutch, so it passes more of the pulsing through. At low RPM under light load — where the net torque hovers near zero — the unloaded gears jiggle across their tooth backlash and rattle. Put the engine under load and the rattle disappears.</p>
+</div></div>
+<h3>The Clutch-Dip Test</h3>
+<p>One free test isolates the source. While rolling in gear at low RPM with the noise present, press the clutch pedal in — this <em>disengages</em> the clutch, separating the engine from the gearbox — and listen.</p>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>When you dip the clutch…</th><th>What it means</th></tr>
+<tr><td>Rattle stops immediately</td><td class="lc-long"><strong>Gear rattle through the clutch damper. Benign.</strong> Dipping the pedal removes the engine's pulses from the gearbox, so the rattle stops. This is the LC76's confirmed case (May 2026).</td></tr>
+<tr><td>Rattle starts or gets worse with the pedal in</td><td class="lc-bad lc-long">Release (throw-out) bearing or pressure plate — clutch hardware, not the damper. The bearing is loaded when the pedal is in. Plan a workshop inspection.</td></tr>
+<tr><td>No change — noise continues with the pedal in</td><td class="lc-long">Not the clutch or gearbox input. Look at the engine (e.g. overdue valve clearances) or, if it tracks road speed rather than RPM, the propshaft, UJs, or a diff.</td></tr>
+</table>
+</div>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>The neutral check:</strong> At idle in neutral with the pedal out, listen again. If it also rattles there, it is idle/neutral rattle — same root cause. If it is silent in neutral and only rattles in gear, it is pure drive rattle. The LC76 is silent in neutral, which confirms the clutch damper is healthy and the noise is simply its character under light load.</p>
+</div></div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>Use it as a driving cue:</strong> Drive rattle lives in the lugging band — too tall a gear for the road speed, low RPM, light throttle. Drop a gear, put positive drive torque through the box, and it goes quiet. That makes it a useful audible reminder that you are lugging the 1HZ, which you want to avoid in any case. Raise it with the transmission workshop as a confirmation note, not a complaint — they will recognise it as normal for this clutch.</p>
+</div></div>
 
 <!-- ─── 4. TRANSFER CASE ─── -->
-<div class="section" id="s4">
-  <div class="section-num">Section 4</div>
-  <h2>HF1A Transfer Case</h2>
-  <p>The HF1A is a part-time gear-driven transfer case — one of the most mechanically reliable components in the 70 Series drivetrain. It has no electronics, no viscous coupler, and no centre differential. It simply splits drive between rear-only and front-and-rear, with a high and low range selection. This is the system that makes the LC76 so trusted in the African bush.</p>
 
-  <h3>Part-Time and Full-Time 4WD</h3>
-  <p>In a turn the front wheels travel further than the rear. Every 4&times;4 has to deal with that, and the two systems deal with it differently.</p>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th></th><th>Part-time (ours)</th><th>Full-time (permanent)</th></tr>
-    <tr><td><strong>Centre differential</strong></td><td>None. In 4H or 4L the transfer case locks the front and rear prop shafts together.</td><td>Yes. A third differential lets the front and rear axles turn at different speeds.</td></tr>
-    <tr><td><strong>Tar (wet or dry) and other hard surfaces</strong></td><td>2H only. 4WD winds up the drivetrain.</td><td>4WD all the time, on any surface.</td></tr>
-    <tr><td><strong>Loose or slippery ground</strong></td><td>The driver selects 4H or 4L; front and rear are locked together from that moment.</td><td>Drive is already at all four wheels. If one axle loses grip, the drive escapes to the axle that slips, so the centre diff is locked (or held by a Torsen, viscous unit or traction control) &mdash; and locked, it behaves like part-time 4WD, wind-up included.</td></tr>
-    <tr><td><strong>The driver&rsquo;s job</strong></td><td>Choose the range, and go back to 2H when the surface firms up.</td><td>Lock and unlock the centre diff.</td></tr>
-    <tr><td><strong>Mechanics</strong></td><td>Fewer parts. In 2H, once the AUTO hubs have freed, the front axle stands still.</td><td>One more differential to maintain; the front driveline turns all the time.</td></tr>
-    <tr><td><strong>Mixed-grip roads</strong></td><td>Changes must be anticipated &mdash; 4H in, then 2H out.</td><td>Smoother: no decision to make, and more even tyre wear.</td></tr>
-  </table>
-  </div>
-  <div class="card info">
-    <p><strong>What our vehicle is:</strong> part-time 4WD &mdash; the HF1A transfer case (2H, 4H, N, 4L) with no centre differential, D-ALH (Dual Automatic Locking Hub) front hubs set to AUTO or LOCK, and electrically worked front and rear diff locks (Facts &sect;1). With 4H or 4L engaged and both locks in, all four wheels are mechanically locked together: the most traction the vehicle can give, and the least steering. The price is that the crew decides when 4WD goes in and when it comes out.</p>
-    <p class="note">Source for the comparison (general, not Toyota-specific): 4X4 Australia, &lsquo;Part-time 4x4 or full-time 4x4&rsquo;; Carsales, &lsquo;What are the different four-wheel drive systems&rsquo; &mdash; both read 27 Nov 2026. Our system: this section and Facts &sect;1.</p>
-  </div>
 
-  <h3>Positions</h3>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Position</th><th>Drive</th><th>Ratio</th><th>When to Use</th></tr>
-    <tr><td><strong>2H</strong></td><td>Rear wheels only</td><td>1:1 (high range)</td><td>All tar roads, dry gravel, normal driving. Default position. Best fuel economy.</td></tr>
-    <tr><td><strong>4H</strong></td><td>Front &amp; rear — locked 50:50</td><td>1:1 (high range)</td><td>Gravel roads, wet/muddy tracks, sand, corrugated dirt. Any off-road surface where traction is uncertain. Never on tar, wet or dry.</td></tr>
-    <tr><td><strong>N</strong></td><td>Neutral — no drive</td><td>—</td><td>Flat towing only. Never use while driving.</td></tr>
-    <tr><td><strong>4L</strong></td><td>Front &amp; rear — locked 50:50</td><td>2.488:1 (low range)</td><td>Steep hills, deep sand, mud, rock crawling, river crossings, technical terrain. Maximum torque multiplication.</td></tr>
-  </table>
-  </div>
-
-  <h3>Shifting Procedure</h3>
-  <div class="card ok">
-    <p><strong>Hubs on AUTO — 2H → 4H:</strong> Stop the vehicle and move the transfer lever; no clutch needed. The hubs lock as you drive off. If the lever resists, ease the accelerator on or off for a moment while pushing it.</p>
-    <p><strong>Hubs on LOCK — 2H → 4H:</strong> At any speed, no clutch, with both hubs on LOCK.</p>
-    <p><strong>4H → 4L and 4L → 4H:</strong> Stop, or slow to below 8 km/h. Foot off the accelerator, clutch in, move the lever.</p>
-    <p><strong>4H → 2H:</strong> Move the lever. With the hubs on AUTO, free them: drive back about 1 m in 4H, move the lever to 2H and drive forward — or, after driving forward in 4H, move to 2H, drive back about 1 m, then forward again. If the 4WD light stays on, drive straight ahead while accelerating or decelerating, or reverse. If it resists, wind-up may be holding it — a few metres in a straight line or a brief reverse releases it.</p>
-    <p><strong>Never</strong> move the lever while a wheel is slipping or spinning — stop the slip first. <em>Source: Toyota owner's manual (the vehicle's glovebox copy), pp. 120–122.</em></p>
-  </div>
-
-  <h3>Front Hubs — Automatic Locking (D-ALH)</h3>
-  <div class="card info">
-    <p>Our front hubs are Toyota&rsquo;s <strong>D-ALH</strong> (Dual Automatic Locking Hub), with two positions set by the knob on each hub: <strong>AUTO</strong> and <strong>LOCK</strong>. Line the triangle marks up for the position you want, and always set both hubs the same — never drive with only one hub engaged.</p>
-    <p><strong>AUTO</strong> — the hubs lock and free themselves with the shifting procedure above: they engage as you drive off after selecting 4H, and free when you return to 2H and do the 1 m routine. Freed hubs leave the front axle and drive shaft still — less noise and wear in 2WD.</p>
-    <p><strong>LOCK</strong> — the hubs are always engaged, whatever the transfer lever says. Toyota: use it only when driving continuously in 4WD. R28 sets LOCK before a deep water crossing.</p>
-    <p><em>Source: Toyota owner's manual (the vehicle's glovebox copy), pp. 121–122; hub type confirmed on the vehicle by the owner, 24 Oct 2026.</em></p>
-  </div>
-
-  <div class="card ok">
-    <p><strong>Once a month: at least 16 km in 4WD.</strong> Toyota asks for this to keep the four-wheel-drive components lubricated (owner&rsquo;s manual p. 121) — easy to forget on a vehicle that is also the daily run-around.</p>
-  </div>
-
-  <div class="card warn">
-    <p><strong>Drivetrain wind-up:</strong> In 4H or 4L on a hard surface, the locked transfer case forces front and rear axles to spin at the same speed. In a turn, the front wheels travel further than the rear — with no centre diff to absorb the difference, torque builds up ("winds up") in the drivetrain. Symptoms: steering feels heavy, vehicle resists turning, clunking on slow turns. If you feel wind-up, stop and reverse in a straight line to release it, then disengage 4WD. Sustained wind-up can damage the transfer case, propeller shafts, and CV joints.</p>
-  </div>
+<h2 class="lc-section" id="s4"><span class="lc-section-num">Section 4</span>HF1A Transfer Case</h2>
+<p>The HF1A is a part-time gear-driven transfer case — one of the most mechanically reliable components in the 70 Series drivetrain. It has no electronics, no viscous coupler, and no centre differential. It simply splits drive between rear-only and front-and-rear, with a high and low range selection. This is the system that makes the LC76 so trusted in the African bush.</p>
+<h3>Part-Time and Full-Time 4WD</h3>
+<p>In a turn the front wheels travel further than the rear. Every 4×4 has to deal with that, and the two systems deal with it differently.</p>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th></th><th>Part-time (ours)</th><th>Full-time (permanent)</th></tr>
+<tr><td><strong>Centre differential</strong></td><td class="lc-long">None. In 4H or 4L the transfer case locks the front and rear prop shafts together.</td><td class="lc-long">Yes. A third differential lets the front and rear axles turn at different speeds.</td></tr>
+<tr><td><strong>Tar (wet or dry) and other hard surfaces</strong></td><td>2H only. 4WD winds up the drivetrain.</td><td>4WD all the time, on any surface.</td></tr>
+<tr><td><strong>Loose or slippery ground</strong></td><td class="lc-long">The driver selects 4H or 4L; front and rear are locked together from that moment.</td><td class="lc-long">Drive is already at all four wheels. If one axle loses grip, the drive escapes to the axle that slips, so the centre diff is locked (or held by a Torsen, viscous unit or traction control) — and locked, it behaves like part-time 4WD, wind-up included.</td></tr>
+<tr><td><strong>The driver’s job</strong></td><td class="lc-long">Choose the range, and go back to 2H when the surface firms up.</td><td>Lock and unlock the centre diff.</td></tr>
+<tr><td><strong>Mechanics</strong></td><td class="lc-long">Fewer parts. In 2H, once the AUTO hubs have freed, the front axle stands still.</td><td class="lc-long">One more differential to maintain; the front driveline turns all the time.</td></tr>
+<tr><td><strong>Mixed-grip roads</strong></td><td>Changes must be anticipated — 4H in, then 2H out.</td><td>Smoother: no decision to make, and more even tyre wear.</td></tr>
+</table>
 </div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>What our vehicle is:</strong> part-time 4WD — the HF1A transfer case (2H, 4H, N, 4L) with no centre differential, D-ALH (Dual Automatic Locking Hub) front hubs set to AUTO or LOCK, and electrically worked front and rear diff locks (Facts §1). With 4H or 4L engaged and both locks in, all four wheels are mechanically locked together: the most traction the vehicle can give, and the least steering. The price is that the crew decides when 4WD goes in and when it comes out.</p>
+<p class="lc-note">Source for the comparison (general, not Toyota-specific): 4X4 Australia, ‘Part-time 4x4 or full-time 4x4’; Carsales, ‘What are the different four-wheel drive systems’ — both read 27 Nov 2026. Our system: this section and Facts §1.</p>
+</div></div>
+<h3>Positions</h3>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>Position</th><th>Drive</th><th>Ratio</th><th>When to Use</th></tr>
+<tr><td><strong>2H</strong></td><td>Rear wheels only</td><td>1:1 (high range)</td><td class="lc-long">All tar roads, dry gravel, normal driving. Default position. Best fuel economy.</td></tr>
+<tr><td><strong>4H</strong></td><td>Front &amp; rear — locked 50:50</td><td>1:1 (high range)</td><td class="lc-long">Gravel roads, wet/muddy tracks, sand, corrugated dirt. Any off-road surface where traction is uncertain. Never on tar, wet or dry.</td></tr>
+<tr><td><strong>N</strong></td><td>Neutral — no drive</td><td>—</td><td>Flat towing only. Never use while driving.</td></tr>
+<tr><td><strong>4L</strong></td><td>Front &amp; rear — locked 50:50</td><td>2.488:1 (low range)</td><td class="lc-long">Steep hills, deep sand, mud, rock crawling, river crossings, technical terrain. Maximum torque multiplication.</td></tr>
+</table>
+</div>
+<h3>Shifting Procedure</h3>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>Hubs on AUTO — 2H → 4H:</strong> Stop the vehicle and move the transfer lever; no clutch needed. The hubs lock as you drive off. If the lever resists, ease the accelerator on or off for a moment while pushing it.</p>
+<p><strong>Hubs on LOCK — 2H → 4H:</strong> At any speed, no clutch, with both hubs on LOCK.</p>
+<p><strong>4H → 4L and 4L → 4H:</strong> Stop, or slow to below 8 km/h. Foot off the accelerator, clutch in, move the lever.</p>
+<p><strong>4H → 2H:</strong> Move the lever. With the hubs on AUTO, free them: drive back about 1 m in 4H, move the lever to 2H and drive forward — or, after driving forward in 4H, move to 2H, drive back about 1 m, then forward again. If the 4WD light stays on, drive straight ahead while accelerating or decelerating, or reverse. If it resists, wind-up may be holding it — a few metres in a straight line or a brief reverse releases it.</p>
+<p><strong>Never</strong> move the lever while a wheel is slipping or spinning — stop the slip first. <em>Source: Toyota owner's manual (the vehicle's glovebox copy), pp. 120–122.</em></p>
+</div></div>
+<h3>Front Hubs — Automatic Locking (D-ALH)</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p>Our front hubs are Toyota’s <strong>D-ALH</strong> (Dual Automatic Locking Hub), with two positions set by the knob on each hub: <strong>AUTO</strong> and <strong>LOCK</strong>. Line the triangle marks up for the position you want, and always set both hubs the same — never drive with only one hub engaged.</p>
+<p><strong>AUTO</strong> — the hubs lock and free themselves with the shifting procedure above: they engage as you drive off after selecting 4H, and free when you return to 2H and do the 1 m routine. Freed hubs leave the front axle and drive shaft still — less noise and wear in 2WD.</p>
+<p><strong>LOCK</strong> — the hubs are always engaged, whatever the transfer lever says. Toyota: use it only when driving continuously in 4WD. R28 sets LOCK before a deep water crossing.</p>
+<p><em>Source: Toyota owner's manual (the vehicle's glovebox copy), pp. 121–122; hub type confirmed on the vehicle by the owner, 24 Oct 2026.</em></p>
+</div></div>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>Once a month: at least 16 km in 4WD.</strong> Toyota asks for this to keep the four-wheel-drive components lubricated (owner’s manual p. 121) — easy to forget on a vehicle that is also the daily run-around.</p>
+</div></div>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>Drivetrain wind-up:</strong> In 4H or 4L on a hard surface, the locked transfer case forces front and rear axles to spin at the same speed. In a turn, the front wheels travel further than the rear — with no centre diff to absorb the difference, torque builds up ("winds up") in the drivetrain. Symptoms: steering feels heavy, vehicle resists turning, clunking on slow turns. If you feel wind-up, stop and reverse in a straight line to release it, then disengage 4WD. Sustained wind-up can damage the transfer case, propeller shafts, and CV joints.</p>
+</div></div>
 
 <!-- ─── 5. DIFFERENTIAL LOCKS ─── -->
-<div class="section" id="s5">
-  <div class="section-num">Section 5</div>
-  <h2>Differential Locks</h2>
-  <p>The LC76 is equipped with selectable differential locks on both the front and rear axles. These are among the most valuable off-road features on the vehicle — but they must be used correctly. The diffs were rebuilt in February 2025 at 271,200 km.</p>
 
-  <h3>How Differentials Work</h3>
-  <div class="card">
-    <p>An <strong>open differential</strong> allows the left and right wheels to spin at different speeds — essential for turning on road. But off-road, if one wheel loses traction (lifts off the ground or hits mud), all the power goes to the spinning wheel. The other wheel gets nothing.</p>
-    <p>A <strong>locked differential</strong> forces both wheels on an axle to spin at the same speed regardless of traction. This means if one wheel is on mud and the other on rock, both turn together — the wheel with grip drives the vehicle forward. The trade-off: you lose the ability to turn smoothly and the axle is under much higher stress.</p>
-  </div>
 
-  <h3>Lock Activation Sequence</h3>
-  <div class="flow-step"><div class="flow-num">1</div><div class="flow-body"><strong>Try 4WD first.</strong> Shift into 4H or 4L with the hubs engaged and see if that is enough. Add the locks only if it is not. The locks work in 4H or 4L.</div></div>
-  <div class="flow-step"><div class="flow-num">2</div><div class="flow-body"><strong>Stop the wheels, then lock the rear.</strong> Push the dash switch and turn it clockwise to the first click. For easy locking: clutch in, turn the switch, release the clutch slowly. The light blinks while it engages and stays on once locked — wait for it.</div></div>
-  <div class="flow-step"><div class="flow-num">3</div><div class="flow-body"><strong>Front only if the rear is not enough.</strong> Turn the switch fully clockwise: the front locks as well as the rear. It cannot lock on its own.</div></div>
-  <div class="flow-step"><div class="flow-num">4</div><div class="flow-body"><strong>Unlock as soon as you are through.</strong> Turn the switch fully anticlockwise; a little steering either way while moving helps the locks release, and the light goes out as each lets go. Shifting to 2H also releases them. Never drive on with the switch left on.</div></div>
+<h2 class="lc-section" id="s5"><span class="lc-section-num">Section 5</span>Differential Locks</h2>
+<p>The LC76 is equipped with selectable differential locks on both the front and rear axles. These are among the most valuable off-road features on the vehicle — but they must be used correctly. The diffs were rebuilt in February 2025 at 271,200 km.</p>
+<h3>How Differentials Work</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p>An <strong>open differential</strong> allows the left and right wheels to spin at different speeds — essential for turning on road. But off-road, if one wheel loses traction (lifts off the ground or hits mud), all the power goes to the spinning wheel. The other wheel gets nothing.</p>
+<p>A <strong>locked differential</strong> forces both wheels on an axle to spin at the same speed regardless of traction. This means if one wheel is on mud and the other on rock, both turn together — the wheel with grip drives the vehicle forward. The trade-off: you lose the ability to turn smoothly and the axle is under much higher stress.</p>
+</div></div>
+<h3>Lock Activation Sequence</h3>
+<div class="lc-items"><div class="lc-item"><span class="lc-item-num">1</span><div class="lc-item-body"><strong>Try 4WD first.</strong> Shift into 4H or 4L with the hubs engaged and see if that is enough. Add the locks only if it is not. The locks work in 4H or 4L.</div></div><div class="lc-item"><span class="lc-item-num">2</span><div class="lc-item-body"><strong>Stop the wheels, then lock the rear.</strong> Push the dash switch and turn it clockwise to the first click. For easy locking: clutch in, turn the switch, release the clutch slowly. The light blinks while it engages and stays on once locked — wait for it.</div></div><div class="lc-item"><span class="lc-item-num">3</span><div class="lc-item-body"><strong>Front only if the rear is not enough.</strong> Turn the switch fully clockwise: the front locks as well as the rear. It cannot lock on its own.</div></div><div class="lc-item"><span class="lc-item-num">4</span><div class="lc-item-body"><strong>Unlock as soon as you are through.</strong> Turn the switch fully anticlockwise; a little steering either way while moving helps the locks release, and the light goes out as each lets go. Shifting to 2H also releases them. Never drive on with the switch left on.</div></div></div>
 
-  <div class="card amber">
-    <p><strong>Our practice (owner ruling, 24 Oct 2026):</strong> before a loose climb or a known obstacle we may set the <strong>rear</strong> lock stopped, on flat ground, before we start. Toyota&rsquo;s manual says to use the locks only once a wheel is spinning — this is our choice, not Toyota&rsquo;s. The front lock is never pre-set, and the locks are off on descents (R28 §9). <em>Source for steps 1–4: Toyota owner's manual (the vehicle's glovebox copy), pp. 126–128.</em></p>
-  </div>
 
-  <div class="card warn">
-    <p><strong>Locked diffs on hard surfaces will damage your drivetrain.</strong> Never drive on tar, concrete, or dry compacted gravel with diff locks engaged. The locked axle cannot accommodate the speed difference between inner and outer wheels in a turn — this puts enormous stress on half-shafts, CVs, and the differential housing itself. Never above 8 km/h with the diffs locked (Toyota). Steer gently — avoid sharp turns.</p>
-  </div>
 
-  <div class="card amber">
-    <p><strong>With both diffs locked and 4L engaged:</strong> The vehicle has three locked drivetrain points — transfer case (50:50 front/rear), rear diff (50:50 left/right), front diff (50:50 left/right). Every wheel turns at the same speed. This gives maximum traction but the vehicle will understeer heavily and resist tight turns. Use this configuration only for severe obstacles — deep mud, steep loose climbs, deep sand bogs — and disengage as soon as you're through. Toyota warns that with front and rear locked the steering is extremely heavy and the vehicle can spin suddenly under acceleration or engine braking (owner&rsquo;s manual p. 126).</p>
-  </div>
-</div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>Our practice (owner ruling, 24 Oct 2026):</strong> before a loose climb or a known obstacle we may set the <strong>rear</strong> lock stopped, on flat ground, before we start. Toyota’s manual says to use the locks only once a wheel is spinning — this is our choice, not Toyota’s. The front lock is never pre-set, and the locks are off on descents (R28 §9). <em>Source for steps 1–4: Toyota owner's manual (the vehicle's glovebox copy), pp. 126–128.</em></p>
+</div></div>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>Locked diffs on hard surfaces will damage your drivetrain.</strong> Never drive on tar, concrete, or dry compacted gravel with diff locks engaged. The locked axle cannot accommodate the speed difference between inner and outer wheels in a turn — this puts enormous stress on half-shafts, CVs, and the differential housing itself. Never above 8 km/h with the diffs locked (Toyota). Steer gently — avoid sharp turns.</p>
+</div></div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>With both diffs locked and 4L engaged:</strong> The vehicle has three locked drivetrain points — transfer case (50:50 front/rear), rear diff (50:50 left/right), front diff (50:50 left/right). Every wheel turns at the same speed. This gives maximum traction but the vehicle will understeer heavily and resist tight turns. Use this configuration only for severe obstacles — deep mud, steep loose climbs, deep sand bogs — and disengage as soon as you're through. Toyota warns that with front and rear locked the steering is extremely heavy and the vehicle can spin suddenly under acceleration or engine braking (owner’s manual p. 126).</p>
+</div></div>
 
 <!-- ─── 6. WHEN TO USE WHAT ─── -->
-<div class="section" id="s6">
-  <div class="section-num">Section 6</div>
-  <h2>Terrain Selection Guide</h2>
-  <p>This is the practical "what do I select?" reference for common African terrain types. The golden rule: <strong>use the minimum 4WD configuration that gives you safe traction</strong> — more locked components means more drivetrain stress and less steering control.</p>
 
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Terrain</th><th>Transfer</th><th>Rear Lock</th><th>Front Lock</th><th>Gear</th><th>Notes</th></tr>
-    <tr><td>Tar / dry gravel</td><td>2H</td><td>Off</td><td>Off</td><td>3rd–5th</td><td>Default. Hubs on AUTO.</td></tr>
-    <tr><td>Wet / muddy gravel</td><td>4H</td><td>Off</td><td>Off</td><td>3rd–4th</td><td>4H usually sufficient. Maintain momentum.</td></tr>
-    <tr><td>Corrugated dirt</td><td>2H or 4H</td><td>Off</td><td>Off</td><td>3rd–4th</td><td>4H on loose corrugations for stability and to spread shock loads over both axles. Harmonic speed usually 40–70 km/h, capped by the R14 pressure ceiling (owner ruling, 12 Oct 2026; R28 §5).</td></tr>
-    <tr><td>Soft sand (beach, dunes)</td><td>4H or 4L</td><td>Off or On</td><td>Off</td><td>2nd–3rd</td><td>Reduce tyre pressure first (see R14). Momentum is key. Rear lock if bogging.</td></tr>
-    <tr><td>Deep sand (thick, heavy)</td><td>4L</td><td>If a wheel spins (or pre-set — §5)</td><td>Off</td><td>2nd</td><td>4L for torque. Rear lock. Keep momentum. Do not stop mid-dune.</td></tr>
-    <tr><td>Mud (shallow, firm base)</td><td>4H</td><td>Off</td><td>Off</td><td>2nd–3rd</td><td>Maintain momentum. Avoid wheel spin — it digs you in.</td></tr>
-    <tr><td>Mud (deep, soft)</td><td>4L</td><td>If a wheel spins (or pre-set — §5)</td><td>Only if rear not enough</td><td>1st–2nd</td><td>Steady throttle. If bogging, stop before you're buried. MaxTrax or recovery.</td></tr>
-    <tr><td>Rocky terrain</td><td>4L</td><td>If a wheel spins (or pre-set — §5)</td><td>Only if rear not enough</td><td>1st</td><td>Slow, controlled. Use a spotter. Protect the undercarriage.</td></tr>
-    <tr><td>Steep ascent (loose)</td><td>4L</td><td>Pre-set stopped, before the climb (§5)</td><td>Only if rear not enough</td><td>1st–2nd</td><td>Commit to the climb. Maintain momentum. Do not stop and restart on loose steep inclines.</td></tr>
-    <tr><td>Steep descent</td><td>4L</td><td>Off</td><td>Off</td><td>1st or 2nd</td><td>Engine braking only. Foot off the clutch. Gentle braking if needed. Diff locks OFF — locked diffs on a descent reduce steering control.</td></tr>
-    <tr><td>Water crossing</td><td>4L</td><td>Off</td><td>Off</td><td>2nd</td><td>Steady speed, bow wave. Check depth first. Diff locks off — if you lock up and stall, water can enter the diffs via pressure differential. Crossings: R28 &sect;4.</td></tr>
-  </table>
-  </div>
 
-  <div class="card info">
-    <p><strong>The escalation principle:</strong> Start with the least aggressive configuration. If that's not working, escalate one step at a time. 2H → 4H → 4L → rear lock → front lock. De-escalate as soon as conditions allow. This minimises component stress and keeps maximum steering control for the terrain.</p>
-  </div>
+<h2 class="lc-section" id="s6"><span class="lc-section-num">Section 6</span>Terrain Selection Guide</h2>
+<p>This is the practical "what do I select?" reference for common African terrain types. The golden rule: <strong>use the minimum 4WD configuration that gives you safe traction</strong> — more locked components means more drivetrain stress and less steering control.</p>
+<div class="lc-table-wrap">
+<table class="lc-table lc-table--dense">
+<tr><th>Terrain</th><th>Transfer</th><th>Rear Lock</th><th>Front Lock</th><th>Gear</th><th>Notes</th></tr>
+<tr><td>Tar / dry gravel</td><td>2H</td><td>Off</td><td>Off</td><td>3rd–5th</td><td>Default. Hubs on AUTO.</td></tr>
+<tr><td>Wet / muddy gravel</td><td>4H</td><td>Off</td><td>Off</td><td>3rd–4th</td><td>4H usually sufficient. Maintain momentum.</td></tr>
+<tr><td>Corrugated dirt</td><td>2H or 4H</td><td>Off</td><td>Off</td><td>3rd–4th</td><td class="lc-long">4H on loose corrugations for stability and to spread shock loads over both axles. Harmonic speed usually 40–70 km/h, capped by the R14 pressure ceiling (owner ruling, 12 Oct 2026; R28 §5).</td></tr>
+<tr><td>Soft sand (beach, dunes)</td><td>4H or 4L</td><td>Off or On</td><td>Off</td><td>2nd–3rd</td><td class="lc-long">Reduce tyre pressure first (see R14). Momentum is key. Rear lock if bogging.</td></tr>
+<tr><td>Deep sand (thick, heavy)</td><td>4L</td><td>If a wheel spins (or pre-set — §5)</td><td>Off</td><td>2nd</td><td class="lc-long">4L for torque. Rear lock. Keep momentum. Do not stop mid-dune.</td></tr>
+<tr><td>Mud (shallow, firm base)</td><td>4H</td><td>Off</td><td>Off</td><td>2nd–3rd</td><td>Maintain momentum. Avoid wheel spin — it digs you in.</td></tr>
+<tr><td>Mud (deep, soft)</td><td>4L</td><td>If a wheel spins (or pre-set — §5)</td><td>Only if rear not enough</td><td>1st–2nd</td><td class="lc-long">Steady throttle. If bogging, stop before you're buried. MaxTrax or recovery.</td></tr>
+<tr><td>Rocky terrain</td><td>4L</td><td>If a wheel spins (or pre-set — §5)</td><td>Only if rear not enough</td><td>1st</td><td>Slow, controlled. Use a spotter. Protect the undercarriage.</td></tr>
+<tr><td>Steep ascent (loose)</td><td>4L</td><td>Pre-set stopped, before the climb (§5)</td><td>Only if rear not enough</td><td>1st–2nd</td><td class="lc-long">Commit to the climb. Maintain momentum. Do not stop and restart on loose steep inclines.</td></tr>
+<tr><td>Steep descent</td><td>4L</td><td>Off</td><td>Off</td><td>1st or 2nd</td><td class="lc-long">Engine braking only. Foot off the clutch. Gentle braking if needed. Diff locks OFF — locked diffs on a descent reduce steering control.</td></tr>
+<tr><td>Water crossing</td><td>4L</td><td>Off</td><td>Off</td><td>2nd</td><td class="lc-long">Steady speed, bow wave. Check depth first. Diff locks off — if you lock up and stall, water can enter the diffs via pressure differential. Crossings: R28 §4.</td></tr>
+</table>
 </div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>The escalation principle:</strong> Start with the least aggressive configuration. If that's not working, escalate one step at a time. 2H → 4H → 4L → rear lock → front lock. De-escalate as soon as conditions allow. This minimises component stress and keeps maximum steering control for the terrain.</p>
+</div></div>
 
 <!-- ─── 7. DIFFERENTIALS ─── -->
-<div class="section" id="s7">
-  <div class="section-num">Section 7</div>
-  <h2>Front &amp; Rear Differentials</h2>
-  <p>The LC76 runs a solid front axle and solid rear axle — both with selectable locking differentials. Both differentials were rebuilt in February 2025 at 271,200 km with new bearings and seals.</p>
 
-  <h3>Specifications</h3>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Component</th><th>Front</th><th>Rear</th></tr>
-    <tr><td>Final drive ratio</td><td>4.10:1</td><td>4.10:1</td></tr>
-    <tr><td>Diff lock type</td><td>Selectable — one dash switch: rear, then rear + front (owner&rsquo;s manual pp. 126–127)</td><td>Selectable — one dash switch: rear, then rear + front (owner&rsquo;s manual pp. 126–127)</td></tr>
-    <tr><td>Lock actuation</td><td>Electric (owner, 24 Oct 2026)</td><td>Electric (owner, 24 Oct 2026)</td></tr>
-    <tr><td>Oil specification</td><td>GL-5 hypoid, Castrol Transmax Axle EPX 85W-140 (our choice; Toyota: 75W-85)</td><td>GL-5 hypoid, Castrol Transmax Axle EPX 85W-140 (our choice; Toyota: 75W-85)</td></tr>
-    <tr><td>Oil capacity (approx)</td><td>~2.85 L — fill to the filler hole</td><td>~2.3–2.4 L — fill to the filler hole</td></tr>
-    <tr><td>Last rebuilt</td><td>Feb 2025 @ 271,200 km</td><td>Feb 2025 @ 271,200 km</td></tr>
-    <tr><td>Service provider</td><td>Cape Transmissions (Aleric)</td><td>Cape Transmissions (Aleric)</td></tr>
-  </table>
-  <p style="font-size:.85em">The gear, transfer and final-drive ratios on this page are not yet traced to a Toyota source — the fact store holds none (LC76_Facts.txt searched 19 Nov 2026). Read them off the owner&rsquo;s manual or the diff tag before relying on them.</p>
-  </div>
 
-  <h3>Inside the Diff</h3>
-  <div class="ss-fig"><svg viewBox="0 0 380 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cut-away of a differential from above: pinion from the prop shaft meshing with the crown wheel; the carrier turning with the crown wheel and holding two spider gears and two side gears; side gears on the axle shafts; carrier and pinion bearings; the lock"><rect x="0" y="0" width="380" height="330" fill="#fff"/><text x="190" y="16" font-family="'IBM Plex Mono',monospace" font-size="8.5" fill="#6a7080" text-anchor="middle" font-weight="normal">REAR DIFF FROM ABOVE &middot; FRONT OF VEHICLE AT THE BOTTOM</text><rect x="96" y="40" width="180" height="182" rx="18" fill="#f4f2ec" stroke="#6a7080" stroke-width="2"/><line x1="8" y1="130" x2="138" y2="130" stroke="#b86800" stroke-width="6"/><line x1="206" y1="130" x2="372" y2="130" stroke="#b86800" stroke-width="6"/><rect x="124" y="74" width="96" height="112" rx="6" fill="none" stroke="#2a2f3a" stroke-width="1.5" stroke-dasharray="5 3"/><rect x="136" y="108" width="10" height="44" fill="#b86800" stroke="#2a2f3a" stroke-width="1"/><rect x="198" y="108" width="10" height="44" fill="#b86800" stroke="#2a2f3a" stroke-width="1"/><circle cx="172" cy="98" r="11" fill="#fde7c2" stroke="#2a2f3a" stroke-width="1.2"/><circle cx="172" cy="162" r="11" fill="#fde7c2" stroke="#2a2f3a" stroke-width="1.2"/><line x1="172" y1="98" x2="172" y2="162" stroke="#2a2f3a" stroke-width="2"/><rect x="222" y="56" width="12" height="150" rx="3" fill="#b86800" stroke="#2a2f3a" stroke-width="1.2"/><line x1="250" y1="196" x2="250" y2="322" stroke="#b86800" stroke-width="6"/><path d="M238 186 L262 186 L256 204 L244 204 Z" fill="#fde7c2" stroke="#2a2f3a" stroke-width="1.2"/><rect x="240" y="232" width="20" height="9" fill="#6a7080"/><rect x="240" y="262" width="20" height="9" fill="#6a7080"/><rect x="112" y="118" width="9" height="24" fill="#6a7080"/><rect x="238" y="118" width="9" height="24" fill="#6a7080"/><rect x="276" y="121" width="16" height="18" fill="#B91C1C"/><text x="8" y="118" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">axle shaft</text><text x="8" y="152" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">to left wheel</text><text x="372" y="152" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="end" font-weight="normal">to right wheel</text><text x="240" y="50" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="start" font-weight="normal">crown wheel</text><text x="268" y="196" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="start" font-weight="normal">pinion</text><text x="268" y="252" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="start" font-weight="normal">pinion bearings</text><text x="268" y="318" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#6a7080" text-anchor="start" font-weight="normal">from the prop shaft</text><text x="8" y="62" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="start" font-weight="normal">carrier (dashed):</text><text x="8" y="76" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="start" font-weight="normal">turns with the</text><text x="8" y="90" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="start" font-weight="normal">crown wheel</text><text x="8" y="196" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="start" font-weight="normal">spider gears (2)</text><line x1="98" y1="192" x2="164" y2="168" stroke="#6a7080" stroke-width="1"/><text x="8" y="214" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="start" font-weight="normal">side gears (2)</text><line x1="86" y1="210" x2="140" y2="154" stroke="#6a7080" stroke-width="1"/><text x="8" y="234" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="start" font-weight="normal">carrier bearings (2)</text><line x1="118" y1="228" x2="116" y2="144" stroke="#6a7080" stroke-width="1"/><text x="282" y="84" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#B91C1C" text-anchor="start" font-weight="normal">lock (electric):</text><text x="282" y="96" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#B91C1C" text-anchor="start" font-weight="normal">ties the shafts</text><text x="282" y="108" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#B91C1C" text-anchor="start" font-weight="normal">to the carrier</text></svg></div>
-  <p class="ss-cap-note">Schematic of how any diff of this kind is built, not a drawing of ours; parts are not drawn where they sit. The drawing does not show how the lock is built inside &mdash; only what it does.</p>
-  <div class="card info">
-    <p><strong>Crown wheel and pinion.</strong> The prop shaft turns the small pinion; the pinion turns the large crown wheel. That turns the drive through 90&deg; and slows it by the final-drive ratio.</p>
-    <p><strong>Why GL-5.</strong> The pinion sits below the centre of the crown wheel (a <em>hypoid</em> gear), so its teeth slide across each other as well as roll. Sliding under load needs extreme-pressure oil &mdash; GL-5. That is why the diffs take a different oil from the gearbox (&sect;9).</p>
-    <p><strong>The carrier.</strong> The carrier is bolted to the crown wheel and holds two spider gears and two side gears; each side gear drives one axle shaft. Driving straight, nothing inside the carrier turns relative to it. In a turn the spiders roll, so one side gear can run faster than the other. That is also why, on an open diff, a wheel in the air takes all the drive.</p>
-    <p><strong>The lock</strong> ties the axle shafts to the carrier, so both wheels turn together. Ours is worked electrically from the dash switch (owner, 24 Oct 2026).</p>
-    <p><strong>Preload and backlash.</strong> The pinion bearings are pre-loaded, and the small gap between crown-wheel and pinion teeth (backlash) is set with gauges when the diff is built &mdash; as Cape Transmissions did in February 2025. Neither is a field adjustment. A diff that starts to whine after an impact, or after running low on oil, has a bearing or mesh problem: a workshop job.</p>
-    <p><strong>The front axle is different.</strong> The front axle shafts end in a Birfield joint inside each closed steering knuckle, packed with grease (renewed with both knuckle kits, 8 Oct 2026). An inner seal where the axle tube meets the knuckle keeps diff oil out of the knuckle grease (R20 &sect;7, seal 7.5) &mdash; so a knuckle that overfills, or weeps oil rather than grease, points to that seal.</p>
-    <p class="note">Source for the mechanism: OpenExamPrep, &lsquo;Differentials, Final Drives &amp; Gear Setup&rsquo; (Red Seal automotive study guide, 2025, read 24 Oct 2026) &mdash; general, not Toyota-specific. Our axles: R20, the service ledger and the owner&rsquo;s manual pp. 126&ndash;128.</p>
-  </div>
-
-  <div class="card amber">
-    <p><strong>Previous diff seal failure:</strong> You've previously experienced a front diff seal failure in the field (which required buying a socket from an informal settlement). This is a known weak point on the 70 Series, especially after water crossings. Always check diff oil levels and look for oil weeping around the diff housing and axle tubes during your pre-departure inspection (R2) and after any water crossing. Carry a spare diff seal — it's a small, light item that can save a trip.</p>
-  </div>
-
-  <h3>After Water Crossings</h3>
-  <div class="card warn">
-    <p><strong>Check diff breathers and oil immediately.</strong> When a hot differential enters cold water, the rapid cooling creates a vacuum inside the diff housing. If breather hoses are blocked, kinked, or submerged, the vacuum can suck water past the seals and into the diff oil. Milky or grey diff oil after a water crossing means water contamination — the oil must be drained and replaced as soon as possible. Running contaminated diff oil destroys bearings rapidly. Only the two diff breathers are extended; the gearbox and transfer-case vents are standard, so after any crossing deeper than about 400 mm check those two oils as well (St Pierre White 2014, p. 190). Water crossing procedure: R28 §4.</p>
-  </div>
+<h2 class="lc-section" id="s7"><span class="lc-section-num">Section 7</span>Front &amp; Rear Differentials</h2>
+<p>The LC76 runs a solid front axle and solid rear axle — both with selectable locking differentials. Both differentials were rebuilt in February 2025 at 271,200 km with new bearings and seals.</p>
+<h3>Specifications</h3>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>Component</th><th>Front</th><th>Rear</th></tr>
+<tr><td>Final drive ratio</td><td>4.10:1</td><td>4.10:1</td></tr>
+<tr><td>Diff lock type</td><td class="lc-long">Selectable — one dash switch: rear, then rear + front (owner’s manual pp. 126–127)</td><td class="lc-long">Selectable — one dash switch: rear, then rear + front (owner’s manual pp. 126–127)</td></tr>
+<tr><td>Lock actuation</td><td>Electric (owner, 24 Oct 2026)</td><td>Electric (owner, 24 Oct 2026)</td></tr>
+<tr><td>Oil specification</td><td class="lc-long">GL-5 hypoid, Castrol Transmax Axle EPX 85W-140 (our choice; Toyota: 75W-85)</td><td class="lc-long">GL-5 hypoid, Castrol Transmax Axle EPX 85W-140 (our choice; Toyota: 75W-85)</td></tr>
+<tr><td>Oil capacity (approx)</td><td>~2.85 L — fill to the filler hole</td><td>~2.3–2.4 L — fill to the filler hole</td></tr>
+<tr><td>Last rebuilt</td><td>Feb 2025 @ 271,200 km</td><td>Feb 2025 @ 271,200 km</td></tr>
+<tr><td>Service provider</td><td>Cape Transmissions (Aleric)</td><td>Cape Transmissions (Aleric)</td></tr>
+</table>
+<p>The gear, transfer and final-drive ratios on this page are not yet traced to a Toyota source — the fact store holds none (LC76_Facts.txt searched 19 Nov 2026). Read them off the owner’s manual or the diff tag before relying on them.</p>
 </div>
+<h3>Inside the Diff</h3>
+<figure class="lc-figure"><svg aria-label="Cut-away of a differential from above: pinion from the prop shaft meshing with the crown wheel; the carrier turning with the crown wheel and holding two spider gears and two side gears; side gears on the axle shafts; carrier and pinion bearings; the lock" class="lc-fig" role="img" viewbox="0 0 380 330" xmlns="http://www.w3.org/2000/svg"><rect fill="#fff" height="330" width="380" x="0" y="0"></rect><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="8.5" font-weight="normal" text-anchor="middle" x="190" y="16">REAR DIFF FROM ABOVE · FRONT OF VEHICLE AT THE BOTTOM</text><rect fill="#f4f2ec" height="182" rx="18" stroke="#6a7080" stroke-width="2" width="180" x="96" y="40"></rect><line stroke="#b86800" stroke-width="6" x1="8" x2="138" y1="130" y2="130"></line><line stroke="#b86800" stroke-width="6" x1="206" x2="372" y1="130" y2="130"></line><rect fill="none" height="112" rx="6" stroke="#2a2f3a" stroke-dasharray="5 3" stroke-width="1.5" width="96" x="124" y="74"></rect><rect fill="#b86800" height="44" stroke="#2a2f3a" stroke-width="1" width="10" x="136" y="108"></rect><rect fill="#b86800" height="44" stroke="#2a2f3a" stroke-width="1" width="10" x="198" y="108"></rect><circle cx="172" cy="98" fill="#fde7c2" r="11" stroke="#2a2f3a" stroke-width="1.2"></circle><circle cx="172" cy="162" fill="#fde7c2" r="11" stroke="#2a2f3a" stroke-width="1.2"></circle><line stroke="#2a2f3a" stroke-width="2" x1="172" x2="172" y1="98" y2="162"></line><rect fill="#b86800" height="150" rx="3" stroke="#2a2f3a" stroke-width="1.2" width="12" x="222" y="56"></rect><line stroke="#b86800" stroke-width="6" x1="250" x2="250" y1="196" y2="322"></line><path d="M238 186 L262 186 L256 204 L244 204 Z" fill="#fde7c2" stroke="#2a2f3a" stroke-width="1.2"></path><rect fill="#6a7080" height="9" width="20" x="240" y="232"></rect><rect fill="#6a7080" height="9" width="20" x="240" y="262"></rect><rect fill="#6a7080" height="24" width="9" x="112" y="118"></rect><rect fill="#6a7080" height="24" width="9" x="238" y="118"></rect><rect fill="#B91C1C" height="18" width="16" x="276" y="121"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="8" y="118">axle shaft</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="8" y="152">to left wheel</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="end" x="372" y="152">to right wheel</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="240" y="50">crown wheel</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="268" y="196">pinion</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="268" y="252">pinion bearings</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="268" y="318">from the prop shaft</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="62">carrier (dashed):</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="76">turns with the</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="90">crown wheel</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="196">spider gears (2)</text><line stroke="#6a7080" stroke-width="1" x1="98" x2="164" y1="192" y2="168"></line><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="214">side gears (2)</text><line stroke="#6a7080" stroke-width="1" x1="86" x2="140" y1="210" y2="154"></line><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="normal" text-anchor="start" x="8" y="234">carrier bearings (2)</text><line stroke="#6a7080" stroke-width="1" x1="118" x2="116" y1="228" y2="144"></line><text fill="#B91C1C" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="282" y="84">lock (electric):</text><text fill="#B91C1C" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="282" y="96">ties the shafts</text><text fill="#B91C1C" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="282" y="108">to the carrier</text></svg></figure>
+<p class="lc-note">Schematic of how any diff of this kind is built, not a drawing of ours; parts are not drawn where they sit. The drawing does not show how the lock is built inside — only what it does.</p>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Crown wheel and pinion.</strong> The prop shaft turns the small pinion; the pinion turns the large crown wheel. That turns the drive through 90° and slows it by the final-drive ratio.</p>
+<p><strong>Why GL-5.</strong> The pinion sits below the centre of the crown wheel (a <em>hypoid</em> gear), so its teeth slide across each other as well as roll. Sliding under load needs extreme-pressure oil — GL-5. That is why the diffs take a different oil from the gearbox (§9).</p>
+<p><strong>The carrier.</strong> The carrier is bolted to the crown wheel and holds two spider gears and two side gears; each side gear drives one axle shaft. Driving straight, nothing inside the carrier turns relative to it. In a turn the spiders roll, so one side gear can run faster than the other. That is also why, on an open diff, a wheel in the air takes all the drive.</p>
+<p><strong>The lock</strong> ties the axle shafts to the carrier, so both wheels turn together. Ours is worked electrically from the dash switch (owner, 24 Oct 2026).</p>
+<p><strong>Preload and backlash.</strong> The pinion bearings are pre-loaded, and the small gap between crown-wheel and pinion teeth (backlash) is set with gauges when the diff is built — as Cape Transmissions did in February 2025. Neither is a field adjustment. A diff that starts to whine after an impact, or after running low on oil, has a bearing or mesh problem: a workshop job.</p>
+<p><strong>The front axle is different.</strong> The front axle shafts end in a Birfield joint inside each closed steering knuckle, packed with grease (renewed with both knuckle kits, 8 Oct 2026). An inner seal where the axle tube meets the knuckle keeps diff oil out of the knuckle grease (R20 §7, seal 7.5) — so a knuckle that overfills, or weeps oil rather than grease, points to that seal.</p>
+<p class="lc-note">Source for the mechanism: OpenExamPrep, ‘Differentials, Final Drives &amp; Gear Setup’ (Red Seal automotive study guide, 2025, read 24 Oct 2026) — general, not Toyota-specific. Our axles: R20, the service ledger and the owner’s manual pp. 126–128.</p>
+</div></div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>Previous diff seal failure:</strong> You've previously experienced a front diff seal failure in the field (which required buying a socket from an informal settlement). This is a known weak point on the 70 Series, especially after water crossings. Always check diff oil levels and look for oil weeping around the diff housing and axle tubes during your pre-departure inspection (R2) and after any water crossing. Carry a spare diff seal — it's a small, light item that can save a trip.</p>
+</div></div>
+<h3>After Water Crossings</h3>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>Check diff breathers and oil immediately.</strong> When a hot differential enters cold water, the rapid cooling creates a vacuum inside the diff housing. If breather hoses are blocked, kinked, or submerged, the vacuum can suck water past the seals and into the diff oil. Milky or grey diff oil after a water crossing means water contamination — the oil must be drained and replaced as soon as possible. Running contaminated diff oil destroys bearings rapidly. Only the two diff breathers are extended; the gearbox and transfer-case vents are standard, so after any crossing deeper than about 400 mm check those two oils as well (St Pierre White 2014, p. 190). Water crossing procedure: R28 §4.</p>
+</div></div>
 
 <!-- ─── 8. PROPELLER SHAFTS & CVs ─── -->
-<div class="section" id="s8">
-  <div class="section-num">Section 8</div>
-  <h2>Propeller Shafts &amp; CV Joints</h2>
-  <p>The LC76 has two propeller shafts (front and rear) connecting the transfer case to the differentials. Each has a plain universal joint (UJ) at each end &mdash; Toyota&rsquo;s parts catalogue lists two UJ spider kits on the front shaft (04371-60070, HZJ7# from January 2007; PartSouq, read 24 Oct 2026). The vehicle&rsquo;s constant-velocity (CV) joints are the Birfields at the outer ends of the front axle shafts, inside the steering knuckles &mdash; not in the prop shafts. Both prop shafts need periodic greasing.</p>
 
-  <h3>Maintenance</h3>
-  <div class="card ok">
-    <p><strong>Grease at every service</strong> (5,000 km intervals or more frequently in dusty conditions). The prop shaft UJs and slip yokes have grease nipples. Use lithium-based multi-purpose grease (NLGI-2). Grease until fresh grease appears at each bearing cap — old contaminated grease should be pushed out.</p>
-    <p><strong>Front knuckles:</strong> The Birfield CV joints sit inside closed steering knuckles packed with grease &mdash; there are no rubber CV boots on this axle (owner, 24 Oct 2026). At every service look at each chrome knuckle ball and the back of each front wheel. Grease there means the knuckle seal is letting it out (R20 seal 7.6); oil means the inner axle seal is letting diff oil through (R20 seal 7.5). Once the grease is gone the Birfield wears. The front axle seal kit and Birfield grease are carried (R3).</p>
-  </div>
 
-  <h3>Symptoms of Failure</h3>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Symptom</th><th>Likely Cause</th><th>Severity</th></tr>
-    <tr><td>Clunking when shifting 2H to 4H or accelerating/decelerating</td><td>Worn UJ bearings, worn slip yoke, or backlash in diff</td><td>Moderate — investigate at next stop</td></tr>
-    <tr><td>Vibration at speed that increases with speed</td><td>Prop shaft balance, worn UJ, or prop shaft alignment</td><td>Moderate — get checked. Do not ignore</td></tr>
-    <tr><td>Clicking noise on full-lock turns in 4WD</td><td>Worn front CV joint</td><td class="warn">CV joint failing — replace before trip</td></tr>
-    <tr><td>Grease on a knuckle ball or the back of a front wheel</td><td>Knuckle seal leaking — the Birfield is losing its grease (R20 7.6)</td><td class="warn">Plan the knuckle rebuild. The joint wears once the grease is gone</td></tr>
-    <tr><td>Prop shaft visibly wobbling (have someone watch while driving slowly)</td><td>UJ failure, carrier bearing, or bent shaft</td><td class="warn">Do not drive at speed — risk of shaft separation</td></tr>
-  </table>
-  </div>
-
-  <h3>Front Hubs and Wheel Bearings</h3>
-  <div class="card info">
-    <p><strong>What is in there.</strong> Each front wheel runs on two tapered roller bearings, an inner and an outer, on the stub axle inside the hub (R4 &sect;11.9). The D-ALH hub (&sect;4) sits on the outside of it. A nut behind the D-ALH hub sets the bearing <strong>preload</strong> &mdash; how firmly the two bearings are pressed together: too tight and they run hot and fail early, too loose and the wheel wobbles and the bearings wear (R4 &sect;11.9). A seal behind the inner bearing keeps the bearing grease in and the knuckle&rsquo;s grease and the diff oil out (R20 &sect;7).</p>
-    <p><strong>How it comes apart, in outline.</strong> The brake calliper comes off first and is tied up, not left hanging on its hose. Then the D-ALH hub comes off the front of the wheel hub; then the nut that sets the bearings; then the outer bearing; then the hub and disc slide off the stub axle, with the inner bearing and its seal. Going back together is the reverse: bearings cleaned, checked, repacked, a new seal, and the preload set. The exact order of the parts and every figure &mdash; the nut torques and the preload &mdash; are in Toyota&rsquo;s chassis repair manual, which we do not hold. <strong>This is a workshop job for us</strong> (owner, 25 Oct 2026).</p>
-  </div>
-  <div class="card ok">
-    <p><strong>What to ask the workshop for</strong> &mdash; both sides, every time:</p>
-    <ul>
-      <li>Clean and inspect both bearings and their races; replace any that is pitted, discoloured or rough.</li>
-      <li>Repack with the grease in the fluid table (&sect;9), and fit a new hub seal (R20 &sect;7).</li>
-      <li>Set the preload to Toyota&rsquo;s figure &mdash; ask which figure they used, and have it written on the invoice so it goes into the service record.</li>
-      <li>Refit the D-ALH hubs, then check both work in AUTO and in LOCK (&sect;4) before you drive away.</li>
-    </ul>
-    <p><strong>When:</strong> all four wheel bearings were renewed on 8 October 2026 (owner, 25 October 2026). Repack every 40,000 km (owner) &mdash; the Service Checklist carries the schedule. <strong>Checking between services:</strong> the play and temperature checks in R4 &sect;11.9 and R23. A bearing that growls or runs hot on the road: R27.</p>
-  </div>
+<h2 class="lc-section" id="s8"><span class="lc-section-num">Section 8</span>Propeller Shafts &amp; CV Joints</h2>
+<p>The LC76 has two propeller shafts (front and rear) connecting the transfer case to the differentials. Each has a plain universal joint (UJ) at each end — Toyota’s parts catalogue lists two UJ spider kits on the front shaft (04371-60070, HZJ7# from January 2007; PartSouq, read 24 Oct 2026). The vehicle’s constant-velocity (CV) joints are the Birfields at the outer ends of the front axle shafts, inside the steering knuckles — not in the prop shafts. Both prop shafts need periodic greasing.</p>
+<h3>Maintenance</h3>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>Grease at every service</strong> (5,000 km intervals or more frequently in dusty conditions). The prop shaft UJs and slip yokes have grease nipples. Use lithium-based multi-purpose grease (NLGI-2). Grease until fresh grease appears at each bearing cap — old contaminated grease should be pushed out.</p>
+<p><strong>Front knuckles:</strong> The Birfield CV joints sit inside closed steering knuckles packed with grease — there are no rubber CV boots on this axle (owner, 24 Oct 2026). At every service look at each chrome knuckle ball and the back of each front wheel. Grease there means the knuckle seal is letting it out (R20 seal 7.6); oil means the inner axle seal is letting diff oil through (R20 seal 7.5). Once the grease is gone the Birfield wears. The front axle seal kit and Birfield grease are carried (R3).</p>
+</div></div>
+<h3>Symptoms of Failure</h3>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>Symptom</th><th>Likely Cause</th><th>Severity</th></tr>
+<tr><td>Clunking when shifting 2H to 4H or accelerating/decelerating</td><td>Worn UJ bearings, worn slip yoke, or backlash in diff</td><td>Moderate — investigate at next stop</td></tr>
+<tr><td>Vibration at speed that increases with speed</td><td>Prop shaft balance, worn UJ, or prop shaft alignment</td><td>Moderate — get checked. Do not ignore</td></tr>
+<tr><td>Clicking noise on full-lock turns in 4WD</td><td>Worn front CV joint</td><td class="lc-bad">CV joint failing — replace before trip</td></tr>
+<tr><td>Grease on a knuckle ball or the back of a front wheel</td><td class="lc-long">Knuckle seal leaking — the Birfield is losing its grease (R20 7.6)</td><td class="lc-bad lc-long">Plan the knuckle rebuild. The joint wears once the grease is gone</td></tr>
+<tr><td class="lc-long">Prop shaft visibly wobbling (have someone watch while driving slowly)</td><td>UJ failure, carrier bearing, or bent shaft</td><td class="lc-bad">Do not drive at speed — risk of shaft separation</td></tr>
+</table>
 </div>
+<h3>Front Hubs and Wheel Bearings</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>What is in there.</strong> Each front wheel runs on two tapered roller bearings, an inner and an outer, on the stub axle inside the hub (R4 §11.9). The D-ALH hub (§4) sits on the outside of it. A nut behind the D-ALH hub sets the bearing <strong>preload</strong> — how firmly the two bearings are pressed together: too tight and they run hot and fail early, too loose and the wheel wobbles and the bearings wear (R4 §11.9). A seal behind the inner bearing keeps the bearing grease in and the knuckle’s grease and the diff oil out (R20 §7).</p>
+<p><strong>How it comes apart, in outline.</strong> The brake calliper comes off first and is tied up, not left hanging on its hose. Then the D-ALH hub comes off the front of the wheel hub; then the nut that sets the bearings; then the outer bearing; then the hub and disc slide off the stub axle, with the inner bearing and its seal. Going back together is the reverse: bearings cleaned, checked, repacked, a new seal, and the preload set. The exact order of the parts and every figure — the nut torques and the preload — are in Toyota’s chassis repair manual, which we do not hold. <strong>This is a workshop job for us</strong> (owner, 25 Oct 2026).</p>
+</div></div>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>What to ask the workshop for</strong> — both sides, every time:</p>
+<ul>
+<li>Clean and inspect both bearings and their races; replace any that is pitted, discoloured or rough.</li>
+<li>Repack with the grease in the fluid table (§9), and fit a new hub seal (R20 §7).</li>
+<li>Set the preload to Toyota’s figure — ask which figure they used, and have it written on the invoice so it goes into the service record.</li>
+<li>Refit the D-ALH hubs, then check both work in AUTO and in LOCK (§4) before you drive away.</li>
+</ul>
+<p><strong>When:</strong> all four wheel bearings were renewed on 8 October 2026 (owner, 25 October 2026). Repack every 40,000 km (owner) — the Service Checklist carries the schedule. <strong>Checking between services:</strong> the play and temperature checks in R4 §11.9 and R23. A bearing that growls or runs hot on the road: R27.</p>
+</div></div>
 
 <!-- ─── 9. FLUID SPECIFICATIONS ─── -->
-<div class="section" id="s9">
-  <div class="section-num">Section 9</div>
-  <h2>Drivetrain Fluid Specifications</h2>
-  <p>Getting the right fluids in the right places is critical — particularly the GL-4 vs GL-5 distinction for the gearbox. This section is your one-stop reference. Print and carry a copy with your spares.</p>
 
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Component</th><th>Fluid Type</th><th>Grade</th><th>Capacity</th><th>Interval</th><th>Critical Notes</th></tr>
-    <tr><td><strong>R151F Gearbox</strong></td><td class="ok">GL-4</td><td>75W-90</td><td>~2.2 L</td><td>40,000 km</td><td class="warn">GL-4 ONLY. GL-5 damages brass synchros. Always confirm with mechanic.</td></tr>
-    <tr><td><strong>HF1A Transfer Case</strong></td><td>GL-4 or GL-5</td><td>75W-90</td><td>~2.1 L</td><td>40,000 km</td><td>GL-4 preferred for smoother shifting. GL-5 acceptable.</td></tr>
-    <tr><td><strong>Front Differential</strong></td><td>GL-5</td><td>EPX 85W-140 (Toyota: 75W-85)</td><td>~2.85 L</td><td>40,000 km</td><td>GL-5 required (hypoid gears). Check after water crossings.</td></tr>
-    <tr><td><strong>Rear Differential</strong></td><td>GL-5</td><td>EPX 85W-140 (Toyota: 75W-85)</td><td>~2.3–2.4 L</td><td>40,000 km</td><td>GL-5 required. Check after water crossings.</td></tr>
-    <tr><td><strong>Clutch Hydraulics</strong></td><td>DOT 4 brake fluid</td><td>—</td><td>Reservoir top-up</td><td>Check monthly; replace every 2 years</td><td>Own reservoir, separate from the brakes. Hygroscopic — absorbs moisture over time.</td></tr>
-    <tr><td><strong>Prop Shaft UJs</strong></td><td>Lithium grease</td><td>NLGI-2</td><td>Per nipple</td><td>5,000 km (every service)</td><td>Grease until fresh grease purges from all four bearing caps per UJ.</td></tr>
-    <tr><td><strong>Front Wheel Bearings</strong></td><td>Lithium grease</td><td>NLGI-2</td><td>Repack</td><td>40,000 km</td><td>Repack when hubs are serviced. Clean and inspect bearings.</td></tr>
-  </table>
-  </div>
-  <p class="note">The oils are ours: Castrol Transmax Manual 75W-90 (GL-4) in the gearbox and transfer case, Castrol Transmax Axle EPX 85W-140 (GL-5) in both diffs, DOT 4 brake fluid (owner's fluid list, 24 Oct 2026). Capacities and Toyota's own diff grade (75W-85): Toyota owner's-manual figures for the 2007-on 70 Series as compiled by toyota-club.net and RoughTrax (read 24 Oct 2026); the level at the filler hole, not the litres, is the test. Intervals: the Service Checklist.</p>
 
-  <div class="card warn">
-    <p><strong>The GL-4 vs GL-5 rule, one more time:</strong> GL-4 for the gearbox. GL-5 for the diffs. This matters. GL-5 extreme-pressure additives are chemically aggressive to the yellow-metal (brass/bronze) synchromesh components in the R151F. Using GL-5 in the gearbox will cause progressively notchy shifting and premature synchro failure. If your mechanic puts GL-5 in the gearbox, drain it and refill with GL-4 as soon as possible. Synthetic GL-4 75W-90 (e.g. Castrol Syntrax, Motul Gear 300, Redline MT-90) is ideal.</p>
-  </div>
-
-  <div class="card info">
-    <p><strong>On expedition:</strong> Carry 3 L of Castrol Transmax Axle EPX 85W-140 (GL-5) for the diffs — enough to refill the front diff (about 2.85 L) after water, or top up both — and the GL-4 75W-90 for the gearbox and transfer case (R3 items 5.3 and 5.4). Decant into smaller containers if space is tight.</p>
-  </div>
+<h2 class="lc-section" id="s9"><span class="lc-section-num">Section 9</span>Drivetrain Fluid Specifications</h2>
+<p>Getting the right fluids in the right places is critical — particularly the GL-4 vs GL-5 distinction for the gearbox. This section is your one-stop reference. Print and carry a copy with your spares.</p>
+<div class="lc-table-wrap">
+<table class="lc-table lc-table--dense">
+<tr><th>Component</th><th>Fluid Type</th><th>Grade</th><th>Capacity</th><th>Interval</th><th>Critical Notes</th></tr>
+<tr><td><strong>R151F Gearbox</strong></td><td class="lc-good">GL-4</td><td>75W-90</td><td>~2.2 L</td><td>40,000 km</td><td class="lc-bad lc-long">GL-4 ONLY. GL-5 damages brass synchros. Always confirm with mechanic.</td></tr>
+<tr><td><strong>HF1A Transfer Case</strong></td><td>GL-4 or GL-5</td><td>75W-90</td><td>~2.1 L</td><td>40,000 km</td><td>GL-4 preferred for smoother shifting. GL-5 acceptable.</td></tr>
+<tr><td><strong>Front Differential</strong></td><td>GL-5</td><td>EPX 85W-140 (Toyota: 75W-85)</td><td>~2.85 L</td><td>40,000 km</td><td>GL-5 required (hypoid gears). Check after water crossings.</td></tr>
+<tr><td><strong>Rear Differential</strong></td><td>GL-5</td><td>EPX 85W-140 (Toyota: 75W-85)</td><td>~2.3–2.4 L</td><td>40,000 km</td><td>GL-5 required. Check after water crossings.</td></tr>
+<tr><td><strong>Clutch Hydraulics</strong></td><td>DOT 4 brake fluid</td><td>—</td><td>Reservoir top-up</td><td>Check monthly; replace every 2 years</td><td class="lc-long">Own reservoir, separate from the brakes. Hygroscopic — absorbs moisture over time.</td></tr>
+<tr><td><strong>Prop Shaft UJs</strong></td><td>Lithium grease</td><td>NLGI-2</td><td>Per nipple</td><td>5,000 km (every service)</td><td class="lc-long">Grease until fresh grease purges from all four bearing caps per UJ.</td></tr>
+<tr><td><strong>Front Wheel Bearings</strong></td><td>Lithium grease</td><td>NLGI-2</td><td>Repack</td><td>40,000 km</td><td>Repack when hubs are serviced. Clean and inspect bearings.</td></tr>
+</table>
 </div>
+<p class="lc-note">The oils are ours: Castrol Transmax Manual 75W-90 (GL-4) in the gearbox and transfer case, Castrol Transmax Axle EPX 85W-140 (GL-5) in both diffs, DOT 4 brake fluid (owner's fluid list, 24 Oct 2026). Capacities and Toyota's own diff grade (75W-85): Toyota owner's-manual figures for the 2007-on 70 Series as compiled by toyota-club.net and RoughTrax (read 24 Oct 2026); the level at the filler hole, not the litres, is the test. Intervals: the Service Checklist.</p>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>The GL-4 vs GL-5 rule, one more time:</strong> GL-4 for the gearbox. GL-5 for the diffs. This matters. GL-5 extreme-pressure additives are chemically aggressive to the yellow-metal (brass/bronze) synchromesh components in the R151F. Using GL-5 in the gearbox will cause progressively notchy shifting and premature synchro failure. If your mechanic puts GL-5 in the gearbox, drain it and refill with GL-4 as soon as possible. Synthetic GL-4 75W-90 (e.g. Castrol Syntrax, Motul Gear 300, Redline MT-90) is ideal.</p>
+</div></div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>On expedition:</strong> Carry 3 L of Castrol Transmax Axle EPX 85W-140 (GL-5) for the diffs — enough to refill the front diff (about 2.85 L) after water, or top up both — and the GL-4 75W-90 for the gearbox and transfer case (R3 items 5.3 and 5.4). Decant into smaller containers if space is tight.</p>
+</div></div>
 
 <!-- ─── 10. SOUNDS & DIAGNOSIS ─── -->
-<div class="section" id="s10">
-  <div class="section-num">Section 10</div>
-  <h2>Drivetrain Sounds &amp; Diagnosis</h2>
-  <p>Learning to listen to the drivetrain is one of the most valuable bush mechanic skills. Sounds from underneath the vehicle are early warnings of wear or failure — catching them early can prevent a catastrophic breakdown hundreds of kilometres from help.</p>
 
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Sound</th><th>When</th><th>Location</th><th>Likely Cause</th><th>Urgency</th></tr>
-    <tr><td>Whining that changes with speed</td><td>Constant at speed</td><td>Rear or front axle</td><td>Diff bearing wear or ring-and-pinion mesh</td><td>Monitor — service at next town</td></tr>
-    <tr><td>Clunk on take-off or gear change</td><td>Acceleration / deceleration</td><td>Under centre</td><td>Worn UJ, prop shaft backlash, or diff splines</td><td>Investigate soon</td></tr>
-    <tr><td>Clicking on full-lock turns (4WD)</td><td>Low-speed turning in 4WD</td><td>Front axle area</td><td>Worn front CV joint</td><td class="warn">Replace CV before trip</td></tr>
-    <tr><td>Grinding when shifting gears</td><td>During gear change</td><td>Gearbox</td><td>Worn synchromesh, low oil, or clutch not fully disengaging</td><td class="warn">Check oil level and clutch first</td></tr>
-    <tr><td>Rumbling/growling at constant speed</td><td>Constant</td><td>Wheels / axle</td><td>Wheel bearing wear</td><td>Monitor — will worsen. Replace before it fails.</td></tr>
-    <tr><td>Metallic scraping</td><td>Constant</td><td>Brakes / wheel</td><td>Brake pad worn to backing plate, or debris caught</td><td class="warn">Stop and inspect immediately</td></tr>
-    <tr><td>Vibration through steering at speed</td><td>Above 80 km/h</td><td>Front end</td><td>Wheel balance, prop shaft, worn steering components, or tyre damage</td><td>Reduce speed. Investigate at next stop.</td></tr>
-    <tr><td>Squealing from gearbox area</td><td>When clutch is released</td><td>Bellhousing</td><td>Clutch release bearing or pilot bearing</td><td>Monitor — plan workshop visit</td></tr>
-  </table>
-  </div>
 
-  <h3>Listening to a Diff</h3>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>What you hear</th><th>When</th><th>Points to</th></tr>
-    <tr><td>Whine</td><td>Only on the throttle (drive)</td><td>A pinion bearing or the gear mesh</td></tr>
-    <tr><td>Whine</td><td>Only off the throttle (coast)</td><td>The other pinion bearing, or preload gone slack</td></tr>
-    <tr><td>Rumble or growl</td><td>Rises with road speed, not engine speed</td><td>A carrier bearing &mdash; or a wheel bearing, which is more common: check the wheel bearings first (R27)</td></tr>
-    <tr><td>Click or clunk</td><td>Only in turns</td><td>Spider or side gears; at the front in 4WD, a Birfield joint (&sect;8 table)</td></tr>
-    <tr><td>Clunk</td><td>As the drive is taken up</td><td>Backlash in the diff, a UJ or worn splines</td></tr>
-  </table>
-  </div>
-  <div class="card info">
-    <p><strong>Telling them apart:</strong> hold a steady speed, then lift off and listen; change gear at the same road speed and listen again. A sound that stays with road speed is not the engine. A sound that changes between drive and coast is in the diff or the prop line.</p>
-    <p><strong>What to do:</strong> check the diff oil level and look for metal on the drain-plug magnet. If the oil is low or milky, put that right first (&sect;7). A whine that is new and getting louder is a workshop job at the next town; a steady old one is watched (&ldquo;listen drive&rdquo;, below). These are pointers, not a diagnosis.</p>
-    <p class="note">Source: OpenExamPrep, &lsquo;Differentials, Final Drives &amp; Gear Setup&rsquo; (Red Seal automotive study guide, 2025, read 24 Oct 2026) &mdash; a general rule of thumb.</p>
-  </div>
-
-  <div class="card ok">
-    <p><strong>The "listen drive":</strong> Every few days on a long trip, turn off the radio, open a window, and drive at various speeds on a smooth road. Listen for anything new. Changes in drivetrain sounds are more important than the sounds themselves — a consistent whine that's been there for 10,000 km is different from a whine that appeared yesterday.</p>
-  </div>
+<h2 class="lc-section" id="s10"><span class="lc-section-num">Section 10</span>Drivetrain Sounds &amp; Diagnosis</h2>
+<p>Learning to listen to the drivetrain is one of the most valuable bush mechanic skills. Sounds from underneath the vehicle are early warnings of wear or failure — catching them early can prevent a catastrophic breakdown hundreds of kilometres from help.</p>
+<div class="lc-table-wrap">
+<table class="lc-table lc-table--dense">
+<tr><th>Sound</th><th>When</th><th>Location</th><th>Likely Cause</th><th>Urgency</th></tr>
+<tr><td>Whining that changes with speed</td><td>Constant at speed</td><td>Rear or front axle</td><td>Diff bearing wear or ring-and-pinion mesh</td><td>Monitor — service at next town</td></tr>
+<tr><td>Clunk on take-off or gear change</td><td>Acceleration / deceleration</td><td>Under centre</td><td>Worn UJ, prop shaft backlash, or diff splines</td><td>Investigate soon</td></tr>
+<tr><td>Clicking on full-lock turns (4WD)</td><td>Low-speed turning in 4WD</td><td>Front axle area</td><td>Worn front CV joint</td><td class="lc-bad">Replace CV before trip</td></tr>
+<tr><td>Grinding when shifting gears</td><td>During gear change</td><td>Gearbox</td><td>Worn synchromesh, low oil, or clutch not fully disengaging</td><td class="lc-bad">Check oil level and clutch first</td></tr>
+<tr><td>Rumbling/growling at constant speed</td><td>Constant</td><td>Wheels / axle</td><td>Wheel bearing wear</td><td>Monitor — will worsen. Replace before it fails.</td></tr>
+<tr><td>Metallic scraping</td><td>Constant</td><td>Brakes / wheel</td><td>Brake pad worn to backing plate, or debris caught</td><td class="lc-bad">Stop and inspect immediately</td></tr>
+<tr><td>Vibration through steering at speed</td><td>Above 80 km/h</td><td>Front end</td><td class="lc-long">Wheel balance, prop shaft, worn steering components, or tyre damage</td><td>Reduce speed. Investigate at next stop.</td></tr>
+<tr><td>Squealing from gearbox area</td><td>When clutch is released</td><td>Bellhousing</td><td>Clutch release bearing or pilot bearing</td><td>Monitor — plan workshop visit</td></tr>
+</table>
 </div>
+<h3>Listening to a Diff</h3>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>What you hear</th><th>When</th><th>Points to</th></tr>
+<tr><td>Whine</td><td>Only on the throttle (drive)</td><td>A pinion bearing or the gear mesh</td></tr>
+<tr><td>Whine</td><td>Only off the throttle (coast)</td><td>The other pinion bearing, or preload gone slack</td></tr>
+<tr><td>Rumble or growl</td><td>Rises with road speed, not engine speed</td><td class="lc-long">A carrier bearing — or a wheel bearing, which is more common: check the wheel bearings first (R27)</td></tr>
+<tr><td>Click or clunk</td><td>Only in turns</td><td class="lc-long">Spider or side gears; at the front in 4WD, a Birfield joint (§8 table)</td></tr>
+<tr><td>Clunk</td><td>As the drive is taken up</td><td>Backlash in the diff, a UJ or worn splines</td></tr>
+</table>
+</div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Telling them apart:</strong> hold a steady speed, then lift off and listen; change gear at the same road speed and listen again. A sound that stays with road speed is not the engine. A sound that changes between drive and coast is in the diff or the prop line.</p>
+<p><strong>What to do:</strong> check the diff oil level and look for metal on the drain-plug magnet. If the oil is low or milky, put that right first (§7). A whine that is new and getting louder is a workshop job at the next town; a steady old one is watched (“listen drive”, below). These are pointers, not a diagnosis.</p>
+<p class="lc-note">Source: OpenExamPrep, ‘Differentials, Final Drives &amp; Gear Setup’ (Red Seal automotive study guide, 2025, read 24 Oct 2026) — a general rule of thumb.</p>
+</div></div>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>The "listen drive":</strong> Every few days on a long trip, turn off the radio, open a window, and drive at various speeds on a smooth road. Listen for anything new. Changes in drivetrain sounds are more important than the sounds themselves — a consistent whine that's been there for 10,000 km is different from a whine that appeared yesterday.</p>
+</div></div>
 
 <!-- ─── 11. FIELD CHECKS ─── -->
-<div class="section" id="s11">
-  <div class="section-num">Section 11</div>
-  <h2>Field Inspection Checklist</h2>
-  <p>A quick under-vehicle inspection at camp takes 5 minutes and can catch problems before they strand you. Add this to your daily camp routine alongside the checks in R2 (Pre-Departure Checklist).</p>
 
-  <h3>Daily Camp Check (5 minutes)</h3>
-  <div class="card">
-    <p><strong>Fluid spots:</strong> Look under the vehicle for fresh oil drips. Diff oil is thick and dark. Gearbox oil is amber (GL-4) or dark (GL-5). Brake fluid is clear/yellowish. Any fresh spots warrant investigation.</p>
-    <p><strong>Prop shafts:</strong> Grab each prop shaft and twist/push-pull — there should be minimal play. Excessive movement indicates worn UJs or slip yoke.</p>
-    <p><strong>Front knuckles:</strong> Visual check — grease or oil on the chrome knuckle balls or the back of the front wheels (R20 7.5, 7.6). There are no CV boots on this axle.</p>
-    <p><strong>Diff breathers:</strong> Confirm breather hoses are attached, not kinked, and routed upward. Extended breathers are fitted to the front and rear diffs (ARB kit, Aug 2026): check the two lines and that the filter end in the engine bay is clear. The gearbox and transfer case have their standard vents.</p>
-    <p><strong>Transfer case linkage:</strong> Ensure the lever moves freely between positions without excessive play.</p>
-  </div>
 
-  <h3>After Water Crossings</h3>
-  <div class="card warn">
-    <p><strong>Stop within 1 km of the crossing and:</strong> Check diff oil via the fill plug — if milky or grey, water has entered. Check gearbox and transfer case oil similarly if the crossing was deep. Pump brakes several times to dry the pads. Check air filter for water ingestion (cross-reference R4). Listen for any new sounds when driving away.</p>
-  </div>
-</div>
+<h2 class="lc-section" id="s11"><span class="lc-section-num">Section 11</span>Field Inspection Checklist</h2>
+<p>A quick under-vehicle inspection at camp takes 5 minutes and can catch problems before they strand you. Add this to your daily camp routine alongside the checks in R2 (Pre-Departure Checklist).</p>
+<h3>Daily Camp Check (5 minutes)</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Fluid spots:</strong> Look under the vehicle for fresh oil drips. Diff oil is thick and dark. Gearbox oil is amber (GL-4) or dark (GL-5). Brake fluid is clear/yellowish. Any fresh spots warrant investigation.</p>
+<p><strong>Prop shafts:</strong> Grab each prop shaft and twist/push-pull — there should be minimal play. Excessive movement indicates worn UJs or slip yoke.</p>
+<p><strong>Front knuckles:</strong> Visual check — grease or oil on the chrome knuckle balls or the back of the front wheels (R20 7.5, 7.6). There are no CV boots on this axle.</p>
+<p><strong>Diff breathers:</strong> Confirm breather hoses are attached, not kinked, and routed upward. Extended breathers are fitted to the front and rear diffs (ARB kit, Aug 2026): check the two lines and that the filter end in the engine bay is clear. The gearbox and transfer case have their standard vents.</p>
+<p><strong>Transfer case linkage:</strong> Ensure the lever moves freely between positions without excessive play.</p>
+</div></div>
+<h3>After Water Crossings</h3>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>Stop within 1 km of the crossing and:</strong> Check diff oil via the fill plug — if milky or grey, water has entered. Check gearbox and transfer case oil similarly if the crossing was deep. Pump brakes several times to dry the pads. Check air filter for water ingestion (cross-reference R4). Listen for any new sounds when driving away.</p>
+</div></div>
 
 <!-- ─── 12. FIELD FIXES ─── -->
-<div class="section" id="s12">
-  <div class="section-num">Section 12</div>
-  <h2>Field Fixes — Drivetrain</h2>
-  <p>Roadside procedures for the most common drivetrain problems you may encounter far from a workshop. These are temporary fixes to get you moving — always follow up with a proper repair at the next service point. Cross-reference R3 (Bush Spares &amp; Tools) for parts to carry and R10 (Emergency Procedures) for the broader breakdown protocol.</p>
 
-  <h3>Clutch Pedal Goes Soft or to the Floor</h3>
-  <div class="card amber">
-    <p><strong>Cause:</strong> Air in the clutch hydraulic system, low fluid, or a leaking slave cylinder. This is one of the most common field failures on the LC76.</p>
-    <p><strong>Step 1 — Check fluid level.</strong> The clutch hydraulic reservoir (separate from the brakes) should be full. If low, top up with DOT 4 brake fluid.</p>
-    <p><strong>Step 2 — Bleed the system.</strong> You need two people. Person 1 pumps the clutch pedal 3–4 times and holds it down. Person 2 opens the bleed nipple on the slave cylinder (bell housing, passenger side), lets fluid and air escape, then closes it. Person 1 releases. Repeat until no air bubbles appear and the pedal feels firm. Keep the reservoir topped up throughout — if it runs dry you'll introduce more air.</p>
-    <p><strong>Step 3 — If the slave cylinder is leaking</strong> (fluid visible around the bell housing), bleeding will only work temporarily. Drive gently to the nearest town. You can shift without the clutch in an emergency: match revs, slot gears firmly. Start in 1st with the engine off, then start the engine with the gear engaged and the vehicle moving.</p>
-    <p><strong>Carry:</strong> 500 mL DOT 4 brake fluid, 8 mm ring spanner (bleed nipple), clear plastic tube for bleeding.</p>
-  </div>
 
-  <h3>Transfer Lever Won't Shift</h3>
-  <div class="card">
-    <p><strong>4H → 2H stuck:</strong> Drivetrain wind-up is preventing disengagement. Drive forward slowly in a straight line for 20–30 m, then try again. If still stuck, reverse 5–10 m in a straight line — this usually releases the wind-up. Do not force the lever.</p>
-    <p><strong>4H → 4L or 4L → 4H stuck:</strong> Stop completely. Depress clutch, shift to neutral in the gearbox, release clutch briefly (this spins the gears slightly to align), depress clutch again, then move the transfer lever. If it still resists, rock the vehicle forward and backward a few centimetres with the clutch released in neutral, then try again.</p>
-    <p><strong>Lever feels loose/sloppy:</strong> The transfer case linkage bushes may be worn. Not an immediate problem but have it checked at the next service. Excessive play can make it hard to find positions reliably.</p>
-  </div>
-
-  <h3>Diff Lock Won't Engage or Disengage</h3>
-  <div class="card">
-    <p><strong>Won't engage:</strong> Stop the wheels first — the locks engage with the wheels stopped. Clutch in, turn the switch, release the clutch slowly, and wait: the light blinks until the lock is in, then stays on (owner&rsquo;s manual p. 127).</p>
-    <p><strong>Won't disengage:</strong> Turn the switch fully anticlockwise and steer slightly either way while moving — that unloads the lock so it can release; the light goes out when it has. Shifting to 2H also releases the locks (p. 127). If a light still stays on, check the switch connector and its fuse. The locks are worked electrically (owner, 24 Oct 2026), so a lock that will not move either way points to the switch, its fuse or the wiring to the lock on each diff.</p>
-    <p><strong>Carry:</strong> Cable ties, electrical tape.</p>
-  </div>
-
-  <h3>Diff Oil Leak (Seal Failure)</h3>
-  <div class="card warn">
-    <p><strong>Symptom:</strong> Oil weeping or dripping from the diff housing, axle tubes, or pinion seal. You've experienced this before with the front diff.</p>
-    <p><strong>Immediate action:</strong> Check oil level via the fill plug. If low, top up with Castrol Transmax Axle EPX 85W-140 (GL-5) (R3 item 5.4). A slow weep is not an emergency — monitor the level daily and top up as needed. You can drive thousands of kilometres with a weeping seal if you keep the oil level up.</p>
-    <p><strong>If oil level drops quickly:</strong> The seal has failed badly. Top up, drive to the nearest town with a workshop. Reduce speed and avoid off-road stress on that axle.</p>
-    <p><strong>After water crossings:</strong> Check diff oil colour immediately. Milky/grey = water contamination. Drain and replace as soon as possible — contaminated oil destroys bearings within a few hundred kilometres.</p>
-    <p><strong>Carry:</strong> 3 L Castrol Transmax Axle EPX 85W-140 (GL-5), 24 mm socket (fill/drain plugs — confirm your sizes), spare diff pinion seal, drain pan or cut-down oil container.</p>
-  </div>
-
-  <h3>Gearbox Won't Go Into Gear (or Grinds)</h3>
-  <div class="card">
-    <p><strong>All gears grinding:</strong> Clutch is not fully disengaging. Check clutch fluid level and bleed the system (see above). If the hydraulic system is fine, the clutch disc or release bearing may have failed — this is a workshop job.</p>
-    <p><strong>One specific gear grinds (usually 2nd):</strong> Synchromesh wear. Double-declutch into that gear: clutch in → neutral → clutch out briefly → clutch in → select gear. This matches shaft speeds manually, bypassing the worn synchro. You can drive indefinitely like this.</p>
-    <p><strong>Won't go into reverse:</strong> Let the clutch out in neutral, pause, then try reverse again. The reverse idler gear needs to mesh cleanly. If persistent, select 1st gear first (don't release clutch), then go to neutral, then reverse — this pre-aligns the gears.</p>
-    <p><strong>Gearbox oil level:</strong> If shifting has become notchy across all gears and the oil wasn't recently changed, check level via the fill plug (side of gearbox). Top up with GL-4 75W-90 only.</p>
-  </div>
-
-  <h3>Prop Shaft Universal Joint Failure</h3>
-  <div class="card warn">
-    <p><strong>Symptom:</strong> Severe clunking, vibration, or visible damage to a UJ cross. A failed UJ can cause the prop shaft to detach — this is dangerous at speed.</p>
-    <p><strong>If the rear prop shaft UJ fails:</strong> Remove the rear prop shaft entirely (4 bolts at each flange). The vehicle can then be driven on the front wheels only — engage 4H with both hubs on LOCK, and drive gently, well below normal road speed. This gets you to a workshop.</p>
-    <p><strong>If the front prop shaft UJ fails:</strong> Remove the front prop shaft (4 bolts each end). Drive in 2H (rear-wheel drive only). You lose 4WD capability but can drive normally on tar. Set both hubs to AUTO and free them (§4), so the front wheels no longer turn the front axle.</p>
-    <p><strong>Carry:</strong> Spare UJ crosses (confirm sizes for your prop shafts), circlips, a press or vice (or a large socket and hammer as field substitute), 14 mm spanners for flange bolts.</p>
-  </div>
-
-  <h3>Grease Leaking From a Front Knuckle</h3>
-  <div class="card">
-    <p><strong>Symptom:</strong> Grease on the chrome knuckle ball, the swivel housing or the back of the wheel. The knuckle seal is letting grease out and dirt in (R20 7.6). If it is oil rather than grease, the inner axle seal is letting diff oil into the knuckle (R20 7.5): check the front diff level too.</p>
-    <p><strong>In the field:</strong> Wipe the knuckle clean and note how fast the grease comes back. A slow weep: carry on, check it every day, keep off full lock in sand and mud where you can.</p>
-    <p><strong>The repair:</strong> renewing the knuckle seal means taking the knuckle apart and repacking it with Birfield grease. That is half a day a side (R20 7.6): a workshop job, or a field job with the seal kit and grease we carry (R3).</p>
-    <p><strong>If you hear clicking on full-lock turns:</strong> The Birfield itself is worn, often from lost grease or grit. It will eventually fail. Avoid full-lock turns where possible and get to a workshop. A broken Birfield loses all front drive, not just that wheel: the open front diff sends the drive to the broken side (&sect;7). Free the hubs and drive in 2H on the rear axle (R27).</p>
-    <p><strong>Carry:</strong> The front axle seal kit and Birfield (moly) grease (R3), rags.</p>
-  </div>
-
-  <h3>Clutchless Shifting (Emergency)</h3>
-  <div class="card info">
-    <p><strong>When to use:</strong> Complete clutch hydraulic failure, or clutch disc failure, when you cannot disengage the clutch at all and need to reach a workshop.</p>
-    <p><strong>Starting from standstill:</strong> Select 1st gear with the engine off. Turn the ignition — the starter motor will lurch the vehicle forward as the engine fires. Rough but effective. Keep the road clear ahead.</p>
-    <p><strong>Upshifting:</strong> Accelerate in gear, lift off the throttle (this unloads the gearbox), snick the lever out of gear into neutral, let the revs drop to match the next gear's speed, and slot the lever firmly into the next gear. The R151F's synchromesh will help, but matching revs makes it much smoother.</p>
-    <p><strong>Downshifting:</strong> Lift off the throttle, snick out of gear, blip the throttle to raise revs, slot into the lower gear. This requires practice but is entirely doable with the R151F.</p>
-    <p><strong>Stopping:</strong> Brake to a near-stop, snick into neutral. The engine will stall if you stop in gear — this is fine. Restart the process to move off again.</p>
-    <p><strong>Key:</strong> Every shift must happen with the drivetrain unloaded (foot off the throttle). Forced shifts under load will damage the synchromesh. Drive gently and plan your gear changes well in advance.</p>
-  </div>
-</div>
+<h2 class="lc-section" id="s12"><span class="lc-section-num">Section 12</span>Field Fixes — Drivetrain</h2>
+<p>Roadside procedures for the most common drivetrain problems you may encounter far from a workshop. These are temporary fixes to get you moving — always follow up with a proper repair at the next service point. Cross-reference R3 (Bush Spares &amp; Tools) for parts to carry and R10 (Emergency Procedures) for the broader breakdown protocol.</p>
+<h3>Clutch Pedal Goes Soft or to the Floor</h3>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>Cause:</strong> Air in the clutch hydraulic system, low fluid, or a leaking slave cylinder. This is one of the most common field failures on the LC76.</p>
+<p><strong>Step 1 — Check fluid level.</strong> The clutch hydraulic reservoir (separate from the brakes) should be full. If low, top up with DOT 4 brake fluid.</p>
+<p><strong>Step 2 — Bleed the system.</strong> You need two people. Person 1 pumps the clutch pedal 3–4 times and holds it down. Person 2 opens the bleed nipple on the slave cylinder (bell housing, passenger side), lets fluid and air escape, then closes it. Person 1 releases. Repeat until no air bubbles appear and the pedal feels firm. Keep the reservoir topped up throughout — if it runs dry you'll introduce more air.</p>
+<p><strong>Step 3 — If the slave cylinder is leaking</strong> (fluid visible around the bell housing), bleeding will only work temporarily. Drive gently to the nearest town. You can shift without the clutch in an emergency: match revs, slot gears firmly. Start in 1st with the engine off, then start the engine with the gear engaged and the vehicle moving.</p>
+<p><strong>Carry:</strong> 500 mL DOT 4 brake fluid, 8 mm ring spanner (bleed nipple), clear plastic tube for bleeding.</p>
+</div></div>
+<h3>Transfer Lever Won't Shift</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>4H → 2H stuck:</strong> Drivetrain wind-up is preventing disengagement. Drive forward slowly in a straight line for 20–30 m, then try again. If still stuck, reverse 5–10 m in a straight line — this usually releases the wind-up. Do not force the lever.</p>
+<p><strong>4H → 4L or 4L → 4H stuck:</strong> Stop completely. Depress clutch, shift to neutral in the gearbox, release clutch briefly (this spins the gears slightly to align), depress clutch again, then move the transfer lever. If it still resists, rock the vehicle forward and backward a few centimetres with the clutch released in neutral, then try again.</p>
+<p><strong>Lever feels loose/sloppy:</strong> The transfer case linkage bushes may be worn. Not an immediate problem but have it checked at the next service. Excessive play can make it hard to find positions reliably.</p>
+</div></div>
+<h3>Diff Lock Won't Engage or Disengage</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Won't engage:</strong> Stop the wheels first — the locks engage with the wheels stopped. Clutch in, turn the switch, release the clutch slowly, and wait: the light blinks until the lock is in, then stays on (owner’s manual p. 127).</p>
+<p><strong>Won't disengage:</strong> Turn the switch fully anticlockwise and steer slightly either way while moving — that unloads the lock so it can release; the light goes out when it has. Shifting to 2H also releases the locks (p. 127). If a light still stays on, check the switch connector and its fuse. The locks are worked electrically (owner, 24 Oct 2026), so a lock that will not move either way points to the switch, its fuse or the wiring to the lock on each diff.</p>
+<p><strong>Carry:</strong> Cable ties, electrical tape.</p>
+</div></div>
+<h3>Diff Oil Leak (Seal Failure)</h3>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>Symptom:</strong> Oil weeping or dripping from the diff housing, axle tubes, or pinion seal. You've experienced this before with the front diff.</p>
+<p><strong>Immediate action:</strong> Check oil level via the fill plug. If low, top up with Castrol Transmax Axle EPX 85W-140 (GL-5) (R3 item 5.4). A slow weep is not an emergency — monitor the level daily and top up as needed. You can drive thousands of kilometres with a weeping seal if you keep the oil level up.</p>
+<p><strong>If oil level drops quickly:</strong> The seal has failed badly. Top up, drive to the nearest town with a workshop. Reduce speed and avoid off-road stress on that axle.</p>
+<p><strong>After water crossings:</strong> Check diff oil colour immediately. Milky/grey = water contamination. Drain and replace as soon as possible — contaminated oil destroys bearings within a few hundred kilometres.</p>
+<p><strong>Carry:</strong> 3 L Castrol Transmax Axle EPX 85W-140 (GL-5), 24 mm socket (fill/drain plugs — confirm your sizes), spare diff pinion seal, drain pan or cut-down oil container.</p>
+</div></div>
+<h3>Gearbox Won't Go Into Gear (or Grinds)</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>All gears grinding:</strong> Clutch is not fully disengaging. Check clutch fluid level and bleed the system (see above). If the hydraulic system is fine, the clutch disc or release bearing may have failed — this is a workshop job.</p>
+<p><strong>One specific gear grinds (usually 2nd):</strong> Synchromesh wear. Double-declutch into that gear: clutch in → neutral → clutch out briefly → clutch in → select gear. This matches shaft speeds manually, bypassing the worn synchro. You can drive indefinitely like this.</p>
+<p><strong>Won't go into reverse:</strong> Let the clutch out in neutral, pause, then try reverse again. The reverse idler gear needs to mesh cleanly. If persistent, select 1st gear first (don't release clutch), then go to neutral, then reverse — this pre-aligns the gears.</p>
+<p><strong>Gearbox oil level:</strong> If shifting has become notchy across all gears and the oil wasn't recently changed, check level via the fill plug (side of gearbox). Top up with GL-4 75W-90 only.</p>
+</div></div>
+<h3>Prop Shaft Universal Joint Failure</h3>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>Symptom:</strong> Severe clunking, vibration, or visible damage to a UJ cross. A failed UJ can cause the prop shaft to detach — this is dangerous at speed.</p>
+<p><strong>If the rear prop shaft UJ fails:</strong> Remove the rear prop shaft entirely (4 bolts at each flange). The vehicle can then be driven on the front wheels only — engage 4H with both hubs on LOCK, and drive gently, well below normal road speed. This gets you to a workshop.</p>
+<p><strong>If the front prop shaft UJ fails:</strong> Remove the front prop shaft (4 bolts each end). Drive in 2H (rear-wheel drive only). You lose 4WD capability but can drive normally on tar. Set both hubs to AUTO and free them (§4), so the front wheels no longer turn the front axle.</p>
+<p><strong>Carry:</strong> Spare UJ crosses (confirm sizes for your prop shafts), circlips, a press or vice (or a large socket and hammer as field substitute), 14 mm spanners for flange bolts.</p>
+</div></div>
+<h3>Grease Leaking From a Front Knuckle</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Symptom:</strong> Grease on the chrome knuckle ball, the swivel housing or the back of the wheel. The knuckle seal is letting grease out and dirt in (R20 7.6). If it is oil rather than grease, the inner axle seal is letting diff oil into the knuckle (R20 7.5): check the front diff level too.</p>
+<p><strong>In the field:</strong> Wipe the knuckle clean and note how fast the grease comes back. A slow weep: carry on, check it every day, keep off full lock in sand and mud where you can.</p>
+<p><strong>The repair:</strong> renewing the knuckle seal means taking the knuckle apart and repacking it with Birfield grease. That is half a day a side (R20 7.6): a workshop job, or a field job with the seal kit and grease we carry (R3).</p>
+<p><strong>If you hear clicking on full-lock turns:</strong> The Birfield itself is worn, often from lost grease or grit. It will eventually fail. Avoid full-lock turns where possible and get to a workshop. A broken Birfield loses all front drive, not just that wheel: the open front diff sends the drive to the broken side (§7). Free the hubs and drive in 2H on the rear axle (R27).</p>
+<p><strong>Carry:</strong> The front axle seal kit and Birfield (moly) grease (R3), rags.</p>
+</div></div>
+<h3>Clutchless Shifting (Emergency)</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>When to use:</strong> Complete clutch hydraulic failure, or clutch disc failure, when you cannot disengage the clutch at all and need to reach a workshop.</p>
+<p><strong>Starting from standstill:</strong> Select 1st gear with the engine off. Turn the ignition — the starter motor will lurch the vehicle forward as the engine fires. Rough but effective. Keep the road clear ahead.</p>
+<p><strong>Upshifting:</strong> Accelerate in gear, lift off the throttle (this unloads the gearbox), snick the lever out of gear into neutral, let the revs drop to match the next gear's speed, and slot the lever firmly into the next gear. The R151F's synchromesh will help, but matching revs makes it much smoother.</p>
+<p><strong>Downshifting:</strong> Lift off the throttle, snick out of gear, blip the throttle to raise revs, slot into the lower gear. This requires practice but is entirely doable with the R151F.</p>
+<p><strong>Stopping:</strong> Brake to a near-stop, snick into neutral. The engine will stall if you stop in gear — this is fine. Restart the process to move off again.</p>
+<p><strong>Key:</strong> Every shift must happen with the drivetrain unloaded (foot off the throttle). Forced shifts under load will damage the synchromesh. Drive gently and plan your gear changes well in advance.</p>
+</div></div>
 
 <!-- ─── 13. YOUR SERVICE HISTORY ─── -->
-<div class="section" id="s13">
-  <div class="section-num">Section 13</div>
-  <h2>Drivetrain Service History</h2>
-  <p>Key drivetrain events from the LC76's 259-record service history (cross-reference R8 for the full database). Understanding what's been done — and when — helps predict what may need attention next.</p>
 
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Date</th><th>Km</th><th>Work</th><th>Provider</th></tr>
-    <tr><td>Feb 2026</td><td>~296,000</td><td>Terrain Tamer 4WD clutch kit installed</td><td>Cape Transmissions (Aleric)</td></tr>
-    <tr><td>Feb 2025</td><td>271,200</td><td>Front &amp; rear differentials rebuilt — new bearings, seals</td><td>Cape Transmissions (Aleric)</td></tr>
-    <tr><td>Various (×2)</td><td>—</td><td>Gearbox work (5th gear replacement — Terrain Tamer)</td><td>Cape Transmissions (Aleric)</td></tr>
-    <tr><td>Various (×2)</td><td>—</td><td>Clutch replaced (1st was Toyota heavy-duty, 2nd is current Terrain Tamer 4WD)</td><td>Cape Transmissions (Aleric)</td></tr>
-    <tr><td>Jan 2026</td><td>294,500</td><td>Rear suspension — OME CS058R springs + Nitrocharger Plus shocks</td><td>—</td></tr>
-  </table>
-  </div>
 
-  <div class="card ok">
-    <p><strong>Your drivetrain strength:</strong> With freshly rebuilt diffs (Feb 2025), a new Terrain Tamer 4WD clutch (Feb 2026), and Terrain Tamer 5th gear, the core drivetrain components are in excellent condition for a long expedition. All four gear oils were changed in October 2026 (40,000 km interval), with the brake and clutch fluid, the rear wheel bearings and both front knuckle kits. The key maintenance items before 2028 departure will be: gear oils again if the interval will run out on the trip (GL-4 in the gearbox), prop shaft greasing, and front knuckle seal inspection.</p>
-  </div>
+<h2 class="lc-section" id="s13"><span class="lc-section-num">Section 13</span>Drivetrain Service History</h2>
+<p>Key drivetrain events from the LC76's 259-record service history (cross-reference R8 for the full database). Understanding what's been done — and when — helps predict what may need attention next.</p>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>Date</th><th>Km</th><th>Work</th><th>Provider</th></tr>
+<tr><td>Feb 2026</td><td>~296,000</td><td>Terrain Tamer 4WD clutch kit installed</td><td>Cape Transmissions (Aleric)</td></tr>
+<tr><td>Feb 2025</td><td>271,200</td><td>Front &amp; rear differentials rebuilt — new bearings, seals</td><td>Cape Transmissions (Aleric)</td></tr>
+<tr><td>Various (×2)</td><td>—</td><td>Gearbox work (5th gear replacement — Terrain Tamer)</td><td>Cape Transmissions (Aleric)</td></tr>
+<tr><td>Various (×2)</td><td>—</td><td class="lc-long">Clutch replaced (1st was Toyota heavy-duty, 2nd is current Terrain Tamer 4WD)</td><td>Cape Transmissions (Aleric)</td></tr>
+<tr><td>Jan 2026</td><td>294,500</td><td class="lc-long">Rear suspension — OME CS058R springs + Nitrocharger Plus shocks</td><td>—</td></tr>
+</table>
 </div>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>Your drivetrain strength:</strong> With freshly rebuilt diffs (Feb 2025), a new Terrain Tamer 4WD clutch (Feb 2026), and Terrain Tamer 5th gear, the core drivetrain components are in excellent condition for a long expedition. All four gear oils were changed in October 2026 (40,000 km interval), with the brake and clutch fluid, the rear wheel bearings and both front knuckle kits. The key maintenance items before 2028 departure will be: gear oils again if the interval will run out on the trip (GL-4 in the gearbox), prop shaft greasing, and front knuckle seal inspection.</p>
+</div></div>
 
-</div><!-- /content -->
-
+</main><!-- /content -->
 <!-- ═══ FOOTER ═══ -->
 <!-- ═══ TOC NAVIGATION ═══ -->
-<script>
-document.querySelectorAll('.toc-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const target = document.getElementById(btn.dataset.target);
-    if (target) {
-      const offset = document.querySelector('.sticky-wrap').offsetHeight + 8;
-      const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
-  });
-});
-
-const sections = document.querySelectorAll('.section[id]');
-const buttons = document.querySelectorAll('.toc-btn');
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      buttons.forEach(b => b.classList.remove('active'));
-      const btn = document.querySelector(`.toc-btn[data-target="${entry.target.id}"]`);
-      if (btn) btn.classList.add('active');
-    }
-  });
-}, { rootMargin: '-20% 0px -70% 0px' });
-sections.forEach(s => observer.observe(s));
-</script>
 
 <script src="LC76_Library.js"></script>
 </body>

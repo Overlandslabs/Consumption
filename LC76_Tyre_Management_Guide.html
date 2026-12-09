@@ -1,502 +1,307 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0d0e12">
-<title>LC76 — Tyre Management & Field Repair</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=Oswald:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta charset="utf-8"/><script>/* Light or Dark, as chosen on the Index (9 Dec 2026); otherwise the phone decides */try{var t=localStorage.getItem('lc76-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="#0d0e12" name="theme-color"/>
+<title>LC76 — Tyre Management &amp; Field Repair</title>
+
+
+<link href="LC76_Library.css" rel="stylesheet"/>
 <style>
-:root{--ink:#0d0e12;--paper:#dad2c0;--paper2:#edeae0;--amber:#b86800;--amber2:#e07800;--rule:#d4cfc4;--steeldk:#2a2f3a;--steelmd:#6a7080;--red-warn:#B91C1C;--green-ok:#059669;--blue-info:#1d4ed8}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
-body{font-family:Oswald,sans-serif;background:var(--paper);color:var(--steeldk);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;overscroll-behavior-x:none}
-.sticky-wrap{position:sticky;top:0;z-index:100;background:var(--ink);padding-top:env(safe-area-inset-top)}
-.sticky-wrap::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--ink)}
-.masthead{position:relative;background:var(--ink);color:#fff;padding:18px 24px 14px}
-.mh-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--steelmd);margin-bottom:6px}
-.mh-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,5vw,2.6rem);letter-spacing:.06em;color:var(--amber2);line-height:1}
-.mh-sub{font-family:'IBM Plex Mono',monospace;font-size:.54rem;letter-spacing:.12em;color:rgba(255,200,100,.65);margin-top:5px}
-.mh-vehicle{font-family:'IBM Plex Mono',monospace;font-size:.48rem;letter-spacing:.08em;color:var(--steelmd);margin-top:8px}
-.toc-bar{background:var(--steeldk);border-top:3px solid var(--amber2);border-bottom:1px solid rgba(255,255,255,.08);padding:0 20px;display:flex;gap:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.toc-bar::-webkit-scrollbar{display:none}
-.toc-btn{font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.08em;text-transform:uppercase;color:var(--steelmd);background:none;border:none;padding:10px 12px;cursor:pointer;white-space:nowrap;transition:color .2s}
-.toc-btn:hover,.toc-btn.active{color:var(--amber2)}
-.content{max-width:100%;padding:20px 5% 60px}
-.section{margin-bottom:24px
-  scroll-margin-top: 130px;
-}
-.section-num{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:2px}
-.section h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.4rem,3.5vw,1.8rem);color:var(--steeldk);letter-spacing:.04em;margin-bottom:8px;line-height:1.1}
-.section h3{font-family:Oswald,sans-serif;font-size:.9rem;font-weight:600;color:var(--steeldk);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
-.section p{font-size:.85rem;color:var(--steelmd);line-height:1.65;margin-bottom:8px}
-.section p strong{color:var(--steeldk)}
-.card{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:12px 14px;margin-bottom:8px}
-.card.warn{border-left:4px solid var(--red-warn);background:#fef7f7}
-.card.ok{border-left:4px solid var(--green-ok);background:#f0fdf8}
-.card.info{border-left:4px solid var(--blue-info);background:#eff6ff}
-.card.amber{border-left:4px solid var(--amber2);background:#fffbf0}
-.card p,.card li{font-size:.82rem;color:var(--steelmd);line-height:1.55}
-.card li{margin-bottom:3px}
-.tbl-wrap{overflow-x:auto;overscroll-behavior-x:contain;margin-bottom:10px;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;font-size:.78rem}
-th{background:var(--steeldk);color:var(--amber2);font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;padding:8px 10px;text-align:left;white-space:nowrap}
-td{padding:8px 10px;border-bottom:1px solid var(--rule);color:var(--steelmd);background:#fff;vertical-align:top}
-tr:nth-child(even) td{background:var(--paper2)}
-td:first-child{color:var(--steeldk);font-weight:500}
-td.ok{color:var(--green-ok);font-weight:600}
-td.warn{color:var(--red-warn);font-weight:600}
-td.best{background:#f0fdf8!important}
-.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
-.stat{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px 12px;text-align:center}
-.stat-val{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--amber2);line-height:1}
-.stat-label{font-family:'IBM Plex Mono',monospace;font-size:.48rem;letter-spacing:.12em;text-transform:uppercase;color:var(--steelmd);margin-top:4px}
-.flow-step{display:flex;gap:10px;margin-bottom:6px;align-items:flex-start}
-.flow-num{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--amber2);min-width:24px;text-align:center;line-height:1.3}
-.flow-body{font-size:.82rem;color:var(--steelmd);line-height:1.55;flex:1}
-.flow-body strong{color:var(--steeldk)}
-footer div{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.08em;color:var(--steelmd);margin-bottom:4px}
-footer div:first-child{color:var(--amber2)}
-@media print{
-*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font-size:7.5pt;background:#fff}
-.sticky-wrap{position:static;padding-top:0}
-.sticky-wrap::before{content:none}
-.toc-bar{display:none}
-.masthead{padding:4mm 8mm;break-after:avoid background: #2a2f3a !important; color: #fff !important; border-bottom: 2pt solid #e07800 !important;}
-.mh-eyebrow{font-size:5pt}
-.mh-title{font-size:16pt color: #e07800 !important;}
-.mh-sub{font-size:5pt}
-.mh-vehicle{font-size:4.5pt}
-.content{max-width:100%;padding:4mm 8mm}
-.section{margin-bottom:2.5mm}
-.section-num{font-size:4.5pt;margin-bottom:0}
-.section h2{font-size:11pt;margin-bottom:1.5mm;break-after:avoid}
-.section h3{font-size:8pt;margin:2mm 0 1mm;break-after:avoid}
-.section p{font-size:7pt;line-height:1.35;margin-bottom:1mm}
-.card{padding:1.5mm 2.5mm;margin-bottom:1.5mm;break-inside:avoid}
-.card p,.card li{font-size:6.5pt;line-height:1.3}
-.stat-grid{gap:1.5mm;margin-bottom:2mm;break-inside:avoid}
-.stat{padding:1.5mm}
-.stat-val{font-size:10pt}
-.stat-label{font-size:4.5pt}
-table{font-size:6pt;break-inside:avoid}
-th{font-size:5pt;padding:1mm 2mm}
-td{padding:1mm 2mm}
-.tbl-wrap{margin-bottom:2mm}
-.flow-step{margin-bottom:1mm;break-inside:avoid}
-.flow-num{font-size:8pt}
-.flow-body{font-size:6.5pt;line-height:1.3}
-footer div{font-size:4.5pt;margin-bottom:1mm}
-#s7{break-before:page}
-@page{size:A4;margin:7mm}
-}
-@media(max-width:600px){
-.masthead{padding:14px 16px 12px}
-.mh-title{font-size:1.6rem}
-.content{padding:16px 14px 40px}
-.stat-grid{grid-template-columns:1fr 1fr}
-}
-
-/* Library home pill */
-.lib-home-btn{
-  position:absolute;
-  top:50%;
-  right:16px;
-  transform:translateY(-50%);
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  font-family:'IBM Plex Mono',monospace;
-  font-size:9px;
-  font-weight:600;
-  letter-spacing:.14em;
-  text-transform:uppercase;
-  text-decoration:none;
-  color:var(--amber2,#e07800);
-  background:rgba(232,120,0,.15);
-  border:1px solid var(--amber2,#e07800);
-  border-radius:20px;
-  padding:6px 12px;
-  min-height:32px;
-  white-space:nowrap;
-  z-index:10;
-  -webkit-tap-highlight-color:transparent;
-  transition:background .2s, border-color .2s;
-}
-.lib-home-btn:hover,
-.lib-home-btn:active{background:rgba(232,120,0,.30);border-color:var(--amber2,#e07800);}
-@media print{.lib-home-btn{display:none!important}}
-</style>
-<link rel="stylesheet" href="LC76_Library.css">
-</head>
-<body>
-
-<div class="sticky-wrap">
-  <div class="masthead">
-  <a href="index.html" class="lib-home-btn" title="Library Index">⌂ Index</a>
-    <div class="mh-eyebrow">Reference · R14<span class="mh-date">Last updated: 24 November 2026</span></div>
-    <div class="mh-title">Tyre Management &amp; Field Repair</div>
-    <div class="mh-sub">Pressures, sizing, puncture repair &amp; rotation for the 265/75R16 KO3</div>
-  </div>
-  <div class="toc-bar" id="tocBar">
-    <button class="toc-btn" data-target="s1">Your Tyres</button>
-    <button class="toc-btn" data-target="s2">Reading</button>
-    <button class="toc-btn" data-target="s3">Pressures</button>
-    <button class="toc-btn" data-target="s4">Size Comparison</button>
-    <button class="toc-btn" data-target="s5">Rotation</button>
-    <button class="toc-btn" data-target="s6">Inspection</button>
-    <button class="toc-btn" data-target="s7">Plug Repair</button>
-    <button class="toc-btn" data-target="s8">Sidewall</button>
-    <button class="toc-btn" data-target="s9">Wheel Change</button>
-    <button class="toc-btn" data-target="s10">Bead Seating</button>
-    <button class="toc-btn" data-target="s11">Kit List</button>
-  </div>
-</div>
-
-<div class="content">
-
+/* print: A4 with the library's margins (as R1 and R45) */
+@media print{@page{margin:7mm;size:A4 portrait}}
+</style></head>
+<body class="lc-std">
+<div class="sticky-nav-unit lc-sticky"><header class="lc-mh"><a class="lib-home-btn" href="index.html" title="Library Index">⌂ Index</a><div class="lc-mh-eyebrow">Reference · R14<span class="mh-date">Last updated: 24 November 2026</span></div><h1 class="lc-mh-title">Tyre Management &amp; Field Repair</h1><p class="lc-mh-sub">Pressures, sizing, puncture repair &amp; rotation for the 265/75R16 KO3</p></header><nav aria-label="Sections" class="toc-bar lc-menu"><a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'});return false;">Your Tyres</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'});return false;">Reading</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'});return false;">Pressures</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'});return false;">Size Comparison</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s5').scrollIntoView({behavior:'smooth'});return false;">Rotation</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s6').scrollIntoView({behavior:'smooth'});return false;">Inspection</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s7').scrollIntoView({behavior:'smooth'});return false;">Plug Repair</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s8').scrollIntoView({behavior:'smooth'});return false;">Sidewall</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s9').scrollIntoView({behavior:'smooth'});return false;">Wheel Change</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s10').scrollIntoView({behavior:'smooth'});return false;">Bead Seating</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s11').scrollIntoView({behavior:'smooth'});return false;">Kit List</a>
+</nav></div>
+<main class="lc-content">
 <!-- ─── 1. YOUR TYRES ─── -->
-<div class="section" id="s1">
-  <div class="section-num">Section 1</div>
-  <h2>Current Tyre Setup</h2>
-  <p>Tyre failure — punctures, sidewall damage, blowouts — is the single most common cause of vehicle breakdowns in the African bush. Understanding your tyres, maintaining correct pressures, and being able to repair a puncture in the field is non-negotiable for a long overland trip.</p>
 
-  <div class="stat-grid">
-    <div class="stat"><div class="stat-val">265/75R16</div><div class="stat-label">Current Size</div></div>
-    <div class="stat"><div class="stat-val">KO3</div><div class="stat-label">BFG All-Terrain</div></div>
-    <div class="stat"><div class="stat-val">119/116 S</div><div class="stat-label">Load / Speed (LT)</div></div>
-    <div class="stat"><div class="stat-val">Load D</div><div class="stat-label">8-ply rating</div></div>
-  </div>
 
-  <h3>BFG All-Terrain KO3 Features</h3>
-  <div class="card">
-    <p>The KO3 is BFGoodrich's current-generation all-terrain (successor to the KO2 this vehicle ran for Sets 1 and 3), fitted 17 Sep 2026 @ 314,624 km after a third unpluggable Maxxis sidewall failure. Key features relevant to overlanding: <strong>CoreGard Max sidewall</strong> — an extended, thicker sidewall rubber with a split-and-bruise-resistant compound, the reason for the return to BFG for an extended expedition; <strong>race-derived tread and interlocking blocks</strong> for even wear and directional grip; <strong>stone-ejector ledges</strong> in the tread grooves to shed trapped stones and protect the casing; and a 3-peak-mountain-snowflake severe-weather rating. This size is <strong>load range D (8-ply rated), LI 119/116 S</strong> — a reinforced LT casing that needs higher inflation than a P-rated tyre to carry the same load (see Section 3).</p>
-  </div>
+<h2 class="lc-section" id="s1"><span class="lc-section-num">Section 1</span>Current Tyre Setup</h2>
+<p>Tyre failure — punctures, sidewall damage, blowouts — is the single most common cause of vehicle breakdowns in the African bush. Understanding your tyres, maintaining correct pressures, and being able to repair a puncture in the field is non-negotiable for a long overland trip.</p>
+<div class="lc-card"><div class="lc-card-body"><div class="lc-row lc-row--rev"><div class="lc-row-value">265/75R16</div><div class="lc-row-label">Current Size</div></div><div class="lc-row lc-row--rev"><div class="lc-row-value">KO3</div><div class="lc-row-label">BFG All-Terrain</div></div><div class="lc-row lc-row--rev"><div class="lc-row-value">119/116 S</div><div class="lc-row-label">Load / Speed (LT)</div></div><div class="lc-row lc-row--rev"><div class="lc-row-value">Load D</div><div class="lc-row-label">8-ply rating</div></div>
 
-  <div class="card info">
-    <p><strong>LT vs P-rated matters for pressures.</strong> LT-rated tyres like your KO3 need more air pressure than P-rated tyres to carry the same load. An LT tyre at 2.1 bar (30 PSI) carries significantly less than a P-rated tyre at the same pressure. Always refer to the LT load/pressure tables — not generic passenger tyre recommendations. This is a common mistake that leads to overloaded, under-inflated tyres.</p>
-  </div>
-</div>
+
+
+
+</div></div>
+<h3>BFG All-Terrain KO3 Features</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p>The KO3 is BFGoodrich's current-generation all-terrain (successor to the KO2 this vehicle ran for Sets 1 and 3), fitted 17 Sep 2026 @ 314,624 km after a third unpluggable Maxxis sidewall failure. Key features relevant to overlanding: <strong>CoreGard Max sidewall</strong> — an extended, thicker sidewall rubber with a split-and-bruise-resistant compound, the reason for the return to BFG for an extended expedition; <strong>race-derived tread and interlocking blocks</strong> for even wear and directional grip; <strong>stone-ejector ledges</strong> in the tread grooves to shed trapped stones and protect the casing; and a 3-peak-mountain-snowflake severe-weather rating. This size is <strong>load range D (8-ply rated), LI 119/116 S</strong> — a reinforced LT casing that needs higher inflation than a P-rated tyre to carry the same load (see Section 3).</p>
+</div></div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>LT vs P-rated matters for pressures.</strong> LT-rated tyres like your KO3 need more air pressure than P-rated tyres to carry the same load. An LT tyre at 2.1 bar (30 PSI) carries significantly less than a P-rated tyre at the same pressure. Always refer to the LT load/pressure tables — not generic passenger tyre recommendations. This is a common mistake that leads to overloaded, under-inflated tyres.</p>
+</div></div>
 
 <!-- ─── 2. READING YOUR TYRE ─── -->
-<div class="section" id="s2">
-  <div class="section-num">Section 2</div>
-  <h2>Reading the Sidewall</h2>
-  <p>Every piece of information you need is printed on the sidewall. Understanding it helps you buy the right replacement tyres, set correct pressures, and assess damage.</p>
 
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Marking</th><th>Meaning</th><th>Your Tyre</th></tr>
-    <tr><td><strong>265</strong></td><td>Section width in mm (tread width, roughly)</td><td>265 mm = 10.4 inches</td></tr>
-    <tr><td><strong>75</strong></td><td>Aspect ratio — sidewall height as % of width</td><td>75% of 265 mm = 198.8 mm sidewall</td></tr>
-    <tr><td><strong>R</strong></td><td>Radial construction</td><td>Standard for all modern tyres</td></tr>
-    <tr><td><strong>16</strong></td><td>Rim diameter in inches</td><td>Fits 16-inch wheels</td></tr>
-    <tr><td><strong>119/116</strong></td><td>Load index (single/dual wheel) — max kg per tyre</td><td>119 = 1,360 kg per tyre (single); 116 = 1,250 kg (dual)</td></tr>
-    <tr><td><strong>S</strong></td><td>Speed rating — max sustained speed</td><td>S = 180 km/h (more than adequate)</td></tr>
-    <tr><td><strong>8PR (Load D)</strong></td><td>Ply rating — casing strength equivalent</td><td>8-ply equivalent. Load range D.</td></tr>
-    <tr><td><strong>LT</strong></td><td>Light Truck designation</td><td>Reinforced casing for commercial/4WD use</td></tr>
-    <tr><td><strong>DOT code (last 4 digits)</strong></td><td>Manufacturing date — week and year</td><td>e.g. "2524" = week 25 of 2024. Check yours — tyres over 6 years old degrade regardless of tread depth.</td></tr>
-  </table>
-  </div>
 
-  <div class="card amber">
-    <p><strong>Overall diameter calculation:</strong> 265/75R16 = (2 × 198.8 mm sidewall) + (16 × 25.4 mm rim) = 397.6 mm + 406.4 mm = <strong>804 mm (31.6 inches)</strong>. This matters for the size comparison in Section 4 and for speedometer accuracy if you change sizes.</p>
-  </div>
+<h2 class="lc-section" id="s2"><span class="lc-section-num">Section 2</span>Reading the Sidewall</h2>
+<p>Every piece of information you need is printed on the sidewall. Understanding it helps you buy the right replacement tyres, set correct pressures, and assess damage.</p>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>Marking</th><th>Meaning</th><th>Your Tyre</th></tr>
+<tr><td><strong>265</strong></td><td>Section width in mm (tread width, roughly)</td><td>265 mm = 10.4 inches</td></tr>
+<tr><td><strong>75</strong></td><td>Aspect ratio — sidewall height as % of width</td><td>75% of 265 mm = 198.8 mm sidewall</td></tr>
+<tr><td><strong>R</strong></td><td>Radial construction</td><td>Standard for all modern tyres</td></tr>
+<tr><td><strong>16</strong></td><td>Rim diameter in inches</td><td>Fits 16-inch wheels</td></tr>
+<tr><td><strong>119/116</strong></td><td>Load index (single/dual wheel) — max kg per tyre</td><td>119 = 1,360 kg per tyre (single); 116 = 1,250 kg (dual)</td></tr>
+<tr><td><strong>S</strong></td><td>Speed rating — max sustained speed</td><td>S = 180 km/h (more than adequate)</td></tr>
+<tr><td><strong>8PR (Load D)</strong></td><td>Ply rating — casing strength equivalent</td><td>8-ply equivalent. Load range D.</td></tr>
+<tr><td><strong>LT</strong></td><td>Light Truck designation</td><td>Reinforced casing for commercial/4WD use</td></tr>
+<tr><td><strong>DOT code (last 4 digits)</strong></td><td>Manufacturing date — week and year</td><td class="lc-long">e.g. "2524" = week 25 of 2024. Check yours — tyres over 6 years old degrade regardless of tread depth.</td></tr>
+</table>
 </div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>Overall diameter calculation:</strong> 265/75R16 = (2 × 198.8 mm sidewall) + (16 × 25.4 mm rim) = 397.6 mm + 406.4 mm = <strong>804 mm (31.6 inches)</strong>. This matters for the size comparison in Section 4 and for speedometer accuracy if you change sizes.</p>
+</div></div>
 
 <!-- ─── 3. PRESSURES ─── -->
-<div class="section" id="s3">
-  <div class="section-num">Section 3</div>
-  <h2>Tyre Pressures by Terrain</h2>
-  <p>Pressure is the single most important variable you control. Too high on soft terrain and you lose traction. Too low on tar and you overheat the casing. Getting this right for your load and terrain is a daily decision on an overland trip.</p>
-  <p><strong>This table is the authoritative baseline.</strong> Tyre pressures are owned here — R2, R19 and R28 point to this table rather than restating their own figures. The loaded figures are <strong>DERIVED from the light-truck load/inflation table for LT265/75R16 (below) against the measured axle loads</strong> (weighbridge 10 Aug 2026: rear <span data-fact="wb_rear">2,120 kg</span> = 1,060 kg/tyre, front <span data-fact="wb_front">1,160 kg</span> = 580 kg/tyre). The table needs about 3.2 bar (47 psi) to carry 1,060 kg; 3.3 bar (48 psi) is that figure rounded up — which is why the loaded rear runs far above the workshop's flat 2.2 bar. Figures are <strong>PROVISIONAL until proven over RA-9</strong> (chalk test + the 0.28 bar (4 psi) hot-rise rule + wear pattern across the first ~5,000 km). The <a href="LC76_Tyre_Pressure_Calculator.html">Tyre Pressure Calculator</a> is the dynamic per-load tool; on tar, treat the loaded figures as the floor and never run below them — the LT casing needs the pressure at load.</p>
 
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Terrain</th><th>Front (bar)</th><th>Front (PSI)</th><th>Rear (bar)</th><th>Rear (PSI)</th><th>Max speed</th><th>Notes</th></tr>
-    <tr><td><strong>Tar highway (loaded)</strong></td><td>2.6</td><td>38</td><td>3.3</td><td>48</td><td>Road limits</td><td>Full expedition trim. Rear DERIVED from the LT load table for the measured 1,060 kg/tyre — do not run lower loaded. Once a tank of fuel + the 60 L water burn down (~180 kg off the rear), the rear may drop to ~2.8 bar (40 psi).</td></tr>
-    <tr><td><strong>Tar highway (unladen)</strong></td><td>2.2</td><td>32</td><td>2.2</td><td>32</td><td>Road limits</td><td>Daily run-around, empty. Workshop baseline — fine for the light empty loads. LT casing floor is ~2.4 bar (35 psi); consider raising if the ride allows.</td></tr>
-    <tr><td><strong>Gravel (firm), laden</strong></td><td>2.0</td><td>29</td><td>2.6</td><td>38</td><td><strong>65 km/h</strong></td><td>Reduced for grip and stone-impact absorption; the speed ceiling offsets the lower-than-table rear.</td></tr>
-    <tr><td><strong>Corrugated dirt, laden</strong></td><td>1.8</td><td>26</td><td>2.4</td><td>35</td><td><strong>50 km/h</strong></td><td>Lower than gravel to cut wheel bounce and vibration. The corrugation harmonic band is 40–70 km/h (R28 §5); at these pressures stay at or under 50 — to run faster, go back up to gravel pressures.</td></tr>
-    <tr><td><strong>Rocky terrain (crawl)</strong></td><td>1.8</td><td>26</td><td>2.2</td><td>32</td><td>Crawl</td><td>Cut resistance + rim protection at very low speed; the KO3 CoreGard sidewall earns its keep here.</td></tr>
-    <tr><td><strong>Mud</strong></td><td>1.6</td><td>23</td><td>1.8</td><td>26</td><td><strong>25 km/h</strong></td><td>Balance flotation vs self-cleaning.</td></tr>
-    <tr><td><strong>Sand (soft, deep)</strong></td><td>1.4</td><td>20</td><td>1.6</td><td>23</td><td><strong>20 km/h</strong></td><td>Maximise footprint. No hard turns. Re-inflate before tar — no exceptions.</td></tr>
-    <tr><td class="warn"><strong>Sand (extreme — dunes)</strong></td><td class="warn">1.0</td><td class="warn">15</td><td class="warn">1.2</td><td class="warn">17</td><td class="warn">Under 20 km/h, short distances</td><td class="warn">Last resort. &lt;20 km/h only. Bead retention critical below 1.2 bar — re-inflate in stages, check bead seating before exceeding 1.2 bar.</td></tr>
-  </table>
-  </div>
 
-  <div class="card info">
-    <p><strong>The load table behind the laden figures.</strong> How much weight one LT265/75R16 tyre may carry at each cold pressure, single fitment, highway service. Source: Goodyear, <em>Service Load and Inflation Tables — Light Truck Metric Tires</em>, p. L-7 (the US light-truck industry table); the same figures are listed by tirepressure.com. The KO3s carry the same marking (119/116, load range D), and 4.5 bar (65 psi) = 1,361 kg matches load index 119 exactly. BFGoodrich's own table for the South African KO3 was not found (searched tirepressure.com, BFG retailer listings and the Bridgestone NZ ETRTO/TRAA table, which has no row for this size, 22 Oct 2026); if BFG publishes different figures, theirs win. The table covers highway use only — the lower off-road pressures above are deliberate airing-down under the speed ceiling below, not load-table figures. Read it per TYRE: half the axle weight. The <a href="LC76_Tyre_Pressure_Calculator.html">Tyre Pressure Calculator</a> shows the laden figures from the table above in its "Full expedition load" box — change both together.</p>
-  </div>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Cold bar</th><th>Cold psi</th><th>Max kg per tyre</th></tr>
-    <tr><td>2.4</td><td>35</td><td>866</td></tr>
-    <tr><td>2.8</td><td>40</td><td>953</td></tr>
-    <tr><td>3.1</td><td>45</td><td>1,034</td></tr>
-    <tr><td>3.4</td><td>50</td><td>1,120</td></tr>
-    <tr><td>3.8</td><td>55</td><td>1,191</td></tr>
-    <tr><td>4.1</td><td>60</td><td>1,266</td></tr>
-    <tr><td>4.5</td><td>65</td><td>1,361 (load range D maximum)</td></tr>
-  </table>
-  </div>
-
-  <div class="card info">
-    <p><strong>Lower pressure, lower speed — the speed ceiling.</strong> A deflated tyre flexes more and heats faster, so every reduced pressure carries a maximum speed. The rule (Sheppard 2008, §5.3-30): at about 75% of road pressure, no faster than 65 km/h; at about 50%, no faster than 20 km/h. Ceilings in the table come from the laden tar pressures (2.6 / 3.3 bar), taking whichever axle is the lower percentage, read straight-line between those two points and rounded down to the nearest 5 km/h. Below half road pressure, 20 km/h is the most. St Pierre White and Cobley give the same direction (St Pierre White 2014, p. 177; Cobley 2013, ch. 10). PROVISIONAL with the pressures themselves (RA-9). If you need to go faster, put air back in first.</p>
-  </div>
-
-  <div class="card warn">
-    <p><strong>Always re-inflate after sand/mud.</strong> Driving on tar at sand pressures (1.0–1.6 bar / 15–23 PSI, the two sand rows above) destroys the tyre casing within kilometres — the sidewall flexes excessively, generating extreme heat. The casing delaminates and you get a blowout. Carry a reliable compressor and re-inflate before returning to tar. This is not optional.</p>
-  </div>
-
-  <div class="card ok">
-    <p><strong>Hot pressure rise is normal.</strong> Tyre pressure increases 0.07–0.14 bar (1–2 PSI) for every 10°C rise in temperature. A tyre set to 2.5 bar (36 PSI) cold in the morning may read 2.8–2.9 bar (40–42 PSI) hot after an hour of driving. Never bleed hot tyres down to the cold setting — you'll be under-inflated once they cool. Always set pressures cold (before driving or after resting for 2+ hours).</p>
-  </div>
-
-  <div class="card info">
-    <p><strong>Weight matters — and it is now measured.</strong> The weighbridge (10 Aug 2026, full expedition trim) put the rear axle at <span data-fact="wb_rear">2,120 kg</span> (1,060 kg/tyre) and the front at <span data-fact="wb_front">1,160 kg</span> (580 kg/tyre) — a heavily rear-biased load, and the whole rig <strong>280 kg over the 3,000 kg GVM</strong> at full provision (R11 §2, OI-103). At LI 119 the KO3 carries 1,360 kg/tyre at max pressure, so the casing has margin — but only at the right pressure: the load table above says 1,060 kg needs about 3.2 bar (47 psi), run as 3.3 bar (48 psi), which is why the loaded rear runs 3.3 bar and the front (load-light at 580 kg) is set for handling, not load. Rear pressure is always higher than front when loaded. Cross-reference R11 (Packing Optimisation).</p>
-  </div>
+<h2 class="lc-section" id="s3"><span class="lc-section-num">Section 3</span>Tyre Pressures by Terrain</h2>
+<p>Pressure is the single most important variable you control. Too high on soft terrain and you lose traction. Too low on tar and you overheat the casing. Getting this right for your load and terrain is a daily decision on an overland trip.</p>
+<p><strong>This table is the authoritative baseline.</strong> Tyre pressures are owned here — R2, R19 and R28 point to this table rather than restating their own figures. The loaded figures are <strong>DERIVED from the light-truck load/inflation table for LT265/75R16 (below) against the measured axle loads</strong> (weighbridge 10 Aug 2026: rear <span data-fact="wb_rear">2,120 kg</span> = 1,060 kg/tyre, front <span data-fact="wb_front">1,160 kg</span> = 580 kg/tyre). The table needs about 3.2 bar (47 psi) to carry 1,060 kg; 3.3 bar (48 psi) is that figure rounded up — which is why the loaded rear runs far above the workshop's flat 2.2 bar. Figures are <strong>PROVISIONAL until proven over RA-9</strong> (chalk test + the 0.28 bar (4 psi) hot-rise rule + wear pattern across the first ~5,000 km). The <a href="LC76_Tyre_Pressure_Calculator.html">Tyre Pressure Calculator</a> is the dynamic per-load tool; on tar, treat the loaded figures as the floor and never run below them — the LT casing needs the pressure at load.</p>
+<div class="lc-table-wrap">
+<table class="lc-table lc-table--dense">
+<tr><th>Terrain</th><th>Front (bar)</th><th>Front (PSI)</th><th>Rear (bar)</th><th>Rear (PSI)</th><th>Max speed</th><th>Notes</th></tr>
+<tr><td><strong>Tar highway (loaded)</strong></td><td>2.6</td><td>38</td><td>3.3</td><td>48</td><td>Road limits</td><td class="lc-long">Full expedition trim. Rear DERIVED from the LT load table for the measured 1,060 kg/tyre — do not run lower loaded. Once a tank of fuel + the 60 L water burn down (~180 kg off the rear), the rear may drop to ~2.8 bar (40 psi).</td></tr>
+<tr><td><strong>Tar highway (unladen)</strong></td><td>2.2</td><td>32</td><td>2.2</td><td>32</td><td>Road limits</td><td class="lc-long">Daily run-around, empty. Workshop baseline — fine for the light empty loads. LT casing floor is ~2.4 bar (35 psi); consider raising if the ride allows.</td></tr>
+<tr><td><strong>Gravel (firm), laden</strong></td><td>2.0</td><td>29</td><td>2.6</td><td>38</td><td><strong>65 km/h</strong></td><td class="lc-long">Reduced for grip and stone-impact absorption; the speed ceiling offsets the lower-than-table rear.</td></tr>
+<tr><td><strong>Corrugated dirt, laden</strong></td><td>1.8</td><td>26</td><td>2.4</td><td>35</td><td><strong>50 km/h</strong></td><td class="lc-long">Lower than gravel to cut wheel bounce and vibration. The corrugation harmonic band is 40–70 km/h (R28 §5); at these pressures stay at or under 50 — to run faster, go back up to gravel pressures.</td></tr>
+<tr><td><strong>Rocky terrain (crawl)</strong></td><td>1.8</td><td>26</td><td>2.2</td><td>32</td><td>Crawl</td><td class="lc-long">Cut resistance + rim protection at very low speed; the KO3 CoreGard sidewall earns its keep here.</td></tr>
+<tr><td><strong>Mud</strong></td><td>1.6</td><td>23</td><td>1.8</td><td>26</td><td><strong>25 km/h</strong></td><td>Balance flotation vs self-cleaning.</td></tr>
+<tr><td><strong>Sand (soft, deep)</strong></td><td>1.4</td><td>20</td><td>1.6</td><td>23</td><td><strong>20 km/h</strong></td><td class="lc-long">Maximise footprint. No hard turns. Re-inflate before tar — no exceptions.</td></tr>
+<tr><td class="lc-bad"><strong>Sand (extreme — dunes)</strong></td><td class="lc-bad">1.0</td><td class="lc-bad">15</td><td class="lc-bad">1.2</td><td class="lc-bad">17</td><td class="lc-bad">Under 20 km/h, short distances</td><td class="lc-bad lc-long">Last resort. &lt;20 km/h only. Bead retention critical below 1.2 bar — re-inflate in stages, check bead seating before exceeding 1.2 bar.</td></tr>
+</table>
 </div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>The load table behind the laden figures.</strong> How much weight one LT265/75R16 tyre may carry at each cold pressure, single fitment, highway service. Source: Goodyear, <em>Service Load and Inflation Tables — Light Truck Metric Tires</em>, p. L-7 (the US light-truck industry table); the same figures are listed by tirepressure.com. The KO3s carry the same marking (119/116, load range D), and 4.5 bar (65 psi) = 1,361 kg matches load index 119 exactly. BFGoodrich's own table for the South African KO3 was not found (searched tirepressure.com, BFG retailer listings and the Bridgestone NZ ETRTO/TRAA table, which has no row for this size, 22 Oct 2026); if BFG publishes different figures, theirs win. The table covers highway use only — the lower off-road pressures above are deliberate airing-down under the speed ceiling below, not load-table figures. Read it per TYRE: half the axle weight. The <a href="LC76_Tyre_Pressure_Calculator.html">Tyre Pressure Calculator</a> shows the laden figures from the table above in its "Full expedition load" box — change both together.</p>
+</div></div>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>Cold bar</th><th>Cold psi</th><th>Max kg per tyre</th></tr>
+<tr><td>2.4</td><td>35</td><td>866</td></tr>
+<tr><td>2.8</td><td>40</td><td>953</td></tr>
+<tr><td>3.1</td><td>45</td><td>1,034</td></tr>
+<tr><td>3.4</td><td>50</td><td>1,120</td></tr>
+<tr><td>3.8</td><td>55</td><td>1,191</td></tr>
+<tr><td>4.1</td><td>60</td><td>1,266</td></tr>
+<tr><td>4.5</td><td>65</td><td>1,361 (load range D maximum)</td></tr>
+</table>
+</div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Lower pressure, lower speed — the speed ceiling.</strong> A deflated tyre flexes more and heats faster, so every reduced pressure carries a maximum speed. The rule (Sheppard 2008, §5.3-30): at about 75% of road pressure, no faster than 65 km/h; at about 50%, no faster than 20 km/h. Ceilings in the table come from the laden tar pressures (2.6 / 3.3 bar), taking whichever axle is the lower percentage, read straight-line between those two points and rounded down to the nearest 5 km/h. Below half road pressure, 20 km/h is the most. St Pierre White and Cobley give the same direction (St Pierre White 2014, p. 177; Cobley 2013, ch. 10). PROVISIONAL with the pressures themselves (RA-9). If you need to go faster, put air back in first.</p>
+</div></div>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>Always re-inflate after sand/mud.</strong> Driving on tar at sand pressures (1.0–1.6 bar / 15–23 PSI, the two sand rows above) destroys the tyre casing within kilometres — the sidewall flexes excessively, generating extreme heat. The casing delaminates and you get a blowout. Carry a reliable compressor and re-inflate before returning to tar. This is not optional.</p>
+</div></div>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>Hot pressure rise is normal.</strong> Tyre pressure increases 0.07–0.14 bar (1–2 PSI) for every 10°C rise in temperature. A tyre set to 2.5 bar (36 PSI) cold in the morning may read 2.8–2.9 bar (40–42 PSI) hot after an hour of driving. Never bleed hot tyres down to the cold setting — you'll be under-inflated once they cool. Always set pressures cold (before driving or after resting for 2+ hours).</p>
+</div></div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Weight matters — and it is now measured.</strong> The weighbridge (10 Aug 2026, full expedition trim) put the rear axle at <span data-fact="wb_rear">2,120 kg</span> (1,060 kg/tyre) and the front at <span data-fact="wb_front">1,160 kg</span> (580 kg/tyre) — a heavily rear-biased load, and the whole rig <strong>280 kg over the 3,000 kg GVM</strong> at full provision (R11 §2, OI-103). At LI 119 the KO3 carries 1,360 kg/tyre at max pressure, so the casing has margin — but only at the right pressure: the load table above says 1,060 kg needs about 3.2 bar (47 psi), run as 3.3 bar (48 psi), which is why the loaded rear runs 3.3 bar and the front (load-light at 580 kg) is set for handling, not load. Rear pressure is always higher than front when loaded. Cross-reference R11 (Packing Optimisation).</p>
+</div></div>
 
 <!-- ─── 4. SIZE COMPARISON ─── -->
-<div class="section" id="s4">
-  <div class="section-num">Section 4</div>
-  <h2>Tyre Size Comparison — 265/70 vs 265/75 vs 235/85 vs 285/75</h2>
-  <p>The vehicle now runs <strong>265/75R16</strong> (BFG All-Terrain KO3, load range D, LI 119/116 S, fitted 17 Sep 2026 @ 314,624 km) — the long-planned step-up from the previous 265/70R16 (Maxxis AT811, retired Sep 2026), adding sidewall height and cut protection without changing section width. Two further sizes were formally evaluated and NOT adopted: 235/85R16 (evaluated May 2026, declined — see notes below), and 285/75R16, a maximum-protection option now <strong>RETIRED</strong> (owner, Sep 2026 — the 265/75 KO3 was chosen instead). The four-way comparison below is retained as the decision record.</p>
 
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Specification</th><th>265/70R16 ✗ Retired</th><th>265/75R16 ✓ Current</th><th>235/85R16 ✗ Declined</th><th>285/75R16 ✗ Retired</th></tr>
-    <tr><td><strong>Section width</strong></td><td>265 mm (10.4")</td><td>265 mm (10.4")</td><td>235 mm (9.3") — narrower</td><td>285 mm (11.2")</td></tr>
-    <tr><td><strong>Sidewall height</strong></td><td>185.5 mm (7.3")</td><td class="best">198.8 mm (7.8")</td><td>199.8 mm (7.9")</td><td class="best">213.8 mm (8.4")</td></tr>
-    <tr><td><strong>Overall diameter</strong></td><td>777 mm (30.6")</td><td>804 mm (31.6")</td><td>806 mm (31.7")</td><td>834 mm (32.8")</td></tr>
-    <tr><td><strong>Diameter increase vs 265/70</strong></td><td>—</td><td>+27 mm (+3.5%)</td><td>+29 mm (+3.7%)</td><td>+57 mm (+7.3%)</td></tr>
-    <tr><td><strong>Ground clearance gain</strong></td><td>—</td><td>+13.5 mm</td><td>+14.3 mm</td><td>+28.5 mm</td></tr>
-    <tr><td><strong>Speedometer error</strong></td><td>Calibrated</td><td>Reads ~3.5% low</td><td>Reads ~3.7% low</td><td>Reads ~7.3% low</td></tr>
-    <tr><td><strong>Width vs 265/70</strong></td><td>—</td><td>No change</td><td class="warn">−30 mm (narrower — less sand flotation)</td><td>+20 mm</td></tr>
-    <tr><td><strong>Sidewall protection vs 265/70</strong></td><td>Standard</td><td class="ok">+7% more sidewall</td><td>+7.7% — but only 1 mm over 265/75</td><td class="ok">+15% more sidewall</td></tr>
-    <tr><td><strong>Ride comfort (off-road)</strong></td><td>Good</td><td class="ok">Better — more cushion</td><td>Similar to 265/75</td><td class="ok">Best — most flex</td></tr>
-    <tr><td><strong>On-road handling</strong></td><td class="ok">Best</td><td>Good</td><td>Similar to 265/75</td><td>Heavier steering, more roll</td></tr>
-    <tr><td><strong>Fuel economy impact</strong></td><td>Baseline</td><td>~1–2% worse</td><td>~1–2% worse</td><td>~3–5% worse</td></tr>
-    <tr><td><strong>Fitment on LC76 (2" OME lift)</strong></td><td class="ok">No issues</td><td class="ok">No issues — direct fit</td><td class="ok">No issues — narrower than current</td><td class="warn">Verify: full-lock at full compression, spare carrier, inner guard clearance. Must be physically confirmed before purchase.</td></tr>
-    <tr><td><strong>Spare wheel fit</strong></td><td class="ok">Standard carrier</td><td class="ok">Standard carrier</td><td class="ok">Standard carrier</td><td class="warn">Verify — wider + taller. Carrier arm may need reinforcement.</td></tr>
-    <tr><td><strong>Gearing effect</strong></td><td>Standard</td><td>Slightly taller</td><td>Virtually identical to 265/75</td><td>Noticeably taller — reduced engine braking on descents</td></tr>
-    <tr><td><strong>BFG All-Terrain KO3 available</strong></td><td>Yes (retired size)</td><td class="ok">Yes — FITTED set (LRD 119/116 S)</td><td class="warn">No</td><td>Yes (retired option)</td></tr>
-    <tr><td><strong>Availability in Southern Africa</strong></td><td class="ok">Common</td><td class="ok">Common — widely stocked</td><td class="warn">Poor — uncommon SA market size</td><td>Less common — major centres only</td></tr>
-  </table>
-  </div>
 
-  <div class="card ok">
-    <p><strong>265/75R16 — the fitted set (BFG All-Terrain KO3).</strong> Adopted 17 Sep 2026 @ 314,624 km, pulled forward by a third Maxxis sidewall failure. Gives +13.5 mm rim clearance over the old 265/70, better ride comfort on corrugated tracks, fits the existing spare carrier without modification, and is widely available across Southern and East Africa. The KO3 in this size is <strong>load range D, LI 119/116 S</strong> — 8-ply-equivalent carcass with the CoreGard Max sidewall. Speedometer error (~3.5% vs the old 265/70) is negligible with GPS cross-reference. 4 fitted + 1 matching spare on the existing 16" alloy rims.</p>
-  </div>
-
-  <div class="card warn">
-    <p><strong>235/85R16 — evaluated May 2026, declined.</strong> Overall diameter is virtually identical to 265/75R16 (806 mm vs 804 mm — 2 mm difference). Sidewall height is also essentially the same (199.8 mm vs 198.8 mm — 1 mm difference). The 235/85 offers no meaningful sidewall protection advantage over the fitted 265/75. Key disqualifying factors at the time (May 2026, when the Maxxis AT811 was still fitted and not made in 235/85R16): 235/85R16 is an uncommon size in Southern Africa with poor availability for field replacement; the narrower section width (235 mm vs 265 mm) reduces sand flotation, which is a disadvantage for Kalahari, Kaokoland, and Makgadikgadi terrain. Not recommended for this vehicle or this expedition.</p>
-  </div>
-
-  <div class="card amber">
-    <p><strong>285/75R16 — RETIRED (owner, Sep 2026).</strong> The 285/75R16 offered a genuine 15 mm of extra sidewall height over the 265/75 (213.8 mm vs 198.8 mm) and more sand flotation, but the case against it was practical: fitment would need physical confirmation at full lock under full compression; the spare carrier might need reinforcement; on-road steering is heavier and fuel use worse on a daily-runabout; and — decisively — the rig is already 280 kg over GVM, so the extra rotating and unsprung mass of a bigger tyre works against the payload problem (OI-103). The owner chose the 265/75 KO3 instead; this option is closed.</p>
-  </div>
-
-  <div class="card info">
-    <p><strong>Carry the same size spare.</strong> Whatever size you run, the spare must match. A mismatched spare (e.g. 265/75 spare with 285/75 on the other four) creates a diameter differential that loads the differentials and transfer case on 4WD engagement. Acceptable for emergency distances under 50 km at low speed; not for extended driving. On a long trip, consider carrying a second spare casing on the roof rack — two spares gives security across regions where your size may be unavailable. Weight penalty roughly 20–25 kg — not yet weighed. Cross-reference R11 (Packing Optimisation).</p>
-  </div>
+<h2 class="lc-section" id="s4"><span class="lc-section-num">Section 4</span>Tyre Size Comparison — 265/70 vs 265/75 vs 235/85 vs 285/75</h2>
+<p>The vehicle now runs <strong>265/75R16</strong> (BFG All-Terrain KO3, load range D, LI 119/116 S, fitted 17 Sep 2026 @ 314,624 km) — the long-planned step-up from the previous 265/70R16 (Maxxis AT811, retired Sep 2026), adding sidewall height and cut protection without changing section width. Two further sizes were formally evaluated and NOT adopted: 235/85R16 (evaluated May 2026, declined — see notes below), and 285/75R16, a maximum-protection option now <strong>RETIRED</strong> (owner, Sep 2026 — the 265/75 KO3 was chosen instead). The four-way comparison below is retained as the decision record.</p>
+<div class="lc-table-wrap">
+<table class="lc-table lc-table--dense">
+<tr><th>Specification</th><th>265/70R16 ✗ Retired</th><th>265/75R16 ✓ Current</th><th>235/85R16 ✗ Declined</th><th>285/75R16 ✗ Retired</th></tr>
+<tr><td><strong>Section width</strong></td><td>265 mm (10.4")</td><td>265 mm (10.4")</td><td>235 mm (9.3") — narrower</td><td>285 mm (11.2")</td></tr>
+<tr><td><strong>Sidewall height</strong></td><td>185.5 mm (7.3")</td><td class="lc-good">198.8 mm (7.8")</td><td>199.8 mm (7.9")</td><td class="lc-good">213.8 mm (8.4")</td></tr>
+<tr><td><strong>Overall diameter</strong></td><td>777 mm (30.6")</td><td>804 mm (31.6")</td><td>806 mm (31.7")</td><td>834 mm (32.8")</td></tr>
+<tr><td><strong>Diameter increase vs 265/70</strong></td><td>—</td><td>+27 mm (+3.5%)</td><td>+29 mm (+3.7%)</td><td>+57 mm (+7.3%)</td></tr>
+<tr><td><strong>Ground clearance gain</strong></td><td>—</td><td>+13.5 mm</td><td>+14.3 mm</td><td>+28.5 mm</td></tr>
+<tr><td><strong>Speedometer error</strong></td><td>Calibrated</td><td>Reads ~3.5% low</td><td>Reads ~3.7% low</td><td>Reads ~7.3% low</td></tr>
+<tr><td><strong>Width vs 265/70</strong></td><td>—</td><td>No change</td><td class="lc-bad">−30 mm (narrower — less sand flotation)</td><td>+20 mm</td></tr>
+<tr><td><strong>Sidewall protection vs 265/70</strong></td><td>Standard</td><td class="lc-good">+7% more sidewall</td><td>+7.7% — but only 1 mm over 265/75</td><td class="lc-good">+15% more sidewall</td></tr>
+<tr><td><strong>Ride comfort (off-road)</strong></td><td>Good</td><td class="lc-good">Better — more cushion</td><td>Similar to 265/75</td><td class="lc-good">Best — most flex</td></tr>
+<tr><td><strong>On-road handling</strong></td><td class="lc-good">Best</td><td>Good</td><td>Similar to 265/75</td><td>Heavier steering, more roll</td></tr>
+<tr><td><strong>Fuel economy impact</strong></td><td>Baseline</td><td>~1–2% worse</td><td>~1–2% worse</td><td>~3–5% worse</td></tr>
+<tr><td><strong>Fitment on LC76 (2" OME lift)</strong></td><td class="lc-good">No issues</td><td class="lc-good">No issues — direct fit</td><td class="lc-good">No issues — narrower than current</td><td class="lc-bad lc-long">Verify: full-lock at full compression, spare carrier, inner guard clearance. Must be physically confirmed before purchase.</td></tr>
+<tr><td><strong>Spare wheel fit</strong></td><td class="lc-good">Standard carrier</td><td class="lc-good">Standard carrier</td><td class="lc-good">Standard carrier</td><td class="lc-bad">Verify — wider + taller. Carrier arm may need reinforcement.</td></tr>
+<tr><td><strong>Gearing effect</strong></td><td>Standard</td><td>Slightly taller</td><td>Virtually identical to 265/75</td><td>Noticeably taller — reduced engine braking on descents</td></tr>
+<tr><td><strong>BFG All-Terrain KO3 available</strong></td><td>Yes (retired size)</td><td class="lc-good">Yes — FITTED set (LRD 119/116 S)</td><td class="lc-bad">No</td><td>Yes (retired option)</td></tr>
+<tr><td><strong>Availability in Southern Africa</strong></td><td class="lc-good">Common</td><td class="lc-good">Common — widely stocked</td><td class="lc-bad">Poor — uncommon SA market size</td><td>Less common — major centres only</td></tr>
+</table>
 </div>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>265/75R16 — the fitted set (BFG All-Terrain KO3).</strong> Adopted 17 Sep 2026 @ 314,624 km, pulled forward by a third Maxxis sidewall failure. Gives +13.5 mm rim clearance over the old 265/70, better ride comfort on corrugated tracks, fits the existing spare carrier without modification, and is widely available across Southern and East Africa. The KO3 in this size is <strong>load range D, LI 119/116 S</strong> — 8-ply-equivalent carcass with the CoreGard Max sidewall. Speedometer error (~3.5% vs the old 265/70) is negligible with GPS cross-reference. 4 fitted + 1 matching spare on the existing 16" alloy rims.</p>
+</div></div>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>235/85R16 — evaluated May 2026, declined.</strong> Overall diameter is virtually identical to 265/75R16 (806 mm vs 804 mm — 2 mm difference). Sidewall height is also essentially the same (199.8 mm vs 198.8 mm — 1 mm difference). The 235/85 offers no meaningful sidewall protection advantage over the fitted 265/75. Key disqualifying factors at the time (May 2026, when the Maxxis AT811 was still fitted and not made in 235/85R16): 235/85R16 is an uncommon size in Southern Africa with poor availability for field replacement; the narrower section width (235 mm vs 265 mm) reduces sand flotation, which is a disadvantage for Kalahari, Kaokoland, and Makgadikgadi terrain. Not recommended for this vehicle or this expedition.</p>
+</div></div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>285/75R16 — RETIRED (owner, Sep 2026).</strong> The 285/75R16 offered a genuine 15 mm of extra sidewall height over the 265/75 (213.8 mm vs 198.8 mm) and more sand flotation, but the case against it was practical: fitment would need physical confirmation at full lock under full compression; the spare carrier might need reinforcement; on-road steering is heavier and fuel use worse on a daily-runabout; and — decisively — the rig is already 280 kg over GVM, so the extra rotating and unsprung mass of a bigger tyre works against the payload problem (OI-103). The owner chose the 265/75 KO3 instead; this option is closed.</p>
+</div></div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Carry the same size spare.</strong> Whatever size you run, the spare must match. A mismatched spare (e.g. 265/75 spare with 285/75 on the other four) creates a diameter differential that loads the differentials and transfer case on 4WD engagement. Acceptable for emergency distances under 50 km at low speed; not for extended driving. On a long trip, consider carrying a second spare casing on the roof rack — two spares gives security across regions where your size may be unavailable. Weight penalty roughly 20–25 kg — not yet weighed. Cross-reference R11 (Packing Optimisation).</p>
+</div></div>
 
 <!-- ─── 5. ROTATION ─── -->
-<div class="section" id="s5">
-  <div class="section-num">Section 5</div>
-  <h2>Tyre Rotation</h2>
-  <p>Rotating tyres evenly distributes wear — extending the life of the full set. On an overland vehicle with uneven load distribution (heavy rear), rotation is especially important.</p>
 
-  <h3>Rotation Pattern — 5-Tyre System</h3>
-  <div class="card">
-    <p>With a full-size spare, use a <strong>5-tyre rotation</strong> to spread wear across all five tyres evenly. The pattern for a 4WD vehicle: move the spare to the left rear, left rear to right front, right front to left front, left front to right rear, right rear becomes the spare. This ensures all five tyres wear evenly and the spare is always road-ready — not sitting unused for years until the rubber degrades.</p>
-  </div>
 
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Interval</th><th>Notes</th></tr>
-    <tr><td><strong>Every 10,000 km</strong></td><td>Standard rotation interval. On a long trip, this is roughly every 4–6 weeks of daily driving.</td></tr>
-    <tr><td><strong>Every 5,000 km</strong></td><td>If driving heavily loaded on gravel/corrugated tracks — these conditions wear tyres 2–3× faster than tar.</td></tr>
-    <tr><td><strong>When uneven wear is visible</strong></td><td>Don't wait for the interval. If you notice one tyre wearing faster, rotate immediately and investigate the cause (alignment, pressure, overloading).</td></tr>
-  </table>
-  </div>
-
-  <div class="card amber">
-    <p><strong>Alignment matters.</strong> Misaligned steering causes rapid and uneven front tyre wear — feathering (saw-tooth pattern across the tread) or one-sided wear. After any suspension work, significant pothole impact, or at every 20,000 km, get a wheel alignment. On a long trip, plan alignment checks at major service stops. Use a workshop you trust with a lifted 76 — check the caster after any alignment (R25).</p>
-  </div>
+<h2 class="lc-section" id="s5"><span class="lc-section-num">Section 5</span>Tyre Rotation</h2>
+<p>Rotating tyres evenly distributes wear — extending the life of the full set. On an overland vehicle with uneven load distribution (heavy rear), rotation is especially important.</p>
+<h3>Rotation Pattern — 5-Tyre System</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p>With a full-size spare, use a <strong>5-tyre rotation</strong> to spread wear across all five tyres evenly. The pattern for a 4WD vehicle: move the spare to the left rear, left rear to right front, right front to left front, left front to right rear, right rear becomes the spare. This ensures all five tyres wear evenly and the spare is always road-ready — not sitting unused for years until the rubber degrades.</p>
+</div></div>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>Interval</th><th>Notes</th></tr>
+<tr><td><strong>Every 10,000 km</strong></td><td class="lc-long">Standard rotation interval. On a long trip, this is roughly every 4–6 weeks of daily driving.</td></tr>
+<tr><td><strong>Every 5,000 km</strong></td><td class="lc-long">If driving heavily loaded on gravel/corrugated tracks — these conditions wear tyres 2–3× faster than tar.</td></tr>
+<tr><td><strong>When uneven wear is visible</strong></td><td class="lc-long">Don't wait for the interval. If you notice one tyre wearing faster, rotate immediately and investigate the cause (alignment, pressure, overloading).</td></tr>
+</table>
 </div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>Alignment matters.</strong> Misaligned steering causes rapid and uneven front tyre wear — feathering (saw-tooth pattern across the tread) or one-sided wear. After any suspension work, significant pothole impact, or at every 20,000 km, get a wheel alignment. On a long trip, plan alignment checks at major service stops. Use a workshop you trust with a lifted 76 — check the caster after any alignment (R25).</p>
+</div></div>
 
 <!-- ─── 6. INSPECTION ─── -->
-<div class="section" id="s6">
-  <div class="section-num">Section 6</div>
-  <h2>Daily Tyre Inspection</h2>
-  <p>A 30-second walk-around at every fuel stop and every morning at camp catches problems before they become emergencies. Make this a habit.</p>
-<div class="card">
-<p><strong>TPMS — the early-warning layer (TP-V31, fitted May 2025 @ 274,000 km):</strong> internal solar-powered sensors on all four wheels. Doctrine: the TPMS is a <strong>trend and alarm</strong> instrument — it catches a slow leak or a heat spike between stops; the <strong>calibrated gauge remains the truth</strong> for setting pressures (set by gauge, then note what the TPMS reads for each corner as its offset). A corner trending down over a day = find the leak before it becomes a sidewall failure. Sensor care during field tyre work is owned by R40 (§2 bead-breaking clear of the valve; §4 grommet/seal replacement on demount — spares in the kit).</p>
-</div>
 
-  <h3>What to Check</h3>
-  <div class="card">
-    <p><strong>Visual pressure check:</strong> A tyre that looks even slightly flatter than the others is losing air. Use your gauge — don't rely on appearance alone, but a visual check catches obvious deflation.</p>
-    <p><strong>Tread depth:</strong> Check with a tread depth gauge or the 20-cent coin test. The legal minimum in South Africa is 1.6 mm across 75% of the tread width. For off-road safety, replace when tread reaches 3 mm — below this, sand and mud traction drops dramatically.</p>
-    <p><strong>Embedded objects:</strong> Look for nails, screws, thorns, and stones lodged in the tread. A nail may seal itself and hold air for days — but it will eventually fail. Remove and plug (see Section 7) rather than leaving it.</p>
-    <p><strong>Sidewall damage:</strong> Look for cuts, bulges, and scuffs. Any bulge indicates internal structural damage — the tyre must be replaced. See Section 8.</p>
-    <p><strong>Valve stems:</strong> Check that dust caps are fitted (they prevent dirt entering the valve core) and that the valve isn't bent or cracked. Carry spare valve cores and a valve core tool.</p>
-    <p><strong>Wheel nuts:</strong> After any wheel change, re-torque at 50 km and again at 200 km. On a long corrugated road, check wheel nuts daily — vibration loosens them. Torque: the wheel-nut torque in R40 §6 (also on the R1 card).</p>
-  </div>
-</div>
+
+<h2 class="lc-section" id="s6"><span class="lc-section-num">Section 6</span>Daily Tyre Inspection</h2>
+<p>A 30-second walk-around at every fuel stop and every morning at camp catches problems before they become emergencies. Make this a habit.</p>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>TPMS — the early-warning layer (TP-V31, fitted May 2025 @ 274,000 km):</strong> internal solar-powered sensors on all four wheels. Doctrine: the TPMS is a <strong>trend and alarm</strong> instrument — it catches a slow leak or a heat spike between stops; the <strong>calibrated gauge remains the truth</strong> for setting pressures (set by gauge, then note what the TPMS reads for each corner as its offset). A corner trending down over a day = find the leak before it becomes a sidewall failure. Sensor care during field tyre work is owned by R40 (§2 bead-breaking clear of the valve; §4 grommet/seal replacement on demount — spares in the kit).</p>
+</div></div>
+<h3>What to Check</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Visual pressure check:</strong> A tyre that looks even slightly flatter than the others is losing air. Use your gauge — don't rely on appearance alone, but a visual check catches obvious deflation.</p>
+<p><strong>Tread depth:</strong> Check with a tread depth gauge or the 20-cent coin test. The legal minimum in South Africa is 1.6 mm across 75% of the tread width. For off-road safety, replace when tread reaches 3 mm — below this, sand and mud traction drops dramatically.</p>
+<p><strong>Embedded objects:</strong> Look for nails, screws, thorns, and stones lodged in the tread. A nail may seal itself and hold air for days — but it will eventually fail. Remove and plug (see Section 7) rather than leaving it.</p>
+<p><strong>Sidewall damage:</strong> Look for cuts, bulges, and scuffs. Any bulge indicates internal structural damage — the tyre must be replaced. See Section 8.</p>
+<p><strong>Valve stems:</strong> Check that dust caps are fitted (they prevent dirt entering the valve core) and that the valve isn't bent or cracked. Carry spare valve cores and a valve core tool.</p>
+<p><strong>Wheel nuts:</strong> After any wheel change, re-torque at 50 km and again at 200 km. On a long corrugated road, check wheel nuts daily — vibration loosens them. Torque: the wheel-nut torque in R40 §6 (also on the R1 card).</p>
+</div></div>
 
 <!-- ─── 7. PLUG REPAIR ─── -->
-<div class="section" id="s7">
-  <div class="section-num">Section 7</div>
-  <h2>Field Puncture Repair — Plug Method</h2>
-  <p>Plugging a tread puncture is the most common field repair in Africa. It takes 5–10 minutes, requires no wheel removal, and a good plug can last the remaining life of the tyre. This is the repair to practice before your trip.</p>
 
-  <div class="card warn">
-    <p><strong>Plug repairs are for tread area only.</strong> Punctures in the sidewall, shoulder, or bead area cannot be safely plugged. See Section 8 for sidewall damage assessment; a cut or sidewall hole can be patched temporarily with the GlueTread kit we carry (R40 §8).</p>
-  </div>
 
-  <h3>Step-by-Step Plug Repair</h3>
-  <div class="flow-step"><div class="flow-num">1</div><div class="flow-body"><strong>Locate the puncture.</strong> If the tyre is still inflated, listen for hissing or spray soapy water over the tread — bubbles reveal the leak. If flat, inflate first (compressor), then listen/spray. Mark the puncture with chalk or a pen.</div></div>
-  <div class="flow-step"><div class="flow-num">2</div><div class="flow-body"><strong>Remove the object.</strong> Use pliers to pull the nail, screw, or thorn straight out. Expect a rush of air.</div></div>
-  <div class="flow-step"><div class="flow-num">3</div><div class="flow-body"><strong>Ream the hole.</strong> Insert the T-handle reamer tool into the puncture. Twist it in and out 3–4 times to clean the hole and enlarge it to accept the plug. On thick LT tyres like the KO3, this takes real force — brace yourself. Don't be gentle, but don't ream so aggressively that you damage the steel belt.</div></div>
-  <div class="flow-step"><div class="flow-num">4</div><div class="flow-body"><strong>Inflate slightly.</strong> Pump the tyre to above normal pressure (3.1–3.4 bar / 45–50 PSI). Higher pressure helps the plug seat properly and makes insertion easier.</div></div>
-  <div class="flow-step"><div class="flow-num">5</div><div class="flow-body"><strong>Prepare the plug.</strong> Thread one rubber plug (bacon strip) through the eye of the T-handle insertion tool so equal lengths hang from each side. Apply rubber cement/lubricant to the plug if provided in your kit.</div></div>
-  <div class="flow-step"><div class="flow-num">6</div><div class="flow-body"><strong>Insert the plug.</strong> Push the insertion tool firmly into the puncture hole. The doubled plug will resist — use significant force. Push until approximately 10–15 mm of plug protrudes above the tread surface.</div></div>
-  <div class="flow-step"><div class="flow-num">7</div><div class="flow-body"><strong>Pull the tool straight out.</strong> The eye of the insertion tool is designed to release the plug — pull straight back, do not twist. The plug stays in the hole with both ends protruding.</div></div>
-  <div class="flow-step"><div class="flow-num">8</div><div class="flow-body"><strong>Trim the excess.</strong> Cut the protruding ends flush with the tread surface using a knife or side-cutters.</div></div>
-  <div class="flow-step"><div class="flow-num">9</div><div class="flow-body"><strong>Re-inflate and check.</strong> Inflate to your working pressure. Spray soapy water over the repair — no bubbles = good seal. Drive cautiously for the first 10 km and re-check.</div></div>
+<h2 class="lc-section" id="s7"><span class="lc-section-num">Section 7</span>Field Puncture Repair — Plug Method</h2>
+<p>Plugging a tread puncture is the most common field repair in Africa. It takes 5–10 minutes, requires no wheel removal, and a good plug can last the remaining life of the tyre. This is the repair to practice before your trip.</p>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>Plug repairs are for tread area only.</strong> Punctures in the sidewall, shoulder, or bead area cannot be safely plugged. See Section 8 for sidewall damage assessment; a cut or sidewall hole can be patched temporarily with the GlueTread kit we carry (R40 §8).</p>
+</div></div>
+<h3>Step-by-Step Plug Repair</h3>
+<div class="lc-items"><div class="lc-item"><span class="lc-item-num">1</span><div class="lc-item-body"><strong>Locate the puncture.</strong> If the tyre is still inflated, listen for hissing or spray soapy water over the tread — bubbles reveal the leak. If flat, inflate first (compressor), then listen/spray. Mark the puncture with chalk or a pen.</div></div><div class="lc-item"><span class="lc-item-num">2</span><div class="lc-item-body"><strong>Remove the object.</strong> Use pliers to pull the nail, screw, or thorn straight out. Expect a rush of air.</div></div><div class="lc-item"><span class="lc-item-num">3</span><div class="lc-item-body"><strong>Ream the hole.</strong> Insert the T-handle reamer tool into the puncture. Twist it in and out 3–4 times to clean the hole and enlarge it to accept the plug. On thick LT tyres like the KO3, this takes real force — brace yourself. Don't be gentle, but don't ream so aggressively that you damage the steel belt.</div></div><div class="lc-item"><span class="lc-item-num">4</span><div class="lc-item-body"><strong>Inflate slightly.</strong> Pump the tyre to above normal pressure (3.1–3.4 bar / 45–50 PSI). Higher pressure helps the plug seat properly and makes insertion easier.</div></div><div class="lc-item"><span class="lc-item-num">5</span><div class="lc-item-body"><strong>Prepare the plug.</strong> Thread one rubber plug (bacon strip) through the eye of the T-handle insertion tool so equal lengths hang from each side. Apply rubber cement/lubricant to the plug if provided in your kit.</div></div><div class="lc-item"><span class="lc-item-num">6</span><div class="lc-item-body"><strong>Insert the plug.</strong> Push the insertion tool firmly into the puncture hole. The doubled plug will resist — use significant force. Push until approximately 10–15 mm of plug protrudes above the tread surface.</div></div><div class="lc-item"><span class="lc-item-num">7</span><div class="lc-item-body"><strong>Pull the tool straight out.</strong> The eye of the insertion tool is designed to release the plug — pull straight back, do not twist. The plug stays in the hole with both ends protruding.</div></div><div class="lc-item"><span class="lc-item-num">8</span><div class="lc-item-body"><strong>Trim the excess.</strong> Cut the protruding ends flush with the tread surface using a knife or side-cutters.</div></div><div class="lc-item"><span class="lc-item-num">9</span><div class="lc-item-body"><strong>Re-inflate and check.</strong> Inflate to your working pressure. Spray soapy water over the repair — no bubbles = good seal. Drive cautiously for the first 10 km and re-check.</div></div></div>
 
-  <div class="card ok">
-    <p><strong>Multiple plugs in the same tyre:</strong> A tyre can carry 2–3 plug repairs in the tread area without issue. If you're accumulating more than 3, or the repairs are close together, the tyre is compromised — move it to the spare position and plan a replacement at the next town.</p>
-  </div>
-</div>
+
+
+
+
+
+
+
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>Multiple plugs in the same tyre:</strong> A tyre can carry 2–3 plug repairs in the tread area without issue. If you're accumulating more than 3, or the repairs are close together, the tyre is compromised — move it to the spare position and plan a replacement at the next town.</p>
+</div></div>
 
 <!-- ─── 8. SIDEWALL DAMAGE ─── -->
-<div class="section" id="s8">
-  <div class="section-num">Section 8</div>
-  <h2>Sidewall Damage Assessment</h2>
-  <p>Sidewall damage is the most dangerous tyre problem because the sidewall is the thinnest, most flexible part of the tyre — it has no steel belt protection. Assessing whether a damaged sidewall is safe to continue on is a critical field skill.</p>
 
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Damage Type</th><th>Description</th><th>Continue Driving?</th><th>Action</th></tr>
-    <tr><td><strong>Scuff / abrasion</strong></td><td>Surface rubber scraped off (rocks, kerbs). No cords visible.</td><td class="ok">Yes</td><td>Monitor. Surface damage only. No structural impact.</td></tr>
-    <tr><td><strong>Small cut (no cords visible)</strong></td><td>Cut into the rubber but doesn't expose the internal fabric/cords.</td><td class="ok">Yes — with caution</td><td>Monitor closely. Reduce speed on rough terrain. Inspect daily. Mark the cut so you can see if it's growing.</td></tr>
-    <tr><td><strong>Cut with cords visible</strong></td><td>Cut deep enough to expose the internal nylon or polyester cords.</td><td class="warn">Move to spare position</td><td>The casing is compromised. Move this tyre to the spare. Do not run it on the vehicle at normal speeds. It may hold as a limp-home spare at low speed (&lt;60 km/h) for short distances.</td></tr>
-    <tr><td><strong>Bulge / bubble</strong></td><td>A visible bump on the sidewall surface — indicates internal delamination.</td><td class="warn">Replace immediately</td><td class="warn">A bulge means the internal structure has failed. The tyre can blow out without warning. Do not drive on it. Change to spare immediately.</td></tr>
-    <tr><td><strong>Puncture through sidewall</strong></td><td>A hole through the sidewall — cannot be plugged safely.</td><td class="warn">Replace immediately</td><td>Standard plug repair does not work on sidewalls — the thin, flexible rubber won't hold a plug under load. Change to spare. The GlueTread kit we carry can patch it from the outside as a temporary repair — rated to 2.75 bar (40 psi), so 2.4 bar (35 psi) cold or less, front axle or spare only (R40 §8).</td></tr>
-  </table>
-  </div>
 
-  <div class="card info">
-    <p><strong>Taller sidewall = better protection.</strong> This was the primary argument for the move to 265/75R16 (now fitted; 285/75R16 was retired) — about 13 mm more sidewall rubber between the rim and the rocks than the old 265/70. The KO3's CoreGard Max sidewall also helps deflect impacts, but they can't compensate for a fundamentally short sidewall on sharp terrain.</p>
-  </div>
+<h2 class="lc-section" id="s8"><span class="lc-section-num">Section 8</span>Sidewall Damage Assessment</h2>
+<p>Sidewall damage is the most dangerous tyre problem because the sidewall is the thinnest, most flexible part of the tyre — it has no steel belt protection. Assessing whether a damaged sidewall is safe to continue on is a critical field skill.</p>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>Damage Type</th><th>Description</th><th>Continue Driving?</th><th>Action</th></tr>
+<tr><td><strong>Scuff / abrasion</strong></td><td>Surface rubber scraped off (rocks, kerbs). No cords visible.</td><td class="lc-good">Yes</td><td>Monitor. Surface damage only. No structural impact.</td></tr>
+<tr><td><strong>Small cut (no cords visible)</strong></td><td class="lc-long">Cut into the rubber but doesn't expose the internal fabric/cords.</td><td class="lc-good">Yes — with caution</td><td class="lc-long">Monitor closely. Reduce speed on rough terrain. Inspect daily. Mark the cut so you can see if it's growing.</td></tr>
+<tr><td><strong>Cut with cords visible</strong></td><td class="lc-long">Cut deep enough to expose the internal nylon or polyester cords.</td><td class="lc-bad">Move to spare position</td><td class="lc-long">The casing is compromised. Move this tyre to the spare. Do not run it on the vehicle at normal speeds. It may hold as a limp-home spare at low speed (&lt;60 km/h) for short distances.</td></tr>
+<tr><td><strong>Bulge / bubble</strong></td><td class="lc-long">A visible bump on the sidewall surface — indicates internal delamination.</td><td class="lc-bad">Replace immediately</td><td class="lc-bad lc-long">A bulge means the internal structure has failed. The tyre can blow out without warning. Do not drive on it. Change to spare immediately.</td></tr>
+<tr><td><strong>Puncture through sidewall</strong></td><td>A hole through the sidewall — cannot be plugged safely.</td><td class="lc-bad">Replace immediately</td><td class="lc-long">Standard plug repair does not work on sidewalls — the thin, flexible rubber won't hold a plug under load. Change to spare. The GlueTread kit we carry can patch it from the outside as a temporary repair — rated to 2.75 bar (40 psi), so 2.4 bar (35 psi) cold or less, front axle or spare only (R40 §8).</td></tr>
+</table>
 </div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Taller sidewall = better protection.</strong> This was the primary argument for the move to 265/75R16 (now fitted; 285/75R16 was retired) — about 13 mm more sidewall rubber between the rim and the rocks than the old 265/70. The KO3's CoreGard Max sidewall also helps deflect impacts, but they can't compensate for a fundamentally short sidewall on sharp terrain.</p>
+</div></div>
 
 <!-- ─── 9. WHEEL CHANGE ─── -->
-<div class="section" id="s9">
-  <div class="section-num">Section 9</div>
-  <h2>Field Wheel Change</h2>
-  <p>Changing a wheel on flat, paved ground is straightforward. Doing it on soft sand, a slope, or rough terrain — often in the heat and under time pressure — requires a clear procedure. <strong>The authoritative hands-on procedure — jacking points, bead breaking, manual carcass swap and torque spec — is <a href="LC76_Wheel_Tyre_Field_Procedures.html">R40 · Wheel &amp; Tyre Field Procedures</a>.</strong> The summary below covers the essentials; R40 owns the spanner work.</p>
 
-  <h3>Procedure</h3>
-  <div class="flow-step"><div class="flow-num">1</div><div class="flow-body"><strong>Find the firmest, most level ground possible.</strong> If on sand, place MaxTrax or flat rocks under the jack base. On a slope, chock the wheels on the uphill side.</div></div>
-  <div class="flow-step"><div class="flow-num">2</div><div class="flow-body"><strong>Apply the handbrake. Engage 1st gear (or 4L 1st).</strong> Chock the wheel diagonally opposite the flat tyre with rocks or a wheel chock.</div></div>
-  <div class="flow-step"><div class="flow-num">3</div><div class="flow-body"><strong>Loosen the wheel nuts ½ turn</strong> with the wheel brace before jacking. If a nut is seized, use a breaker bar or stand on the wheel brace (with the brace horizontal, push down with your foot). Do not jack with tight nuts — the wheel will spin when you try to loosen them.</div></div>
-  <div class="flow-step"><div class="flow-num">4</div><div class="flow-body"><strong>Position the jack.</strong> Jack where Wheel &amp; Tyre Field Procedures says (R40 &sect;2): front on the axle housing, inboard of the coil spring seat; rear on the axle tube between the spring perch and the diff housing — never on the diff cover. The jack must be upright (your hydraulic jack requires this). Ensure the base is on solid ground or a jack plate.</div></div>
-  <div class="flow-step"><div class="flow-num">5</div><div class="flow-body"><strong>Raise until the flat tyre just clears the ground.</strong> Don't over-lift — higher = less stable. On soft ground, the vehicle may sink as the jack rises. Place rocks or a MaxTrax under the chassis as a safety support in case the jack slips.</div></div>
-  <div class="flow-step"><div class="flow-num">6</div><div class="flow-body"><strong>Remove the wheel nuts and flat tyre.</strong> Place the flat tyre under the chassis beside the jack as a secondary safety catch.</div></div>
-  <div class="flow-step"><div class="flow-num">7</div><div class="flow-body"><strong>Mount the spare.</strong> Align the holes, hand-start all wheel nuts before tightening any. Tighten in a star pattern (diagonal sequence) to the wheel-nut torque in R40 §6 (R1 card).</div></div>
-  <div class="flow-step"><div class="flow-num">8</div><div class="flow-body"><strong>Lower the jack. Final torque check</strong> on all nuts once the wheel is on the ground. Stow the flat tyre and jack.</div></div>
-  <div class="flow-step"><div class="flow-num">9</div><div class="flow-body"><strong>Re-torque at 50 km.</strong> Set a reminder. Wheel nuts bed in after initial driving and will need re-tightening.</div></div>
 
-  <div class="card warn">
-    <p><strong>Never get under a vehicle supported only by a jack.</strong> Jacks can slip, sink, or tilt — especially on soft or uneven ground. Always place a safety support (tyre, rock, MaxTrax) beside the jack. If the jack fails, the chassis drops onto the support instead of onto you.</p>
-  </div>
-</div>
+<h2 class="lc-section" id="s9"><span class="lc-section-num">Section 9</span>Field Wheel Change</h2>
+<p>Changing a wheel on flat, paved ground is straightforward. Doing it on soft sand, a slope, or rough terrain — often in the heat and under time pressure — requires a clear procedure. <strong>The authoritative hands-on procedure — jacking points, bead breaking, manual carcass swap and torque spec — is <a href="LC76_Wheel_Tyre_Field_Procedures.html">R40 · Wheel &amp; Tyre Field Procedures</a>.</strong> The summary below covers the essentials; R40 owns the spanner work.</p>
+<h3>Procedure</h3>
+<div class="lc-items"><div class="lc-item"><span class="lc-item-num">1</span><div class="lc-item-body"><strong>Find the firmest, most level ground possible.</strong> If on sand, place MaxTrax or flat rocks under the jack base. On a slope, chock the wheels on the uphill side.</div></div><div class="lc-item"><span class="lc-item-num">2</span><div class="lc-item-body"><strong>Apply the handbrake. Engage 1st gear (or 4L 1st).</strong> Chock the wheel diagonally opposite the flat tyre with rocks or a wheel chock.</div></div><div class="lc-item"><span class="lc-item-num">3</span><div class="lc-item-body"><strong>Loosen the wheel nuts ½ turn</strong> with the wheel brace before jacking. If a nut is seized, use a breaker bar or stand on the wheel brace (with the brace horizontal, push down with your foot). Do not jack with tight nuts — the wheel will spin when you try to loosen them.</div></div><div class="lc-item"><span class="lc-item-num">4</span><div class="lc-item-body"><strong>Position the jack.</strong> Jack where Wheel &amp; Tyre Field Procedures says (R40 §2): front on the axle housing, inboard of the coil spring seat; rear on the axle tube between the spring perch and the diff housing — never on the diff cover. The jack must be upright (your hydraulic jack requires this). Ensure the base is on solid ground or a jack plate.</div></div><div class="lc-item"><span class="lc-item-num">5</span><div class="lc-item-body"><strong>Raise until the flat tyre just clears the ground.</strong> Don't over-lift — higher = less stable. On soft ground, the vehicle may sink as the jack rises. Place rocks or a MaxTrax under the chassis as a safety support in case the jack slips.</div></div><div class="lc-item"><span class="lc-item-num">6</span><div class="lc-item-body"><strong>Remove the wheel nuts and flat tyre.</strong> Place the flat tyre under the chassis beside the jack as a secondary safety catch.</div></div><div class="lc-item"><span class="lc-item-num">7</span><div class="lc-item-body"><strong>Mount the spare.</strong> Align the holes, hand-start all wheel nuts before tightening any. Tighten in a star pattern (diagonal sequence) to the wheel-nut torque in R40 §6 (R1 card).</div></div><div class="lc-item"><span class="lc-item-num">8</span><div class="lc-item-body"><strong>Lower the jack. Final torque check</strong> on all nuts once the wheel is on the ground. Stow the flat tyre and jack.</div></div><div class="lc-item"><span class="lc-item-num">9</span><div class="lc-item-body"><strong>Re-torque at 50 km.</strong> Set a reminder. Wheel nuts bed in after initial driving and will need re-tightening.</div></div></div>
+
+
+
+
+
+
+
+
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>Never get under a vehicle supported only by a jack.</strong> Jacks can slip, sink, or tilt — especially on soft or uneven ground. Always place a safety support (tyre, rock, MaxTrax) beside the jack. If the jack fails, the chassis drops onto the support instead of onto you.</p>
+</div></div>
 
 <!-- ─── 10. BEAD SEATING ─── -->
-<div class="section" id="s10">
-  <div class="section-num">Section 10</div>
-  <h2>Emergency Bead Seating</h2>
-  <p>If a tyre has come off the bead (unseated from the rim) — usually after running very low pressure in sand or after a sidewall impact — it won't hold air even if undamaged. Re-seating the bead in the field is possible but requires care. <strong>The full ratchet-strap seating drill (valve core out, 2.75 bar seating ceiling) is <a href="LC76_Wheel_Tyre_Field_Procedures.html">R40 §5</a>.</strong></p>
 
-  <h3>Compressor Method</h3>
-  <div class="card">
-    <p><strong>Step 1:</strong> Lay the wheel flat. Remove the valve core (using the valve core tool from your repair kit) — this allows maximum airflow into the tyre.</p>
-    <p><strong>Step 2:</strong> Push the tyre bead against the rim as closely as possible by hand, all the way around. If one side is seated, work on the other.</p>
-    <p><strong>Step 3:</strong> Use a ratchet strap or tow strap around the circumference of the tread and tighten — this squeezes the tread inward, pushing the sidewalls outward against the rim. This is the key step that helps the bead contact the rim.</p>
-    <p><strong>Step 4:</strong> Connect the compressor (without the valve core) and inflate. The high airflow with no core restriction helps pop the bead onto the rim seat. You'll hear two distinct "pops" — one for each bead.</p>
-    <p><strong>Step 5:</strong> Once both beads are seated, remove the compressor, refit the valve core, and inflate to normal pressure. Spray soapy water around both beads to confirm they're sealed.</p>
-  </div>
 
-  <div class="card amber">
-    <p><strong>If the compressor can't seat the bead:</strong> The airflow rate of a small 12V compressor may not be enough. Options: a CO₂ tyre inflator (a fast burst of gas), or the ratchet-strap method — full procedure in Wheel &amp; Tyre Field Procedures (R40 &sect;5).</p>
-  </div>
-</div>
+<h2 class="lc-section" id="s10"><span class="lc-section-num">Section 10</span>Emergency Bead Seating</h2>
+<p>If a tyre has come off the bead (unseated from the rim) — usually after running very low pressure in sand or after a sidewall impact — it won't hold air even if undamaged. Re-seating the bead in the field is possible but requires care. <strong>The full ratchet-strap seating drill (valve core out, 2.75 bar seating ceiling) is <a href="LC76_Wheel_Tyre_Field_Procedures.html">R40 §5</a>.</strong></p>
+<h3>Compressor Method</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Step 1:</strong> Lay the wheel flat. Remove the valve core (using the valve core tool from your repair kit) — this allows maximum airflow into the tyre.</p>
+<p><strong>Step 2:</strong> Push the tyre bead against the rim as closely as possible by hand, all the way around. If one side is seated, work on the other.</p>
+<p><strong>Step 3:</strong> Use a ratchet strap or tow strap around the circumference of the tread and tighten — this squeezes the tread inward, pushing the sidewalls outward against the rim. This is the key step that helps the bead contact the rim.</p>
+<p><strong>Step 4:</strong> Connect the compressor (without the valve core) and inflate. The high airflow with no core restriction helps pop the bead onto the rim seat. You'll hear two distinct "pops" — one for each bead.</p>
+<p><strong>Step 5:</strong> Once both beads are seated, remove the compressor, refit the valve core, and inflate to normal pressure. Spray soapy water around both beads to confirm they're sealed.</p>
+</div></div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>If the compressor can't seat the bead:</strong> The airflow rate of a small 12V compressor may not be enough. Options: a CO₂ tyre inflator (a fast burst of gas), or the ratchet-strap method — full procedure in Wheel &amp; Tyre Field Procedures (R40 §5).</p>
+</div></div>
 
 <!-- ─── 11. KIT LIST ─── -->
-<div class="section" id="s11">
-  <div class="section-num">Section 11</div>
-  <h2>Tyre Repair Kit List</h2>
-  <p>Everything you need for tyre maintenance and field repair on a long trip. Cross-reference R3 (Bush Spares &amp; Tools) for the full vehicle spares inventory.</p>
 
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Item</th><th>Purpose</th><th>Qty</th><th>Notes</th></tr>
-    <tr><td><strong>Full-size spare tyre</strong></td><td>Wheel change</td><td>1</td><td>Same size and brand as running tyres. Included in 5-tyre rotation.</td></tr>
-    <tr><td><strong>Plug repair kit (quality)</strong></td><td>Tread puncture repair</td><td>1 kit</td><td>Must include: T-handle reamer, T-handle insertion tool, 20+ rubber plugs, rubber cement, pliers. ARB Speedy Seal or equivalent.</td></tr>
-    <tr><td><strong>Extra rubber plugs</strong></td><td>Backup for repair kit</td><td>20+</td><td>Self-vulcanising type. Buy extra — they're cheap and light.</td></tr>
-    <tr><td><strong>12V air compressor</strong></td><td>Inflation after deflation or repair</td><td>1</td><td>You already have one. Confirm it can reach at least 3.4 bar (49 PSI) — above the laden rear pressure in §3 — and run for 10+ minutes. Carry a spare fuse for it.</td></tr>
-    <tr><td><strong>Tyre pressure gauge (accurate)</strong></td><td>Pressure checks</td><td>1</td><td>Digital preferred for accuracy. Carry a backup analog gauge.</td></tr>
-    <tr><td><strong>Tyre deflators (set of 4)</strong></td><td>Controlled deflation for sand</td><td>1 set</td><td>Preset deflators save time vs manual bleeding. Set to your target sand pressure.</td></tr>
-    <tr><td><strong>Valve cores + valve core tool</strong></td><td>Valve replacement, bead seating</td><td>6 cores + tool</td><td>Tiny, weightless, critical. A leaking valve core is the easiest fix in the field.</td></tr>
-    <tr><td><strong>Wheel brace + breaker bar</strong></td><td>Wheel nut removal</td><td>1</td><td>Standard Toyota brace may be too short for seized nuts. A breaker bar or cheater pipe gives more leverage.</td></tr>
-    <tr><td><strong>Hydraulic jack</strong></td><td>Lifting vehicle</td><td>1</td><td>You carry this already (must be upright). Ensure it has capacity for the weighed vehicle, <span data-fact="wb_gross">3,280 kg</span> (Facts §1), with margin.</td></tr>
-    <tr><td><strong>Jack base plate</strong></td><td>Prevents jack sinking in soft ground</td><td>1</td><td>Plywood square (~300 × 300 mm, 18 mm thick) or commercial jack plate.</td></tr>
-    <tr><td><strong>Ratchet strap (long)</strong></td><td>Bead seating</td><td>1</td><td>Wrap around tyre circumference to push beads outward. Also useful for general lashing.</td></tr>
-    <tr><td><strong>Tyre sealant (emergency)</strong></td><td>Last-resort temporary repair</td><td>1 can</td><td>Slime or similar. Messy and temporary. Use only if plugging is not possible.</td></tr>
-    <tr><td><strong>Soapy water spray bottle</strong></td><td>Leak detection</td><td>1</td><td>Dish soap + water. Also used for turbo boost leak detection (R4) and dishes (R12).</td></tr>
-    <tr><td><strong>Chalk / marker pen</strong></td><td>Marking damage and rotation position</td><td>1</td><td>Mark puncture locations, rotation positions, tread depth check points.</td></tr>
-  </table>
-  </div>
 
-  <div class="card ok">
-    <p><strong>Decided for the expedition (owner, 4 Nov 2026):</strong> a second spare casing — the tyre only, no rim — is bought before departure and carried on the roof rack. No bead breaker is carried: roadside assistance or a garage fits it, with the R40 hand methods as the last resort. On a long trip across Africa, two spares gives you the security to handle multiple punctures or a sidewall blowout in a region where your tyre size is unavailable. The weight penalty is roughly 20–25 kg — not yet weighed. Cross-reference R11 (Packing Optimisation) for roof rack load limits.</p>
-  </div>
+<h2 class="lc-section" id="s11"><span class="lc-section-num">Section 11</span>Tyre Repair Kit List</h2>
+<p>Everything you need for tyre maintenance and field repair on a long trip. Cross-reference R3 (Bush Spares &amp; Tools) for the full vehicle spares inventory.</p>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<tr><th>Item</th><th>Purpose</th><th>Qty</th><th>Notes</th></tr>
+<tr><td><strong>Full-size spare tyre</strong></td><td>Wheel change</td><td>1</td><td class="lc-long">Same size and brand as running tyres. Included in 5-tyre rotation.</td></tr>
+<tr><td><strong>Plug repair kit (quality)</strong></td><td>Tread puncture repair</td><td>1 kit</td><td class="lc-long">Must include: T-handle reamer, T-handle insertion tool, 20+ rubber plugs, rubber cement, pliers. ARB Speedy Seal or equivalent.</td></tr>
+<tr><td><strong>Extra rubber plugs</strong></td><td>Backup for repair kit</td><td>20+</td><td>Self-vulcanising type. Buy extra — they're cheap and light.</td></tr>
+<tr><td><strong>12V air compressor</strong></td><td>Inflation after deflation or repair</td><td>1</td><td class="lc-long">You already have one. Confirm it can reach at least 3.4 bar (49 PSI) — above the laden rear pressure in §3 — and run for 10+ minutes. Carry a spare fuse for it.</td></tr>
+<tr><td><strong>Tyre pressure gauge (accurate)</strong></td><td>Pressure checks</td><td>1</td><td>Digital preferred for accuracy. Carry a backup analog gauge.</td></tr>
+<tr><td><strong>Tyre deflators (set of 4)</strong></td><td>Controlled deflation for sand</td><td>1 set</td><td class="lc-long">Preset deflators save time vs manual bleeding. Set to your target sand pressure.</td></tr>
+<tr><td><strong>Valve cores + valve core tool</strong></td><td>Valve replacement, bead seating</td><td>6 cores + tool</td><td class="lc-long">Tiny, weightless, critical. A leaking valve core is the easiest fix in the field.</td></tr>
+<tr><td><strong>Wheel brace + breaker bar</strong></td><td>Wheel nut removal</td><td>1</td><td class="lc-long">Standard Toyota brace may be too short for seized nuts. A breaker bar or cheater pipe gives more leverage.</td></tr>
+<tr><td><strong>Hydraulic jack</strong></td><td>Lifting vehicle</td><td>1</td><td class="lc-long">You carry this already (must be upright). Ensure it has capacity for the weighed vehicle, <span data-fact="wb_gross">3,280 kg</span> (Facts §1), with margin.</td></tr>
+<tr><td><strong>Jack base plate</strong></td><td>Prevents jack sinking in soft ground</td><td>1</td><td class="lc-long">Plywood square (~300 × 300 mm, 18 mm thick) or commercial jack plate.</td></tr>
+<tr><td><strong>Ratchet strap (long)</strong></td><td>Bead seating</td><td>1</td><td class="lc-long">Wrap around tyre circumference to push beads outward. Also useful for general lashing.</td></tr>
+<tr><td><strong>Tyre sealant (emergency)</strong></td><td>Last-resort temporary repair</td><td>1 can</td><td class="lc-long">Slime or similar. Messy and temporary. Use only if plugging is not possible.</td></tr>
+<tr><td><strong>Soapy water spray bottle</strong></td><td>Leak detection</td><td>1</td><td class="lc-long">Dish soap + water. Also used for turbo boost leak detection (R4) and dishes (R12).</td></tr>
+<tr><td><strong>Chalk / marker pen</strong></td><td>Marking damage and rotation position</td><td>1</td><td class="lc-long">Mark puncture locations, rotation positions, tread depth check points.</td></tr>
+</table>
 </div>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>Decided for the expedition (owner, 4 Nov 2026):</strong> a second spare casing — the tyre only, no rim — is bought before departure and carried on the roof rack. No bead breaker is carried: roadside assistance or a garage fits it, with the R40 hand methods as the last resort. On a long trip across Africa, two spares gives you the security to handle multiple punctures or a sidewall blowout in a region where your tyre size is unavailable. The weight penalty is roughly 20–25 kg — not yet weighed. Cross-reference R11 (Packing Optimisation) for roof rack load limits.</p>
+</div></div>
 
-</div><!-- /content -->
-<script>
-document.querySelectorAll('.toc-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const target = document.getElementById(btn.dataset.target);
-    if (target) {
-      const offset = document.querySelector('.sticky-wrap').offsetHeight + 8;
-      const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
-  });
-});
-const sections = document.querySelectorAll('.section[id]');
-const buttons = document.querySelectorAll('.toc-btn');
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      buttons.forEach(b => b.classList.remove('active'));
-      const btn = document.querySelector(`.toc-btn[data-target="${entry.target.id}"]`);
-      if (btn) btn.classList.add('active');
-    }
-  });
-}, { rootMargin: '-20% 0px -70% 0px' });
-sections.forEach(s => observer.observe(s));
-</script>
+</main><!-- /content -->
 
 <script src="LC76_Library.js"></script>
 </body>

@@ -931,7 +931,13 @@ def blocks(node, ch, alert=False):
         if title and ch.get('sheet'):   # a spec sheet (R1): each group is a small heading in one flowing pair of columns
             res.append((f'<h4 class="sg">{squash(inline(title, ch))}</h4>', 'head'))
         elif title:
-            res.append((f'<h3{" class=" + chr(34) + "alert" + chr(34) if a else ""}>{squash(inline(title, ch))}</h3>', 'head'))
+            tags_ = ''
+            for bg_ in title.find_all('span', class_='lc-badge'):   # batch 3: a badge beside a card's name prints as the old risk badge or tag
+                bc_ = bg_.get('class') or []
+                lvl_ = 'stop' if 'lc-badge--danger' in bc_ else 'caution' if 'lc-badge--caution' in bc_ else 'ok' if 'lc-badge--ok' in bc_ else None
+                t_ = text_of(bg_.get_text(' ', strip=True), ch); bg_.extract()
+                tags_ += f' <span class="fbadge {lvl_}">{t_}</span>' if lvl_ else f' <span class="h3tag">{t_}</span>'
+            res.append((f'<h3{" class=" + chr(34) + "alert" + chr(34) if a else ""}>{squash(inline(title, ch))}{tags_}</h3>', 'head'))
         if why:
             res.append((f'<p class="why">{squash(inline(why, ch))}</p>', 'head'))
         bodyn = node.find(class_='card-body')
@@ -1258,11 +1264,25 @@ def convert(ch):
     for c in body.find_all(class_='lc-lead'): c['class'] = (c.get('class') or []) + ['section-intro']
     for c in body.find_all(class_='lc-legend'): c['class'] = (c.get('class') or []) + ['rig-legend']
     for c in body.find_all('ol', class_='lc-fig-key'): c['class'] = (c.get('class') or []) + ['rig-key']
+    for band in body.find_all(class_='lc-band'):   # batch 3: a scale in coloured bands, as the old exhaust-temperature band
+        band['class'] = ['egt-band']
+        if band.parent is not None and not band.parent.get('class'): band.parent['class'] = ['egt-band-wrap']
+    for c_, o_ in (('lc-band-seg', 'egt-seg'), ('lc-band-labels', 'egt-seg-labels'), ('lc-band-label', 'egt-seg-label')):
+        for e in body.find_all(class_=c_): e['class'] = [o_]
+    for f in body.find_all('figure', class_='lc-figure'):   # batch 3: a drawing with its caption, as the old figure block
+        f.name = 'div'; f['class'] = ['ss-fig']
+        for c in f.find_all('figcaption'): c.name = 'div'; c['class'] = ['ss-cap']
     for d in body.find_all('details', class_='lc-card'):   # a card that opens on a tap: the fault card
         sm = d.find('summary'); st = sm.find(class_='lc-summary-text') if sm else None
         if st is None: continue
         hd = soup.new_tag('div'); hd['class'] = ['diag-header']
-        st['class'] = ['diag-symptom']; hd.append(st.extract())
+        st['class'] = ['diag-symptom']
+        sub_ = st.find(class_='lc-sub')
+        if sub_ is not None:   # batch 3: a second line under the fault's name, laid out as the old card had it
+            sub_.extract(); sub_.name = 'div'; sub_.attrs = {'style': 'font-size:11px;color:var(--steelmd);margin-top:2px;'}
+            if st.contents and isinstance(st.contents[-1], NavigableString) and not st.contents[-1].strip(): st.contents[-1].extract()
+            st.name = 'div'; w_ = soup.new_tag('div'); w_.append(st.extract()); w_.append(sub_); hd.append(w_)
+        else: hd.append(st.extract())
         bg = sm.find(class_='lc-badge')
         if bg is not None:
             bc = bg.get('class') or []
@@ -1276,6 +1296,9 @@ def convert(ch):
         for s in fl.find_all('span'):
             k_ = s.get('class') or []
             s['class'] = ['sc-arrow'] if 'lc-flow-arrow' in k_ else ['sc-stop'] if 'lc-flow-step--danger' in k_ else ['sc-key']
+    for h in body.find_all('h2', class_='lc-section'):   # batch 3: a heading written '1 — Title' in one piece reads as the old section head
+        if h.find(class_=['lc-section-num', 'lc-section-sub']) is None and re.match(r'^\d+\s+—\s', h.get_text(' ', strip=True)):
+            h.name = 'div'; h['class'] = ['section-head']
     for h in body.find_all('h2', class_='lc-section'):   # a section number or subtitle inside the strip
         num = h.find(class_='lc-section-num'); ssub = h.find(class_='lc-section-sub')
         if num is not None and ssub is None and re.match(r'^Section\s+\d+$', num.get_text(strip=True)):
@@ -1312,10 +1335,13 @@ def convert(ch):
     for ul in body.find_all('ul', class_='lc-items'):   # numbered items in a list
         for li in ul.find_all('li', class_='lc-item', recursive=False):
             inum = li.find(class_='lc-item-num'); no = 'lc-item--no' in (li.get('class') or [])
+            if inum is not None and not re.match(r'^\d', inum.get_text(strip=True)) and {'lc-item--stop', 'lc-item--caution'} & set(li.get('class') or []): no = True   # batch 3: a '!' or '?' mark prints as a word, as before
             if inum is not None:
                 if no: inum.name = 'span'; inum.attrs = {}; inum.insert_after(' ')   # a 'never' mark stays a word, before the line
                 else: inum['class'] = ['cl-num']
-            for l_ in li.find_all(class_='lc-item-label'): l_['class'] = ['cl-label']
+            for l_ in li.find_all(class_='lc-item-label'):
+                l_['class'] = ['cl-label']
+                if no and l_.next_sibling is not None and not str(l_.next_sibling)[:1].isspace(): l_.insert_after(' ')   # batch 3: label and note stay two words apart
             for s_ in li.find_all(class_='lc-sub'): s_['class'] = ['cl-note']
             for b_ in li.find_all(class_='lc-item-body'): b_.unwrap()
         ul['class'] = ['checklist'] if not ul.find(class_='lc-item--no') else []
