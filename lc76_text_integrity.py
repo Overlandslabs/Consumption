@@ -39,7 +39,9 @@ not there before is NEW. ALL and FACTS are compared as counts.
          be read, no page to check, or no main to compare with
 
 WHICH PAGES. Named pages, or --changed: every page that is moved to the
-standard in this change (its body gains class lc-std against main). That
+standard in this change (its body gains class lc-std against main) — and,
+when LC76_Library.css or LC76_Library.js changes, every page already on the
+standard as well (9 Dec 2026). That
 is how the check runner calls it, on every commit. A page whose words are
 meant to change is edited in a separate change, never in a design move.
 
@@ -62,7 +64,7 @@ USAGE
   python3 lc76_text_integrity.py --new F.html        a page main does not have
 Needs: python playwright with chromium. Governance tool — NOT precached.
 """
-import asyncio, difflib, os, re, subprocess, sys, unicodedata
+import asyncio, difflib, glob, os, re, subprocess, sys, unicodedata
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -255,6 +257,20 @@ def main(argv):
             if re.search(r'<body[^>]*class="[^"]*\blc-std\b', now) and not re.search(r'<body[^>]*class="[^"]*\blc-std\b', was):
                 files.append(f)
         print(f'pages moved to the standard in this change (against {base[:7]}): {len(files)}')
+        # when the shared stylesheet or script changes, every page already on the
+        # standard is checked too: the change reaches them all (9 Dec 2026, content review)
+        shared = (git('diff', '--name-only', base, '--', 'LC76_Library.css', 'LC76_Library.js') or '').split()
+        if shared:
+            std = []
+            for path in sorted(glob.glob(os.path.join(top, '*.html'))):
+                f = os.path.relpath(path, top)
+                was = git('show', f'{base}:{f}')
+                if f in files or was is None:
+                    continue
+                if re.search(r'<body[^>]*class="[^"]*\blc-std\b', was) and re.search(r'<body[^>]*class="[^"]*\blc-std\b', open(path, encoding='utf-8').read()):
+                    std.append(f)
+            print(f'shared files changed ({", ".join(shared)}): pages already on the standard also checked: {len(std)}')
+            files += std
         if not files:
             print('RESULT: PASS — no page moved in this change')
             return 0

@@ -40,11 +40,15 @@ baseline as it stands on main (the merge-base, or --base) and FAILS if:
 When main has no baseline yet (the day the check is adopted) only the
 last two apply. --write-baseline refuses to raise any count above main's.
 
+LABELS (9 Dec 2026). A field's label is exempt from the tap rule when its own
+box (label.control) is 44 px or more both ways: the box is the target (DG S12.4).
+DARK (9 Dec 2026). A page on the standard (body.lc-std) is measured twice:
+as the phone shows it in Light and again in Dark; a fault in either counts.
 HONEST LIMITS (independent review, 3 Dec 2026). One width (390 px); a
 300 ms wait after loading. Web requests are refused, so web fonts do not
-load: the face is read from the page's own declaration, and widths are
-measured in fallback faces (heights, which decide most tap failures, are
-close). NOT SEEN, and reported as counts so they are not mistaken for a
+load; since 9 Dec 2026 the library's own fonts (fonts/, linked by the
+shared stylesheet) do, so pages that use the shared stylesheet are measured
+in their real faces. The face is read from the page's own declaration. NOT SEEN, and reported as counts so they are not mistaken for a
 pass: text hidden at load (closed tabs, collapsed sections) — 'hidden
 small'; text over a picture or gradient — 'unmeasured'. Not seen at all:
 ::before/::after text, and text drawn in svg. Contrast follows the parent
@@ -72,6 +76,12 @@ BASELINE = os.path.join(HERE, 'lc76_design_baseline.txt')
 WIDTH = 390
 SKIP = {'LC76_PI_SessionB_Diff.html'}   # frozen snapshot (PI §8)
 METRICS = ('small', 'taps', 'fonts', 'faint', 'zoom')
+# every face and weight the library uses is fetched before measuring, so a page
+# is always measured in the faces it will show (9 Dec 2026: with the library's
+# own fonts, a face that arrived after the measurement made counts flicker)
+FONTS_READY = """() => !document.fonts ? 1 : Promise.all(['400 12px Oswald', '500 12px Oswald', '600 12px Oswald',
+  '700 12px Oswald', '400 12px "Bebas Neue"', '400 12px "IBM Plex Mono"', '500 12px "IBM Plex Mono"',
+  '600 12px "IBM Plex Mono"'].map(f => document.fonts.load(f).catch(() => 0))).then(() => document.fonts.ready).then(() => 1)"""
 
 JS = r"""() => {
   const FACES = ['bebas neue', 'oswald', 'ibm plex mono'];
@@ -81,8 +91,11 @@ JS = r"""() => {
   // element, so a page that grows (a new dashboard card, a new row) does not
   // fail when its design has not changed
   const keys = {small: new Set(), taps: new Set(), fonts: new Set(), faint: new Set(), zoom: new Set()};
+  // classes the shared script adds while the page runs (column widths, wide-table scroll, the lit menu
+  // item, stacked rows) are not the page's design: left out of a style's name (9 Dec 2026)
+  const RUNTIME = /^lc-(col-(long|wide|mid)|cols|scroll|active|row--stack|measure)$/;
   const sig = (e, extra) => { const c = getComputedStyle(e);
-      return e.tagName + '.' + (typeof e.className === 'string' ? e.className.trim().split(/\s+/).sort().join('.') : '') +
+      return e.tagName + '.' + (typeof e.className === 'string' ? e.className.trim().split(/\s+/).filter(k => !RUNTIME.test(k)).sort().join('.') : '') +
         '|' + c.fontSize + '|' + c.fontWeight + '|' + c.color + '|' + extra; };
   const hit = (k, e, extra, keyExtra) => { const key = sig(e, keyExtra || ''); if (keys[k].has(key)) return;
       keys[k].add(key); out[k]++; note(k, e, extra); };
@@ -147,6 +160,10 @@ JS = r"""() => {
       if (all - own >= 10) continue;
     }
     if (e.parentElement && [...cands].some(p => p !== e && p.contains(e))) continue;   // counted at its outer target
+    if (e.tagName === 'LABEL' && e.control) {   // a field's label above its own box (DG S12.4): the box is the target
+      const b = e.control.getBoundingClientRect();
+      if (b.height >= 43.5 && b.width >= 43.5) continue;
+    }
     const r = e.getBoundingClientRect();
     if (r.height < 43.5 || r.width < 43.5) hit('taps', e, Math.round(r.width) + 'x' + Math.round(r.height), Math.round(r.height) < 43.5 ? 'h' : 'w');
   }
@@ -204,12 +221,30 @@ async def measure(files):
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={'width': WIDTH, 'height': 844})
         await ctx.route(re.compile(r'^https?://'), lambda route: route.abort())
+        # pages on the standard are measured a second time with the phone set
+        # to Dark (9 Dec 2026): a fault seen only in dark counts like any other
+        dark = await b.new_context(viewport={'width': WIDTH, 'height': 844}, color_scheme='dark')
+        await dark.route(re.compile(r'^https?://'), lambda route: route.abort())
         for f in files:
             pg = await ctx.new_page()
             await pg.goto('file://' + os.path.abspath(f))
+            await pg.evaluate(FONTS_READY)   # measured in the faces it will show
             await pg.wait_for_timeout(300)
-            out[os.path.basename(f)] = await pg.evaluate(JS)
+            r = await pg.evaluate(JS)
+            std = await pg.evaluate("() => document.body.classList.contains('lc-std')")
             await pg.close()
+            if std:
+                pg = await dark.new_page()
+                await pg.goto('file://' + os.path.abspath(f))
+                await pg.evaluate(FONTS_READY)
+                await pg.wait_for_timeout(300)
+                d = await pg.evaluate(JS)
+                await pg.close()
+                for m in METRICS:
+                    r[m] += d[m]
+                    r['ex'][m] += ['dark: ' + x for x in d['ex'][m]]
+                r['hidden_small'] += d['hidden_small']; r['unmeasured'] += d['unmeasured']
+            out[os.path.basename(f)] = r
         await b.close()
     return out
 

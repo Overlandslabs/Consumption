@@ -427,6 +427,7 @@ ARCHIVE INDEX — one line per archived session, newest-first (moved from the
 PI header 24 Sep 2026 and extended; the first 33 lines are new, the rest are
 the PI's list verbatim).
 
+  · 9 Dec 2026 · one-hundred-and-eighty-fifth — THE PHONE STANDARD, STEP 1: FONTS OFFLINE, IPHONE TEXT SIZE, DARK, THE MISSING BLOCKS, THE BOOK BUILDER; TWO INDEPENDENT REVIEWS
   · 8 Dec 2026 · one-hundred-and-eighty-fourth — WINCH HOOK: SOFT SHACKLE AT THE TREE (R9 §3 MADE TO MATCH §4); HOOK RECORDED (OI-116 NOTE)
   · 8 Dec 2026 · one-hundred-and-eighty-third — MADMAN GAUGE: EGT, COOLANT, CRANK-BATTERY VOLTAGE; NO BOOST GAUGE (OI-151 OPENED)
   · 8 Dec 2026 · one-hundred-and-eighty-second — EXTINGUISHER LABEL READ (OI-136 CLOSED, OI-150 OPENED); MAIN BLOCK POSSIBLY FOUND; WORKSHOP LIST
@@ -663,6 +664,128 @@ and the values return at the R23 §7 post-trip review.
 GOVERNANCE FILE. On GitHub; NOT precached; NEVER triggers a CACHE bump; NOT in
 the project-instructions field; NOT duplicated into project knowledge.
 ================================================================================
+
+SESSION (9 December 2026, one-hundred-and-eighty-fifth session — at session close: next free OI-152, unchanged (THE PHONE STANDARD, STEP 1: FONTS OFFLINE, THE IPHONE TEXT SIZE, DARK, THE MISSING BLOCKS, THE BOOK BUILDER — pull request #95.)
+
+ASKED. Owner, 9 Dec 2026 (E4): 'Lets continue with updating the library to the design
+guidelines. We have started, check what was dine and propose how we continue. Are you
+comfortable with the design guidelines? Do they conform with Apple best practise?' On
+Claude's answer (where the programme stood; the standard against Apple's guidance — three
+gaps: 12.5 px reading text below Apple's 17 pt default with a condensed face, fixed sizes
+that ignore the iPhone's Text Size setting, no dark version, fonts not kept offline; a
+step 1 and six batches proposed; two questions): 'I'm happy with the reference card at
+the samller size. Lets go with your recommendations' — taken as the yes for step 1 with
+all three (offline fonts, the text-size setting, dark) and for the six batches.
+
+ROUTE. Full: the shared stylesheet and script touch every page; a new library folder
+(CACHE bump); the Design Guidelines; the design check. Proposal and the owner's yes above.
+
+SESSION START. HEAD 2667de0 (clone). No delivery manifest awaiting commit; no open pull
+request; no open place issues (GitHub, 9 Dec 2026). lc76_run_checks.py at HEAD: PASS.
+December odometer already in (S178). The monthly-scan triage and the club boards were NOT
+run — carried.
+
+DONE.
+- fonts/ (NEW folder): 16 woff2 files — Bebas Neue 400, Oswald 400/500/600/700, IBM Plex
+  Mono 400/500/600, each a latin and a latin-extended set — from fontsource 5.3 (npm), with
+  the three SIL Open Font License texts (OFL-Oswald.txt, OFL-Bebas-Neue.txt,
+  OFL-IBM-Plex-Mono.txt). 260 KB.
+- LC76_Library.css: new section 0 — @font-face for the 16 files with their unicode ranges,
+  in place of the Google Fonts @import (finding N5: the fonts were not kept offline).
+  Section 6: every size token written as a share of the root (calc(N rem / 17)), with
+  floors (11 px; inputs 16 px); the root is 17 px on standard pages and, on an iPhone or
+  iPad (touch and -apple-system-body supported), the phone's own Text Size — so at the
+  standard setting every size is exactly as before (replaces finding D6). A dark version
+  under prefers-color-scheme: dark, screen only (print stays light), drawings left on
+  their white panel. A link colour (#7a4500 light, 5.2:1 on the page; #f0a848 dark). New
+  blocks with print roles: table (lc-table-wrap, lc-table), numbered steps (ol.lc-steps),
+  warning box (lc-alert and its danger/caution/ok kinds, lc-alert-title), checklist
+  (ul.lc-checklist), calculator input (lc-field, lc-field-label, lc-input, lc-field-hint,
+  lc-button) and result (lc-result-main, lc-result-unit) — finding N1.
+- LC76_Library.js: wide-table columns measured again when the fonts arrive (a first visit
+  lays out like later ones; found because the design check began to flicker).
+- sw.js: the 16 font files precached; CACHE v38 -> v39 (new library files).
+- LC76_Reference_Card.html, LC76_Fuse_Finder.html: their own Google Fonts link removed (a
+  page on the standard links no font service); masthead dates 9 Dec 2026. No words changed.
+- index.html: date 9 Dec 2026.
+- LC76_Design_Guidelines.html v2.2: S12 intro note; 'Fonts — kept offline'; 'The iPhone's
+  Text Size setting'; S12.2 text-size row (replaces D6); S12.3 link colour, coloured text
+  only on white/band/tint, the dark palette; S12.4 rows for link, table, numbered steps,
+  warning box, checklist, calculator input and result ('Blocks still to come' replaced by
+  'A new block'); the h4 row corrected to the reading size; S12.6 step 3 — Dark measured
+  too; 'Order of the move' — the six batches.
+- book/build_book.py: reads the lc- blocks (cards, rows with the second line after ' · ',
+  value colours, the masthead title and subtitle, warning boxes as notices, checklists with
+  boxes, calculator inputs left out, result units spaced) — finding N4. Converter run on
+  the whole book map, old builder against new on the same pages: only chapter 9 (R1)
+  changes; R1 unplaced 139 -> 0. A full PDF build, reconcile.py and wordcheck.py were NOT
+  run (they need the PDF; about an hour of layout passes) — before the next printed
+  edition.
+- lc76_design_check.py: pages on the standard measured again in Dark; every library face
+  fetched before measuring; the shared script's runtime classes (lc-col-*, lc-cols,
+  lc-scroll, lc-active, lc-row--stack, lc-measure) left out of a style's name.
+  lc76_design_baseline.txt: 35 lines lowered, none raised (--write-baseline, which refuses
+  to raise).
+- Governance: Open Items OI-147 annotated (step 1; N1, N4, N5 done; D6 replaced; NEXT
+  batch 1), header re-dated, dashboard rebuilt by script; Library Register (fonts/ entry;
+  CSS, JS, Design Guidelines, design check and baseline lines; date); Project Instructions
+  CURRENT STATE CACHE v39 and date (sent whole).
+
+REVIEWS. Two independent agents read the commit before the owner sees it.
+  Content review: no MUST FIX. Words on R1, R45 and the index unchanged but the dates
+  (text-integrity 693/693, 4264/4264); every new colour and size in the Guidelines matches
+  the stylesheet; whole-book conversion — only R1 changes, unplaced 139 -> 0, 99 rows
+  0 mismatches; licence texts complete. FIXED: numbered steps lose start= in the book
+  (start carried); a warning-box title's remainder printed alone ('never') — now a bold
+  lead-in; IBM Plex's Reserved Font Name 'Plex' added to its licence file, with
+  fonts/README.txt (source, versions, checksums, never edit); the 'Order of the move'
+  rewritten as a numbered list in the index's own section names, R45 marked done; the
+  second iPhone settings path and 'other phones keep the standard sizes'; the fonts
+  sentence ('may use the library's files'); the checklist's print wording; the title word
+  must match the box. The words-kept check now also covers every page already on the
+  standard whenever the shared stylesheet or script changes (it covered none here).
+  LEFT (notes): table figure alignment not carried into the book; wordcheck cannot catch
+  joined values; the Guidelines masthead's 'R1–R36' range is stale (older than today).
+  Design review: TWO MUST FIX, both fixed — (1) at large iPhone text sizes the pinned
+  header filled the screen (801 px at the largest setting): headings now stop growing
+  (title 36, section 28, sub 24, result 28 px) and a masthead taller than a quarter of the
+  screen scrolls away, leaving only the menu pinned (measured: 46–74 px pinned at 30 and
+  53 px roots on R1); the eyebrow may break; (2) a calculator field's label failed the
+  design check's tap rule: a label whose own box is 44 px or more is now exempt (written
+  into the check and S12.4). FIXED: step and drawing-key numbers 4.40:1 on the page — new
+  --lc-num #7a4500 (5.2:1); the wide-table script turned lc-table into a scrolling block
+  inside a wrap that never scrolled — it now only marks long columns, the wrap scrolls;
+  the re-measure drew tables unmarked for a few frames — now same task, on 'loadingdone'
+  only; input edges 1.55:1 — steel edge (4.95:1); print: result unit 9 pt, hint 8 pt,
+  inputs without their 44 px height. Confirmed fine: CSS parses (0 errors), every rule
+  scoped, sizes exact at 17 px, dark contrast 5.9:1 or more, print stays light with a dark
+  phone, all precache paths exist, all 16 fonts valid woff2, no baseline count raised,
+  the design check identical on repeated runs. Visible light-mode changes on R45 noted:
+  the drawing key's left margin 27.2 -> 28.9 px (17 px root) and its link now underlined
+  amber instead of browser blue; key numbers #8a4e00 -> #7a4500.
+
+NOT DONE. Not seen on an iPhone: the Text Size rule needs Safari (Apple's engine is not
+available here) — the owner to check on his phone once live (Settings → Display &
+Brightness → Text Size, then reopen the Reference Card). The printed book PDF not
+rebuilt. Batch 1 not started. Monthly-scan triage and club boards carried. The basis
+scan's one NEW line (R45, the Orion XS fuse figure 'not found') was already NEW at HEAD —
+carried.
+
+POINTERS. Design topic owner: LC76_Design_Guidelines.html (changed first). Pointing pages:
+Project Instructions §7 (no rule changed — the short version still holds), the two pages
+on the standard (changed), LC76_Library.css/js (changed). W1–W3 still logged on OI-147.
+
+VALIDATION. lc76_run_checks.py on the final tree: Fact store, Fact copies, Stale terms, Open items,
+Laden pressures, Page structure, Dashboard, Places list, Screen margins, Design, Words kept
+— PASS (design check run twice, identical: 79 pages, 2 meet, 77 held, 0 failing; 35
+baseline lines lowered, none raised; words kept: R1 693/693, R45 4264/4264 identical).
+Negative claims: NEW 1, the same R45 line as at HEAD. Printed book: behind, as at HEAD.
+OIR validator: 68 open, schema PASS, next free OI-152. Dashboard rebuilt by script (68
+cards). node --check on sw.js and LC76_Library.js. Phone width 390 px, light and dark:
+R1, R45 and a page using every block — no sideways scroll, nothing under 11 px; root
+14/17/23/30/53 px simulated. R1 as an A4 PDF with the phone in Dark: 4 pages, light.
+Book converter on all 43 chapters: only chapter 9 (R1) differs from main; unplaced 0.
+CACHE v38 -> v39 (fonts/ added).
 
 SESSION (8 December 2026, one-hundred-and-eighty-fourth session — at session close: next free OI-152, unchanged (WINCH HOOK: SOFT SHACKLE AT THE TREE; HOOK RECORDED) — pull request to follow.)
 
