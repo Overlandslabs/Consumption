@@ -198,6 +198,8 @@ a.xref-pill:hover,a.xref-pill:focus-visible{text-decoration:underline}
 
 /* Page — v1.7 phone pattern built in (PI §7) */
 html:has(body.lc-std){overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none;font-size:17px;color-scheme:light dark}
+html[data-theme="light"]:has(body.lc-std){color-scheme:light}
+html[data-theme="dark"]:has(body.lc-std){color-scheme:dark}
 /* iPhone and iPad: the root takes the phone's Text Size setting (17px at
    the standard setting), so the page grows and shrinks with it as Apple's
    own apps do (Dynamic Type). Desktop Safari keeps 17px. */
@@ -243,7 +245,7 @@ html.lc-mh-scroll .lc-sticky{top:calc(-1 * var(--lc-mh-h,0px))}
 .lc-menu::-webkit-scrollbar{display:none}
 .lc-menu .toc-label{white-space:nowrap;line-height:var(--lc-tap);padding:0 8px 0 10px;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#9aa0ae}   /* a menu's own label, where a page has one */
 .lc-menu .toc-link.lc-active{color:#f08a1c!important;box-shadow:inset 0 -3px 0 #f08a1c}  /* the library amber is 4.38:1 on the steel bar; this lighter amber is 5.34:1 */
-.lc-menu .toc-link{white-space:nowrap;line-height:var(--lc-tap);padding:0 10px;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.06em;color:#c9c4ba;text-decoration:none;cursor:pointer}
+.lc-menu .toc-link{white-space:nowrap;line-height:var(--lc-tap);padding:0 9px;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:400;letter-spacing:.02em;color:#c9c4ba;text-decoration:none;cursor:pointer}   /* weight 400 and close spacing (owner, 9 Dec 2026: the menu read too big); 11px is the floor */
 
 /* Content area (DG S4) */
 /* safe-area sides: on a notched iPhone in landscape the text stays clear of the camera housing */
@@ -439,6 +441,11 @@ details.lc-card[open] > summary [aria-hidden="true"]{transform:rotate(180deg)}
 .lc-legend > span{display:inline-flex;align-items:center;gap:6px}
 .lc-legend i{display:inline-block;flex:0 0 auto;width:24px;height:5px}
 table.lc-table .lc-badge{white-space:normal;overflow-wrap:normal}   /* a long badge phrase wraps between its words, never inside one */
+/* Matrix table (owner, 9 Dec 2026, R18 symptom matrix): each badge on one line, words never
+   broken, the last column wide enough for two lines */
+table.lc-table--matrix .lc-badge{white-space:nowrap;padding:1px 4px;letter-spacing:0}
+table.lc-table--matrix td{overflow-wrap:normal;-webkit-hyphens:manual;hyphens:manual}
+table.lc-table--matrix td:last-child{min-width:5.6em}
 .lc-card-title > span[aria-hidden="true"]{margin-right:6px}
 
 /* Cross-reference strip — the related pages, at the foot of a page or section */
@@ -472,8 +479,11 @@ body.lc-std button.lc-chip:is([aria-pressed="true"],.lc-on){color:#fff;backgroun
 /* Dark (9 Dec 2026) — follows the phone's Light/Dark setting; screen
    only, print stays light. Every pairing keeps 4.5:1 for text. Drawings
    stay on their white panel: their colours are drawn for white. */
+/* Dark follows the phone's setting ('Auto'), unless the reader chose Light or Dark on
+   the Index (owner, 9 Dec 2026: 'I do miss the non-dark mode'): the choice is stored on
+   the phone and set on <html data-theme> by each page's first line of script. */
 @media screen and (prefers-color-scheme:dark){
-  body.lc-std{
+  html:not([data-theme="light"]) body.lc-std{
     --lc-paper:#15171c;
     --lc-card:#1e2128;
     --lc-card-head:#272b33;
@@ -495,9 +505,36 @@ body.lc-std button.lc-chip:is([aria-pressed="true"],.lc-on){color:#fff;backgroun
     --lc-num:#f0a848;
     --lc-num-no:#f28b82;
   }
-  body.lc-std .lc-section{border-top:1px solid var(--lc-rule)}
-  body.lc-std .lc-legend{background:#fff;color:#0d0e12;padding:6px 8px;border:1px solid var(--lc-rule)}   /* the key keeps the drawing's white panel: its swatches are drawn for white */
-  body.lc-std mark{background:#5a4420;color:var(--lc-text)}
+  html:not([data-theme="light"]) body.lc-std .lc-section{border-top:1px solid var(--lc-rule)}
+  html:not([data-theme="light"]) body.lc-std .lc-legend{background:#fff;color:#0d0e12;padding:6px 8px;border:1px solid var(--lc-rule)}   /* the key keeps the drawing's white panel: its swatches are drawn for white */
+  html:not([data-theme="light"]) body.lc-std mark{background:#5a4420;color:var(--lc-text)}
+}
+@media screen{
+  html[data-theme="dark"] body.lc-std{
+    --lc-paper:#15171c;
+    --lc-card:#1e2128;
+    --lc-card-head:#272b33;
+    --lc-rule:#3a3f4a;
+    --lc-line:#2d3139;
+    --lc-text:#ece8df;
+    --lc-text-2:#a9afbc;
+    --lc-danger:#f28b82;
+    --lc-caution:#d98a1a;
+    --lc-caution-text:#f0a848;
+    --lc-ok:#2bb582;
+    --lc-ok-text:#5ccb9c;
+    --lc-info:#7d8496;
+    --lc-danger-bg:#3a2023;
+    --lc-caution-bg:#352914;
+    --lc-ok-bg:#16302a;
+    --lc-info-bg:#252932;
+    --lc-link:#f0a848;
+    --lc-num:#f0a848;
+    --lc-num-no:#f28b82;
+  }
+  html[data-theme="dark"] body.lc-std .lc-section{border-top:1px solid var(--lc-rule)}
+  html[data-theme="dark"] body.lc-std .lc-legend{background:#fff;color:#0d0e12;padding:6px 8px;border:1px solid var(--lc-rule)}   /* the key keeps the drawing's white panel: its swatches are drawn for white */
+  html[data-theme="dark"] body.lc-std mark{background:#5a4420;color:var(--lc-text)}
 }
 
 /* Print: section 5 sets the faces and sizes by role; these rules give
