@@ -18,7 +18,9 @@ is now, both in a headless browser at 390 px, and takes:
           clipped away, not transparent or nearly so (under 10%), not under
           6 px, not the colour of its background (under 1.5:1), and on the
           page. Left out: the section menu (everything in the first
-          .toc-bar, whether links or buttons — 9 Dec 2026: a menu's labels
+          .toc-bar, or an old page's nav.toc in its sticky bar when it has
+          no .toc-bar (owner ruling 9 Dec 2026, R20), whether links or
+          buttons — 9 Dec 2026: a menu's labels
           are navigation, and the menu-to-section pairing is checked by
           hand), the
           masthead's Index button (a link to index.html), the date 'Last
@@ -85,7 +87,7 @@ SEEN_JS = r"""() => {
   // the date 'Last updated: D Month YYYY' in .mh-date.
   const DATE = /Last updated:?\s*\d{1,2}\s+[A-Z][a-z]+\s+\d{4}/;
   const W = document.documentElement.scrollWidth, H = document.documentElement.scrollHeight;
-  const menu = document.querySelector('.toc-bar');
+  const menu = document.querySelector('.toc-bar') || document.querySelector('.sticky-wrap nav.toc');   // owner, 9 Dec 2026: an old page's menu written as nav.toc (R20) is the same section menu
   const skip = el => (menu && menu.contains(el)) ||
                      (el.closest('a.lib-home-btn[href$="index.html"]'));
   const rgba = s => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null;
