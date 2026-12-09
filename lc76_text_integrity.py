@@ -17,8 +17,10 @@ is now, both in a headless browser at 390 px, and takes:
           counts only if it is rendered and readable: not hidden, not
           clipped away, not transparent or nearly so (under 10%), not under
           6 px, not the colour of its background (under 1.5:1), and on the
-          page. Left out: the links of the section menu (a.toc-link in the
-          first .toc-bar — a new menu's labels are navigation), the
+          page. Left out: the section menu (everything in the first
+          .toc-bar, whether links or buttons — 9 Dec 2026: a menu's labels
+          are navigation, and the menu-to-section pairing is checked by
+          hand), the
           masthead's Index button (a link to index.html), the date 'Last
           updated: D Month YYYY' (any other words in the date element still
           count), and card-title bullets (▸).
@@ -29,7 +31,10 @@ is now, both in a headless browser at 390 px, and takes:
 SEEN is compared as a sequence. A run of words that left one place and
 arrived unchanged in another is MOVED (allowed — sections and cards may be
 reordered) only if it is at least 6 words long; anything shorter that
-moves, every word that disappears or changes, is LOST. Two swapped
+moves, every word that disappears or changes, is LOST. A run that is
+newly seen and whose every word was already in the page before (off the
+right edge of the phone in a table that now fits) is REVEALED: listed for
+the content reviewer, not a failure (owner ruling, 9 Dec 2026). Two swapped
 figures are therefore LOST, not MOVED. Every word that appears and was
 not there before is NEW. ALL and FACTS are compared as counts.
 
@@ -75,13 +80,13 @@ SEEN_JS = r"""() => {
   // the words a reader sees, in source order and source case. A text node
   // counts only if it is rendered and readable: not hidden, not clipped
   // away, not (nearly) transparent, not under 6 px, not the colour of its
-  // background, and on the page. Left out: the links of the section menu
-  // (a.toc-link in the first .toc-bar), the masthead's Index button, and
+  // background, and on the page. Left out: the section menu (everything in
+  // the first .toc-bar — links, buttons, its label), the masthead's Index button, and
   // the date 'Last updated: D Month YYYY' in .mh-date.
   const DATE = /Last updated:?\s*\d{1,2}\s+[A-Z][a-z]+\s+\d{4}/;
   const W = document.documentElement.scrollWidth, H = document.documentElement.scrollHeight;
   const menu = document.querySelector('.toc-bar');
-  const skip = el => (menu && el.closest('a.toc-link') && menu.contains(el)) ||
+  const skip = el => (menu && menu.contains(el)) ||
                      (el.closest('a.lib-home-btn[href$="index.html"]'));
   const rgba = s => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null;
       const p = m[1].split(/[ ,/]+/).filter(Boolean).map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
@@ -308,6 +313,17 @@ def main(argv):
         if not so or not sn:
             print(f'{f}: FAIL — no visible text read'); bad += 1; continue
         lost, newruns, moved = compare(so, sn)
+        # REVEALED (owner ruling, 9 Dec 2026: 'lets do 1'): a run a reader now sees
+        # whose every word was already in the page before but not seen there — a
+        # table wider than the phone, cut off at the right edge, that now fits. It is
+        # listed for the content reviewer and does not fail. A run with any word not
+        # already in the old page is NEW and still fails.
+        spare = Counter(ao) - Counter(so)
+        revealed = []
+        for run in list(newruns):
+            need = Counter(run)
+            if all(spare[w] >= c for w, c in need.items()):
+                spare -= need; revealed.append(run); newruns.remove(run)
         hidden_lost = Counter(ao) - Counter(an)
         print(f'{f}: seen words before {len(so)}, after {len(sn)}; moved runs {len(moved)}'
               f' ({sum(len(m) for m in moved)} words)')
@@ -316,6 +332,8 @@ def main(argv):
             print(f'  LOST  after "…{ctx}": {show(run)}')
         for run in newruns:
             print(f'  NEW   {show(run)}')
+        for run in revealed:
+            print(f'  REVEALED (in the page before, not seen on the phone) {show(run)}')
         if hidden_lost:
             print('  LOST in the page source (visible or not): ' +
                   ', '.join(f'{w}×{n}' for w, n in sorted(hidden_lost.items())))

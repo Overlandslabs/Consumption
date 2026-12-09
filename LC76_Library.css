@@ -174,6 +174,7 @@ a.xref-pill:hover,a.xref-pill:focus-visible{text-decoration:underline}
   --lc-info-bg:#f0f1f4;
   --lc-link:#7a4500;     /* links in running text — a shade darker than the library's link amber, for 5:1 on the page background */
   --lc-num:#7a4500;      /* list numbers (steps, drawing keys) — 5.2:1 even loose on the page */
+  --lc-num-no:#991b1b;   /* a 'never' mark in a list — 5.5:1 even loose on the page */
   /* type scale — screen */
   /* owner, 4 Dec 2026: the 16 px of the first pilot was 'too big' — the
      pilot then read at 14 px, still 'too big'; the card text is now 12.5 px,
@@ -240,6 +241,7 @@ html.lc-mh-scroll .lc-sticky{top:calc(-1 * var(--lc-mh-h,0px))}
    hidden (DG S6). Items are <a> links, 44px tall by line-height. */
 .lc-menu{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:var(--lc-steeldk);border-bottom:2px solid var(--lc-caution);padding:0 max(calc(5% - 10px),env(safe-area-inset-right)) 0 max(calc(5% - 10px),env(safe-area-inset-left))}
 .lc-menu::-webkit-scrollbar{display:none}
+.lc-menu .toc-label{white-space:nowrap;line-height:var(--lc-tap);padding:0 8px 0 10px;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#9aa0ae}   /* a menu's own label, where a page has one */
 .lc-menu .toc-link.lc-active{color:#f08a1c!important;box-shadow:inset 0 -3px 0 #f08a1c}  /* the library amber is 4.38:1 on the steel bar; this lighter amber is 5.34:1 */
 .lc-menu .toc-link{white-space:nowrap;line-height:var(--lc-tap);padding:0 10px;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.06em;color:#c9c4ba;text-decoration:none;cursor:pointer}
 
@@ -289,6 +291,9 @@ body.lc-std h4{font-family:'Oswald','Arial Narrow',sans-serif;font-size:var(--lc
 .lc-row--stack .lc-row-label{max-width:none}
 .lc-row--stack .lc-row-value{text-align:left}
 .lc-row.lc-measure .lc-sub{display:none}   /* while the script measures the main line */
+.lc-row--rev{flex-direction:row-reverse}   /* a row written figure-first: the caption still reads as the label */
+.lc-row--rev.lc-row--stack{flex-direction:column-reverse}
+.lc-row-value.lc-goto{flex:0 0 auto;justify-content:flex-end}   /* a value that is a link keeps to the right */
 
 /* Value colours — only where the words already carry the judgement */
 .lc-good{color:var(--lc-ok-text)!important}
@@ -321,6 +326,14 @@ table.lc-table th{font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-lab
 table.lc-table td{vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--lc-line)}
 table.lc-table tr:last-child td{border-bottom:0}
 table.lc-table td.lc-num,table.lc-table th.lc-num{text-align:right;white-space:nowrap}
+@media screen and (max-width:600px){   /* on a phone the table fits the screen: snug cells, and a long word may break */
+  table.lc-table :is(th,td){padding:7px 6px}
+  table.lc-table td{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}   /* words wrap whole; the phone hyphenates where it can */
+  table.lc-table td.lc-long{overflow-wrap:anywhere}   
+  table.lc-table--dense :is(th,td){padding:7px 3px}   /* five columns or more: tighter cells so the table fits */
+  table.lc-table--dense th{letter-spacing:0}   /* only a cell of long text gives way inside a word, so the table fits the screen */
+  table.lc-table th{letter-spacing:.02em}
+}
 table.lc-table caption{caption-side:top;text-align:left;font-size:var(--lc-t-small);color:var(--lc-text-2);padding:6px 10px}
 
 /* Numbered steps (S12.4) — an order that matters. The phone's own list
@@ -367,6 +380,95 @@ body.lc-std button.lc-button{min-height:var(--lc-tap);padding:0 18px;font-family
 .lc-result-main{display:block;font-size:var(--lc-t-result);font-weight:500;line-height:1.2;color:var(--lc-text);padding:10px 0 6px}
 .lc-result-unit{font-size:var(--lc-t-body);font-weight:400;color:var(--lc-text-2);margin-left:4px}
 
+/* ── Batch 1 blocks (9 Dec 2026, DG S12.4) ───────────────────────── */
+/* Running text and the section's opening paragraph */
+body.lc-std .lc-content p:not([class]){margin:0 0 9px;line-height:1.5}
+body.lc-std .lc-card-body > p:not([class]){margin:8px 0}
+p.lc-lead{margin:0 0 10px;font-size:var(--lc-t-body);line-height:1.5;color:var(--lc-text)}
+body.lc-std .lc-content :is(ul,ol):not([class]){margin:4px 0 10px;padding-left:1.4em;line-height:1.45}
+body.lc-std .lc-content :is(ul,ol):not([class]) > li{margin-bottom:3px}
+
+/* Section number — a small label above the section heading's words, inside the strip */
+.lc-section-num{display:block;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#9aa0ae;margin-bottom:2px}
+
+.lc-section-sub{display:block;font-family:'Oswald','Arial Narrow',sans-serif;font-size:var(--lc-t-small);letter-spacing:0;color:#d6d0c4;margin-top:2px}
+h3 > .lc-badge{margin-left:8px;font-size:var(--lc-t-label)}
+
+/* Code and preformatted text (file names, record layouts) — the small-label face */
+body.lc-std :is(code,pre,kbd){font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-small);overflow-wrap:anywhere}   /* a long address breaks rather than push the page sideways */
+body.lc-std pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--lc-card);border:1px solid var(--lc-rule);padding:8px 10px;margin:6px 0 10px;line-height:1.5;color:var(--lc-text)}
+
+/* Card subtitle — a line under the card title, inside the band */
+.lc-card-title:has(+ .lc-card-sub){border-bottom:0;padding-bottom:3px}
+.lc-card-sub{margin:0;padding:0 14px 9px;background:var(--lc-card-head);border-bottom:1px solid var(--lc-rule);font-size:var(--lc-t-small);line-height:1.4;color:var(--lc-text-2)}
+
+/* Disclosure card — a card that opens on a tap (the phone's own details/summary) */
+details.lc-card > summary.lc-card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:var(--lc-tap);cursor:pointer;list-style:none}
+details.lc-card > summary.lc-card-title::-webkit-details-marker{display:none}
+details.lc-card > summary .lc-summary-text{flex:1 1 auto;min-width:0}
+details.lc-card > summary .lc-summary-end{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px}
+details.lc-card:not([open]) > summary.lc-card-title{border-bottom:0}
+details.lc-card > summary [aria-hidden="true"]{display:inline-block;transition:transform .15s}
+details.lc-card[open] > summary [aria-hidden="true"]{transform:rotate(180deg)}
+
+/* Numbered items — the number is part of the text (a word), so it stays as text */
+.lc-items{margin:4px 0 8px;padding:0;list-style:none}
+.lc-item{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--lc-line);font-size:var(--lc-t-body);line-height:1.45;color:var(--lc-text)}
+.lc-item:last-child{border-bottom:0}
+.lc-item-num{flex:0 0 auto;min-width:2.1em;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;line-height:1.7;color:var(--lc-num)}
+.lc-item--no .lc-item-num{color:var(--lc-num-no)}
+.lc-items--words .lc-item-num{min-width:6.2em}   /* numbers that are words ('Plan', 'Layer 1') line up in one column */
+.lc-item-body{flex:1 1 auto;min-width:0}
+.lc-item-label{display:block;color:var(--lc-text)}
+.lc-item-body .lc-sub{display:block;font-size:var(--lc-t-small);color:var(--lc-text-2);margin-top:2px}
+
+/* Badge — a short status word in a card, a row or a table cell; its own words carry the meaning */
+.lc-badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.04em;line-height:1.35;white-space:nowrap;padding:1px 6px;border:1px solid currentColor;border-radius:4px;color:var(--lc-text-2);vertical-align:baseline}
+.lc-badge--danger{color:var(--lc-danger)}
+.lc-badge--caution{color:var(--lc-caution-text)}
+.lc-badge--ok{color:var(--lc-ok-text)}
+
+/* Flow — steps in a line, joined by arrows (a chain of actions) */
+.lc-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 10px}
+.lc-flow-step{padding:4px 9px;background:var(--lc-card);border:1px solid var(--lc-rule);font-size:var(--lc-t-body);line-height:1.35;color:var(--lc-text)}
+.lc-flow-step--danger{border-color:var(--lc-danger);color:var(--lc-danger)}
+.lc-flow-arrow{font-size:var(--lc-t-body);color:var(--lc-text-2)}
+
+/* Legend — the key to a drawing's colours (each swatch has its words beside it) */
+.lc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 10px;font-size:var(--lc-t-small);line-height:1.4;color:var(--lc-text)}
+.lc-legend > span{display:inline-flex;align-items:center;gap:6px}
+.lc-legend i{display:inline-block;flex:0 0 auto;width:24px;height:5px}
+table.lc-table .lc-badge{white-space:normal;overflow-wrap:normal}   /* a long badge phrase wraps between its words, never inside one */
+.lc-card-title > span[aria-hidden="true"]{margin-right:6px}
+
+/* Cross-reference strip — the related pages, at the foot of a page or section */
+.lc-xref{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0 6px;padding-top:10px;border-top:1px solid var(--lc-rule)}
+.lc-xref-label{font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--lc-text-2);margin-right:2px}
+.lc-xref .xref-pill{display:inline-flex;align-items:center;padding:3px 9px;font-size:var(--lc-t-small);line-height:1.35;color:var(--lc-text);background:var(--lc-card);border:1px solid var(--lc-rule);border-radius:12px}
+.lc-xref a.xref-pill{min-height:var(--lc-tap);color:var(--lc-link);text-decoration:underline;text-underline-offset:2px}
+
+/* Jump link — a link to a section of the same page (a button-like target) */
+body.lc-std .lc-goto{display:inline-flex;align-items:center;min-height:var(--lc-tap);min-width:var(--lc-tap);color:var(--lc-link);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+
+/* Reference chip — a short link to another page (R4, R9) in a row of several; each a 44px target */
+.lc-refs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.lc-row--stack .lc-refs{justify-content:flex-start}
+body.lc-std a.lc-ref{display:inline-flex;align-items:center;justify-content:center;min-height:var(--lc-tap);min-width:var(--lc-tap);padding:0 8px;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.04em;color:var(--lc-link);text-decoration:none;border:1px solid var(--lc-rule);border-radius:8px;background:var(--lc-card)}
+
+/* Search — a box and its Clear button on one line; results as links, one per line */
+.lc-search-row{display:flex;gap:8px;align-items:stretch}
+.lc-search-row .lc-input{flex:1 1 auto;min-width:0}
+body.lc-std a.lc-hit{display:block;min-height:var(--lc-tap);padding:9px 0;border-bottom:1px solid var(--lc-line);color:var(--lc-text);text-decoration:none;font-size:var(--lc-t-body);line-height:1.4}
+body.lc-std a.lc-hit:last-child{border-bottom:0}
+.lc-hit .lc-tags{display:block;margin-top:2px;font-size:var(--lc-t-small);color:var(--lc-text-2)}
+.lc-hit .lc-tags > span + span::before{content:" · "}
+body.lc-std mark{background:#f6d9a3;color:var(--lc-text);padding:0 1px;text-decoration:underline;text-decoration-color:var(--lc-caution)}
+
+/* Chips — filter buttons that turn on and off */
+body.lc-std button.lc-chip{min-height:var(--lc-tap);padding:0 14px;font-family:'Oswald','Arial Narrow',sans-serif;font-size:var(--lc-t-body);color:var(--lc-text);background:var(--lc-card);border:1px solid var(--lc-info);border-radius:22px;cursor:pointer}
+body.lc-std button.lc-chip:is([aria-pressed="true"],.lc-on){color:#fff;background:var(--lc-ink);border-color:var(--lc-ink)}
+.lc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+
 /* Dark (9 Dec 2026) — follows the phone's Light/Dark setting; screen
    only, print stays light. Every pairing keeps 4.5:1 for text. Drawings
    stay on their white panel: their colours are drawn for white. */
@@ -391,8 +493,11 @@ body.lc-std button.lc-button{min-height:var(--lc-tap);padding:0 18px;font-family
     --lc-info-bg:#252932;
     --lc-link:#f0a848;
     --lc-num:#f0a848;
+    --lc-num-no:#f28b82;
   }
   body.lc-std .lc-section{border-top:1px solid var(--lc-rule)}
+  body.lc-std .lc-legend{background:#fff;color:#0d0e12;padding:6px 8px;border:1px solid var(--lc-rule)}   /* the key keeps the drawing's white panel: its swatches are drawn for white */
+  body.lc-std mark{background:#5a4420;color:var(--lc-text)}
 }
 
 /* Print: section 5 sets the faces and sizes by role; these rules give
@@ -434,4 +539,18 @@ body.lc-std button.lc-button{min-height:var(--lc-tap);padding:0 18px;font-family
   ul.lc-checklist label{min-height:0!important;padding:2pt 0!important}
   .lc-alert{padding:4pt 8pt!important}
   button.lc-button{display:none!important}
+  .lc-items .lc-item,.lc-flow,.lc-legend{break-inside:avoid}
+  .lc-item{padding:2pt 0!important}
+  html:not(#_) body :is(.lc-item,p.lc-lead,.lc-flow-step,.lc-legend,.lc-card-sub,.lc-xref .xref-pill){font-size:9pt!important}
+  html:not(#_) body :is(.lc-item-num,.lc-badge,.lc-xref-label){font-family:'IBM Plex Mono',monospace!important;font-size:7pt!important;font-weight:600!important}
+  html:not(#_) body .lc-item-body .lc-sub{font-size:8pt!important}
+  html:not(#_) body .lc-section-num{font-family:'IBM Plex Mono',monospace!important;font-size:7pt!important;font-weight:600!important;letter-spacing:.06em!important}
+  .lc-card-sub{padding:0 8pt 3pt!important}
+  details.lc-card > summary.lc-card-title{min-height:0!important}
+  button.lc-chip,.lc-chips{display:none!important}
+  body.lc-std .lc-goto,.lc-xref a.xref-pill{min-height:0!important;min-width:0!important}
+  details.lc-card > summary [aria-hidden="true"]{display:none!important}
+  .lc-row--rev,.lc-row--rev.lc-row--stack{flex-direction:row-reverse!important}
+  .lc-search-row,.lc-field-hint{display:none!important}
+  body.lc-std a.lc-ref{min-height:0!important;min-width:0!important;border:0!important;padding:0 3pt!important}
 }
