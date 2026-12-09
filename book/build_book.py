@@ -30,7 +30,7 @@ def load(f):
 
 def page_title(f):
     s = load(os.path.join(repo, f))
-    t = s.find(class_=['std-title', 'mh-title'])
+    t = s.find(class_=['std-title', 'mh-title', 'lc-mh-title'])
     return t.get_text(' ', strip=True) if t else (s.title.get_text(strip=True) if s.title else f)
 
 # ---------------- book map ----------------
@@ -168,7 +168,9 @@ NOTICE_CLASSES = {'danger-box': 'warning', 'warning-box': 'warning', 'warn-box':
                   'highlight-box': 'note', 'tip-box': 'note', 'info-box': 'note', 'note-box': 'note', 'rule-info': 'note',
                   'ok-box': 'note', 'rule-ok': 'note', 'rule-note': 'note',
                   'comp-warn': 'warning', 'fix-warn': 'warning', 'how-warn': 'warning', 'comp-card-note': 'note',
-                  'alert-warn': 'warning', 'alert-info': 'note', 'alert-note': 'note', 'alert-ok': 'note'}
+                  'alert-warn': 'warning', 'alert-info': 'note', 'alert-note': 'note', 'alert-ok': 'note',
+                  # phone standard (DG S12.4, 9 Dec 2026): the modifiers before the plain box
+                  'lc-alert--danger': 'warning', 'lc-alert--caution': 'warning', 'lc-alert--ok': 'note', 'lc-alert': 'note'}
 WORDS = {'DANGER': 'danger', 'WARNING': 'warning', 'CAUTION': 'caution', 'NOTICE': 'notice', 'NOTE': 'note'}
 PEOPLE = re.compile(r'\b(kill|death|die|dies|died|fatal|injur|hurt|burn|person|people|anyone|bystander|crew|hand|finger|body|head|eye|breath|bleed|life|lives|casualty|patient|you)\w*', re.I)
 
@@ -200,6 +202,7 @@ def notice(node, ch, kind):
         # remove the signal word the library wrote in the text: the bar carries it
         body = re.sub(r'^(<p>)(?:<strong>)?\s*' + m.group(1) + r'\s*[:—–-]?\s*(?:</strong>)?\s*[:—–-]?\s*', r'\1', body, count=1, flags=re.I)
         body = re.sub(r'^<p><strong>\s*</strong>\s*', '<p>', body)
+        body = re.sub(r'^<p>\s*</p>', '', body)   # a title that was only the signal word ('Note'): nothing left of it
     else:
         word = kind
     src = 'library wrote ' + m.group(1).upper() if m else f'from box class ({node.get("class")[0]})'
@@ -263,7 +266,9 @@ def list_html(node, ch):
         oc = node.get('class') or []
         cls = ' class="key"' if 'rig-key' in oc else (' class="refl"' if 'reflist' in oc else '')
         items = ''.join(f'<li{" value=" + chr(34) + li["value"] + chr(34) if li.get("value") else ""}>{li_html(li, ch)}</li>' for li in node.find_all('li', recursive=False))
-        return f'<ol{cls}>{items}</ol>'
+        st = node.get('start')   # a list that does not start at 1 keeps its first number (DG S12.4 numbered steps)
+        st = f' start="{st}"' if st and st.strip().isdigit() and st.strip() != '1' else ''
+        return f'<ol{cls}{st}>{items}</ol>'
     items = []
     for li in node.find_all('li', recursive=False):
         t = li_html(li, ch)
@@ -365,7 +370,9 @@ WRAPPERS = {'card-grid', 'two-col', 'three-col', 'card-body', 'grid', 'sa', 'dia
             'ohm-desc', 'ohm-rule', 'fluid-table-section', 'ref-section', 'ohm-tri', 'diagram-wrap',
             # batch 5 (Part 4) wrappers
             'container', 'task-list', 'decision-grid', 'prov-grid', 'proto-steps', 'stack-wrap', 'checklist', 'scope', 'cal-scroll',
-            'inline-grid-2col', 'inline-grid-3col', 'cascade-body', 'cc-body', 'fluid-grid', 'zone-grid'}
+            'inline-grid-2col', 'inline-grid-3col', 'cascade-body', 'cc-body', 'fluid-grid', 'zone-grid',
+            # phone standard (DG S12, 9 Dec 2026)
+            'lc-cards', 'lc-content', 'lc-table-wrap', 'lc-figure'}
 def blocks(node, ch, alert=False):
     """Return a list of (html, kind) for a block-level node."""
     if isinstance(node, Comment): return []
@@ -902,6 +909,9 @@ def blocks(node, ch, alert=False):
     if name == 'p':
         t = squash(inline(node, ch))
         return [(f'<p>{t}</p>', 'body')] if t else []
+    if name == 'ul' and 'lc-checklist' in cls:   # phone standard (DG S12.4): items to tick, as the book's checklist
+        return [('<ul class="check rows">' + ''.join(f'<li><span class="box"></span>{squash(inline(li, ch))}</li>'
+                 for li in node.find_all('li', recursive=False)) + '</ul>', 'body')]
     if name in ('ul', 'ol') or 'cause-list' in cls: return [(list_html(node, ch), 'body')]
     if name == 'table':
         cap = node.find('caption'); res = []
@@ -912,6 +922,8 @@ def blocks(node, ch, alert=False):
     if 'rig-legend' in cls: return [(legend(node, ch), 'wide')]
     for c, kind in NOTICE_CLASSES.items():
         if c in cls: return [(notice(node, ch, kind), 'body')]
+    if 'lc-field' in cls:   # a calculator's input box: nothing to print (the book prints results, not input boxes)
+        report.append(f'{ch["r"]}: calculator input not printed: {node.get_text(" ", strip=True)[:60]}'); return []
     if 'card' in cls:
         res = []
         title = node.find(class_='card-title'); why = node.find(class_='card-why')
@@ -1004,7 +1016,7 @@ def group_task_rows(rows, ch):
                      + (f' <span class="cnum">{text_of(wt, ch)}</span>' if wt else '') + ''.join(f'<br>{t}' for t in rest) + '</li>')
     return '<ul class="check rows">' + ''.join(items) + '</ul>'
 def is_kv_row(x):
-    return isinstance(x, Tag) and bool(set(x.get('class') or []) & {'row', 'fluid-item', 'wt-row'}) and not x.find(class_='cc-label')
+    return isinstance(x, Tag) and bool(set(x.get('class') or []) & {'row', 'fluid-item', 'wt-row', 'lc-row'}) and not x.find(class_='cc-label')
 def group_kv_rows(rows, ch):
     """Label / value rows (R1 reference card, R1 fluids, R11 zone weights) as spec rows."""
     out_ = ''
@@ -1014,6 +1026,14 @@ def group_kv_rows(rows, ch):
             k = r_.find(class_='f-label'); v = ' · '.join(squash(inline(x, ch)) for x in r_.find_all(class_=['f-spec', 'f-cap']))
         elif 'wt-row' in c_:
             k = r_.find(class_='wt-zone'); vv = r_.find(class_='wt-kg'); v = squash(inline(vv, ch)) if vv else ''
+        elif 'lc-row' in c_:   # phone standard (DG S12.5): a second line (.lc-sub) follows its value after ' · ', as the page prints it
+            k = r_.find(class_='lc-row-label'); vv = r_.find(class_='lc-row-value')
+            subs = [s.extract() for s in vv.find_all(class_='lc-sub')] if vv else []
+            v = ' · '.join(x for x in [squash(inline(vv, ch)) if vv else ''] + [squash(inline(s, ch)) for s in subs] if x)
+            vc = ' '.join(c for x in ([vv] if vv else []) + (vv.find_all(True) if vv else []) for c in (x.get('class') or []))
+            tone = ' bad' if 'lc-bad' in vc else ' warnv' if 'lc-warn' in vc else ' okv' if 'lc-good' in vc else ''
+            out_ += f'<tr><td class="k">{squash(inline(k, ch)) if k else ""}</td><td class="v2{tone}">{v}</td></tr>'
+            continue
         else:
             k = r_.find(class_='row-label'); vv = r_.find(class_=['row-val', 'row-value']); v = squash(inline(vv, ch)) if vv else ''
         out_ += f'<tr><td class="k">{squash(inline(k, ch)) if k else ""}</td><td class="v2">{v}</td></tr>'
@@ -1227,7 +1247,23 @@ def convert(ch):
     for t in body.find_all(['script', 'style', 'nav', 'button', 'noscript']):
         if t.name == 'style' and t.find_parent('svg') is not None: continue   # a drawing's own colours stay with it (R11 layouts)
         t.decompose()
-    sub = soup.find(class_=['std-sub', 'mh-sub'])
+    sub = soup.find(class_=['std-sub', 'mh-sub', 'lc-mh-sub'])
+    for e in body.find_all(class_=['lc-card', 'lc-card-title', 'lc-card-body']):   # phone standard (DG S12.4): read as the library's cards
+        c_ = e.get('class') or []
+        e['class'] = c_ + [{'lc-card': 'card', 'lc-card-title': 'card-title', 'lc-card-body': 'card-body'}[k] for k in ('lc-card', 'lc-card-title', 'lc-card-body') if k in c_] \
+            + (['alert'] if 'lc-card--danger' in c_ else [])
+    for u in body.find_all(class_='lc-result-unit'): u.insert_before(' ')   # '96 L to carry', never '96 Lto carry'
+    for tt in body.find_all(class_='lc-alert-title'):   # a warning box's title: its signal word goes to the notice bar,
+        # the rest of the title leads the first line in bold ('Danger — never' -> DANGER bar, '<b>never</b> Never stand …')
+        txt = tt.get_text(' ', strip=True)
+        m_ = re.match(r'^\W*(DANGER|WARNING|CAUTION|NOTICE|NOTE)\b\s*[:—–-]?\s*(.*)$', txt, re.I | re.S)
+        word, rest = (m_.group(1), m_.group(2).strip()) if m_ else ('', txt)
+        nxt = tt.find_next_sibling('p')
+        if nxt is None: continue
+        lead = soup.new_tag('strong'); lead.string = rest
+        if rest: nxt.insert(0, ' '); nxt.insert(0, lead)
+        if word: nxt.insert(0, word + ' — ')
+        tt.decompose()
     subt = sub.get_text(' ', strip=True) if sub else ''   # read now: the masthead is removed below
     bar = body.find(class_='status-bar')
     spec = spec_rows(bar, ch) if bar else ''

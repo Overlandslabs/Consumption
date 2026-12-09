@@ -24,7 +24,7 @@
 // but any tiles fetched successfully while online are cached opportunistically
 // for later offline reuse via the same runtime fetch handler.
 
-const CACHE = 'lc76-library-v38';
+const CACHE = 'lc76-library-v39';
 
 const CDN_HOSTS = [
   'cdnjs.cloudflare.com',
@@ -36,6 +36,22 @@ const PRECACHE = [
   './index.html',
   './LC76_Library.css',   // shared stylesheet — Design Guidelines v2.0 (13 Oct 2026)
   './LC76_Library.js',    // shared script — Design Guidelines v2.0 (13 Oct 2026)
+  './fonts/bebas-neue-latin-400-normal.woff2',   // library fonts kept offline (9 Dec 2026)
+  './fonts/bebas-neue-latin-ext-400-normal.woff2',
+  './fonts/ibm-plex-mono-latin-400-normal.woff2',
+  './fonts/ibm-plex-mono-latin-500-normal.woff2',
+  './fonts/ibm-plex-mono-latin-600-normal.woff2',
+  './fonts/ibm-plex-mono-latin-ext-400-normal.woff2',
+  './fonts/ibm-plex-mono-latin-ext-500-normal.woff2',
+  './fonts/ibm-plex-mono-latin-ext-600-normal.woff2',
+  './fonts/oswald-latin-400-normal.woff2',
+  './fonts/oswald-latin-500-normal.woff2',
+  './fonts/oswald-latin-600-normal.woff2',
+  './fonts/oswald-latin-700-normal.woff2',
+  './fonts/oswald-latin-ext-400-normal.woff2',
+  './fonts/oswald-latin-ext-500-normal.woff2',
+  './fonts/oswald-latin-ext-600-normal.woff2',
+  './fonts/oswald-latin-ext-700-normal.woff2',
   './manifest.json',
   './manifest-index.json',
   './manifest-card.json',   // Reference Card home-screen tile (3 Nov 2026)

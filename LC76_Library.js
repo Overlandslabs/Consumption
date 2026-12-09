@@ -81,6 +81,7 @@
     pending=false;
     [].forEach.call(document.querySelectorAll('table'),function(t){
       widen(t);
+      if(t.classList.contains('lc-table')) return;   // a phone-standard table scrolls inside its own wrap (DG S12.4)
       t.classList.remove('lc-scroll');
       var box=t.parentElement; if(!box||!t.offsetWidth) return;
       if(t.scrollWidth>box.clientWidth+1||t.offsetWidth>box.clientWidth+1) t.classList.add('lc-scroll');
@@ -90,6 +91,18 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',check); else check();
   window.addEventListener('load',soon); window.addEventListener('resize',soon);
   document.addEventListener('click',soon,true); document.addEventListener('toggle',soon,true);
+  // the columns are measured again once the library's fonts arrive (9 Dec 2026): a
+  // first visit, before the fonts are stored, then lays out like every later one
+  // only when a face arrived after the first measure, and in the same task, so the
+  // table is never drawn unmarked (independent review, 9 Dec 2026)
+  function remeasure(){
+    [].forEach.call(document.querySelectorAll('table[data-lc-cols]'),function(t){
+      t.removeAttribute('data-lc-cols'); t.classList.remove('lc-cols');
+      [].forEach.call(t.querySelectorAll('.lc-col-long,.lc-col-wide,.lc-col-mid'),function(c){ c.classList.remove('lc-col-long','lc-col-wide','lc-col-mid'); });
+    });
+    check();
+  }
+  if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',remeasure);
 })();
 
 /* Rows (Design Guidelines v2.1, S12.5): a label and its value share a
@@ -152,7 +165,11 @@
     var mh=u.querySelector('.lc-mh'), m=mh?mh.offsetHeight:0, root=document.documentElement;
     root.style.setProperty('--lc-mh-h',m+'px');
     // on a short screen only the menu stays pinned, so a jump stops below the menu alone
-    var short=window.matchMedia&&window.matchMedia('(max-height:500px)').matches;
+    // a masthead taller than a quarter of the screen (a large iPhone Text Size) scrolls
+    // away too, and only the menu stays pinned, as on a short screen (9 Dec 2026)
+    var tall=m>window.innerHeight*0.25;
+    root.classList.toggle('lc-mh-scroll',tall);
+    var short=tall||(window.matchMedia&&window.matchMedia('(max-height:500px)').matches);
     root.style.setProperty('--lc-sticky-h',((short?u.offsetHeight-m:u.offsetHeight)+6)+'px');
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',set); else set();
