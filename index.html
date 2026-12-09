@@ -24,7 +24,7 @@ header{background-color:var(--ink);background-image:linear-gradient(90deg,rgba(1
 .lib-update{margin-top:.9rem;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .9rem}
 .lib-update button{font-family:IBM Plex Mono,monospace;font-size:.75rem;text-transform:uppercase;letter-spacing:1px;background:transparent;color:var(--amber2);border:1px solid var(--amber2);border-radius:3px;padding:.5rem .8rem;cursor:pointer}
 .lib-update button:disabled{opacity:.6;cursor:default}
-.lib-update button{background:rgba(13,14,18,.55);min-height:36px}
+.lib-update button{background:rgba(13,14,18,.55);min-height:44px}
 .lib-card{font-family:IBM Plex Mono,monospace;font-size:.75rem;text-transform:uppercase;letter-spacing:1px;background:var(--amber2);color:var(--ink);border:1px solid var(--amber2);border-radius:3px;padding:.4rem .7rem;min-height:36px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600;text-shadow:none}
 .lib-update-status{font-family:IBM Plex Mono,monospace;font-size:.72rem;color:#e4e0d6;line-height:1.4;flex-basis:100%}
 @media print{.lib-update{display:none}header{background-image:none!important;background-color:var(--ink)!important;text-shadow:none}}
@@ -87,7 +87,7 @@ footer p{color:var(--amber)}
 header{padding:1.5rem 1rem;padding-top:calc(1.5rem + env(safe-area-inset-top))}
 .header-title{font-size:2.6rem;line-height:1;letter-spacing:1px;margin-bottom:.5rem}
 .header-title .t2{display:block}
-.lib-card,.lib-update button{font-size:.58rem;letter-spacing:.5px;padding:.25rem .55rem;min-height:30px}
+.lib-card,.lib-update button{font-size:.58rem;letter-spacing:.5px;padding:.25rem .55rem;min-height:44px}   /* 44px: a finger's tap (9 Dec 2026) */
 .lib-update{gap:.4rem .6rem}
 main{padding:1.5rem 1rem}
 .card-grid{grid-template-columns:1fr}
@@ -117,7 +117,8 @@ footer{margin-top:0.5cm;padding:0.3cm;border-top:1pt solid #ccc}
 <p class="header-meta">Last Updated: 9 December 2026</p>
 <div class="lib-update">
 <a class="lib-card" href="LC76_Reference_Card.html">Reference card</a>
-<button type="button" id="libUpdateBtn">&#8635; Update whole library</button>
+<button type="button" id="libUpdateBtn">&#8635; Update library</button>
+<button type="button" id="libThemeBtn" aria-label="Light or dark pages">&#9680; Pages: Auto</button>
 <span class="lib-update-status" id="libUpdateStatus" aria-live="polite"></span>
 </div>
 </header>
@@ -938,7 +939,29 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Update whole library (19 Nov 2026): one tap, with a signal, fetches every
+// Light or dark pages (owner, 9 Dec 2026: 'I do miss the non-dark mode'): one button
+// steps Auto (the phone's own setting) → Light → Dark. The choice is kept on this phone
+// (localStorage 'lc76-theme') and read by the first line of every page on the new design.
+(function () {
+  var btn = document.getElementById('libThemeBtn');
+  var out = document.getElementById('libUpdateStatus');
+  if (!btn) return;
+  var KEY = 'lc76-theme', ORDER = ['auto', 'light', 'dark'];
+  var LABEL = { auto: '\u25D0 Pages: Auto', light: '\u2600 Pages: Light', dark: '\u263E Pages: Dark' };
+  var SAY = { auto: 'Pages follow the phone\u2019s Light or Dark setting.',
+              light: 'Pages open light, whatever the phone is set to.',
+              dark: 'Pages open dark, whatever the phone is set to.' };
+  function get() { try { var v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : 'auto'; } catch (e) { return 'auto'; } }
+  function show(v) { btn.textContent = LABEL[v]; btn.setAttribute('aria-label', 'Light or dark pages: ' + v); }
+  show(get());
+  btn.addEventListener('click', function () {
+    var v = ORDER[(ORDER.indexOf(get()) + 1) % ORDER.length];
+    try { if (v === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (e) {}
+    show(v); if (out) out.textContent = SAY[v];
+  });
+})();
+
+// Update library (19 Nov 2026; 'whole' dropped from the button, 9 Dec 2026): one tap, with a signal, fetches every
 // library page fresh into the offline copy. The work is done by sw.js (the
 // 'lc76-refresh-all' message); this only asks and reports. The date of the
 // last complete update is kept on this phone only.
@@ -951,7 +974,7 @@ if ('serviceWorker' in navigator) {
   function lastLine() {
     var v = null;
     try { v = localStorage.getItem(KEY); } catch (e) {}
-    say(v ? 'Whole library last updated on this phone: ' + v
+    say(v ? 'Library last updated on this phone: ' + v
           : 'Not yet updated with this button on this phone.');
   }
   lastLine();
