@@ -31,7 +31,10 @@ is now, both in a headless browser at 390 px, and takes:
 SEEN is compared as a sequence. A run of words that left one place and
 arrived unchanged in another is MOVED (allowed — sections and cards may be
 reordered) only if it is at least 6 words long; anything shorter that
-moves, every word that disappears or changes, is LOST. Two swapped
+moves, every word that disappears or changes, is LOST. A run that is
+newly seen and whose every word was already in the page before (off the
+right edge of the phone in a table that now fits) is REVEALED: listed for
+the content reviewer, not a failure (owner ruling, 9 Dec 2026). Two swapped
 figures are therefore LOST, not MOVED. Every word that appears and was
 not there before is NEW. ALL and FACTS are compared as counts.
 
@@ -310,6 +313,17 @@ def main(argv):
         if not so or not sn:
             print(f'{f}: FAIL — no visible text read'); bad += 1; continue
         lost, newruns, moved = compare(so, sn)
+        # REVEALED (owner ruling, 9 Dec 2026: 'lets do 1'): a run a reader now sees
+        # whose every word was already in the page before but not seen there — a
+        # table wider than the phone, cut off at the right edge, that now fits. It is
+        # listed for the content reviewer and does not fail. A run with any word not
+        # already in the old page is NEW and still fails.
+        spare = Counter(ao) - Counter(so)
+        revealed = []
+        for run in list(newruns):
+            need = Counter(run)
+            if all(spare[w] >= c for w, c in need.items()):
+                spare -= need; revealed.append(run); newruns.remove(run)
         hidden_lost = Counter(ao) - Counter(an)
         print(f'{f}: seen words before {len(so)}, after {len(sn)}; moved runs {len(moved)}'
               f' ({sum(len(m) for m in moved)} words)')
@@ -318,6 +332,8 @@ def main(argv):
             print(f'  LOST  after "…{ctx}": {show(run)}')
         for run in newruns:
             print(f'  NEW   {show(run)}')
+        for run in revealed:
+            print(f'  REVEALED (in the page before, not seen on the phone) {show(run)}')
         if hidden_lost:
             print('  LOST in the page source (visible or not): ' +
                   ', '.join(f'{w}×{n}' for w, n in sorted(hidden_lost.items())))
