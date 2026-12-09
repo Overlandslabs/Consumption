@@ -332,7 +332,7 @@ table.lc-table td.lc-num,table.lc-table th.lc-num{text-align:right;white-space:n
   table.lc-table :is(th,td){padding:7px 6px}
   table.lc-table td{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}   /* words wrap whole; the phone hyphenates where it can */
   table.lc-table td.lc-long{overflow-wrap:anywhere}   
-  table.lc-table--dense :is(th,td){padding:7px 3px}   /* five columns or more: tighter cells so the table fits */
+  table.lc-table--dense :is(th,td){padding:7px 2px}   /* five columns or more: tighter cells so the table fits */
   table.lc-table--dense th{letter-spacing:0}   /* only a cell of long text gives way inside a word, so the table fits the screen */
   table.lc-table th{letter-spacing:.02em}
 }
@@ -353,6 +353,7 @@ ol.lc-steps > li::marker{font-family:'IBM Plex Mono',monospace;font-size:var(--l
 .lc-alert--caution{background:var(--lc-caution-bg);border-left-color:var(--lc-caution)}
 .lc-alert--ok{background:var(--lc-ok-bg);border-left-color:var(--lc-ok)}
 .lc-alert-title{font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.35;color:var(--lc-text);margin:0 0 4px}
+span.lc-alert-title{display:block}   /* a box heading written inline in the old page still sits on its own line */
 .lc-alert--danger .lc-alert-title{color:var(--lc-danger)}
 .lc-alert--caution .lc-alert-title{color:var(--lc-caution-text)}
 .lc-alert--ok .lc-alert-title{color:var(--lc-ok-text)}
@@ -408,6 +409,7 @@ body.lc-std pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--lc-
 details.lc-card > summary.lc-card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:var(--lc-tap);cursor:pointer;list-style:none}
 details.lc-card > summary.lc-card-title::-webkit-details-marker{display:none}
 details.lc-card > summary .lc-summary-text{flex:1 1 auto;min-width:0}
+details.lc-card > summary .lc-summary-text .lc-sub{display:block;font-family:'Oswald','Arial Narrow',sans-serif;font-size:var(--lc-t-small);font-weight:400;letter-spacing:normal;text-transform:none;line-height:1.4;color:var(--lc-text-2);margin-top:2px}   /* a fault card's second line */
 details.lc-card > summary .lc-summary-end{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px}
 details.lc-card:not([open]) > summary.lc-card-title{border-bottom:0}
 details.lc-card > summary [aria-hidden="true"]{display:inline-block;transition:transform .15s}
@@ -418,7 +420,10 @@ details.lc-card[open] > summary [aria-hidden="true"]{transform:rotate(180deg)}
 .lc-item{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--lc-line);font-size:var(--lc-t-body);line-height:1.45;color:var(--lc-text)}
 .lc-item:last-child{border-bottom:0}
 .lc-item-num{flex:0 0 auto;min-width:2.1em;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;line-height:1.7;color:var(--lc-num)}
-.lc-item--no .lc-item-num{color:var(--lc-num-no)}
+.lc-item--no .lc-item-num,.lc-item--stop .lc-item-num{color:var(--lc-num-no)}   /* --stop: a step the old page marked in red (✗ or !) */
+.lc-item--caution .lc-item-num{color:#7a4500}   /* a step the old page marked in amber: 5.2:1 on the page */
+@media screen and (prefers-color-scheme:dark){html:not([data-theme="light"]) body.lc-std .lc-item--caution .lc-item-num{color:var(--lc-caution-text)}}
+@media screen{html[data-theme="dark"] body.lc-std .lc-item--caution .lc-item-num{color:var(--lc-caution-text)}}
 .lc-items--words .lc-item-num{min-width:6.2em}   /* numbers that are words ('Plan', 'Layer 1') line up in one column */
 .lc-item-body{flex:1 1 auto;min-width:0}
 .lc-item-label{display:block;color:var(--lc-text)}
@@ -437,6 +442,28 @@ details.lc-card[open] > summary [aria-hidden="true"]{transform:rotate(180deg)}
 .lc-flow-arrow{font-size:var(--lc-t-body);color:var(--lc-text-2)}
 
 /* Legend — the key to a drawing's colours (each swatch has its words beside it) */
+span.lc-note{display:block}   /* a one-line note written inline in the old page */
+figure.lc-figure--wide{overflow-x:auto;-webkit-overflow-scrolling:touch}   /* a wide drawing keeps its size and scrolls sideways (R21 §1) */
+figure.lc-figure--wide > svg.lc-fig{min-width:640px;max-width:none}
+.lc-items--tree .lc-item-label{display:block;font-weight:600;background:var(--lc-card-head);border-left:3px solid var(--lc-caution-text);padding:6px 8px;margin:0 0 6px}   /* a decision tree: the question as a band, the answer below */
+.lc-items--tree .lc-item + .lc-item{margin-top:10px}
+/* a status matrix on the phone: each row stacks, each cell named by its column (Upgrade Assessment) */
+@media screen and (max-width:600px){
+  table.lc-table--stack,table.lc-table--stack :is(thead,tbody,tr,td){display:block;width:auto!important}
+  table.lc-table--stack thead tr{display:flex;flex-wrap:wrap;gap:0 10px;padding:6px 10px;background:var(--lc-card-head)}
+  table.lc-table--stack thead th{display:inline;width:auto!important;padding:0!important;border:0;background:none}
+  table.lc-table--stack tbody tr{padding:8px 10px;border-bottom:1px solid var(--lc-rule)}
+  table.lc-table--stack tbody td{padding:1px 0!important;border:0!important}
+  table.lc-table--stack tbody td[data-label]:first-child{font-weight:600}
+  table.lc-table--stack tbody td[data-label]:not(:first-child):not(:last-child)::before{content:attr(data-label) " ";font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--lc-text-2)}
+  table.lc-table--stack tbody td[data-label]:nth-child(2){display:inline-block;margin:2px 0}
+}
+@media print{figure.lc-figure--wide > svg.lc-fig{min-width:0;max-width:100%}}
+.lc-band{display:flex;border-radius:4px;overflow:hidden;min-height:32px;margin:12px 0 4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}   /* a scale in coloured bands (R21 exhaust temperature); each band's width stays as the page sets it */
+.lc-band-seg{display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 2px;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.04em;line-height:1.25;color:#fff}
+.lc-band-seg--ok{background:#036a4c}.lc-band-seg--caution{background:#a84d00}.lc-band-seg--danger{background:#B91C1C}   /* white text 5.6:1 or better on each */
+.lc-band-labels{display:flex;margin:0 0 10px}
+.lc-band-label{text-align:center;padding:0 2px;font-size:var(--lc-t-small);line-height:1.35;color:var(--lc-text-2)}
 .lc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 10px;font-size:var(--lc-t-small);line-height:1.4;color:var(--lc-text)}
 .lc-legend > span{display:inline-flex;align-items:center;gap:6px}
 .lc-legend i{display:inline-block;flex:0 0 auto;width:24px;height:5px}
@@ -581,6 +608,7 @@ body.lc-std button.lc-chip:is([aria-pressed="true"],.lc-on){color:#fff;backgroun
   html:not(#_) body :is(.lc-item,p.lc-lead,.lc-flow-step,.lc-legend,.lc-card-sub,.lc-xref .xref-pill){font-size:9pt!important}
   html:not(#_) body :is(.lc-item-num,.lc-badge,.lc-xref-label){font-family:'IBM Plex Mono',monospace!important;font-size:7pt!important;font-weight:600!important}
   html:not(#_) body .lc-item-body .lc-sub{font-size:8pt!important}
+  html:not(#_) body .lc-summary-text .lc-sub{font-size:8pt!important}
   html:not(#_) body .lc-section-num{font-family:'IBM Plex Mono',monospace!important;font-size:7pt!important;font-weight:600!important;letter-spacing:.06em!important}
   .lc-card-sub{padding:0 8pt 3pt!important}
   details.lc-card > summary.lc-card-title{min-height:0!important}

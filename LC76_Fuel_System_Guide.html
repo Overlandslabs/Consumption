@@ -1,1413 +1,604 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"/><script>/* Light or Dark, as chosen on the Index (9 Dec 2026); otherwise the phone decides */try{var t=localStorage.getItem('lc76-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
 <title>R24 — 1HZ Fuel System &amp; Diesel Quality Guide | HZJ76R-RKMRS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=Oswald:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="LC76_Library.css" rel="stylesheet"/>
 <style>
-  :root {
-    --ink:      #1C1410;
-    --paper:    #F5EDDA;
-    --paper2:   #EDE5D0;
-    --cream:    #F5EDDA;
-    --amber:    #b86800;
-    --amber2:   #e07800;
-    --rule:     #d4cfc4;
-    --steeldk:  #2a2f3a;
-    --steelmd:  #6a7080;
-    --red-warn: #B91C1C;
-    --green-ok: #059669;
-    --orange:   #c05a00;
-    --border:   #c8bfad;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
-
-  body{
-    font-family: 'Oswald', sans-serif;
-    font-weight: 300;
-    background: var(--paper);
-    color: var(--ink);
-    font-size: 14px;
-    line-height: 1.65;
-    overflow-x: clip;
-    overscroll-behavior-x: none;
-  }
-
-  /* STICKY WRAP */
-  .sticky-wrap { position: sticky; top: 0; z-index: 100; background: var(--ink); padding-top: env(safe-area-inset-top); }
-  .sticky-wrap::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 100vh; background: var(--ink); }
-
-  /* MASTHEAD */
-  .masthead { position: relative; background: var(--ink); color: #fff; padding: 18px 24px 14px; }
-  .lib-home-btn { position:absolute; top:50%; right:16px; transform:translateY(-50%); display:inline-flex; align-items:center; gap:5px; font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; text-decoration:none; color:var(--amber2); background:rgba(232,120,0,.15); border:1px solid var(--amber2); border-radius:20px; padding:6px 12px; min-height:32px; white-space:nowrap; z-index:10; transition:background .2s; }
-  .lib-home-btn:hover, .lib-home-btn:active { background:rgba(232,120,0,.30); }
-  
-  @media(max-width:600px){
-    .masthead { padding:14px 16px 12px; }
-    .lib-home-btn { top:14px; transform:none; }
-    .mh-title { font-size:clamp(1.5rem,6vw,2.2rem); }
-    .toc-bar { padding:0 12px; }
-    .toc-btn { font-size:.46rem; padding:8px 9px; }
-    .main { padding:14px 4% 60px; }
-    .comp-grid, .qual-grid { grid-template-columns:1fr; }
-    .diag-header { grid-template-columns:1fr; }
-    .diag-header > div:last-child { justify-content:flex-start; }
-    .racor-card { flex-direction:column; }
-  }
-
-  @media print { .lib-home-btn { display:none !important; } }
-
-  .mh-eyebrow  { font-family:'IBM Plex Mono',monospace; font-size:.5rem; letter-spacing:.28em; text-transform:uppercase; color:var(--steelmd); margin-bottom:6px; }
-  .mh-title    { font-family:'Bebas Neue',sans-serif; font-size:clamp(1.8rem,5vw,2.6rem); letter-spacing:.06em; color:var(--amber2); line-height:1; }
-  .mh-sub      { font-family:'IBM Plex Mono',monospace; font-size:.54rem; letter-spacing:.12em; color:rgba(255,200,100,.65); margin-top:5px; }
-  .mh-vehicle  { font-family:'IBM Plex Mono',monospace; font-size:.48rem; letter-spacing:.08em; color:var(--steelmd); margin-top:8px; }
-
-  /* TOC BAR */
-  .toc-bar {
-    background: var(--steeldk);
-    border-top: 3px solid var(--amber2);
-    border-bottom: 1px solid rgba(255,255,255,.08);
-    padding: 0 20px;
-    display: flex;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  .toc-bar::-webkit-scrollbar { display: none; }
-  .toc-btn {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: .52rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--steelmd);
-    background: none;
-    border: none;
-    padding: 10px 12px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: color 0.15s;
-  }
-  .toc-btn:hover  { color: #c8bfad; }
-  .toc-btn.active { color: var(--amber2); }
-
-  /* MAIN */
-  .main { padding: 28px 5% 80px; max-width: 100%; }
-
-  /* SECTION HEADINGS */
-  .section-head {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 22px;
-    color: var(--ink);
-    letter-spacing: 0.04em;
-    border-bottom: 2px solid var(--amber2);
-    padding-bottom: 4px;
-    margin-bottom: 14px;
-    margin-top: 28px;
-  }
-  .section-head:first-child { margin-top: 0; }
-  .section-intro { font-size: 13px; color: var(--steelmd); margin-bottom: 14px; font-style: italic; }
-
-  /* SECTION ANCHOR OFFSET */
-  .sa { scroll-margin-top: 130px; }
-
-  /* SUBSECTION TITLE */
-  .sub-head {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 15px;
-    color: var(--amber2);
-    letter-spacing: 0.04em;
-    background: var(--steeldk);
-    padding: 8px 14px;
-    margin-bottom: 0;
-    margin-top: 16px;
-  }
-
-  /* COMPONENT GRID */
-  .comp-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:10px; margin:14px 0; }
-  .comp-card { border:1px solid var(--border); background:#fff; border-radius:2px; overflow:hidden; }
-  .comp-card-head { font-family:'Oswald',sans-serif; font-weight:500; font-size:13px; background:var(--paper2); padding:8px 12px; border-bottom:1px solid var(--rule); color:var(--ink); display:flex; align-items:center; justify-content:space-between; gap:8px; }
-  .comp-card-body { padding:10px 12px; font-size:12.5px; line-height:1.55; color:var(--ink); }
-  .comp-tag { font-family:'IBM Plex Mono',monospace; font-size:8px; font-weight:600; letter-spacing:.08em; padding:2px 6px; border-radius:2px; white-space:nowrap; }
-  .tag-active  { background:rgba(5,150,105,.12); color:var(--green-ok); border:1px solid rgba(5,150,105,.3); }
-  .tag-passive { background:rgba(106,112,128,.12); color:var(--steelmd); border:1px solid rgba(106,112,128,.3); }
-  .tag-wear    { background:rgba(192,90,0,.12); color:var(--orange); border:1px solid rgba(192,90,0,.3); }
-  .tag-planned { background:rgba(59,106,191,.12); color:#3b6abf; border:1px solid rgba(59,106,191,.3); }
-
-  /* FLOW DIAGRAM */
-
-  /* SPECS TABLE */
-  .specs-table { width:100%; border-collapse:collapse; font-size:13px; margin:14px 0; table-layout:fixed; }
-  .specs-table th { font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; background:var(--steeldk); color:#b0bcc8; padding:7px 12px; text-align:left; border:1px solid rgba(255,255,255,.07); }
-  .specs-table td { padding:7px 12px; border:1px solid var(--rule); vertical-align:top; }
-  .specs-table tr:nth-child(even) td { background:var(--paper2); }
-  .specs-table tr:nth-child(odd)  td { background:#fff; }
-  .mono { font-family:'IBM Plex Mono',monospace; font-size:11px; }
-
-  /* DIAG CARDS */
-  .diag-group { margin-bottom: 20px; }
-  .diag-group-title {
-    font-family:'Bebas Neue',sans-serif; font-size:16px; color:var(--amber2);
-    letter-spacing:.04em; background:var(--steeldk); padding:8px 14px;
-  }
-  .diag-card { border:1px solid var(--border); border-top:none; background:#fff; }
-  .diag-card + .diag-card { border-top:1px solid var(--rule); }
-  .diag-header {
-    display:grid; grid-template-columns:1fr auto auto; align-items:center; gap:16px;
-    padding:11px 14px; background:var(--paper2); cursor:pointer; user-select:none;
-    border-bottom:1px solid var(--rule);
-  }
-  .diag-header:hover { background:var(--paper); }
-  .diag-symptom { font-family:'Oswald',sans-serif; font-weight:500; font-size:14px; color:var(--ink); }
-  .diag-badge {
-    font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600;
-    letter-spacing:.06em; padding:3px 8px; border-radius:2px; white-space:nowrap;
-  }
-  .badge-stop    { background:#fde8e8; color:var(--red-warn); border:1px solid #f8b0b0; }
-  .badge-caution { background:#fef3cd; color:#7c4a00; border:1px solid #f5d072; }
-  .badge-monitor { background:#e8f5e9; color:#1a6b3a; border:1px solid #88c899; }
-  .diag-body { padding:10px 14px; display:none; }
-  .diag-body.open { display:block; }
-  .diag-arrow { font-size:10px; color:var(--steelmd); transition:transform .2s; flex-shrink:0; }
-  .diag-arrow.open { transform:rotate(180deg); }
-
-  /* CAUSE LIST */
-  .cause-list { list-style:none; margin:10px 0 14px; }
-  .cause-list li { display:flex; gap:10px; align-items:flex-start; padding:6px 0; border-bottom:1px solid var(--rule); font-size:13px; }
-  .cause-list li:last-child { border-bottom:none; }
-  .cause-num {
-    font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600;
-    color:#fff; background:var(--steelmd); min-width:20px; height:20px;
-    border-radius:2px; display:flex; align-items:center; justify-content:center;
-    flex-shrink:0; margin-top:1px;
-  }
-  .cause-text { flex:1; }
-  .cause-label { font-weight:500; color:var(--ink); }
-  .cause-note  { color:var(--steelmd); font-size:12px; display:block; margin-top:2px; }
-
-  /* CHECK STEPS (inline) */
-  .check-steps { margin:10px 0; }
-  .check-step  { display:flex; gap:10px; align-items:flex-start; margin-bottom:8px; font-size:13px; }
-  .step-num {
-    font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600;
-    color:#fff; background:var(--amber); min-width:22px; height:22px;
-    border-radius:2px; display:flex; align-items:center; justify-content:center;
-    flex-shrink:0; margin-top:1px;
-  }
-  .step-stop {
-    font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600;
-    color:#fff; background:var(--red-warn); min-width:22px; height:22px;
-    border-radius:2px; display:flex; align-items:center; justify-content:center;
-    flex-shrink:0; margin-top:1px;
-  }
-
-  /* CHECKLIST */
-  .checklist { list-style:none; margin:10px 0; }
-  .checklist li {
-    display:flex; gap:10px; align-items:flex-start;
-    padding:7px 0; border-bottom:1px solid var(--rule); font-size:13px;
-  }
-  .checklist li:last-child { border-bottom:none; }
-  .cl-num {
-    font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600;
-    color:#fff; background:var(--steeldk); min-width:22px; height:22px;
-    border-radius:2px; display:flex; align-items:center; justify-content:center;
-    flex-shrink:0; margin-top:1px;
-  }
-  .cl-text { flex:1; }
-  .cl-label { font-weight:500; color:var(--ink); }
-  .cl-note  { color:var(--steelmd); font-size:12px; display:block; margin-top:2px; font-family:'Oswald',sans-serif; font-weight:300; }
-
-  /* ALERT BOXES */
-  .warn-box { background:#fde8e8; border-left:3px solid var(--red-warn); padding:9px 12px; font-size:12.5px; color:#7a1010; margin:10px 0; }
-  .note-box { background:#fef9e7; border-left:3px solid var(--amber); padding:9px 12px; font-size:12.5px; color:#5a3800; margin:10px 0; }
-  .ok-box   { background:#e8f5e9; border-left:3px solid var(--green-ok); padding:9px 12px; font-size:12.5px; color:#0d4a28; margin:10px 0; }
-  .info-box { background:#e8eef8; border-left:3px solid #3b6abf; padding:9px 12px; font-size:12.5px; color:#1a2f5a; margin:10px 0; }
-
-  /* CROSS-REF BAR */
-  .xref-bar {
-    background:var(--steeldk); border:1px solid rgba(255,255,255,.08);
-    padding:9px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; font-size:12px;
-  }
-  .xref-label { font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600; letter-spacing:.08em; color:var(--steelmd); text-transform:uppercase; white-space:nowrap; }
-  .xref-pill  { font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:600; color:var(--amber2); background:rgba(224,120,0,.12); border:1px solid rgba(224,120,0,.3); padding:2px 8px; border-radius:2px; white-space:nowrap; }
-
-  /* PROTOCOL STEPS */
-  .protocol-list { margin:14px 0; }
-  .proto-step {
-    display:flex; gap:12px; align-items:flex-start;
-    border:1px solid var(--border); border-top:none; background:#fff; padding:10px 14px;
-  }
-  .proto-step:first-child { border-top:1px solid var(--border); }
-  .proto-num {
-    font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:600;
-    color:#fff; background:var(--steeldk); min-width:26px; height:26px;
-    border-radius:2px; display:flex; align-items:center; justify-content:center;
-    flex-shrink:0; margin-top:1px;
-  }
-  .proto-num.red   { background:var(--red-warn); }
-  .proto-num.amber { background:var(--amber); }
-  .proto-body { flex:1; }
-  .proto-label { font-weight:500; font-size:14px; color:var(--ink); }
-  .proto-note  { font-size:12.5px; color:var(--steelmd); margin-top:3px; }
-
-  /* QUALITY CARDS */
-  .qual-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:10px; margin:14px 0; }
-  .qual-card { border:1px solid var(--border); border-radius:2px; overflow:hidden; background:#fff; }
-  .qual-head {
-    display:flex; align-items:center; justify-content:space-between;
-    padding:9px 14px; background:var(--paper2); border-bottom:1px solid var(--rule);
-  }
-  .qual-title { font-family:'Oswald',sans-serif; font-weight:500; font-size:14px; color:var(--ink); }
-  .risk-badge { font-family:'IBM Plex Mono',monospace; font-size:8px; font-weight:600; letter-spacing:.06em; padding:2px 7px; border-radius:2px; }
-  .risk-high   { background:#fde8e8; color:var(--red-warn); border:1px solid #f8b0b0; }
-  .risk-med    { background:#fef3cd; color:#7c4a00; border:1px solid #f5d072; }
-  .risk-low    { background:#e8f5e9; color:#1a6b3a; border:1px solid #88c899; }
-  .qual-body { padding:10px 14px; font-size:12.5px; line-height:1.55; }
-  .qual-km { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--steelmd); margin-top:6px; display:block; }
-
-  /* REGION TABLE */
-  .region-table { width:100%; border-collapse:collapse; font-size:12.5px; margin:14px 0; }
-  .region-table th { font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; background:var(--steeldk); color:#b0bcc8; padding:8px 12px; text-align:left; border:1px solid rgba(255,255,255,.07); }
-  .region-table td { padding:8px 12px; border:1px solid var(--rule); vertical-align:top; }
-  .region-table tr:nth-child(even) td { background:var(--paper2); }
-  .region-table tr:nth-child(odd)  td { background:#fff; }
-  .region-table .reg-name { font-family:'Oswald',sans-serif; font-weight:500; font-size:13px; }
-  .reg-tag { font-family:'IBM Plex Mono',monospace; font-size:8px; font-weight:600; padding:2px 6px; border-radius:2px; white-space:nowrap; }
-  .reg-ok    { background:#e8f5e9; color:#1a6b3a; border:1px solid #88c899; }
-  .reg-mix   { background:#fef3cd; color:#7c4a00; border:1px solid #f5d072; }
-  .reg-bad   { background:#fde8e8; color:var(--red-warn); border:1px solid #f8b0b0; }
-
-  /* LOG TABLE STYLES (section removed 24 Nov 2026) */
-  .log-table { width:100%; border-collapse:collapse; font-size:12.5px; margin:14px 0; table-layout:fixed; }
-  .log-table th { font-family:'IBM Plex Mono',monospace; font-size:9px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; background:var(--steeldk); color:#b0bcc8; padding:7px 12px; text-align:left; border:1px solid rgba(255,255,255,.07); }
-  .log-table td { padding:7px 12px; border:1px solid var(--rule); background:#fff; }
-  .log-table td.fill { background:var(--paper2); color:var(--steelmd); font-style:italic; font-size:11px; }
-
-  /* PRINT */
-  /* DRAWINGS (S12, 25 Oct 2026 — R25 pattern) */
-  .ss-fig { background:#fff; border:1px solid var(--rule); margin:14px 0 6px; padding:8px 0; }
-  .ss-fig svg { display:block; width:100%; max-width:520px; height:auto; margin:0 auto; }
-  .ss-cap { font-size:13px; color:var(--ink); margin:0 0 8px; }
-  .ss-cap-note { font-size:12px; color:var(--steelmd); margin-bottom:14px; }
-  @media print {
-    @page { margin: 7mm; size: A4; }
-    .ss-fig { break-inside: avoid; background: #fff !important; }
-    .ss-fig svg { max-width: 110mm; }
-    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    body { font-size: 7.5pt; background: #fff; line-height: 1.35; }
-    .sticky-wrap { position: static; }
-    .sticky-wrap::before { content: none; }
-    .toc-bar { display: none; }
-    .masthead { padding: 4mm 8mm; break-after: avoid; background: #1C1410 !important; color: #fff !important; }
-    .mh-eyebrow { font-size: 5pt; color: #6a7080 !important; }
-    .mh-title { font-size: 16pt; color: #e07800 !important; }
-    .mh-sub, .mh-vehicle { font-size: 5pt; }
-    .main { padding: 4mm 0 10mm; }
-    .section-head { font-size: 14pt; margin-top: 8mm; page-break-after: avoid; break-after: avoid; border-bottom: 2pt solid #e07800 !important; }
-    .sub-head { font-size: 11pt; page-break-after: avoid; break-after: avoid; background: #2a2f3a !important; color: #e07800 !important; }
-    .comp-card, .qual-card { break-inside: avoid; }
-    .racor-card { width: 100% !important; display: block !important; max-width: 100% !important; }
-    .diag-card { break-inside: auto; }
-    .diag-header { break-after: avoid; }
-    .diag-body { break-inside: auto; display: block !important; }
-    .diag-arrow { display: none; }
-    .comp-card-head, .qual-head { background: #EDE5D0 !important; }
-    .tag-active  { background: rgba(5,150,105,.12) !important; color: #059669 !important; }
-    .tag-passive { background: rgba(106,112,128,.12) !important; color: #6a7080 !important; }
-    .tag-wear    { background: rgba(192,90,0,.12) !important; color: #c05a00 !important; }
-    .tag-planned { background: rgba(59,106,191,.12) !important; color: #3b6abf !important; }
-    .risk-high { background: #fde8e8 !important; color: #B91C1C !important; }
-    .risk-med  { background: #fef3cd !important; color: #7c4a00 !important; }
-    .risk-low  { background: #e8f5e9 !important; color: #1a6b3a !important; }
-    .diag-group-title { background: #2a2f3a !important; color: #e07800 !important; }
-    .diag-header { background: #EDE5D0 !important; }
-    .badge-stop    { background: #fde8e8 !important; color: #B91C1C !important; }
-    .badge-caution { background: #fef3cd !important; color: #7c4a00 !important; }
-    .badge-monitor { background: #e8f5e9 !important; color: #1a6b3a !important; }
-    .cause-num { background: #6a7080 !important; color: #fff !important; }
-    .step-num  { background: #b86800 !important; color: #fff !important; }
-    .step-stop { background: #B91C1C !important; color: #fff !important; }
-    .cl-num    { background: #2a2f3a !important; color: #fff !important; }
-    .proto-num        { background: #2a2f3a !important; color: #fff !important; }
-    .proto-num.red    { background: #B91C1C !important; color: #fff !important; }
-    .proto-num.amber  { background: #b86800 !important; color: #fff !important; }
-    .warn-box  { break-inside: avoid; background: #fde8e8 !important; border-left: 3pt solid #B91C1C !important; color: #7a1010 !important; }
-    .note-box  { break-inside: avoid; background: #fef9e7 !important; border-left: 3pt solid #b86800 !important; color: #5a3800 !important; }
-    .ok-box    { break-inside: avoid; background: #e8f5e9 !important; border-left: 3pt solid #059669 !important; color: #0d4a28 !important; }
-    .info-box  { break-inside: avoid; background: #e8eef8 !important; border-left: 3pt solid #3b6abf !important; color: #1a2f5a !important; }
-    .specs-table thead, .region-table thead, .log-table thead { display: table-header-group; }
-    .specs-table th, .region-table th, .log-table th { background: #2a2f3a !important; color: #b0bcc8 !important; }
-    .log-table td.fill { background: #EDE5D0 !important; }
-    .xref-bar  { background: #2a2f3a !important; border: 1px solid rgba(255,255,255,.08) !important; }
-    .xref-pill { background: rgba(224,120,0,.12) !important; color: #e07800 !important; border: 1px solid rgba(224,120,0,.3) !important; }
-    .reg-ok  { background: #e8f5e9 !important; color: #1a6b3a !important; }
-    .reg-mix { background: #fef3cd !important; color: #7c4a00 !important; }
-    .reg-bad { background: #fde8e8 !important; color: #B91C1C !important; }
-    a { color: var(--ink); text-decoration: none; }
-    .checklist li { break-inside: avoid; }
-    .proto-step { break-inside: avoid; }
-  }
-</style>
-<link rel="stylesheet" href="LC76_Library.css">
-</head>
-<body>
-
-<div class="sticky-wrap">
-  <div class="masthead">
-    <a href="index.html" class="lib-home-btn">⌂ Index</a>
-    <div class="mh-eyebrow">Reference · R24<span class="mh-date">Last updated: 24 November 2026</span></div>
-    <div class="mh-title">Fuel System &amp; Diesel Quality Guide</div>
-    <div class="mh-sub">Architecture, diesel quality, filtration &amp; bad-fuel field protocol</div>
-  </div>
-  <nav class="toc-bar">
-    <button class="toc-btn" data-target="s-arch">Architecture</button>
-    <button class="toc-btn" data-target="s-comp">Components</button>
-    <button class="toc-btn" data-target="s-quality">Diesel Quality</button>
-    <button class="toc-btn" data-target="s-filt">Filtration</button>
-    <button class="toc-btn" data-target="s-diag">Field Diagnosis</button>
-    <button class="toc-btn" data-target="s-protocol">Bad-Fuel Protocol</button>
-    <button class="toc-btn" data-target="s-source">Sourcing</button>
-    <button class="toc-btn" data-target="s-checklist">Pre-Departure</button>
-  </nav>
-</div>
-
-<div class="main">
-
-  <!-- ══ SECTION 1: ARCHITECTURE ══ -->
-  <div id="s-arch" class="sa">
-    <div class="section-head">Fuel System Architecture</div>
-    <p class="section-intro">The 1HZ is mechanically fuelled — no ECU, no common rail, no electronic injectors. Diesel is lifted from the tank, filtered, pressurised by a Bosch VE rotary injection pump, and delivered to six mechanical injectors via individual hard lines. Return fuel is routed back to the tank. The entire fuel path is mechanical and serviceable in the field with basic tools — this is the engine's defining strength for African overlanding, but it is absolutely dependent on fuel cleanliness.</p>
-
-    <div class="ss-fig"><svg viewBox="0 0 380 640" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fuel path: main tank, Flashlube pre-filter, factory fuel filter with hand pump, injection pump with internal feed pump, six high-pressure lines to six injectors, return from the pump overflow and injector leak-off to the tank; Desert Fox cells through the funnel filter"><defs><marker id="ah-059669" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#059669"/></marker><marker id="ah-B91C1C" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#B91C1C"/></marker><marker id="ah-6a7080" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#6a7080"/></marker><marker id="ah-b86800" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#b86800"/></marker></defs><rect x="0" y="0" width="380" height="640" fill="#fff"/><text x="8" y="16" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#6a7080" text-anchor="start" font-weight="normal">TANK AT THE BACK, ENGINE AT THE FRONT</text><rect x="20" y="30" width="170" height="54" rx="5" fill="#f0fdf8" stroke="#059669" stroke-width="2"/><text x="105" y="54" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#2a2f3a" text-anchor="middle" font-weight="bold">MAIN TANK</text><text x="105" y="70" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="middle" font-weight="normal">145 L · pickup inside</text><rect x="240" y="30" width="130" height="40" rx="5" fill="#f0fdf8" stroke="#059669" stroke-width="2" stroke-dasharray="5 3"/><text x="305" y="47" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="middle" font-weight="bold">2 × 20 L</text><text x="305" y="61" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="middle" font-weight="normal">Desert Fox cells</text><path d="M290 96 L320 96 L310 112 L300 112 Z" fill="#fffbf0" stroke="#b86800" stroke-width="2"/><polyline points="305,70 305,94" fill="none" stroke="#059669" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah-059669)"/><polyline points="305,112 305,124 150,124 150,88" fill="none" stroke="#059669" stroke-width="3" stroke-linejoin="round" marker-end="url(#ah-059669)"/><text x="284" y="106" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="end" font-weight="normal">funnel filter</text><text x="250" y="140" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#6a7080" text-anchor="middle" font-weight="normal">never straight in</text><polyline points="70,84 70,150" fill="none" stroke="#059669" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-059669)"/><rect x="20" y="152" width="170" height="44" rx="5" fill="#fffbf0" stroke="#b86800" stroke-width="2"/><text x="105" y="171" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="middle" font-weight="bold">FLASHLUBE FDF</text><text x="105" y="186" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="middle" font-weight="normal">pre-filter · fitted</text><polyline points="70,196 70,232" fill="none" stroke="#059669" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-059669)"/><rect x="20" y="234" width="170" height="64" rx="5" fill="#fffbf0" stroke="#b86800" stroke-width="2"/><rect x="92" y="222" width="26" height="12" rx="3" fill="#b86800"/><text x="140" y="230" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="start" font-weight="normal">hand pump</text><text x="105" y="255" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="middle" font-weight="bold">FACTORY FUEL FILTER</text><text x="105" y="270" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="middle" font-weight="normal">water separator, drain,</text><text x="105" y="283" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="middle" font-weight="normal">warning switch</text><polyline points="70,298 70,336" fill="none" stroke="#059669" stroke-width="5" stroke-linejoin="round" marker-end="url(#ah-059669)"/><path d="M200 150 L210 150 L210 334 L200 334" fill="none" stroke="#6a7080" stroke-width="1.5"/><text x="218" y="200" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="start" font-weight="bold">all under suction:</text><text x="218" y="214" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">the feed pump inside</text><text x="218" y="228" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">the injection pump</text><text x="218" y="242" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">draws the fuel</text><text x="218" y="256" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#2a2f3a" text-anchor="start" font-weight="normal">through both filters</text><rect x="20" y="338" width="170" height="64" rx="5" fill="#fef7f7" stroke="#B91C1C" stroke-width="2"/><text x="105" y="362" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="middle" font-weight="bold">INJECTION PUMP</text><text x="105" y="377" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="middle" font-weight="normal">feed pump inside;</text><text x="105" y="390" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="middle" font-weight="normal">pressurises and times</text><polyline points="36,402 36,470" fill="none" stroke="#B91C1C" stroke-width="2.5" stroke-linejoin="round"/><rect x="30" y="470" width="12" height="26" rx="2" fill="#B91C1C"/><polyline points="64,402 64,470" fill="none" stroke="#B91C1C" stroke-width="2.5" stroke-linejoin="round"/><rect x="58" y="470" width="12" height="26" rx="2" fill="#B91C1C"/><polyline points="92,402 92,470" fill="none" stroke="#B91C1C" stroke-width="2.5" stroke-linejoin="round"/><rect x="86" y="470" width="12" height="26" rx="2" fill="#B91C1C"/><polyline points="120,402 120,470" fill="none" stroke="#B91C1C" stroke-width="2.5" stroke-linejoin="round"/><rect x="114" y="470" width="12" height="26" rx="2" fill="#B91C1C"/><polyline points="148,402 148,470" fill="none" stroke="#B91C1C" stroke-width="2.5" stroke-linejoin="round"/><rect x="142" y="470" width="12" height="26" rx="2" fill="#B91C1C"/><polyline points="176,402 176,470" fill="none" stroke="#B91C1C" stroke-width="2.5" stroke-linejoin="round"/><rect x="170" y="470" width="12" height="26" rx="2" fill="#B91C1C"/><text x="105" y="516" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="middle" font-weight="normal">6 steel high-pressure lines</text><text x="105" y="529" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="middle" font-weight="bold">to 6 injectors</text><polyline points="20,380 10,380 10,57 18,57" fill="none" stroke="#6a7080" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 3" marker-end="url(#ah-6a7080)"/><polyline points="30,496 10,496 10,380" fill="none" stroke="#6a7080" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 3"/><text x="258" y="400" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#2a2f3a" text-anchor="start" font-weight="bold">RETURN</text><text x="258" y="466" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#6a7080" text-anchor="start" font-weight="normal">(dashed, left edge)</text><text x="258" y="414" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="start" font-weight="normal">pump overflow</text><text x="258" y="427" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="start" font-weight="normal">valve + injector</text><text x="258" y="440" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="start" font-weight="normal">leak-off, back</text><text x="258" y="453" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="start" font-weight="normal">to the tank</text><rect x="10" y="581" width="14" height="10" fill="#059669"/><text x="30" y="590" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="start" font-weight="normal">feed (low pressure, suction)</text><rect x="196" y="581" width="14" height="10" fill="#b86800"/><text x="216" y="590" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="start" font-weight="normal">filtration</text><rect x="10" y="599" width="14" height="10" fill="#B91C1C"/><text x="30" y="608" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="start" font-weight="normal">high pressure</text><rect x="196" y="599" width="14" height="10" fill="#6a7080"/><text x="216" y="608" font-family="'IBM Plex Mono',monospace" font-size="9" fill="#2a2f3a" text-anchor="start" font-weight="normal">return (dashed)</text></svg></div>
-    <p class="ss-cap"><strong>How to read it.</strong> The feed pump built into the injection pump draws diesel from the 145 L tank, so the whole feed side &mdash; tank, lines and both filters &mdash; runs under suction. The fuel passes the Flashlube pre-filter first, then the one factory fuel filter, which separates water (drained at its bottom; the warning switch lights the dash lamp) and carries the hand pump on its head for bleeding air. The injection pump pressurises and times the fuel and sends it down six steel lines to the six injectors. Fuel the engine does not use leaves through the pump&rsquo;s overflow valve and the injectors&rsquo; leak-off and returns to the tank, cooling and lubricating the pump on the way. The Desert Fox cells go into the main tank through the funnel filter, never straight in.</p>
-    <p class="ss-cap-note">Schematic, not to scale; parts are not drawn where they sit. Feed pump, filter, overflow and return: Toyota 70 Series engine manual (1990) FU-2 and RM617E FU-1. Tank and cells: Facts &sect;9. One factory filter between the Flashlube and the pump: owner, 25 Oct 2026.</p>
-
-    <div class="info-box">
-      <strong>Why this matters in Africa:</strong> The Bosch VE rotary pump has tolerances measured in microns. Particulates, water, and the wrong fuel chemistry will destroy it — and a replacement rotary pump is a workshop job, not a bush repair. Every defence against bad fuel in this document is ultimately protecting the pump and injectors. The filters are your firewall. Keep them good.
+/* print: A4 with the library's margins (as R1 and R45) */
+@media print{@page{margin:7mm;size:A4 portrait}}
+</style></head>
+<body class="lc-std">
+<div class="sticky-nav-unit lc-sticky"><header class="lc-mh"><a class="lib-home-btn" href="index.html">⌂ Index</a><div class="lc-mh-eyebrow">Reference · R24<span class="mh-date">Last updated: 24 November 2026</span></div><h1 class="lc-mh-title">Fuel System &amp; Diesel Quality Guide</h1><p class="lc-mh-sub">Architecture, diesel quality, filtration &amp; bad-fuel field protocol</p></header><nav aria-label="Sections" class="toc-bar lc-menu"><a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s-arch').scrollIntoView({behavior:'smooth'});return false;">Architecture</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s-comp').scrollIntoView({behavior:'smooth'});return false;">Components</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s-quality').scrollIntoView({behavior:'smooth'});return false;">Diesel Quality</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s-filt').scrollIntoView({behavior:'smooth'});return false;">Filtration</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s-diag').scrollIntoView({behavior:'smooth'});return false;">Field Diagnosis</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s-protocol').scrollIntoView({behavior:'smooth'});return false;">Bad-Fuel Protocol</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s-source').scrollIntoView({behavior:'smooth'});return false;">Sourcing</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s-checklist').scrollIntoView({behavior:'smooth'});return false;">Pre-Departure</a>
+</nav></div>
+<main class="lc-content">
+<!-- ══ SECTION 1: ARCHITECTURE ══ -->
+<h2 class="lc-section" id="s-arch">Fuel System Architecture</h2>
+<p class="lc-lead">The 1HZ is mechanically fuelled — no ECU, no common rail, no electronic injectors. Diesel is lifted from the tank, filtered, pressurised by a Bosch VE rotary injection pump, and delivered to six mechanical injectors via individual hard lines. Return fuel is routed back to the tank. The entire fuel path is mechanical and serviceable in the field with basic tools — this is the engine's defining strength for African overlanding, but it is absolutely dependent on fuel cleanliness.</p>
+<figure class="lc-figure"><svg aria-label="Fuel path: main tank, Flashlube pre-filter, factory fuel filter with hand pump, injection pump with internal feed pump, six high-pressure lines to six injectors, return from the pump overflow and injector leak-off to the tank; Desert Fox cells through the funnel filter" class="lc-fig" role="img" viewbox="0 0 380 640" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah-059669" markerheight="10" markerunits="userSpaceOnUse" markerwidth="10" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0 0 L10 5 L0 10 Z" fill="#059669"></path></marker><marker id="ah-B91C1C" markerheight="10" markerunits="userSpaceOnUse" markerwidth="10" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0 0 L10 5 L0 10 Z" fill="#B91C1C"></path></marker><marker id="ah-6a7080" markerheight="10" markerunits="userSpaceOnUse" markerwidth="10" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0 0 L10 5 L0 10 Z" fill="#6a7080"></path></marker><marker id="ah-b86800" markerheight="10" markerunits="userSpaceOnUse" markerwidth="10" orient="auto-start-reverse" refx="8" refy="5" viewbox="0 0 10 10"><path d="M0 0 L10 5 L0 10 Z" fill="#b86800"></path></marker></defs><rect fill="#fff" height="640" width="380" x="0" y="0"></rect><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="start" x="8" y="16">TANK AT THE BACK, ENGINE AT THE FRONT</text><rect fill="#f0fdf8" height="54" rx="5" stroke="#059669" stroke-width="2" width="170" x="20" y="30"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10.5" font-weight="bold" text-anchor="middle" x="105" y="54">MAIN TANK</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="middle" x="105" y="70">145 L · pickup inside</text><rect fill="#f0fdf8" height="40" rx="5" stroke="#059669" stroke-dasharray="5 3" stroke-width="2" width="130" x="240" y="30"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="bold" text-anchor="middle" x="305" y="47">2 × 20 L</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="middle" x="305" y="61">Desert Fox cells</text><path d="M290 96 L320 96 L310 112 L300 112 Z" fill="#fffbf0" stroke="#b86800" stroke-width="2"></path><polyline fill="none" marker-end="url(#ah-059669)" points="305,70 305,94" stroke="#059669" stroke-linejoin="round" stroke-width="3"></polyline><polyline fill="none" marker-end="url(#ah-059669)" points="305,112 305,124 150,124 150,88" stroke="#059669" stroke-linejoin="round" stroke-width="3"></polyline><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="end" x="284" y="106">funnel filter</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="middle" x="250" y="140">never straight in</text><polyline fill="none" marker-end="url(#ah-059669)" points="70,84 70,150" stroke="#059669" stroke-linejoin="round" stroke-width="5"></polyline><rect fill="#fffbf0" height="44" rx="5" stroke="#b86800" stroke-width="2" width="170" x="20" y="152"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="bold" text-anchor="middle" x="105" y="171">FLASHLUBE FDF</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="middle" x="105" y="186">pre-filter · fitted</text><polyline fill="none" marker-end="url(#ah-059669)" points="70,196 70,232" stroke="#059669" stroke-linejoin="round" stroke-width="5"></polyline><rect fill="#fffbf0" height="64" rx="5" stroke="#b86800" stroke-width="2" width="170" x="20" y="234"></rect><rect fill="#b86800" height="12" rx="3" width="26" x="92" y="222"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="start" x="140" y="230">hand pump</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="bold" text-anchor="middle" x="105" y="255">FACTORY FUEL FILTER</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="middle" x="105" y="270">water separator, drain,</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="middle" x="105" y="283">warning switch</text><polyline fill="none" marker-end="url(#ah-059669)" points="70,298 70,336" stroke="#059669" stroke-linejoin="round" stroke-width="5"></polyline><path d="M200 150 L210 150 L210 334 L200 334" fill="none" stroke="#6a7080" stroke-width="1.5"></path><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="bold" text-anchor="start" x="218" y="200">all under suction:</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="218" y="214">the feed pump inside</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="218" y="228">the injection pump</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="218" y="242">draws the fuel</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9.5" font-weight="normal" text-anchor="start" x="218" y="256">through both filters</text><rect fill="#fef7f7" height="64" rx="5" stroke="#B91C1C" stroke-width="2" width="170" x="20" y="338"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="bold" text-anchor="middle" x="105" y="362">INJECTION PUMP</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="middle" x="105" y="377">feed pump inside;</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="middle" x="105" y="390">pressurises and times</text><polyline fill="none" points="36,402 36,470" stroke="#B91C1C" stroke-linejoin="round" stroke-width="2.5"></polyline><rect fill="#B91C1C" height="26" rx="2" width="12" x="30" y="470"></rect><polyline fill="none" points="64,402 64,470" stroke="#B91C1C" stroke-linejoin="round" stroke-width="2.5"></polyline><rect fill="#B91C1C" height="26" rx="2" width="12" x="58" y="470"></rect><polyline fill="none" points="92,402 92,470" stroke="#B91C1C" stroke-linejoin="round" stroke-width="2.5"></polyline><rect fill="#B91C1C" height="26" rx="2" width="12" x="86" y="470"></rect><polyline fill="none" points="120,402 120,470" stroke="#B91C1C" stroke-linejoin="round" stroke-width="2.5"></polyline><rect fill="#B91C1C" height="26" rx="2" width="12" x="114" y="470"></rect><polyline fill="none" points="148,402 148,470" stroke="#B91C1C" stroke-linejoin="round" stroke-width="2.5"></polyline><rect fill="#B91C1C" height="26" rx="2" width="12" x="142" y="470"></rect><polyline fill="none" points="176,402 176,470" stroke="#B91C1C" stroke-linejoin="round" stroke-width="2.5"></polyline><rect fill="#B91C1C" height="26" rx="2" width="12" x="170" y="470"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="middle" x="105" y="516">6 steel high-pressure lines</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="bold" text-anchor="middle" x="105" y="529">to 6 injectors</text><polyline fill="none" marker-end="url(#ah-6a7080)" points="20,380 10,380 10,57 18,57" stroke="#6a7080" stroke-dasharray="6 3" stroke-linejoin="round" stroke-width="3"></polyline><polyline fill="none" points="30,496 10,496 10,380" stroke="#6a7080" stroke-dasharray="6 3" stroke-linejoin="round" stroke-width="2"></polyline><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="10" font-weight="bold" text-anchor="start" x="258" y="400">RETURN</text><text fill="#6a7080" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="start" x="258" y="466">(dashed, left edge)</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="start" x="258" y="414">pump overflow</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="start" x="258" y="427">valve + injector</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="start" x="258" y="440">leak-off, back</text><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="start" x="258" y="453">to the tank</text><rect fill="#059669" height="10" width="14" x="10" y="581"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="start" x="30" y="590">feed (low pressure, suction)</text><rect fill="#b86800" height="10" width="14" x="196" y="581"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="start" x="216" y="590">filtration</text><rect fill="#B91C1C" height="10" width="14" x="10" y="599"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="start" x="30" y="608">high pressure</text><rect fill="#6a7080" height="10" width="14" x="196" y="599"></rect><text fill="#2a2f3a" font-family="'IBM Plex Mono',monospace" font-size="9" font-weight="normal" text-anchor="start" x="216" y="608">return (dashed)</text></svg></figure>
+<p class="lc-note"><strong>How to read it.</strong> The feed pump built into the injection pump draws diesel from the 145 L tank, so the whole feed side — tank, lines and both filters — runs under suction. The fuel passes the Flashlube pre-filter first, then the one factory fuel filter, which separates water (drained at its bottom; the warning switch lights the dash lamp) and carries the hand pump on its head for bleeding air. The injection pump pressurises and times the fuel and sends it down six steel lines to the six injectors. Fuel the engine does not use leaves through the pump’s overflow valve and the injectors’ leak-off and returns to the tank, cooling and lubricating the pump on the way. The Desert Fox cells go into the main tank through the funnel filter, never straight in.</p>
+<p class="lc-note">Schematic, not to scale; parts are not drawn where they sit. Feed pump, filter, overflow and return: Toyota 70 Series engine manual (1990) FU-2 and RM617E FU-1. Tank and cells: Facts §9. One factory filter between the Flashlube and the pump: owner, 25 Oct 2026.</p>
+<div class="lc-alert">
+<strong>Why this matters in Africa:</strong> The Bosch VE rotary pump has tolerances measured in microns. Particulates, water, and the wrong fuel chemistry will destroy it — and a replacement rotary pump is a workshop job, not a bush repair. Every defence against bad fuel in this document is ultimately protecting the pump and injectors. The filters are your firewall. Keep them good.
     </div>
-
-    <div class="note-box">
-      <strong>Mechanical simplicity is both shield and liability.</strong> A mechanical 1HZ will run on fuel that would stop a modern common-rail engine. But when it does fail on bad fuel, there are no sensors to tell you which component failed — you diagnose by symptom, smell, and dipstick. This guide is structured around that reality.
+<div class="lc-alert lc-alert--caution">
+<strong>Mechanical simplicity is both shield and liability.</strong> A mechanical 1HZ will run on fuel that would stop a modern common-rail engine. But when it does fail on bad fuel, there are no sensors to tell you which component failed — you diagnose by symptom, smell, and dipstick. This guide is structured around that reality.
     </div>
-  </div><!-- /s-arch -->
-
-
-  <!-- ══ SECTION 2: COMPONENTS ══ -->
-  <div id="s-comp" class="sa">
-    <div class="section-head">Fuel System Components</div>
-    <p class="section-intro">Each component, its role, its failure mode, and where it sits in the 1HZ fuel path.</p>
-
-    <div class="comp-grid">
-
-      <div class="comp-card">
-        <div class="comp-card-head">Main Fuel Tank <span class="comp-tag tag-passive">PASSIVE</span></div>
-        <div class="comp-card-body">
+<!-- /s-arch -->
+<!-- ══ SECTION 2: COMPONENTS ══ -->
+<h2 class="lc-section" id="s-comp">Fuel System Components</h2>
+<p class="lc-lead">Each component, its role, its failure mode, and where it sits in the 1HZ fuel path.</p>
+<div class="lc-cards">
+<div class="lc-card">
+<h3 class="lc-card-title">Main Fuel Tank <span class="lc-badge">PASSIVE</span></h3>
+<div class="lc-card-body">
           145 L steel tank under the vehicle, fed by the filler neck aft of the rear door. Internal baffles reduce slosh on corrugations. Water and debris collect at the lowest point over years of use. Factory tanks in this vintage do not have a dedicated water drain — contamination is only removed by draining the pickup line or dropping the tank.
-          <br><br>Capacity: <span class="mono">145 L · about 1,000 km at the measured 7.05 km/L (see the Fuel Range Calculator)</span>
-        </div>
-      </div>
-
-      <div class="comp-card">
-        <div class="comp-card-head">Auxiliary Fuel — Desert Fox <span class="comp-tag tag-passive">PASSIVE</span></div>
-        <div class="comp-card-body">
+          <br/><br/>Capacity: <span>145 L · about 1,000 km at the measured 7.05 km/L (see the Fuel Range Calculator)</span>
+</div>
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title">Auxiliary Fuel — Desert Fox <span class="lc-badge">PASSIVE</span></h3>
+<div class="lc-card-body">
           2 × 20 L collapsible bladder cells, stored when empty, deployed for extended-range legs. Contents must be filtered on transfer through the Racor RFF8C funnel — bladder cells can shed particles and accumulate moisture from condensation. Never pour auxiliary fuel directly into the tank without the funnel.
-          <br><br>Aux capacity: <span class="mono">40 L · adds about 280 km at 7.05 km/L (about 1,300 km in all)</span>
-        </div>
-      </div>
-
-      <div class="comp-card">
-        <div class="comp-card-head">Fuel Pickup &amp; Sender <span class="comp-tag tag-passive">PASSIVE</span></div>
-        <div class="comp-card-body">
+          <br/><br/>Aux capacity: <span>40 L · adds about 280 km at 7.05 km/L (about 1,300 km in all)</span>
+</div>
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title">Fuel Pickup &amp; Sender <span class="lc-badge">PASSIVE</span></h3>
+<div class="lc-card-body">
           Pickup tube draws fuel from the bottom of the tank, with a coarse strainer sock. Sender unit floats on the fuel and reports level to the dash gauge. Running the tank below ¼ on corrugated terrain risks uncovering the pickup and drawing air — this is a leading cause of roadside stalls in overlanders. Keep a ¼-tank floor (~36 L) at all times — the standing reserve rule (owner, 24 Nov 2026); on corrugations it also keeps the pickup covered.
         </div>
-      </div>
-
-      <div class="comp-card">
-        <div class="comp-card-head">Factory Fuel Filter / Water Separator <span class="comp-tag tag-wear">WEAR</span></div>
-        <div class="comp-card-body">
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title">Factory Fuel Filter / Water Separator <span class="lc-badge">WEAR</span></h3>
+<div class="lc-card-body">
           Spin-on canister filter mounted on the engine bay firewall. Primary role is to trap larger particulates and separate water from the fuel — water sits at the bottom of the bowl and is drained via a tap. With the Flashlube fitted upstream it is the second line of defence, and the only factory filter: there is no separate fine filter on this engine (owner, 25 Oct 2026). The hand pump on its head bleeds air after a filter change. Water should be drained at every fill-up in suspect regions. Change the element on schedule or after any bad-fuel event.
-          <br><br>Interval: <span class="mono">20,000 km · 15,000 km on poor fuel (Service Checklist)</span>
-        </div>
-      </div>
-
-      <div class="comp-card">
-        <div class="comp-card-head">Pre-Filter — Flashlube FDF (Fitted) <span class="comp-tag tag-active">FITTED</span></div>
-        <div class="comp-card-body">
+          <br/><br/>Interval: <span>20,000 km · 15,000 km on poor fuel (Service Checklist)</span>
+</div>
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title">Pre-Filter — Flashlube FDF (Fitted) <span class="lc-badge">FITTED</span></h3>
+<div class="lc-card-body">
           Flashlube Diesel Filter (FDF) water separator FITTED (Manjaro build, 6 Aug 2026) — sits <em>before</em> the factory primary filter and catches bulk water and heavy particulates at 30 microns. A cheap, expendable firewall that extends the life of the factory filter and gives a visible bowl for field inspection (drains tool-free).
-          <br><br>Fitted: <span class="mono">6 Aug 2026 (Manjaro build LC76SW004) · 30µ element · change the element with the main fuel filter (every 20,000 km, 15,000 km on poor fuel), or sooner if the bowl is dirty · carry spare elements</span>
-        </div>
-      </div>
-
-      <div class="comp-card">
-        <div class="comp-card-head">Hand Primer <span class="comp-tag tag-active">ACTIVE</span></div>
-        <div class="comp-card-body">
+          <br/><br/>Fitted: <span>6 Aug 2026 (Manjaro build LC76SW004) · 30µ element · change the element with the main fuel filter (every 20,000 km, 15,000 km on poor fuel), or sooner if the bowl is dirty · carry spare elements</span>
+</div>
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title">Hand Primer <span class="lc-badge">ACTIVE</span></h3>
+<div class="lc-card-body">
           Manual plunger on top of (or adjacent to) the primary filter housing. Used to bleed air out of the fuel system after filter changes, after running the tank dry, or after any fuel line disturbance. Pump until the primer goes stiff — that means the filters and lines are full. No primer action means it is stuck or seized.
         </div>
-      </div>
-
-      <div class="comp-card">
-        <div class="comp-card-head">Bosch VE Injection Pump <span class="comp-tag tag-active">ACTIVE</span></div>
-        <div class="comp-card-body">
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title">Bosch VE Injection Pump <span class="lc-badge">ACTIVE</span></h3>
+<div class="lc-card-body">
           Heart of the mechanical fuel system. A rotary plunger pump driven by the timing gears from the crankshaft (the timing belt drives the camshaft only — Facts §5), mechanically controlled by the throttle linkage and internal governor. Generates high pressure, meters fuel per injection, and distributes it to the six injectors in firing order. Lubricated and cooled by the diesel flowing through it — this is why return fuel flow matters.
-          <br><br>Rebuild cost: <span class="mono">High · bush-repair: not possible</span>
-        </div>
-      </div>
-
-      <div class="comp-card">
-        <div class="comp-card-head">Injectors (×6) <span class="comp-tag tag-active">ACTIVE</span></div>
-        <div class="comp-card-body">
+          <br/><br/>Rebuild cost: <span>High · bush-repair: not possible</span>
+</div>
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title">Injectors (×6) <span class="lc-badge">ACTIVE</span></h3>
+<div class="lc-card-body">
           Mechanical pop-off injectors — a spring-loaded pintle opens when fuel pressure exceeds the set point, atomising fuel into the pre-combustion chamber. No electronic control. Failure modes: stuck open (misfire, white smoke), stuck closed (dead cylinder), partial spray pattern (black smoke, lost power). Can be pop-tested and swapped in the field if spares carried.
-          <br><br>Pop pressure: <span class="mono">142–152 bar new (Toyota 70 Series manual, 1990, A-9) · 147–157 bar new (105 Series manual RM617E SS-16, 1998) — this 76: OI-125 · test on bench</span>
-        </div>
-      </div>
-
-      <div class="comp-card">
-        <div class="comp-card-head">Glow Plugs (×6) <span class="comp-tag tag-active">ACTIVE</span></div>
-        <div class="comp-card-body">
+          <br/><br/>Pop pressure: <span>142–152 bar new (Toyota 70 Series manual, 1990, A-9) · 147–157 bar new (105 Series manual RM617E SS-16, 1998) — this 76: OI-125 · test on bench</span>
+</div>
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title">Glow Plugs (×6) <span class="lc-badge">ACTIVE</span></h3>
+<div class="lc-card-body">
           Not strictly fuel system, but critical to cold-start combustion. 1HZ uses traditional in-chamber glow plugs, heated via the glow circuit for a few seconds before cranking. Failed glow plugs prevent cold start below ~10°C ambient, especially at altitude in highland Africa. Included here because glow-plug failure is frequently misdiagnosed as "bad fuel" after a cold night.
         </div>
-      </div>
-
-      <div class="comp-card">
-        <div class="comp-card-head">Fuel Lines &amp; Hard Pipes <span class="comp-tag tag-passive">PASSIVE</span></div>
-        <div class="comp-card-body">
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title">Fuel Lines &amp; Hard Pipes <span class="lc-badge">PASSIVE</span></h3>
+<div class="lc-card-body">
           Low-pressure feed and return lines are rubber hose with clamps. High-pressure delivery lines from pump to injectors are steel, pre-formed, one per cylinder. Rubber lines perish with age and heat; steel lines crack at flares after decades of vibration. Any weep on a high-pressure line is a stop-and-inspect event — pressurised diesel at around 150 bar can inject into skin.
         </div>
-      </div>
-
-      <div class="comp-card">
-        <div class="comp-card-head">Return Line <span class="comp-tag tag-passive">PASSIVE</span></div>
-        <div class="comp-card-body">
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title">Return Line <span class="lc-badge">PASSIVE</span></h3>
+<div class="lc-card-body">
           Routes unused diesel from the injection pump and injector tops back to the tank. A large share of the fuel lifted from the tank returns unused — it is the pump's cooling and lubrication path. A blocked return line causes progressive pump overheating and eventual seizure. Check return flow any time the pump is disturbed.
         </div>
-      </div>
-
-    </div>
-
-    <div class="sub-head">Key Service Specifications</div>
-    <table class="specs-table">
-      <thead>
-        <tr>
-          <th style="width:38%">Item</th>
-          <th style="width:32%">Specification</th>
-          <th style="width:30%">Interval / Note</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Fuel filter element (the one factory filter)</td><td class="mono">OEM spin-on · water separator</td><td class="mono">20,000 km (15,000 on poor fuel) / bad-fuel event</td></tr>
-        <tr><td>Water drain from primary bowl</td><td class="mono">Open tap, drain to clear fuel</td><td class="mono">Every refuel in suspect region</td></tr>
-        <tr><td>Hand priming after filter change</td><td class="mono">Until plunger goes hard</td><td class="mono">Mandatory</td></tr>
-        <tr><td>Injector pop pressure</td><td class="mono">142–152 bar new (70 Series) · 147–157 bar new (105 Series) — OI-125</td><td class="mono">Bench test / workshop</td></tr>
-        <tr><td>Injection timing (static)</td><td class="mono">Per workshop manual</td><td class="mono">On pump removal / rebuild</td></tr>
-        <tr><td>Tank fuel floor — everywhere</td><td class="mono">¼ tank minimum (~36 L)</td><td class="mono">The standing reserve rule (owner, 24 Nov 2026); also stops the pickup uncovering on corrugations</td></tr>
-        <tr><td>Aux fuel transfer</td><td class="mono">Via funnel + filter</td><td class="mono">Never direct pour</td></tr>
-      </tbody>
-    </table>
-
-    <div class="xref-bar">
-      <span class="xref-label">Engine context:</span>
-      <span class="xref-pill">R4 · 1HZ Engine Training</span>
-      <span class="xref-label" style="margin-left:8px;">Filter stock:</span>
-      <span class="xref-pill">R3 · Spares &amp; Tools</span>
-    </div>
-  </div><!-- /s-comp -->
-
-
-  <!-- ══ SECTION 3: DIESEL QUALITY IN AFRICA ══ -->
-  <div id="s-quality" class="sa">
-    <div class="section-head">Diesel Quality in Africa</div>
-    <p class="section-intro">African diesel varies dramatically by country, by station, and by tanker delivery. The four threats to the 1HZ are water, particulates, biodiesel content, and sulphur-related chemistry. Know what you are likely to encounter before you leave the tar.</p>
-
-    <div class="sub-head">The Four Threats</div>
-
-    <div class="qual-grid">
-
-      <div class="qual-card">
-        <div class="qual-head"><div class="qual-title">Water Contamination</div><span class="risk-badge risk-high">HIGH</span></div>
-        <div class="qual-body">
+</div>
+</div>
+<h3>Key Service Specifications</h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<thead>
+<tr>
+<th style="width:38%">Item</th>
+<th style="width:32%">Specification</th>
+<th style="width:30%">Interval / Note</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Fuel filter element (the one factory filter)</td><td>OEM spin-on · water separator</td><td>20,000 km (15,000 on poor fuel) / bad-fuel event</td></tr>
+<tr><td>Water drain from primary bowl</td><td>Open tap, drain to clear fuel</td><td>Every refuel in suspect region</td></tr>
+<tr><td>Hand priming after filter change</td><td>Until plunger goes hard</td><td>Mandatory</td></tr>
+<tr><td>Injector pop pressure</td><td class="lc-long">142–152 bar new (70 Series) · 147–157 bar new (105 Series) — OI-125</td><td>Bench test / workshop</td></tr>
+<tr><td>Injection timing (static)</td><td>Per workshop manual</td><td>On pump removal / rebuild</td></tr>
+<tr><td>Tank fuel floor — everywhere</td><td>¼ tank minimum (~36 L)</td><td class="lc-long">The standing reserve rule (owner, 24 Nov 2026); also stops the pickup uncovering on corrugations</td></tr>
+<tr><td>Aux fuel transfer</td><td>Via funnel + filter</td><td>Never direct pour</td></tr>
+</tbody>
+</table></div>
+<nav aria-label="Related pages" class="lc-xref xref-bar">
+<span class="lc-xref-label">Engine context:</span>
+<span class="xref-pill">R4 · 1HZ Engine Training</span>
+<span class="lc-xref-label">Filter stock:</span>
+<span class="xref-pill">R3 · Spares &amp; Tools</span>
+</nav>
+<!-- /s-comp -->
+<!-- ══ SECTION 3: DIESEL QUALITY IN AFRICA ══ -->
+<h2 class="lc-section" id="s-quality">Diesel Quality in Africa</h2>
+<p class="lc-lead">African diesel varies dramatically by country, by station, and by tanker delivery. The four threats to the 1HZ are water, particulates, biodiesel content, and sulphur-related chemistry. Know what you are likely to encounter before you leave the tar.</p>
+<h3>The Four Threats</h3>
+<div class="lc-cards">
+<div class="lc-card">
+<h3 class="lc-card-title"><div>Water Contamination</div> <span class="lc-badge lc-badge--danger">HIGH</span></h3>
+<div class="lc-card-body">
           By far the most common issue. Sources: condensation in underground tanks overnight, rainwater ingress at damaged filler caps, deliberate adulteration (rare but it happens), bladder-cell condensation, and jerry cans left half-full in the sun. Water in diesel causes corrosion of the injection pump internals, cavitation damage on plunger faces, and flame-out in the injector spray pattern.
-          <span class="qual-km">Field signs: cloudy fuel, bowl separation, rough idle, misfire on warm-up</span>
-        </div>
-      </div>
-
-      <div class="qual-card">
-        <div class="qual-head"><div class="qual-title">Particulate Contamination</div><span class="risk-badge risk-high">HIGH</span></div>
-        <div class="qual-body">
+          <span class="lc-note">Field signs: cloudy fuel, bowl separation, rough idle, misfire on warm-up</span>
+</div>
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title"><div>Particulate Contamination</div> <span class="lc-badge lc-badge--danger">HIGH</span></h3>
+<div class="lc-card-body">
           Sand, rust flakes, tank sludge, and biological growth (diesel bug). The 1HZ's injection pump is destroyed by abrasive particulates — even small amounts wear plunger faces and seat surfaces. Sources: old underground tanks with internal corrosion, jerry cans that have been scrubbed with abrasive, and filler necks without strainers.
-          <span class="qual-km">Field signs: filter blackening, rapid filter clog, power loss under load</span>
-        </div>
-      </div>
-
-      <div class="qual-card">
-        <div class="qual-head"><div class="qual-title">Biodiesel Blends</div><span class="risk-badge risk-med">MEDIUM</span></div>
-        <div class="qual-body">
+          <span class="lc-note">Field signs: filter blackening, rapid filter clog, power loss under load</span>
+</div>
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title"><div>Biodiesel Blends</div> <span class="lc-badge lc-badge--caution">MEDIUM</span></h3>
+<div class="lc-card-body">
           Some African countries mandate biodiesel blends — typically B5 to B20 (5–20% biodiesel). The 1HZ tolerates B5 easily, tolerates B10 with vigilance, and starts to have trouble at B20+ because biodiesel attacks older rubber hoses, dissolves tank sediment (causing filter clogs), and has a higher cold-point. Pump seals from the late-90s / early-2000s are particularly at risk from higher biodiesel ratios over time.
-          <span class="qual-km">Field signs: rubber line swelling, filter clogging after a few tanks, cold-start trouble</span>
-        </div>
-      </div>
-
-      <div class="qual-card">
-        <div class="qual-head"><div class="qual-title">High Sulphur Diesel</div><span class="risk-badge risk-low">LOW</span></div>
-        <div class="qual-body">
+          <span class="lc-note">Field signs: rubber line swelling, filter clogging after a few tanks, cold-start trouble</span>
+</div>
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title"><div>High Sulphur Diesel</div> <span class="lc-badge lc-badge--ok">LOW</span></h3>
+<div class="lc-card-body">
           Much of Africa still sells high-sulphur diesel (&gt;500 ppm), sometimes up to 3,000+ ppm. Good news for the 1HZ: a mechanical pre-EGR, pre-DPF engine like this one actually prefers higher sulphur because sulphur aids pump and injector lubricity. Bad news: higher sulphur increases sooting, accelerates engine oil contamination, and shortens oil change intervals. Not a threat to the pump, but a driver for shorter oil service intervals.
-          <span class="qual-km">Field signs: dirtier exhaust, oil darkens faster, higher sulphur smell</span>
-        </div>
-      </div>
-
-      <div class="qual-card">
-        <div class="qual-head"><div class="qual-title">Diesel Bug (Microbial Growth)</div><span class="risk-badge risk-med">MEDIUM</span></div>
-        <div class="qual-body">
+          <span class="lc-note">Field signs: dirtier exhaust, oil darkens faster, higher sulphur smell</span>
+</div>
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title"><div>Diesel Bug (Microbial Growth)</div> <span class="lc-badge lc-badge--caution">MEDIUM</span></h3>
+<div class="lc-card-body">
           Bacteria and fungi that live at the fuel/water interface in the tank. Thrive where tanks are rarely drained and water sits. Produces a dark slime that clogs filters and feeds acidic by-products that corrode tank and pump surfaces. More common in aux fuel storage (bladder cells, jerry cans) than in the main tank on a vehicle that runs regularly.
-          <span class="qual-km">Field signs: dark slime in primary bowl, filter elements dark and slimy</span>
-        </div>
-      </div>
-
-      <div class="qual-card">
-        <div class="qual-head"><div class="qual-title">Adulteration (Kerosene/Petrol)</div><span class="risk-badge risk-high">HIGH</span></div>
-        <div class="qual-body">
+          <span class="lc-note">Field signs: dark slime in primary bowl, filter elements dark and slimy</span>
+</div>
+</div>
+<div class="lc-card">
+<h3 class="lc-card-title"><div>Adulteration (Kerosene/Petrol)</div> <span class="lc-badge lc-badge--danger">HIGH</span></h3>
+<div class="lc-card-body">
           Diluting diesel with kerosene (paraffin) is common in some regions to stretch supply and margins. Small amounts are usually harmless, but significant kerosene cuts lower viscosity and damage pump lubrication over time. Petrol contamination is far more dangerous — even small amounts can destroy the injection pump from loss of lubricity. Unmistakable smell: petrol fumes instead of diesel.
-          <span class="qual-km">Field signs: petrol smell, unusually thin-feeling fuel, sudden power drop</span>
-        </div>
-      </div>
-
+          <span class="lc-note">Field signs: petrol smell, unusually thin-feeling fuel, sudden power drop</span>
+</div>
+</div>
+</div>
+<div class="lc-alert lc-alert--caution">
+<strong>Field note — Jun 2026 @ 310,412 km.</strong> This vehicle had a full fuel-injection overhaul. The 145 L tank was dropped, flushed and refitted to clear accumulated water and sediment (contamination remediation); the Bosch VE pump was bench-rebuilt and recalibrated; all six injectors were reconditioned with new nozzles and pop-tested; and the filter housing and element were renewed (R36,729.31). The 12 valve clearances were set at the same time — the first recorded adjustment. A concrete picture of what the sourcing strategy (Section 7) and staged filtration (Section 4) exist to delay.
     </div>
-
-    <div class="note-box">
-      <strong>Field note — Jun 2026 @ 310,412 km.</strong> This vehicle had a full fuel-injection overhaul. The 145 L tank was dropped, flushed and refitted to clear accumulated water and sediment (contamination remediation); the Bosch VE pump was bench-rebuilt and recalibrated; all six injectors were reconditioned with new nozzles and pop-tested; and the filter housing and element were renewed (R36,729.31). The 12 valve clearances were set at the same time — the first recorded adjustment. A concrete picture of what the sourcing strategy (Section 7) and staged filtration (Section 4) exist to delay.
+<h3>Regional Fuel Quality — Broad Guidance</h3>
+<p class="lc-lead">Broad generalisations only. Quality varies by station and by tanker. Always follow the sourcing strategy in Section 7 regardless of country-level reputation.</p>
+<div class="lc-table-wrap"><table class="lc-table">
+<thead>
+<tr>
+<th style="width:22%">Region / Country</th>
+<th style="width:14%">General Quality</th>
+<th>Notes for the 1HZ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>South Africa</td>
+<td><span class="lc-badge lc-badge--ok">GOOD</span></td>
+<td class="lc-long">Major brand stations reliable. 50 ppm available in urban areas, 500 ppm rural. B5 standard. No operational concerns.</td>
+</tr>
+<tr>
+<td>Eswatini</td>
+<td><span class="lc-badge lc-badge--ok">GOOD</span></td>
+<td class="lc-long">Fuel imported from South Africa via the same supply chain — quality effectively mirrors SA. Major brand stations (Engen, Galp, Puma) on main routes between Mbabane, Manzini, and the border posts. No operational concerns.</td>
+</tr>
+<tr>
+<td>Lesotho</td>
+<td><span class="lc-badge lc-badge--ok">GOOD</span></td>
+<td class="lc-long">Fuel imported from South Africa — quality matches SA at major-brand stations in Maseru and along the main routes. Mountain interior (Sani Pass, Katse, Mokhotlong) — fewer stations, lower turnover, top up before leaving the lowlands. Cold-start altitude considerations apply in the Maluti highlands.</td>
+</tr>
+<tr>
+<td>Namibia</td>
+<td><span class="lc-badge lc-badge--ok">GOOD</span></td>
+<td class="lc-long">Quality broadly on par with SA. Major brand stations are the safer choice in remote areas (Engen, Puma, BP, Shell).</td>
+</tr>
+<tr>
+<td>Angola</td>
+<td><span class="lc-badge lc-badge--caution">VARIABLE</span></td>
+<td class="lc-long">Major oil producer with subsidised diesel, but retail quality is uneven. Sonangol and Puma stations in Luanda and along the main coastal corridor are generally acceptable. Inland and southern routes (Lubango, Cuando Cubango) — quality drops, supply is thinner, and station turnover is lower. Carry full aux fuel for any leg off the main routes. Drain primary bowl at every fill.</td>
+</tr>
+<tr>
+<td>Botswana</td>
+<td><span class="lc-badge lc-badge--ok">GOOD</span></td>
+<td class="lc-long">Good urban supply. Remote stations less consistent — carry aux fuel and top up at major towns.</td>
+</tr>
+<tr>
+<td>Zimbabwe</td>
+<td><span class="lc-badge lc-badge--caution">VARIABLE</span></td>
+<td class="lc-long">Supply disruption drives quality swings. Shortages encourage drawing from old tanks. Drain primary bowl every fill.</td>
+</tr>
+<tr>
+<td>Zambia</td>
+<td><span class="lc-badge lc-badge--caution">VARIABLE</span></td>
+<td class="lc-long">Urban brand stations acceptable. Lusaka and Livingstone are fine. Remote areas — expect higher water and particulates.</td>
+</tr>
+<tr>
+<td>Malawi</td>
+<td><span class="lc-badge lc-badge--caution">VARIABLE</span></td>
+<td class="lc-long">Frequent supply shortages. When stations finally receive tankers, everyone draws from freshly stirred-up tanks — schedule fill-ups after the first day of a new delivery, not the morning of arrival.</td>
+</tr>
+<tr>
+<td>Mozambique</td>
+<td><span class="lc-badge lc-badge--caution">VARIABLE</span></td>
+<td class="lc-long">Coastal cities reasonable. Northern Mozambique supply is thin — carry aux fuel. Biodiesel blends present.</td>
+</tr>
+<tr>
+<td>Tanzania</td>
+<td><span class="lc-badge lc-badge--caution">VARIABLE</span></td>
+<td class="lc-long">Dar es Salaam and Arusha acceptable. Interior varies. Watch for water contamination after rainy season.</td>
+</tr>
+<tr>
+<td>Kenya</td>
+<td><span class="lc-badge lc-badge--caution">VARIABLE</span></td>
+<td class="lc-long">Nairobi supply is good. Northern Kenya and remote areas — assume poor quality and filter accordingly.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="lc-alert lc-alert--caution">
+<strong>These tags are directional, not predictive.</strong> Overland forums and fellow travellers on the ground give the freshest picture — a "good" country can have a bad station on a bad day, and the reverse is true. Use sourcing strategy (Section 7), not country reputation, as your primary defence.
     </div>
-
-    <div class="sub-head">Regional Fuel Quality — Broad Guidance</div>
-    <p class="section-intro">Broad generalisations only. Quality varies by station and by tanker. Always follow the sourcing strategy in Section 7 regardless of country-level reputation.</p>
-
-    <table class="region-table">
-      <thead>
-        <tr>
-          <th style="width:22%">Region / Country</th>
-          <th style="width:14%">General Quality</th>
-          <th>Notes for the 1HZ</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="reg-name">South Africa</td>
-          <td><span class="reg-tag reg-ok">GOOD</span></td>
-          <td>Major brand stations reliable. 50 ppm available in urban areas, 500 ppm rural. B5 standard. No operational concerns.</td>
-        </tr>
-        <tr>
-          <td class="reg-name">Eswatini</td>
-          <td><span class="reg-tag reg-ok">GOOD</span></td>
-          <td>Fuel imported from South Africa via the same supply chain — quality effectively mirrors SA. Major brand stations (Engen, Galp, Puma) on main routes between Mbabane, Manzini, and the border posts. No operational concerns.</td>
-        </tr>
-        <tr>
-          <td class="reg-name">Lesotho</td>
-          <td><span class="reg-tag reg-ok">GOOD</span></td>
-          <td>Fuel imported from South Africa — quality matches SA at major-brand stations in Maseru and along the main routes. Mountain interior (Sani Pass, Katse, Mokhotlong) — fewer stations, lower turnover, top up before leaving the lowlands. Cold-start altitude considerations apply in the Maluti highlands.</td>
-        </tr>
-        <tr>
-          <td class="reg-name">Namibia</td>
-          <td><span class="reg-tag reg-ok">GOOD</span></td>
-          <td>Quality broadly on par with SA. Major brand stations are the safer choice in remote areas (Engen, Puma, BP, Shell).</td>
-        </tr>
-        <tr>
-          <td class="reg-name">Angola</td>
-          <td><span class="reg-tag reg-mix">VARIABLE</span></td>
-          <td>Major oil producer with subsidised diesel, but retail quality is uneven. Sonangol and Puma stations in Luanda and along the main coastal corridor are generally acceptable. Inland and southern routes (Lubango, Cuando Cubango) — quality drops, supply is thinner, and station turnover is lower. Carry full aux fuel for any leg off the main routes. Drain primary bowl at every fill.</td>
-        </tr>
-        <tr>
-          <td class="reg-name">Botswana</td>
-          <td><span class="reg-tag reg-ok">GOOD</span></td>
-          <td>Good urban supply. Remote stations less consistent — carry aux fuel and top up at major towns.</td>
-        </tr>
-        <tr>
-          <td class="reg-name">Zimbabwe</td>
-          <td><span class="reg-tag reg-mix">VARIABLE</span></td>
-          <td>Supply disruption drives quality swings. Shortages encourage drawing from old tanks. Drain primary bowl every fill.</td>
-        </tr>
-        <tr>
-          <td class="reg-name">Zambia</td>
-          <td><span class="reg-tag reg-mix">VARIABLE</span></td>
-          <td>Urban brand stations acceptable. Lusaka and Livingstone are fine. Remote areas — expect higher water and particulates.</td>
-        </tr>
-        <tr>
-          <td class="reg-name">Malawi</td>
-          <td><span class="reg-tag reg-mix">VARIABLE</span></td>
-          <td>Frequent supply shortages. When stations finally receive tankers, everyone draws from freshly stirred-up tanks — schedule fill-ups after the first day of a new delivery, not the morning of arrival.</td>
-        </tr>
-        <tr>
-          <td class="reg-name">Mozambique</td>
-          <td><span class="reg-tag reg-mix">VARIABLE</span></td>
-          <td>Coastal cities reasonable. Northern Mozambique supply is thin — carry aux fuel. Biodiesel blends present.</td>
-        </tr>
-        <tr>
-          <td class="reg-name">Tanzania</td>
-          <td><span class="reg-tag reg-mix">VARIABLE</span></td>
-          <td>Dar es Salaam and Arusha acceptable. Interior varies. Watch for water contamination after rainy season.</td>
-        </tr>
-        <tr>
-          <td class="reg-name">Kenya</td>
-          <td><span class="reg-tag reg-mix">VARIABLE</span></td>
-          <td>Nairobi supply is good. Northern Kenya and remote areas — assume poor quality and filter accordingly.</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="note-box">
-      <strong>These tags are directional, not predictive.</strong> Overland forums and fellow travellers on the ground give the freshest picture — a "good" country can have a bad station on a bad day, and the reverse is true. Use sourcing strategy (Section 7), not country reputation, as your primary defence.
-    </div>
-  </div><!-- /s-quality -->
-
-
-  <!-- ══ SECTION 4: FILTRATION STRATEGY ══ -->
-  <div id="s-filt" class="sa">
-    <div class="section-head">Filtration Strategy</div>
-    <p class="section-intro">Filtration is the firewall between dirty African diesel and the Bosch VE injection pump. The strategy is staged: catch bulk contamination early and cheaply, polish to fine tolerance before the pump, and change elements before they're blocked.</p>
-
-    <div class="sub-head">Three-Stage Filtration Philosophy</div>
-
-    <div class="protocol-list">
-      <div class="proto-step">
-        <div class="proto-num">1</div>
-        <div class="proto-body">
-          <div class="proto-label">Stage 1 — Pre-Filter (FITTED — Flashlube FDF, inline, 30 μm, water separator)</div>
-          <div class="proto-note">Cheapest and most expendable. Catches bulk water and large particulates. Clear bowl allows visual inspection at every fuel stop. Element is cheap to replace. This is the layer that absorbs the worst of a bad-fuel event.</div>
-        </div>
-      </div>
-      <div class="proto-step">
-        <div class="proto-num">2</div>
-        <div class="proto-body">
-          <div class="proto-label">Stage 2 — Factory Fuel Filter (OEM, with water separator and hand pump)</div>
-          <div class="proto-note">Second line of defence. With a pre-filter upstream, its life is extended significantly. Drain water bowl at every refuel in suspect regions. Change element on schedule or earlier if bowl shows contamination.</div>
-        </div>
-      </div>
-      <div class="proto-step">
-        <div class="proto-num">3</div>
-        <div class="proto-body">
-          <div class="proto-label">Stage 3 — Racor RFF8C Filter Funnel (for aux fuel transfer)</div>
-          <div class="proto-note">A heavy-duty filter-in-a-funnel used for every transfer from jerry cans or Desert Fox cells to the main tank. This is not a "filter" in the pump sense but the only barrier between dubious aux fuel and the tank. Cheap, effective, and non-negotiable. See the Racor RFF8C funnel box below for what it does and what it does not do.</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="sub-head">Racor RFF8C — Aux Fuel Transfer Funnel</div>
-    <div class="comp-card racor-card" style="margin:14px 0; width:100%; display:block;">
-      <div class="comp-card-head">Racor RFF8C Filter Funnel <span class="comp-tag tag-active">CARRIED</span></div>
-        <div class="comp-card-body">
+<!-- /s-quality -->
+<!-- ══ SECTION 4: FILTRATION STRATEGY ══ -->
+<h2 class="lc-section" id="s-filt">Filtration Strategy</h2>
+<p class="lc-lead">Filtration is the firewall between dirty African diesel and the Bosch VE injection pump. The strategy is staged: catch bulk contamination early and cheaply, polish to fine tolerance before the pump, and change elements before they're blocked.</p>
+<h3>Three-Stage Filtration Philosophy</h3>
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Stage 1 — Pre-Filter (FITTED — Flashlube FDF, inline, 30 μm, water separator)</span><span class="lc-sub">Cheapest and most expendable. Catches bulk water and large particulates. Clear bowl allows visual inspection at every fuel stop. Element is cheap to replace. This is the layer that absorbs the worst of a bad-fuel event.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Stage 2 — Factory Fuel Filter (OEM, with water separator and hand pump)</span><span class="lc-sub">Second line of defence. With a pre-filter upstream, its life is extended significantly. Drain water bowl at every refuel in suspect regions. Change element on schedule or earlier if bowl shows contamination.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Stage 3 — Racor RFF8C Filter Funnel (for aux fuel transfer)</span><span class="lc-sub">A heavy-duty filter-in-a-funnel used for every transfer from jerry cans or Desert Fox cells to the main tank. This is not a "filter" in the pump sense but the only barrier between dubious aux fuel and the tank. Cheap, effective, and non-negotiable. See the Racor RFF8C funnel box below for what it does and what it does not do.</span>
+</span></li>
+</ul>
+<h3>Racor RFF8C — Aux Fuel Transfer Funnel</h3>
+<div class="lc-card">
+<h3 class="lc-card-title">Racor RFF8C Filter Funnel <span class="lc-badge">CARRIED</span></h3>
+<div class="lc-card-body">
           Heavy-duty filter-in-a-funnel from Parker Racor. Permanent Teflon-coated stainless steel filter element rated at 50 micron. Industrial-grade black electro-conductive polypropylene body — carbon-loaded so it dissipates static charge when grounded during fuel transfer (a real safety feature, not marketing). Used for every transfer from Desert Fox cells, jerry cans, and any informal fuel source into the main tank.
-          <br><br>
-          <strong>What it does:</strong>
-          <ul style="margin:6px 0 6px 18px; font-size:12px; line-height:1.5;">
-            <li>Catches particulates down to ~50 micron — sand, rust flakes, tank scale, debris</li>
-            <li>Repels <em>free</em> water — droplets bead off the hydrophobic mesh and stay above the filter while clean fuel passes through</li>
-            <li>Allows visual inspection of fuel as it pours — cloudy, coloured, or contaminated fuel is immediately obvious in the funnel before it reaches the tank</li>
-            <li>Static-safe for grounded refuelling</li>
-            <li>Permanent element — no cartridges to carry, no consumables to run out of</li>
-          </ul>
-          <strong>What it does not do:</strong>
-          <ul style="margin:6px 0 6px 18px; font-size:12px; line-height:1.5;">
-            <li>Does not remove <em>emulsified</em> water — water already dissolved or suspended in the fuel as a fine emulsion passes straight through. Emulsified water is what the factory primary filter / water separator is for.</li>
-            <li>Does not catch particulates finer than ~50 micron — that is the job of the Flashlube and the factory filter</li>
-            <li>Does not "clean" already-contaminated fuel in storage — only filters during pour</li>
-          </ul>
-          <strong>Field discipline:</strong>
-          <ul style="margin:6px 0 0 18px; font-size:12px; line-height:1.5;">
-            <li>Never touch the inner mesh element — finger oils degrade the hydrophobic coating</li>
-            <li>Pour slowly enough that you can watch the fuel — speed defeats the purpose</li>
-            <li>If water collects above the mesh, stop pouring, decant the contents into the waste container, and inspect the source jerry can</li>
-            <li>Rinse and dry after use; store clean and dust-free</li>
-            <li>Specs: <span class="mono">RFF8C · 50 μm · 18.9 L/min max · 254 mm tall · 216 mm dia</span></li>
-          </ul>
-        </div>
-      </div>
-
-    <div class="info-box">
-      <strong>The honest limit of the funnel:</strong> The RFF8C is a coarse first line of defence — 50 micron is coarse next to the Flashlube's 30 micron and the factory filter, and it is blind to emulsified water. It is exactly the right tool for the job because it is fast, robust, has no consumables, and lets you <em>see</em> the fuel going into the tank. Anything finer than 50 μm or any emulsified water is caught downstream by the Flashlube and the factory filter. The system is staged for a reason — do not expect the funnel to do a job it was never designed for.
+          <br/><br/>
+<strong>What it does:</strong>
+<ul>
+<li>Catches particulates down to ~50 micron — sand, rust flakes, tank scale, debris</li>
+<li>Repels <em>free</em> water — droplets bead off the hydrophobic mesh and stay above the filter while clean fuel passes through</li>
+<li>Allows visual inspection of fuel as it pours — cloudy, coloured, or contaminated fuel is immediately obvious in the funnel before it reaches the tank</li>
+<li>Static-safe for grounded refuelling</li>
+<li>Permanent element — no cartridges to carry, no consumables to run out of</li>
+</ul>
+<strong>What it does not do:</strong>
+<ul>
+<li>Does not remove <em>emulsified</em> water — water already dissolved or suspended in the fuel as a fine emulsion passes straight through. Emulsified water is what the factory primary filter / water separator is for.</li>
+<li>Does not catch particulates finer than ~50 micron — that is the job of the Flashlube and the factory filter</li>
+<li>Does not "clean" already-contaminated fuel in storage — only filters during pour</li>
+</ul>
+<strong>Field discipline:</strong>
+<ul>
+<li>Never touch the inner mesh element — finger oils degrade the hydrophobic coating</li>
+<li>Pour slowly enough that you can watch the fuel — speed defeats the purpose</li>
+<li>If water collects above the mesh, stop pouring, decant the contents into the waste container, and inspect the source jerry can</li>
+<li>Rinse and dry after use; store clean and dust-free</li>
+<li>Specs: <span>RFF8C · 50 μm · 18.9 L/min max · 254 mm tall · 216 mm dia</span></li>
+</ul>
+</div>
+</div>
+<div class="lc-alert">
+<strong>The honest limit of the funnel:</strong> The RFF8C is a coarse first line of defence — 50 micron is coarse next to the Flashlube's 30 micron and the factory filter, and it is blind to emulsified water. It is exactly the right tool for the job because it is fast, robust, has no consumables, and lets you <em>see</em> the fuel going into the tank. Anything finer than 50 μm or any emulsified water is caught downstream by the Flashlube and the factory filter. The system is staged for a reason — do not expect the funnel to do a job it was never designed for.
     </div>
-
-    <div class="sub-head">Filter Change Intervals</div>
-    <table class="specs-table">
-      <thead>
-        <tr>
-          <th style="width:34%">Condition</th>
-          <th style="width:33%">Pre-Filter</th>
-          <th style="width:33%">Factory filter</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Good fuel, tar roads</td><td class="mono">20,000 km (with the factory filter)</td><td class="mono">20,000 km</td></tr>
-        <tr><td>Poor-quality fuel</td><td class="mono">15,000 km (with the factory filter)</td><td class="mono">15,000 km</td></tr>
-        <tr><td>Bowl dirty at a fill-up</td><td class="mono">Change the element now</td><td class="mono">Drain; change if in doubt</td></tr>
-        <tr><td>After bad-fuel event</td><td class="mono">Immediate</td><td class="mono">Immediate</td></tr>
-        <tr><td>Water in primary bowl</td><td class="mono">Drain &amp; inspect</td><td class="mono">Drain at every fill</td></tr>
-        <tr><td>Progressive power loss</td><td class="mono">Inspect first</td><td class="mono">Replace</td></tr>
-      </tbody>
-    </table>
-
-    <div class="sub-head">Spares to Carry</div>
-    <ul class="checklist">
-      <li>
-        <div class="cl-num">1</div>
-        <div class="cl-text">
-          <span class="cl-label">2 × factory fuel filter elements (OEM spin-on, R3)</span>
-          <span class="cl-note">One for scheduled service, one for bad-fuel recovery. Verify part number with a diesel-injection specialist before trip.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">2</div>
-        <div class="cl-text">
-          <span class="cl-label">2 × Flashlube FDF pre-filter elements (fitted; carry spares)</span>
-          <span class="cl-note">Fitted 6 Aug 2026 (Manjaro build). Keep them in sealed bags in a cool, dark place — filter media degrades with heat and UV. Read the element part number off the fitted unit and record it here.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">3</div>
-        <div class="cl-text">
-          <span class="cl-label">1 × Racor RFF8C filter funnel (carried)</span>
-          <span class="cl-note">Lives permanently in the aux-fuel kit. Permanent stainless mesh element — no consumable cartridges. 50 μm rating, free-water repelling, static-safe. See Section 4 spec card.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">4</div>
-        <div class="cl-text">
-          <span class="cl-label">Filter wrench / strap wrench</span>
-          <span class="cl-note">Seized spin-on filters after 10,000 km of corrugations need a proper tool — do not rely on hand-tight removal.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">5</div>
-        <div class="cl-text">
-          <span class="cl-label">Clean, dated fuel drain container (5 L minimum)</span>
-          <span class="cl-note">For draining primary bowl, tank pickup, and contaminated fuel during a bad-fuel event. Label clearly — "contaminated diesel" — and dispose responsibly, never reuse.</span>
-        </div>
-      </li>
-    </ul>
-
-    <div class="xref-bar">
-      <span class="xref-label">Stock list:</span>
-      <span class="xref-pill">R3 · Spares &amp; Tools</span>
-      <span class="xref-label" style="margin-left:8px;">Service log:</span>
-      <span class="xref-pill">R8 · Service History</span>
+<h3>Filter Change Intervals</h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<thead>
+<tr>
+<th style="width:34%">Condition</th>
+<th style="width:33%">Pre-Filter</th>
+<th style="width:33%">Factory filter</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Good fuel, tar roads</td><td>20,000 km (with the factory filter)</td><td>20,000 km</td></tr>
+<tr><td>Poor-quality fuel</td><td>15,000 km (with the factory filter)</td><td>15,000 km</td></tr>
+<tr><td>Bowl dirty at a fill-up</td><td>Change the element now</td><td>Drain; change if in doubt</td></tr>
+<tr><td>After bad-fuel event</td><td>Immediate</td><td>Immediate</td></tr>
+<tr><td>Water in primary bowl</td><td>Drain &amp; inspect</td><td>Drain at every fill</td></tr>
+<tr><td>Progressive power loss</td><td>Inspect first</td><td>Replace</td></tr>
+</tbody>
+</table></div>
+<h3>Spares to Carry</h3>
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">2 × factory fuel filter elements (OEM spin-on, R3)</span><span class="lc-sub">One for scheduled service, one for bad-fuel recovery. Verify part number with a diesel-injection specialist before trip.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">2 × Flashlube FDF pre-filter elements (fitted; carry spares)</span><span class="lc-sub">Fitted 6 Aug 2026 (Manjaro build). Keep them in sealed bags in a cool, dark place — filter media degrades with heat and UV. Read the element part number off the fitted unit and record it here.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">1 × Racor RFF8C filter funnel (carried)</span><span class="lc-sub">Lives permanently in the aux-fuel kit. Permanent stainless mesh element — no consumable cartridges. 50 μm rating, free-water repelling, static-safe. See Section 4 spec card.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">4</span><span class="lc-item-body"><span class="lc-item-label">Filter wrench / strap wrench</span><span class="lc-sub">Seized spin-on filters after 10,000 km of corrugations need a proper tool — do not rely on hand-tight removal.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">5</span><span class="lc-item-body"><span class="lc-item-label">Clean, dated fuel drain container (5 L minimum)</span><span class="lc-sub">For draining primary bowl, tank pickup, and contaminated fuel during a bad-fuel event. Label clearly — "contaminated diesel" — and dispose responsibly, never reuse.</span>
+</span></li>
+</ul>
+<nav aria-label="Related pages" class="lc-xref xref-bar">
+<span class="lc-xref-label">Stock list:</span>
+<span class="xref-pill">R3 · Spares &amp; Tools</span>
+<span class="lc-xref-label">Service log:</span>
+<span class="xref-pill">R8 · Service History</span>
+</nav>
+<!-- /s-filt -->
+<!-- ══ SECTION 5: FIELD DIAGNOSIS ══ -->
+<h2 class="lc-section" id="s-diag">Field Diagnosis — Fuel-Related Symptoms</h2>
+<p class="lc-lead">Symptoms that point to the fuel system, likely causes, and what to check. Tap a row to expand.</p>
+<h3>Starting &amp; Idle</h3>
+<details class="lc-card"><summary class="lc-card-title"><span class="lc-summary-text">Hard cold start, fires on 3–4 cylinders then clears</span><span class="lc-summary-end"><span class="lc-badge lc-badge--caution">CAUTION</span><span aria-hidden="true">▼</span></span></summary><div class="lc-card-body">
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Failed glow plug(s)</span><span class="lc-sub">Most common cause — misdiagnosed as bad fuel. Test each plug individually.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Water in primary bowl</span><span class="lc-sub">Check and drain. Water settles overnight and is drawn on first cold start.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Air in fuel lines</span><span class="lc-sub">Possible after running near-empty or recent filter change. Prime until hard.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">4</span><span class="lc-item-body"><span class="lc-item-label">Partially blocked fuel filter</span><span class="lc-sub">Starves pump at low rpm, clears as revs rise. Inspect or replace.</span></span></li>
+</ul>
+<div class="lc-items">
+<div class="lc-item lc-item--caution"><span class="lc-item-num">1</span><div class="lc-item-body"><div>Check primary filter bowl for water. Drain to clear fuel.</div></div></div>
+<div class="lc-item lc-item--caution"><span class="lc-item-num">2</span><div class="lc-item-body"><div>Test each glow plug in turn — failed plugs show no continuity.</div></div></div>
+<div class="lc-item lc-item--caution"><span class="lc-item-num">3</span><div class="lc-item-body"><div>Prime the hand primer until it goes hard — confirms no air lock.</div></div></div>
+<div class="lc-item lc-item--caution"><span class="lc-item-num">4</span><div class="lc-item-body"><div>If symptom persists, replace the fuel filter and re-test.</div></div></div>
+</div>
+</div></details>
+<details class="lc-card"><summary class="lc-card-title"><span class="lc-summary-text">Engine runs rough at idle, smooths at 1500+ rpm</span><span class="lc-summary-end"><span class="lc-badge lc-badge--caution">CAUTION</span><span aria-hidden="true">▼</span></span></summary><div class="lc-card-body">
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Water contamination in fuel</span><span class="lc-sub">Water disrupts spray pattern worst at low fuel delivery. Drain bowl.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Stuck / fouled injector</span><span class="lc-sub">One injector delivering poor spray. Cylinder balance test needed.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Low-quality fuel, high kerosene content</span><span class="lc-sub">Lower viscosity disrupts combustion at low rpm. Dilute with known-good fuel if possible.</span></span></li>
+</ul>
+</div></details>
+<details class="lc-card"><summary class="lc-card-title"><span class="lc-summary-text">Will not start, cranks strongly, no fire at all</span><span class="lc-summary-end"><span class="lc-badge lc-badge--danger">STOP</span><span aria-hidden="true">▼</span></span></summary><div class="lc-card-body">
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">No fuel reaching pump</span><span class="lc-sub">Blocked filter, collapsed feed line, or tank run dry on corrugations.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Severe air lock in fuel system</span><span class="lc-sub">After filter change without bleeding, or after running tank dry.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Injection pump shutoff solenoid failed</span><span class="lc-sub">Electrical solenoid that cuts off fuel at key-off. Can fail shut.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">4</span><span class="lc-item-body"><span class="lc-item-label">Badly contaminated fuel (water or petrol)</span><span class="lc-sub">Severe contamination prevents combustion entirely.</span></span></li>
+</ul>
+<div class="lc-items">
+<div class="lc-item lc-item--stop"><span class="lc-item-num">!</span><div class="lc-item-body"><div>Do not crank continuously — cook the starter and drain the battery. Diagnose first.</div></div></div>
+<div class="lc-item lc-item--caution"><span class="lc-item-num">1</span><div class="lc-item-body"><div>Confirm fuel in tank and not below pickup level.</div></div></div>
+<div class="lc-item lc-item--caution"><span class="lc-item-num">2</span><div class="lc-item-body"><div>Hand-prime until hard. If it never goes hard, air is getting in upstream of filters.</div></div></div>
+<div class="lc-item lc-item--caution"><span class="lc-item-num">3</span><div class="lc-item-body"><div>Crack a high-pressure line at one injector while cranking — if no fuel appears, pump is not delivering.</div></div></div>
+<div class="lc-item lc-item--caution"><span class="lc-item-num">4</span><div class="lc-item-body"><div>Inspect primary bowl for gross contamination. Proceed to Bad-Fuel Protocol if so.</div></div></div>
+</div>
+</div></details>
+<h3>Power &amp; Running</h3>
+<details class="lc-card"><summary class="lc-card-title"><span class="lc-summary-text">Progressive power loss under load, recovers at low demand</span><span class="lc-summary-end"><span class="lc-badge lc-badge--caution">CAUTION</span><span aria-hidden="true">▼</span></span></summary><div class="lc-card-body">
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Blocked fuel filter</span><span class="lc-sub">Classic symptom: filter can flow enough at light load but not at full demand.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Blocked Flashlube pre-filter</span><span class="lc-sub">Same logic, one stage earlier. Inspect its bowl for contamination.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Tank pickup screen partially blocked</span><span class="lc-sub">Less common but occurs after years of sediment build-up.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">4</span><span class="lc-item-body"><span class="lc-item-label">Fuel cap vent blocked</span><span class="lc-sub">Creates vacuum in tank, starves pump. Loosen cap — if symptom clears, vent is the cause.</span></span></li>
+</ul>
+<div class="lc-items">
+<div class="lc-item lc-item--caution"><span class="lc-item-num">1</span><div class="lc-item-body"><div>Loosen fuel cap while driving. Symptom clears → vent blocked.</div></div></div>
+<div class="lc-item lc-item--caution"><span class="lc-item-num">2</span><div class="lc-item-body"><div>Replace the fuel filter. Most common cause of this exact symptom.</div></div></div>
+<div class="lc-item lc-item--caution"><span class="lc-item-num">3</span><div class="lc-item-body"><div>If unresolved, replace primary and inspect bowl contents carefully.</div></div></div>
+</div>
+</div></details>
+<details class="lc-card"><summary class="lc-card-title"><span class="lc-summary-text">Sudden total power loss, engine stalls, will not restart</span><span class="lc-summary-end"><span class="lc-badge lc-badge--danger">STOP</span><span aria-hidden="true">▼</span></span></summary><div class="lc-card-body">
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Fuel starvation — tank low on corrugations</span><span class="lc-sub">Pickup uncovered by slosh. Add fuel, prime, restart.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Completely blocked filter</span><span class="lc-sub">Final stage of a bad-fuel event. Replace and bleed.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Fuel line split or clamp failure</span><span class="lc-sub">Visible as leak or air draw. Inspect under bonnet before starting.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">4</span><span class="lc-item-body"><span class="lc-item-label">Injection pump shutoff solenoid cut out</span><span class="lc-sub">Electrical — check wiring to solenoid on top of pump.</span></span></li>
+</ul>
+</div></details>
+<details class="lc-card"><summary class="lc-card-title"><span class="lc-summary-text">Heavy black smoke under load</span><span class="lc-summary-end"><span class="lc-badge lc-badge--caution">CAUTION</span><span aria-hidden="true">▼</span></span></summary><div class="lc-card-body">
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Over-fuelling from pump</span><span class="lc-sub">Common on 1HZ tuned pumps. Max-fuel screw set too rich.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Restricted air intake</span><span class="lc-sub">Dirty air filter after dusty driving. Check intake first.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Worn / poor spray-pattern injectors</span><span class="lc-sub">Raw fuel in cylinder instead of fine atomisation.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">4</span><span class="lc-item-body"><span class="lc-item-label">Turbo under-boosting</span><span class="lc-sub">Less air, same fuel → black smoke. See R21 Turbo Operations.</span></span></li>
+</ul>
+</div></details>
+<details class="lc-card"><summary class="lc-card-title"><span class="lc-summary-text">White / blue smoke at idle or light load</span><span class="lc-summary-end"><span class="lc-badge lc-badge--caution">CAUTION</span><span aria-hidden="true">▼</span></span></summary><div class="lc-card-body">
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Water in fuel (white smoke, steam smell)</span><span class="lc-sub">Classic sign. Drain primary bowl, change filters.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Injector dribbling (stuck open)</span><span class="lc-sub">Raw fuel into cylinder without atomisation — smoke is unburnt diesel.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Cold engine, under-temp thermostat</span><span class="lc-sub">Normal transient smoke until engine warms. Clears above operating temp.</span></span></li>
+</ul>
+</div></details>
+<details class="lc-card"><summary class="lc-card-title"><span class="lc-summary-text">Fuel smell in cabin or engine bay</span><span class="lc-summary-end"><span class="lc-badge lc-badge--danger">STOP</span><span aria-hidden="true">▼</span></span></summary><div class="lc-card-body">
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Leak at high-pressure line to injector</span><span class="lc-sub">Hair-crack at flared fitting. Stop and inspect immediately — injected diesel is dangerous.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Weeping injector seal</span><span class="lc-sub">Copper washer under injector failed. Smell comes with heat.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Tank filler neck or breather leak</span><span class="lc-sub">Especially noticeable with a full tank on a slope.</span></span></li>
+<li class="lc-item"><span class="lc-item-num">4</span><span class="lc-item-body"><span class="lc-item-label">Return line split</span><span class="lc-sub">Low-pressure leak but can be substantial — check all return hoses.</span></span></li>
+</ul>
+<div class="lc-items">
+<div class="lc-item lc-item--stop"><span class="lc-item-num">!</span><div class="lc-item-body"><div>Any fuel smell with engine heat is a fire risk. Stop, diagnose, fix before continuing.</div></div></div>
+</div>
+</div></details>
+<nav aria-label="Related pages" class="lc-xref xref-bar">
+<span class="lc-xref-label">Full troubleshooting tree:</span>
+<span class="xref-pill">R18 · 1HZ Troubleshooting Guide</span>
+<span class="lc-xref-label">Engine context:</span>
+<span class="xref-pill">R4 · Engine Training</span>
+</nav>
+<!-- /s-diag -->
+<!-- ══ SECTION 6: BAD-FUEL PROTOCOL ══ -->
+<h2 class="lc-section" id="s-protocol">Bad-Fuel Response Protocol</h2>
+<p class="lc-lead">What to do when you realise, or strongly suspect, that you have just filled the tank with contaminated diesel. Speed matters — every kilometre driven on bad fuel pushes contamination deeper into the system.</p>
+<div class="lc-alert lc-alert--danger">
+<strong>Trigger for this protocol:</strong> Any of — visible water or slime in primary bowl shortly after a fill, progressive power loss within 50 km of a fill, sudden rough running after a fill, unmistakable petrol smell, fuel cloudiness in the bowl. If in doubt, run the protocol. The cost of a protective response is cheap; the cost of ignoring it is a pump rebuild.
     </div>
-  </div><!-- /s-filt -->
-
-
-  <!-- ══ SECTION 5: FIELD DIAGNOSIS ══ -->
-  <div id="s-diag" class="sa">
-    <div class="section-head">Field Diagnosis — Fuel-Related Symptoms</div>
-    <p class="section-intro">Symptoms that point to the fuel system, likely causes, and what to check. Tap a row to expand.</p>
-
-    <div class="diag-group">
-      <div class="diag-group-title">Starting &amp; Idle</div>
-
-      <div class="diag-card">
-        <div class="diag-header" onclick="toggleDiag(this)">
-          <div class="diag-symptom">Hard cold start, fires on 3–4 cylinders then clears</div>
-          <div class="diag-badge badge-caution">CAUTION</div>
-          <div class="diag-arrow">▼</div>
-        </div>
-        <div class="diag-body">
-          <ul class="cause-list">
-            <li><div class="cause-num">1</div><div class="cause-text"><span class="cause-label">Failed glow plug(s)</span><span class="cause-note">Most common cause — misdiagnosed as bad fuel. Test each plug individually.</span></div></li>
-            <li><div class="cause-num">2</div><div class="cause-text"><span class="cause-label">Water in primary bowl</span><span class="cause-note">Check and drain. Water settles overnight and is drawn on first cold start.</span></div></li>
-            <li><div class="cause-num">3</div><div class="cause-text"><span class="cause-label">Air in fuel lines</span><span class="cause-note">Possible after running near-empty or recent filter change. Prime until hard.</span></div></li>
-            <li><div class="cause-num">4</div><div class="cause-text"><span class="cause-label">Partially blocked fuel filter</span><span class="cause-note">Starves pump at low rpm, clears as revs rise. Inspect or replace.</span></div></li>
-          </ul>
-          <div class="check-steps">
-            <div class="check-step"><div class="step-num">1</div><div>Check primary filter bowl for water. Drain to clear fuel.</div></div>
-            <div class="check-step"><div class="step-num">2</div><div>Test each glow plug in turn — failed plugs show no continuity.</div></div>
-            <div class="check-step"><div class="step-num">3</div><div>Prime the hand primer until it goes hard — confirms no air lock.</div></div>
-            <div class="check-step"><div class="step-num">4</div><div>If symptom persists, replace the fuel filter and re-test.</div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="diag-card">
-        <div class="diag-header" onclick="toggleDiag(this)">
-          <div class="diag-symptom">Engine runs rough at idle, smooths at 1500+ rpm</div>
-          <div class="diag-badge badge-caution">CAUTION</div>
-          <div class="diag-arrow">▼</div>
-        </div>
-        <div class="diag-body">
-          <ul class="cause-list">
-            <li><div class="cause-num">1</div><div class="cause-text"><span class="cause-label">Water contamination in fuel</span><span class="cause-note">Water disrupts spray pattern worst at low fuel delivery. Drain bowl.</span></div></li>
-            <li><div class="cause-num">2</div><div class="cause-text"><span class="cause-label">Stuck / fouled injector</span><span class="cause-note">One injector delivering poor spray. Cylinder balance test needed.</span></div></li>
-            <li><div class="cause-num">3</div><div class="cause-text"><span class="cause-label">Low-quality fuel, high kerosene content</span><span class="cause-note">Lower viscosity disrupts combustion at low rpm. Dilute with known-good fuel if possible.</span></div></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="diag-card">
-        <div class="diag-header" onclick="toggleDiag(this)">
-          <div class="diag-symptom">Will not start, cranks strongly, no fire at all</div>
-          <div class="diag-badge badge-stop">STOP</div>
-          <div class="diag-arrow">▼</div>
-        </div>
-        <div class="diag-body">
-          <ul class="cause-list">
-            <li><div class="cause-num">1</div><div class="cause-text"><span class="cause-label">No fuel reaching pump</span><span class="cause-note">Blocked filter, collapsed feed line, or tank run dry on corrugations.</span></div></li>
-            <li><div class="cause-num">2</div><div class="cause-text"><span class="cause-label">Severe air lock in fuel system</span><span class="cause-note">After filter change without bleeding, or after running tank dry.</span></div></li>
-            <li><div class="cause-num">3</div><div class="cause-text"><span class="cause-label">Injection pump shutoff solenoid failed</span><span class="cause-note">Electrical solenoid that cuts off fuel at key-off. Can fail shut.</span></div></li>
-            <li><div class="cause-num">4</div><div class="cause-text"><span class="cause-label">Badly contaminated fuel (water or petrol)</span><span class="cause-note">Severe contamination prevents combustion entirely.</span></div></li>
-          </ul>
-          <div class="check-steps">
-            <div class="check-step"><div class="step-stop">!</div><div>Do not crank continuously — cook the starter and drain the battery. Diagnose first.</div></div>
-            <div class="check-step"><div class="step-num">1</div><div>Confirm fuel in tank and not below pickup level.</div></div>
-            <div class="check-step"><div class="step-num">2</div><div>Hand-prime until hard. If it never goes hard, air is getting in upstream of filters.</div></div>
-            <div class="check-step"><div class="step-num">3</div><div>Crack a high-pressure line at one injector while cranking — if no fuel appears, pump is not delivering.</div></div>
-            <div class="check-step"><div class="step-num">4</div><div>Inspect primary bowl for gross contamination. Proceed to Bad-Fuel Protocol if so.</div></div>
-          </div>
-        </div>
-      </div>
+<h3>Stage 1 — Stop Spreading Contamination</h3>
+<ul class="lc-items">
+<li class="lc-item lc-item--stop"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Stop driving. Shut down the engine.</span><span class="lc-sub">Every minute of running circulates contamination further. Do not try to "limp" somewhere — the damage scales with distance run on bad fuel. Pick a safe pull-off and stop.</span>
+</span></li>
+<li class="lc-item lc-item--caution"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Confirm the diagnosis at the primary filter bowl.</span><span class="lc-sub">Open the drain tap on the primary filter bowl and collect the first 100 ml into a clean container. Inspect: clear amber = clean. Cloudy white = water. Two layers = water and diesel separated. Dark slime = diesel bug. Petrol smell = adulteration. Match what you see to the action below.</span>
+</span></li>
+<li class="lc-item lc-item--caution"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Record the source station and time.</span><span class="lc-sub">Station name, GPS, time of fill, volume purchased, pump number if noted. This matters for warning other travellers and for any dispute with the station.</span>
+</span></li>
+</ul>
+<h3>Stage 2 — Drain and Flush</h3>
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">4</span><span class="lc-item-body"><span class="lc-item-label">Drain the primary filter bowl completely.</span><span class="lc-sub">Open the drain tap and run fuel into the waste container until you see clean fuel. Cap the drain.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">5</span><span class="lc-item-body"><span class="lc-item-label">Replace the factory fuel filter element.</span><span class="lc-sub">Remove the spin-on, drain its contents into the waste container, fit the new element with a light smear of clean diesel on the sealing ring. Tighten by hand plus ¾ turn. Never start dry — always pre-fill the new filter with clean diesel from your reserve if possible.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">6</span><span class="lc-item-body"><span class="lc-item-label">Drain the Flashlube pre-filter and change its element.</span><span class="lc-sub">Assume it is contaminated: it saw the bad fuel first. Change it with the factory filter, so a dirty pre-filter does not load the new factory element. There is no second factory filter to change on this engine.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">7</span><span class="lc-item-body"><span class="lc-item-label">Decide: drain the main tank, or dilute?</span><span class="lc-sub">If gross contamination (large water slug, obvious slime, petrol smell): tank must be drained. The tank card says tanks of this vintage have no water drain (not yet confirmed on this vehicle), so on the roadside plan on a siphon pump — otherwise a workshop. If mild contamination (cloudy fuel, minor water): you can often dilute by topping up with clean fuel and running it through the filters, changing filters again after ~100 km.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">8</span><span class="lc-item-body"><span class="lc-item-label">Prime the fuel system.</span><span class="lc-sub">Operate the hand primer until it goes hard. This confirms filters are full and the pump inlet is pressurised. Crack the bleed screw on the fuel filter housing if air is stubborn.</span>
+</span></li>
+</ul>
+<h3>Stage 3 — Restart and Observe</h3>
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">9</span><span class="lc-item-body"><span class="lc-item-label">Start the engine. Expect rough running for 1–2 minutes.</span><span class="lc-sub">Air in the injector lines will cause initial roughness. Do not rev — let it self-bleed at idle. If it will not start after 10–15 seconds of cranking, crack a high-pressure line at an injector and crank briefly to bleed air further.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">10</span><span class="lc-item-body"><span class="lc-item-label">Run at idle for 5 minutes. Watch the primary bowl.</span><span class="lc-sub">Any new water or contamination will start to accumulate visibly in the bowl. If the bowl shows new water within minutes, the tank is still delivering contaminated fuel — see step 7.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">11</span><span class="lc-item-body"><span class="lc-item-label">Drive gently, short distance first.</span><span class="lc-sub">10–20 km of gentle driving to confirm the system is stable. Do not haul, do not push the engine. You are testing, not travelling.</span>
+</span></li>
+<li class="lc-item lc-item--caution"><span class="lc-item-num">12</span><span class="lc-item-body"><span class="lc-item-label">Change filters again after ~100 km.</span><span class="lc-sub">Any residual contamination will show up in this second filter change. Inspect the elements carefully — if they are dirty, you still have contamination in the tank.</span>
+</span></li>
+<li class="lc-item lc-item--caution"><span class="lc-item-num">13</span><span class="lc-item-body"><span class="lc-item-label">Record the event in the service history (R8).</span><span class="lc-sub">Date, km, source station, symptoms, actions, filter counts used.</span>
+</span></li>
+</ul>
+<h3>Petrol Contamination — Treat as Worst Case</h3>
+<div class="lc-alert lc-alert--danger">
+<strong>If you smell petrol in the tank:</strong> Do not run the engine. Even a small petrol fraction destroys injection pump lubricity rapidly. The protocol becomes: drain the tank completely, refill with clean diesel, change all filters, prime, then start. If you have already run the engine on petrol-contaminated fuel, the pump and injectors may need workshop inspection before continuing. This is not a protocol you can execute casually — if petrol is suspected, get to a workshop.
     </div>
-
-    <div class="diag-group">
-      <div class="diag-group-title">Power &amp; Running</div>
-
-      <div class="diag-card">
-        <div class="diag-header" onclick="toggleDiag(this)">
-          <div class="diag-symptom">Progressive power loss under load, recovers at low demand</div>
-          <div class="diag-badge badge-caution">CAUTION</div>
-          <div class="diag-arrow">▼</div>
-        </div>
-        <div class="diag-body">
-          <ul class="cause-list">
-            <li><div class="cause-num">1</div><div class="cause-text"><span class="cause-label">Blocked fuel filter</span><span class="cause-note">Classic symptom: filter can flow enough at light load but not at full demand.</span></div></li>
-            <li><div class="cause-num">2</div><div class="cause-text"><span class="cause-label">Blocked Flashlube pre-filter</span><span class="cause-note">Same logic, one stage earlier. Inspect its bowl for contamination.</span></div></li>
-            <li><div class="cause-num">3</div><div class="cause-text"><span class="cause-label">Tank pickup screen partially blocked</span><span class="cause-note">Less common but occurs after years of sediment build-up.</span></div></li>
-            <li><div class="cause-num">4</div><div class="cause-text"><span class="cause-label">Fuel cap vent blocked</span><span class="cause-note">Creates vacuum in tank, starves pump. Loosen cap — if symptom clears, vent is the cause.</span></div></li>
-          </ul>
-          <div class="check-steps">
-            <div class="check-step"><div class="step-num">1</div><div>Loosen fuel cap while driving. Symptom clears → vent blocked.</div></div>
-            <div class="check-step"><div class="step-num">2</div><div>Replace the fuel filter. Most common cause of this exact symptom.</div></div>
-            <div class="check-step"><div class="step-num">3</div><div>If unresolved, replace primary and inspect bowl contents carefully.</div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="diag-card">
-        <div class="diag-header" onclick="toggleDiag(this)">
-          <div class="diag-symptom">Sudden total power loss, engine stalls, will not restart</div>
-          <div class="diag-badge badge-stop">STOP</div>
-          <div class="diag-arrow">▼</div>
-        </div>
-        <div class="diag-body">
-          <ul class="cause-list">
-            <li><div class="cause-num">1</div><div class="cause-text"><span class="cause-label">Fuel starvation — tank low on corrugations</span><span class="cause-note">Pickup uncovered by slosh. Add fuel, prime, restart.</span></div></li>
-            <li><div class="cause-num">2</div><div class="cause-text"><span class="cause-label">Completely blocked filter</span><span class="cause-note">Final stage of a bad-fuel event. Replace and bleed.</span></div></li>
-            <li><div class="cause-num">3</div><div class="cause-text"><span class="cause-label">Fuel line split or clamp failure</span><span class="cause-note">Visible as leak or air draw. Inspect under bonnet before starting.</span></div></li>
-            <li><div class="cause-num">4</div><div class="cause-text"><span class="cause-label">Injection pump shutoff solenoid cut out</span><span class="cause-note">Electrical — check wiring to solenoid on top of pump.</span></div></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="diag-card">
-        <div class="diag-header" onclick="toggleDiag(this)">
-          <div class="diag-symptom">Heavy black smoke under load</div>
-          <div class="diag-badge badge-caution">CAUTION</div>
-          <div class="diag-arrow">▼</div>
-        </div>
-        <div class="diag-body">
-          <ul class="cause-list">
-            <li><div class="cause-num">1</div><div class="cause-text"><span class="cause-label">Over-fuelling from pump</span><span class="cause-note">Common on 1HZ tuned pumps. Max-fuel screw set too rich.</span></div></li>
-            <li><div class="cause-num">2</div><div class="cause-text"><span class="cause-label">Restricted air intake</span><span class="cause-note">Dirty air filter after dusty driving. Check intake first.</span></div></li>
-            <li><div class="cause-num">3</div><div class="cause-text"><span class="cause-label">Worn / poor spray-pattern injectors</span><span class="cause-note">Raw fuel in cylinder instead of fine atomisation.</span></div></li>
-            <li><div class="cause-num">4</div><div class="cause-text"><span class="cause-label">Turbo under-boosting</span><span class="cause-note">Less air, same fuel → black smoke. See R21 Turbo Operations.</span></div></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="diag-card">
-        <div class="diag-header" onclick="toggleDiag(this)">
-          <div class="diag-symptom">White / blue smoke at idle or light load</div>
-          <div class="diag-badge badge-caution">CAUTION</div>
-          <div class="diag-arrow">▼</div>
-        </div>
-        <div class="diag-body">
-          <ul class="cause-list">
-            <li><div class="cause-num">1</div><div class="cause-text"><span class="cause-label">Water in fuel (white smoke, steam smell)</span><span class="cause-note">Classic sign. Drain primary bowl, change filters.</span></div></li>
-            <li><div class="cause-num">2</div><div class="cause-text"><span class="cause-label">Injector dribbling (stuck open)</span><span class="cause-note">Raw fuel into cylinder without atomisation — smoke is unburnt diesel.</span></div></li>
-            <li><div class="cause-num">3</div><div class="cause-text"><span class="cause-label">Cold engine, under-temp thermostat</span><span class="cause-note">Normal transient smoke until engine warms. Clears above operating temp.</span></div></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="diag-card">
-        <div class="diag-header" onclick="toggleDiag(this)">
-          <div class="diag-symptom">Fuel smell in cabin or engine bay</div>
-          <div class="diag-badge badge-stop">STOP</div>
-          <div class="diag-arrow">▼</div>
-        </div>
-        <div class="diag-body">
-          <ul class="cause-list">
-            <li><div class="cause-num">1</div><div class="cause-text"><span class="cause-label">Leak at high-pressure line to injector</span><span class="cause-note">Hair-crack at flared fitting. Stop and inspect immediately — injected diesel is dangerous.</span></div></li>
-            <li><div class="cause-num">2</div><div class="cause-text"><span class="cause-label">Weeping injector seal</span><span class="cause-note">Copper washer under injector failed. Smell comes with heat.</span></div></li>
-            <li><div class="cause-num">3</div><div class="cause-text"><span class="cause-label">Tank filler neck or breather leak</span><span class="cause-note">Especially noticeable with a full tank on a slope.</span></div></li>
-            <li><div class="cause-num">4</div><div class="cause-text"><span class="cause-label">Return line split</span><span class="cause-note">Low-pressure leak but can be substantial — check all return hoses.</span></div></li>
-          </ul>
-          <div class="check-steps">
-            <div class="check-step"><div class="step-stop">!</div><div>Any fuel smell with engine heat is a fire risk. Stop, diagnose, fix before continuing.</div></div>
-          </div>
-        </div>
-      </div>
+<nav aria-label="Related pages" class="lc-xref xref-bar">
+<span class="lc-xref-label">Emergency context:</span>
+<span class="xref-pill">R10 · Emergency Procedures</span>
+<span class="lc-xref-label">Troubleshooting tree:</span>
+<span class="xref-pill">R18 · 1HZ Troubleshooting Guide</span>
+</nav>
+<!-- /s-protocol -->
+<!-- ══ SECTION 7: SOURCING STRATEGY ══ -->
+<h2 class="lc-section" id="s-source">Fuel Sourcing Strategy — Africa</h2>
+<p class="lc-lead">The best defence against bad fuel is never buying it. These rules are cheap, consistent, and work anywhere on the continent.</p>
+<h3>Rules for Every Fill</h3>
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Prefer major-brand stations on major routes</span><span class="lc-sub">Engen, Shell, BP, Puma, TotalEnergies — branded stations have more tanker turnover, higher standards, and reputation at stake. Not foolproof, but consistently better odds than independent pumps.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Busy station = fresh fuel</span><span class="lc-sub">High turnover means tankers arrive often and fuel does not sit in underground tanks for weeks picking up water. A quiet station in a quiet town is a warning sign.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Avoid filling right after a tanker delivery</span><span class="lc-sub">Fresh delivery stirs up sediment in the underground tank. Ideal window: 12–24 hours after a delivery, when sediment has settled but the fuel is still fresh. If you see a tanker leaving, consider moving on to the next station.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">4</span><span class="lc-item-body"><span class="lc-item-label">Check the pump nozzle for dirt before insertion</span><span class="lc-sub">Cheap and quick. A filthy nozzle means filthy fuel dispensing practices. Walk to another station if necessary.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">5</span><span class="lc-item-body"><span class="lc-item-label">Fill slowly — no high-flow mode</span><span class="lc-sub">High-flow creates turbulence in the underground tank and stirs up settled sediment. Slow fill = cleaner fuel.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">6</span><span class="lc-item-body"><span class="lc-item-label">Keep the main tank above ¼ (~36 L) — always</span><span class="lc-sub">Protects the pickup from slosh uncovering and reduces condensation surface area inside the tank.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">7</span><span class="lc-item-body"><span class="lc-item-label">Drain the primary filter bowl at every fill in suspect regions</span><span class="lc-sub">Cheap insurance. Takes 30 seconds and catches water contamination before it reaches the pump.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">8</span><span class="lc-item-body"><span class="lc-item-label">Ask fellow overlanders before committing in remote towns</span><span class="lc-sub">iOverlander, Tracks4Africa forum, and word of mouth at campsites are the freshest signal on station quality. Local knowledge beats a published map every time.</span>
+</span></li>
+</ul>
+<h3>Jerry Cans &amp; Auxiliary Fuel</h3>
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Only buy jerry-can fuel from trusted sources</span><span class="lc-sub">Informal fuel sellers operating from drums by the roadside are the single highest-risk source. Sometimes unavoidable in very remote areas, but never the default.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Always filter on transfer to tank — Racor RFF8C funnel</span><span class="lc-sub">The Racor RFF8C lives in the aux-fuel kit. Catches particulates to ~50 μm and repels free water. Pour slowly enough to inspect the fuel as it goes in. Non-negotiable on every jerry-can or Desert Fox transfer.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Inspect aux fuel visually before transfer</span><span class="lc-sub">Pour a sample into a clean glass jar and hold to the light. Cloudy, coloured, or particulate-visible fuel does not go in the tank.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">4</span><span class="lc-item-body"><span class="lc-item-label">Empty Desert Fox cells between trips</span><span class="lc-sub">Do not store fuel in bladder cells long-term. Condensation builds up, biological growth starts. Drain, rinse lightly with clean fuel, store dry.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">5</span><span class="lc-item-body"><span class="lc-item-label">Keep jerry cans out of direct sun</span><span class="lc-sub">Temperature cycling drives condensation. Store in shade where possible — in-vehicle storage is usually cooler than roof rack.</span>
+</span></li>
+</ul>
+<h3>Fuel Additives</h3>
+<div class="lc-alert">
+<strong>Approach:</strong> minimal. The 1HZ's simplicity does not need additives as a normal practice. Reserve them for specific scenarios.
     </div>
-
-    <div class="xref-bar">
-      <span class="xref-label">Full troubleshooting tree:</span>
-      <span class="xref-pill">R18 · 1HZ Troubleshooting Guide</span>
-      <span class="xref-label" style="margin-left:8px;">Engine context:</span>
-      <span class="xref-pill">R4 · Engine Training</span>
-    </div>
-  </div><!-- /s-diag -->
-
-
-  <!-- ══ SECTION 6: BAD-FUEL PROTOCOL ══ -->
-  <div id="s-protocol" class="sa">
-    <div class="section-head">Bad-Fuel Response Protocol</div>
-    <p class="section-intro">What to do when you realise, or strongly suspect, that you have just filled the tank with contaminated diesel. Speed matters — every kilometre driven on bad fuel pushes contamination deeper into the system.</p>
-
-    <div class="warn-box">
-      <strong>Trigger for this protocol:</strong> Any of — visible water or slime in primary bowl shortly after a fill, progressive power loss within 50 km of a fill, sudden rough running after a fill, unmistakable petrol smell, fuel cloudiness in the bowl. If in doubt, run the protocol. The cost of a protective response is cheap; the cost of ignoring it is a pump rebuild.
-    </div>
-
-    <div class="sub-head">Stage 1 — Stop Spreading Contamination</div>
-    <div class="protocol-list">
-      <div class="proto-step">
-        <div class="proto-num red">1</div>
-        <div class="proto-body">
-          <div class="proto-label">Stop driving. Shut down the engine.</div>
-          <div class="proto-note">Every minute of running circulates contamination further. Do not try to "limp" somewhere — the damage scales with distance run on bad fuel. Pick a safe pull-off and stop.</div>
-        </div>
-      </div>
-      <div class="proto-step">
-        <div class="proto-num amber">2</div>
-        <div class="proto-body">
-          <div class="proto-label">Confirm the diagnosis at the primary filter bowl.</div>
-          <div class="proto-note">Open the drain tap on the primary filter bowl and collect the first 100 ml into a clean container. Inspect: clear amber = clean. Cloudy white = water. Two layers = water and diesel separated. Dark slime = diesel bug. Petrol smell = adulteration. Match what you see to the action below.</div>
-        </div>
-      </div>
-      <div class="proto-step">
-        <div class="proto-num amber">3</div>
-        <div class="proto-body">
-          <div class="proto-label">Record the source station and time.</div>
-          <div class="proto-note">Station name, GPS, time of fill, volume purchased, pump number if noted. This matters for warning other travellers and for any dispute with the station.</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="sub-head">Stage 2 — Drain and Flush</div>
-    <div class="protocol-list">
-      <div class="proto-step">
-        <div class="proto-num">4</div>
-        <div class="proto-body">
-          <div class="proto-label">Drain the primary filter bowl completely.</div>
-          <div class="proto-note">Open the drain tap and run fuel into the waste container until you see clean fuel. Cap the drain.</div>
-        </div>
-      </div>
-      <div class="proto-step">
-        <div class="proto-num">5</div>
-        <div class="proto-body">
-          <div class="proto-label">Replace the factory fuel filter element.</div>
-          <div class="proto-note">Remove the spin-on, drain its contents into the waste container, fit the new element with a light smear of clean diesel on the sealing ring. Tighten by hand plus ¾ turn. Never start dry — always pre-fill the new filter with clean diesel from your reserve if possible.</div>
-        </div>
-      </div>
-      <div class="proto-step">
-        <div class="proto-num">6</div>
-        <div class="proto-body">
-          <div class="proto-label">Drain the Flashlube pre-filter and change its element.</div>
-          <div class="proto-note">Assume it is contaminated: it saw the bad fuel first. Change it with the factory filter, so a dirty pre-filter does not load the new factory element. There is no second factory filter to change on this engine.</div>
-        </div>
-      </div>
-      <div class="proto-step">
-        <div class="proto-num">7</div>
-        <div class="proto-body">
-          <div class="proto-label">Decide: drain the main tank, or dilute?</div>
-          <div class="proto-note">If gross contamination (large water slug, obvious slime, petrol smell): tank must be drained. The tank card says tanks of this vintage have no water drain (not yet confirmed on this vehicle), so on the roadside plan on a siphon pump — otherwise a workshop. If mild contamination (cloudy fuel, minor water): you can often dilute by topping up with clean fuel and running it through the filters, changing filters again after ~100 km.</div>
-        </div>
-      </div>
-      <div class="proto-step">
-        <div class="proto-num">8</div>
-        <div class="proto-body">
-          <div class="proto-label">Prime the fuel system.</div>
-          <div class="proto-note">Operate the hand primer until it goes hard. This confirms filters are full and the pump inlet is pressurised. Crack the bleed screw on the fuel filter housing if air is stubborn.</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="sub-head">Stage 3 — Restart and Observe</div>
-    <div class="protocol-list">
-      <div class="proto-step">
-        <div class="proto-num">9</div>
-        <div class="proto-body">
-          <div class="proto-label">Start the engine. Expect rough running for 1–2 minutes.</div>
-          <div class="proto-note">Air in the injector lines will cause initial roughness. Do not rev — let it self-bleed at idle. If it will not start after 10–15 seconds of cranking, crack a high-pressure line at an injector and crank briefly to bleed air further.</div>
-        </div>
-      </div>
-      <div class="proto-step">
-        <div class="proto-num">10</div>
-        <div class="proto-body">
-          <div class="proto-label">Run at idle for 5 minutes. Watch the primary bowl.</div>
-          <div class="proto-note">Any new water or contamination will start to accumulate visibly in the bowl. If the bowl shows new water within minutes, the tank is still delivering contaminated fuel — see step 7.</div>
-        </div>
-      </div>
-      <div class="proto-step">
-        <div class="proto-num">11</div>
-        <div class="proto-body">
-          <div class="proto-label">Drive gently, short distance first.</div>
-          <div class="proto-note">10–20 km of gentle driving to confirm the system is stable. Do not haul, do not push the engine. You are testing, not travelling.</div>
-        </div>
-      </div>
-      <div class="proto-step">
-        <div class="proto-num amber">12</div>
-        <div class="proto-body">
-          <div class="proto-label">Change filters again after ~100 km.</div>
-          <div class="proto-note">Any residual contamination will show up in this second filter change. Inspect the elements carefully — if they are dirty, you still have contamination in the tank.</div>
-        </div>
-      </div>
-      <div class="proto-step">
-        <div class="proto-num amber">13</div>
-        <div class="proto-body">
-          <div class="proto-label">Record the event in the service history (R8).</div>
-          <div class="proto-note">Date, km, source station, symptoms, actions, filter counts used.</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="sub-head">Petrol Contamination — Treat as Worst Case</div>
-    <div class="warn-box">
-      <strong>If you smell petrol in the tank:</strong> Do not run the engine. Even a small petrol fraction destroys injection pump lubricity rapidly. The protocol becomes: drain the tank completely, refill with clean diesel, change all filters, prime, then start. If you have already run the engine on petrol-contaminated fuel, the pump and injectors may need workshop inspection before continuing. This is not a protocol you can execute casually — if petrol is suspected, get to a workshop.
-    </div>
-
-    <div class="xref-bar">
-      <span class="xref-label">Emergency context:</span>
-      <span class="xref-pill">R10 · Emergency Procedures</span>
-      <span class="xref-label" style="margin-left:8px;">Troubleshooting tree:</span>
-      <span class="xref-pill">R18 · 1HZ Troubleshooting Guide</span>
-    </div>
-  </div><!-- /s-protocol -->
-
-
-  <!-- ══ SECTION 7: SOURCING STRATEGY ══ -->
-  <div id="s-source" class="sa">
-    <div class="section-head">Fuel Sourcing Strategy — Africa</div>
-    <p class="section-intro">The best defence against bad fuel is never buying it. These rules are cheap, consistent, and work anywhere on the continent.</p>
-
-    <div class="sub-head">Rules for Every Fill</div>
-    <ul class="checklist">
-      <li>
-        <div class="cl-num">1</div>
-        <div class="cl-text">
-          <span class="cl-label">Prefer major-brand stations on major routes</span>
-          <span class="cl-note">Engen, Shell, BP, Puma, TotalEnergies — branded stations have more tanker turnover, higher standards, and reputation at stake. Not foolproof, but consistently better odds than independent pumps.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">2</div>
-        <div class="cl-text">
-          <span class="cl-label">Busy station = fresh fuel</span>
-          <span class="cl-note">High turnover means tankers arrive often and fuel does not sit in underground tanks for weeks picking up water. A quiet station in a quiet town is a warning sign.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">3</div>
-        <div class="cl-text">
-          <span class="cl-label">Avoid filling right after a tanker delivery</span>
-          <span class="cl-note">Fresh delivery stirs up sediment in the underground tank. Ideal window: 12–24 hours after a delivery, when sediment has settled but the fuel is still fresh. If you see a tanker leaving, consider moving on to the next station.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">4</div>
-        <div class="cl-text">
-          <span class="cl-label">Check the pump nozzle for dirt before insertion</span>
-          <span class="cl-note">Cheap and quick. A filthy nozzle means filthy fuel dispensing practices. Walk to another station if necessary.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">5</div>
-        <div class="cl-text">
-          <span class="cl-label">Fill slowly — no high-flow mode</span>
-          <span class="cl-note">High-flow creates turbulence in the underground tank and stirs up settled sediment. Slow fill = cleaner fuel.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">6</div>
-        <div class="cl-text">
-          <span class="cl-label">Keep the main tank above ¼ (~36 L) — always</span>
-          <span class="cl-note">Protects the pickup from slosh uncovering and reduces condensation surface area inside the tank.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">7</div>
-        <div class="cl-text">
-          <span class="cl-label">Drain the primary filter bowl at every fill in suspect regions</span>
-          <span class="cl-note">Cheap insurance. Takes 30 seconds and catches water contamination before it reaches the pump.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">8</div>
-        <div class="cl-text">
-          <span class="cl-label">Ask fellow overlanders before committing in remote towns</span>
-          <span class="cl-note">iOverlander, Tracks4Africa forum, and word of mouth at campsites are the freshest signal on station quality. Local knowledge beats a published map every time.</span>
-        </div>
-      </li>
-    </ul>
-
-    <div class="sub-head">Jerry Cans &amp; Auxiliary Fuel</div>
-    <ul class="checklist">
-      <li>
-        <div class="cl-num">1</div>
-        <div class="cl-text">
-          <span class="cl-label">Only buy jerry-can fuel from trusted sources</span>
-          <span class="cl-note">Informal fuel sellers operating from drums by the roadside are the single highest-risk source. Sometimes unavoidable in very remote areas, but never the default.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">2</div>
-        <div class="cl-text">
-          <span class="cl-label">Always filter on transfer to tank — Racor RFF8C funnel</span>
-          <span class="cl-note">The Racor RFF8C lives in the aux-fuel kit. Catches particulates to ~50 μm and repels free water. Pour slowly enough to inspect the fuel as it goes in. Non-negotiable on every jerry-can or Desert Fox transfer.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">3</div>
-        <div class="cl-text">
-          <span class="cl-label">Inspect aux fuel visually before transfer</span>
-          <span class="cl-note">Pour a sample into a clean glass jar and hold to the light. Cloudy, coloured, or particulate-visible fuel does not go in the tank.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">4</div>
-        <div class="cl-text">
-          <span class="cl-label">Empty Desert Fox cells between trips</span>
-          <span class="cl-note">Do not store fuel in bladder cells long-term. Condensation builds up, biological growth starts. Drain, rinse lightly with clean fuel, store dry.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">5</div>
-        <div class="cl-text">
-          <span class="cl-label">Keep jerry cans out of direct sun</span>
-          <span class="cl-note">Temperature cycling drives condensation. Store in shade where possible — in-vehicle storage is usually cooler than roof rack.</span>
-        </div>
-      </li>
-    </ul>
-
-    <div class="sub-head">Fuel Additives</div>
-    <div class="info-box">
-      <strong>Approach:</strong> minimal. The 1HZ's simplicity does not need additives as a normal practice. Reserve them for specific scenarios.
-    </div>
-    <ul class="checklist">
-      <li>
-        <div class="cl-num">1</div>
-        <div class="cl-text">
-          <span class="cl-label">Biocide — for long aux fuel storage</span>
-          <span class="cl-note">If Desert Fox cells will sit with fuel for more than a few weeks, a diesel biocide reduces microbial growth risk. Follow manufacturer dosing exactly — overdose is harmful.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">2</div>
-        <div class="cl-text">
-          <span class="cl-label">Injector cleaner — occasional, not routine</span>
-          <span class="cl-note">One treatment per tank at service intervals is reasonable. Do not add at every fill — it is not chewing gum, it is detergent chemistry.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">3</div>
-        <div class="cl-text">
-          <span class="cl-label">Anti-gel — high-altitude or cold regions only</span>
-          <span class="cl-note">Relevant on cold mountain passes and highland nights. Not needed at low altitude. Follow the dose for expected minimum temperatures.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">4</div>
-        <div class="cl-text">
-          <span class="cl-label">Avoid "all-in-one" magic potions</span>
-          <span class="cl-note">Additive-stacked products with lubricity enhancers, cetane boosters, and cleaners are marketed heavily. Most are snake oil on a mechanical engine. Eco not ego — spend the money on filters.</span>
-        </div>
-      </li>
-    </ul>
-
-    <div class="xref-bar">
-      <span class="xref-label">Country planning:</span>
-      <span class="xref-pill">R15 · Border Crossings</span>
-      <span class="xref-label" style="margin-left:8px;">Range planning:</span>
-      <span class="xref-pill">Fuel Range Calculator · Trip Fuel Planner</span>
-    </div>
-  </div><!-- /s-source -->
-
-
-  <!-- ══ SECTION 8: PRE-DEPARTURE CHECKLIST ══ -->
-  <div id="s-checklist" class="sa">
-    <div class="section-head">Pre-Departure Fuel System Checklist</div>
-    <p class="section-intro">Before a major trip — short-list of fuel-system items to verify. Supplements the full R2 Departure Checklist.</p>
-
-    <ul class="checklist">
-      <li>
-        <div class="cl-num">1</div>
-        <div class="cl-text">
-          <span class="cl-label">Primary fuel filter — fresh or within interval, known age</span>
-          <span class="cl-note">Not just "recent" — verify date in service history. Replace if older than 6 months even if km is low.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">2</div>
-        <div class="cl-text">
-          <span class="cl-label">Flashlube pre-filter element — fresh or within interval</span>
-          <span class="cl-note">Same logic. Elements degrade on the shelf — date matters as much as mileage.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">3</div>
-        <div class="cl-text">
-          <span class="cl-label">Pre-filter installed, element fresh, bowl inspected clear</span>
-          <span class="cl-note">Fitted 6 Aug 2026. Check the bowl is clear at each service and before departure.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">4</div>
-        <div class="cl-text">
-          <span class="cl-label">Hand primer function verified</span>
-          <span class="cl-note">Prime and confirm it goes hard. A seized primer discovered after a bad-fuel event is an expensive surprise.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">5</div>
-        <div class="cl-text">
-          <span class="cl-label">Water drained from primary bowl — clean fuel confirmed</span>
-          <span class="cl-note">Run drain tap until clear fuel flows. Log that the baseline is clean.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">6</div>
-        <div class="cl-text">
-          <span class="cl-label">All low-pressure fuel hoses inspected, no perishing or swelling</span>
-          <span class="cl-note">Feed hoses from tank to the Flashlube, Flashlube to the fuel filter, filter to pump, and return. Replace any hose showing cracks or soft spots.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">7</div>
-        <div class="cl-text">
-          <span class="cl-label">All fuel line clamps tight, no weeps</span>
-          <span class="cl-note">Check with engine running at idle and under a rag-wipe for fresh diesel.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">8</div>
-        <div class="cl-text">
-          <span class="cl-label">High-pressure lines inspected — no cracks at flares, no weep marks</span>
-          <span class="cl-note">Visual inspection only — do not loosen flares unnecessarily. A spare flare wrench lives with tools.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">9</div>
-        <div class="cl-text">
-          <span class="cl-label">Main tank — no visible rust on filler neck, cap seal intact</span>
-          <span class="cl-note">Rust on the filler neck is the main ingress path for rainwater. Fix before trip, not on the road.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">10</div>
-        <div class="cl-text">
-          <span class="cl-label">Fuel cap vent confirmed functional</span>
-          <span class="cl-note">Blocked vent creates starvation symptoms that mimic a blocked filter. Quick test: unscrew mid-drive and see if any symptom changes.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">11</div>
-        <div class="cl-text">
-          <span class="cl-label">Glow plugs — all tested, all functional</span>
-          <span class="cl-note">Critical for highland Africa cold starts. Test each plug individually, not just "the car started OK."</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">12</div>
-        <div class="cl-text">
-          <span class="cl-label">Desert Fox cells — clean, dry inside, no odour</span>
-          <span class="cl-note">Open, inspect, air out. Reject any cell with a musty or biological smell.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">13</div>
-        <div class="cl-text">
-          <span class="cl-label">Racor RFF8C filter funnel packed in aux-fuel kit, mesh clean and dry</span>
-          <span class="cl-note">Packed where it is found, not where it is stored — in the jerry can bag with the Desert Fox cells, not the spares locker. Inspect mesh visually for damage; do not touch the element with bare hands.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">14</div>
-        <div class="cl-text">
-          <span class="cl-label">Filter spares count matches R3 stocking list</span>
-          <span class="cl-note">2 × factory filter, 2 × pre-filter minimum. Physical count, not "I remember packing them."</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">15</div>
-        <div class="cl-text">
-          <span class="cl-label">Fuel drain container — clean, labelled, accessible</span>
-          <span class="cl-note">5L minimum, clearly marked "contaminated diesel." Packed where it can be reached without unloading the vehicle.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">16</div>
-        <div class="cl-text">
-          <span class="cl-label">Filter wrench or strap wrench packed with fuel-filter spares</span>
-          <span class="cl-note">Together, not separate. A spin-on filter seized on 10,000 km of corrugations will not budge by hand.</span>
-        </div>
-      </li>
-      <li>
-        <div class="cl-num">17</div>
-        <div class="cl-text">
-          <span class="cl-label">Post-service idle run — no smoke, no fuel smell, gauge settles normally</span>
-          <span class="cl-note">Final sign-off after any filter change. Run for 10 minutes at idle plus 10 minutes at 1,500 rpm, inspect all fittings for weeps.</span>
-        </div>
-      </li>
-    </ul>
-
-    <div class="xref-bar">
-      <span class="xref-label">Full checklist:</span>
-      <span class="xref-pill">R2 · Departure Checklist</span>
-      <span class="xref-label" style="margin-left:8px;">Service records:</span>
-      <span class="xref-pill">R8 · Service History</span>
-    </div>
-  </div><!-- /s-checklist -->
-
-</div><!-- /main -->
-
-<script>
-  function toggleDiag(header) {
-    const body = header.nextElementSibling;
-    const arrow = header.querySelector('.diag-arrow');
-    const isOpen = body.classList.contains('open');
-    body.classList.toggle('open', !isOpen);
-    arrow.classList.toggle('open', !isOpen);
-  }
-
-  const tocBtns = document.querySelectorAll('.toc-btn');
-  tocBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const el = document.getElementById(btn.dataset.target);
-      if (el) {
-        const stickyH = document.querySelector('.sticky-wrap').offsetHeight;
-        const top = el.getBoundingClientRect().top + window.pageYOffset - stickyH - 8;
-        window.scrollTo({ top, behavior: 'smooth' });
-      }
-    });
-  });
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        tocBtns.forEach(b => b.classList.toggle('active', b.dataset.target === id));
-      }
-    });
-  }, { rootMargin: '-130px 0px -70% 0px', threshold: 0 });
-
-  document.querySelectorAll('.sa').forEach(el => observer.observe(el));
-</script>
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Biocide — for long aux fuel storage</span><span class="lc-sub">If Desert Fox cells will sit with fuel for more than a few weeks, a diesel biocide reduces microbial growth risk. Follow manufacturer dosing exactly — overdose is harmful.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Injector cleaner — occasional, not routine</span><span class="lc-sub">One treatment per tank at service intervals is reasonable. Do not add at every fill — it is not chewing gum, it is detergent chemistry.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Anti-gel — high-altitude or cold regions only</span><span class="lc-sub">Relevant on cold mountain passes and highland nights. Not needed at low altitude. Follow the dose for expected minimum temperatures.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">4</span><span class="lc-item-body"><span class="lc-item-label">Avoid "all-in-one" magic potions</span><span class="lc-sub">Additive-stacked products with lubricity enhancers, cetane boosters, and cleaners are marketed heavily. Most are snake oil on a mechanical engine. Eco not ego — spend the money on filters.</span>
+</span></li>
+</ul>
+<nav aria-label="Related pages" class="lc-xref xref-bar">
+<span class="lc-xref-label">Country planning:</span>
+<span class="xref-pill">R15 · Border Crossings</span>
+<span class="lc-xref-label">Range planning:</span>
+<span class="xref-pill">Fuel Range Calculator · Trip Fuel Planner</span>
+</nav>
+<!-- /s-source -->
+<!-- ══ SECTION 8: PRE-DEPARTURE CHECKLIST ══ -->
+<h2 class="lc-section" id="s-checklist">Pre-Departure Fuel System Checklist</h2>
+<p class="lc-lead">Before a major trip — short-list of fuel-system items to verify. Supplements the full R2 Departure Checklist.</p>
+<ul class="lc-items">
+<li class="lc-item"><span class="lc-item-num">1</span><span class="lc-item-body"><span class="lc-item-label">Primary fuel filter — fresh or within interval, known age</span><span class="lc-sub">Not just "recent" — verify date in service history. Replace if older than 6 months even if km is low.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">2</span><span class="lc-item-body"><span class="lc-item-label">Flashlube pre-filter element — fresh or within interval</span><span class="lc-sub">Same logic. Elements degrade on the shelf — date matters as much as mileage.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">3</span><span class="lc-item-body"><span class="lc-item-label">Pre-filter installed, element fresh, bowl inspected clear</span><span class="lc-sub">Fitted 6 Aug 2026. Check the bowl is clear at each service and before departure.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">4</span><span class="lc-item-body"><span class="lc-item-label">Hand primer function verified</span><span class="lc-sub">Prime and confirm it goes hard. A seized primer discovered after a bad-fuel event is an expensive surprise.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">5</span><span class="lc-item-body"><span class="lc-item-label">Water drained from primary bowl — clean fuel confirmed</span><span class="lc-sub">Run drain tap until clear fuel flows. Log that the baseline is clean.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">6</span><span class="lc-item-body"><span class="lc-item-label">All low-pressure fuel hoses inspected, no perishing or swelling</span><span class="lc-sub">Feed hoses from tank to the Flashlube, Flashlube to the fuel filter, filter to pump, and return. Replace any hose showing cracks or soft spots.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">7</span><span class="lc-item-body"><span class="lc-item-label">All fuel line clamps tight, no weeps</span><span class="lc-sub">Check with engine running at idle and under a rag-wipe for fresh diesel.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">8</span><span class="lc-item-body"><span class="lc-item-label">High-pressure lines inspected — no cracks at flares, no weep marks</span><span class="lc-sub">Visual inspection only — do not loosen flares unnecessarily. A spare flare wrench lives with tools.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">9</span><span class="lc-item-body"><span class="lc-item-label">Main tank — no visible rust on filler neck, cap seal intact</span><span class="lc-sub">Rust on the filler neck is the main ingress path for rainwater. Fix before trip, not on the road.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">10</span><span class="lc-item-body"><span class="lc-item-label">Fuel cap vent confirmed functional</span><span class="lc-sub">Blocked vent creates starvation symptoms that mimic a blocked filter. Quick test: unscrew mid-drive and see if any symptom changes.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">11</span><span class="lc-item-body"><span class="lc-item-label">Glow plugs — all tested, all functional</span><span class="lc-sub">Critical for highland Africa cold starts. Test each plug individually, not just "the car started OK."</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">12</span><span class="lc-item-body"><span class="lc-item-label">Desert Fox cells — clean, dry inside, no odour</span><span class="lc-sub">Open, inspect, air out. Reject any cell with a musty or biological smell.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">13</span><span class="lc-item-body"><span class="lc-item-label">Racor RFF8C filter funnel packed in aux-fuel kit, mesh clean and dry</span><span class="lc-sub">Packed where it is found, not where it is stored — in the jerry can bag with the Desert Fox cells, not the spares locker. Inspect mesh visually for damage; do not touch the element with bare hands.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">14</span><span class="lc-item-body"><span class="lc-item-label">Filter spares count matches R3 stocking list</span><span class="lc-sub">2 × factory filter, 2 × pre-filter minimum. Physical count, not "I remember packing them."</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">15</span><span class="lc-item-body"><span class="lc-item-label">Fuel drain container — clean, labelled, accessible</span><span class="lc-sub">5L minimum, clearly marked "contaminated diesel." Packed where it can be reached without unloading the vehicle.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">16</span><span class="lc-item-body"><span class="lc-item-label">Filter wrench or strap wrench packed with fuel-filter spares</span><span class="lc-sub">Together, not separate. A spin-on filter seized on 10,000 km of corrugations will not budge by hand.</span>
+</span></li>
+<li class="lc-item"><span class="lc-item-num">17</span><span class="lc-item-body"><span class="lc-item-label">Post-service idle run — no smoke, no fuel smell, gauge settles normally</span><span class="lc-sub">Final sign-off after any filter change. Run for 10 minutes at idle plus 10 minutes at 1,500 rpm, inspect all fittings for weeps.</span>
+</span></li>
+</ul>
+<nav aria-label="Related pages" class="lc-xref xref-bar">
+<span class="lc-xref-label">Full checklist:</span>
+<span class="xref-pill">R2 · Departure Checklist</span>
+<span class="lc-xref-label">Service records:</span>
+<span class="xref-pill">R8 · Service History</span>
+</nav>
+<!-- /s-checklist -->
+</main><!-- /main -->
+<script>/* fault cards open on a tap by themselves; the section menu comes from the shared script (LC76_Library.js) */</script>
 <script src="LC76_Library.js"></script>
 </body>
 </html>
