@@ -17,8 +17,10 @@ is now, both in a headless browser at 390 px, and takes:
           counts only if it is rendered and readable: not hidden, not
           clipped away, not transparent or nearly so (under 10%), not under
           6 px, not the colour of its background (under 1.5:1), and on the
-          page. Left out: the links of the section menu (a.toc-link in the
-          first .toc-bar — a new menu's labels are navigation), the
+          page. Left out: the section menu (everything in the first
+          .toc-bar, whether links or buttons — 9 Dec 2026: a menu's labels
+          are navigation, and the menu-to-section pairing is checked by
+          hand), the
           masthead's Index button (a link to index.html), the date 'Last
           updated: D Month YYYY' (any other words in the date element still
           count), and card-title bullets (▸).
@@ -75,13 +77,13 @@ SEEN_JS = r"""() => {
   // the words a reader sees, in source order and source case. A text node
   // counts only if it is rendered and readable: not hidden, not clipped
   // away, not (nearly) transparent, not under 6 px, not the colour of its
-  // background, and on the page. Left out: the links of the section menu
-  // (a.toc-link in the first .toc-bar), the masthead's Index button, and
+  // background, and on the page. Left out: the section menu (everything in
+  // the first .toc-bar — links, buttons, its label), the masthead's Index button, and
   // the date 'Last updated: D Month YYYY' in .mh-date.
   const DATE = /Last updated:?\s*\d{1,2}\s+[A-Z][a-z]+\s+\d{4}/;
   const W = document.documentElement.scrollWidth, H = document.documentElement.scrollHeight;
   const menu = document.querySelector('.toc-bar');
-  const skip = el => (menu && el.closest('a.toc-link') && menu.contains(el)) ||
+  const skip = el => (menu && menu.contains(el)) ||
                      (el.closest('a.lib-home-btn[href$="index.html"]'));
   const rgba = s => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null;
       const p = m[1].split(/[ ,/]+/).filter(Boolean).map(parseFloat); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };

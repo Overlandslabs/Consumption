@@ -80,8 +80,8 @@
   function check(){
     pending=false;
     [].forEach.call(document.querySelectorAll('table'),function(t){
+      if(t.classList.contains('lc-table')) return;   // a phone-standard table wraps to the screen, and scrolls in its own wrap only if it cannot fit (DG S12.4)
       widen(t);
-      if(t.classList.contains('lc-table')) return;   // a phone-standard table scrolls inside its own wrap (DG S12.4)
       t.classList.remove('lc-scroll');
       var box=t.parentElement; if(!box||!t.offsetWidth) return;
       if(t.scrollWidth>box.clientWidth+1||t.offsetWidth>box.clientWidth+1) t.classList.add('lc-scroll');
@@ -176,4 +176,17 @@
   window.addEventListener('resize',set);
   window.addEventListener('load',set);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(set);
+})();
+
+/* Disclosure cards (DG S12.4): every one prints open, then each goes back
+   as it was (9 Dec 2026). */
+(function(){
+  var shut=[];
+  window.addEventListener('beforeprint',function(){
+    shut=[].slice.call(document.querySelectorAll('details:not([open])'));
+    shut.forEach(function(d){ d.setAttribute('open',''); });
+  });
+  window.addEventListener('afterprint',function(){
+    shut.forEach(function(d){ d.removeAttribute('open'); }); shut=[];
+  });
 })();

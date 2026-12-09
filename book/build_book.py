@@ -170,7 +170,7 @@ NOTICE_CLASSES = {'danger-box': 'warning', 'warning-box': 'warning', 'warn-box':
                   'comp-warn': 'warning', 'fix-warn': 'warning', 'how-warn': 'warning', 'comp-card-note': 'note',
                   'alert-warn': 'warning', 'alert-info': 'note', 'alert-note': 'note', 'alert-ok': 'note',
                   # phone standard (DG S12.4, 9 Dec 2026): the modifiers before the plain box
-                  'lc-alert--danger': 'warning', 'lc-alert--caution': 'warning', 'lc-alert--ok': 'note', 'lc-alert': 'note'}
+                  'lc-alert--danger': 'warning', 'lc-alert--caution': 'note', 'lc-alert--ok': 'note', 'lc-alert': 'note'}   # amber notes printed NOTE, red boxes WARNING, as before
 WORDS = {'DANGER': 'danger', 'WARNING': 'warning', 'CAUTION': 'caution', 'NOTICE': 'notice', 'NOTE': 'note'}
 PEOPLE = re.compile(r'\b(kill|death|die|dies|died|fatal|injur|hurt|burn|person|people|anyone|bystander|crew|hand|finger|body|head|eye|breath|bleed|life|lives|casualty|patient|you)\w*', re.I)
 
@@ -1253,6 +1253,88 @@ def convert(ch):
         e['class'] = c_ + [{'lc-card': 'card', 'lc-card-title': 'card-title', 'lc-card-body': 'card-body'}[k] for k in ('lc-card', 'lc-card-title', 'lc-card-body') if k in c_] \
             + (['alert'] if 'lc-card--danger' in c_ else [])
     for u in body.find_all(class_='lc-result-unit'): u.insert_before(' ')   # '96 L to carry', never '96 Lto carry'
+    # phone-standard blocks (DG S12.4, batch 1, 9 Dec 2026) read as the forms the book already prints
+    for c in body.find_all(class_='lc-card-sub'): c['class'] = (c.get('class') or []) + ['card-why']
+    for c in body.find_all(class_='lc-lead'): c['class'] = (c.get('class') or []) + ['section-intro']
+    for c in body.find_all(class_='lc-legend'): c['class'] = (c.get('class') or []) + ['rig-legend']
+    for c in body.find_all('ol', class_='lc-fig-key'): c['class'] = (c.get('class') or []) + ['rig-key']
+    for d in body.find_all('details', class_='lc-card'):   # a card that opens on a tap: the fault card
+        sm = d.find('summary'); st = sm.find(class_='lc-summary-text') if sm else None
+        if st is None: continue
+        hd = soup.new_tag('div'); hd['class'] = ['diag-header']
+        st['class'] = ['diag-symptom']; hd.append(st.extract())
+        bg = sm.find(class_='lc-badge')
+        if bg is not None:
+            bc = bg.get('class') or []
+            bg['class'] = ['diag-badge', 'badge-stop' if 'lc-badge--danger' in bc else 'badge-caution' if 'lc-badge--caution' in bc else 'badge-monitor']
+            hd.append(bg.extract())
+        sm.decompose(); d.name = 'div'; d['class'] = ['diag-card']; d.insert(0, hd)
+        bd = d.find(class_='lc-card-body')
+        if bd is not None: bd['class'] = ['diag-body']
+    for fl in body.find_all(class_='lc-flow'):   # steps joined by arrows: the book's signal chain
+        fl['class'] = ['signal-chain']
+        for s in fl.find_all('span'):
+            k_ = s.get('class') or []
+            s['class'] = ['sc-arrow'] if 'lc-flow-arrow' in k_ else ['sc-stop'] if 'lc-flow-step--danger' in k_ else ['sc-key']
+    for h in body.find_all('h2', class_='lc-section'):   # a section number or subtitle inside the strip
+        num = h.find(class_='lc-section-num'); ssub = h.find(class_='lc-section-sub')
+        if num is not None and ssub is None and re.match(r'^Section\s+\d+$', num.get_text(strip=True)):
+            num.name = 'div'; num['class'] = ['section-num']; h.insert_before(num.extract())
+        elif num is not None or ssub is not None:
+            h.name = 'div'; h['class'] = ['sec-header']
+            if num is not None: num['class'] = ['sec-num']
+            if ssub is not None: ssub['class'] = ['sec-sub']
+            tt = soup.new_tag('span'); tt['class'] = ['sec-title']
+            for ch_ in list(h.contents):
+                if ch_ is num or ch_ is ssub: continue
+                tt.append(ch_.extract())
+            (num.insert_after(tt) if num is not None else h.insert(0, tt))
+    for ul in body.find_all('ul', class_='lc-items'):   # 'never' lists: the library's do-not-do list, as before
+        if not ul.find(class_='lc-item--no'): continue
+        ul['class'] = ['notodo-list']
+        for li in ul.find_all('li', recursive=False):
+            li.attrs = {}
+            inum = li.find(class_='lc-item-num')
+            if inum is not None: inum['class'] = ['notodo-x']
+            bdy = li.find(class_='lc-item-body')
+            if bdy is not None: bdy['class'] = ['notodo-text']
+            for l_ in li.find_all(class_='lc-item-label'): l_['class'] = ['notodo-label']
+            for s_ in li.find_all(class_='lc-sub'): s_['class'] = ['notodo-note']
+    for it in body.find_all('div', class_='lc-item'):   # a numbered item with a title and a note: the principle card
+        lab_, sub_, num_ = it.find(class_='lc-item-label'), it.find(class_='lc-sub'), it.find(class_='lc-item-num')
+        if lab_ is None or sub_ is None or num_ is None: continue
+        it['class'] = ['principle-card']; num_.name = 'div'; num_['class'] = ['p-num']
+        lab_.name = 'div'; lab_['class'] = ['p-title']; sub_.name = 'div'; sub_['class'] = ['p-body']
+        bdy = it.find(class_='lc-item-body')
+        if bdy is not None: bdy.unwrap()
+    for w in body.find_all('div', class_='lc-items'):   # items that are all principle cards: the old grid
+        if all('principle-card' in (x.get('class') or []) for x in w.find_all(True, recursive=False)): w['class'] = ['principle-grid']
+    for ul in body.find_all('ul', class_='lc-items'):   # numbered items in a list
+        for li in ul.find_all('li', class_='lc-item', recursive=False):
+            inum = li.find(class_='lc-item-num'); no = 'lc-item--no' in (li.get('class') or [])
+            if inum is not None:
+                if no: inum.name = 'span'; inum.attrs = {}; inum.insert_after(' ')   # a 'never' mark stays a word, before the line
+                else: inum['class'] = ['cl-num']
+            for l_ in li.find_all(class_='lc-item-label'): l_['class'] = ['cl-label']
+            for s_ in li.find_all(class_='lc-sub'): s_['class'] = ['cl-note']
+            for b_ in li.find_all(class_='lc-item-body'): b_.unwrap()
+        ul['class'] = ['checklist'] if not ul.find(class_='lc-item--no') else []
+    for w in body.find_all('div', class_='lc-items'):   # numbered items as blocks: steps
+        its = w.find_all(class_='lc-item', recursive=False)
+        nums = [(i.find(class_='lc-item-num').get_text(strip=True) if i.find(class_='lc-item-num') else '') for i in its]
+        proc = all(re.fullmatch(r'\d+\.|', n_) for n_ in nums) and any(nums) or not any(nums)
+        for it, n_ in zip(its, nums):
+            nn = it.find(class_='lc-item-num')
+            for l_ in it.find_all(class_='lc-item-label'): l_.name = 'span'; l_['class'] = ['step-title']
+            for s_ in it.find_all(class_='lc-sub'): s_.attrs = {}; s_.insert_before(' ')
+            for b_ in it.find_all(class_='lc-item-body'): b_.unwrap()
+            if proc:   # '1.' written on the page: the library's procedure steps
+                if nn is not None: nn.name = 'strong'; nn.attrs = {}; nn.insert_after(' ')
+                it['class'] = ['procedure-step']
+            else:
+                if nn is not None: nn['class'] = ['step-num']
+                it['class'] = ['check-step']
+        w.unwrap()
     for tt in body.find_all(class_='lc-alert-title'):   # a warning box's title: its signal word goes to the notice bar,
         # the rest of the title leads the first line in bold ('Danger — never' -> DANGER bar, '<b>never</b> Never stand …')
         txt = tt.get_text(' ', strip=True)
