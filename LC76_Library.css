@@ -459,6 +459,34 @@ figure.lc-figure--wide > svg.lc-fig{min-width:640px;max-width:none}
   table.lc-table--stack tbody td[data-label]:nth-child(2){display:inline-block;margin:2px 0}
 }
 @media print{figure.lc-figure--wide > svg.lc-fig{min-width:0;max-width:100%}}
+/* a triage tree (R27): rows of coloured boxes joined by arrows; each box's colour also has its words (FIX HERE, LIMP OUT, STOP & CALL) */
+.lc-tree{background:var(--lc-card);border:1px solid var(--lc-rule);border-radius:4px;padding:12px 12px 10px;margin:12px 0}
+.lc-tree-title{font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--lc-text-2);margin-bottom:8px}
+.lc-tree-step{margin-bottom:12px}
+.lc-tree-row,.lc-tree-branch{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin:4px 0}
+.lc-tree-indent{padding-left:12px;border-left:2px solid var(--lc-rule);margin:4px 0 4px 10px}
+.lc-tree-label,.lc-tree-arrow{font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;color:var(--lc-text-2);padding-top:6px;flex:0 0 auto}
+.lc-tree-node{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-small);font-weight:600;line-height:1.35;padding:5px 8px;border:1px solid var(--lc-rule);border-radius:3px;background:var(--lc-card-head);color:var(--lc-text);flex:1 1 12em;max-width:100%}
+.lc-tree-row .lc-tree-node{flex:0 1 auto}
+.lc-tree-node--start{background:#f6e7cf;border-color:#c9963f;color:#7a4500}
+.lc-tree-node--ask{background:#e3ecf7;border-color:#8aa9d4;color:#1e4d7a}
+.lc-tree-node--fix{background:#dcefe6;border-color:#6fb093;color:#036a4c}
+.lc-tree-node--limp{background:#f7e2d0;border-color:#d09060;color:#8a3c00}
+.lc-tree-node--stop{background:#f8dcdc;border-color:#d58a8a;color:#9b1c1c}
+.lc-tree-key{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--lc-rule)}
+@media screen and (prefers-color-scheme:dark){html:not([data-theme="light"]) body.lc-std :is(.lc-tree-node--start,.lc-tree-node--ask,.lc-tree-node--fix,.lc-tree-node--limp,.lc-tree-node--stop){background:rgba(255,255,255,.06)}
+  html:not([data-theme="light"]) body.lc-std .lc-tree-node--start{color:#fcd34d;border-color:rgba(224,120,0,.5)} html:not([data-theme="light"]) body.lc-std .lc-tree-node--ask{color:#93c5fd;border-color:rgba(59,106,191,.5)}
+  html:not([data-theme="light"]) body.lc-std .lc-tree-node--fix{color:#6ee7b7;border-color:rgba(5,150,105,.5)} html:not([data-theme="light"]) body.lc-std .lc-tree-node--limp{color:#fdba74;border-color:rgba(192,90,0,.5)}
+  html:not([data-theme="light"]) body.lc-std .lc-tree-node--stop{color:#fca5a5;border-color:rgba(185,28,28,.6)}}
+@media screen{html[data-theme="dark"] body.lc-std :is(.lc-tree-node--start,.lc-tree-node--ask,.lc-tree-node--fix,.lc-tree-node--limp,.lc-tree-node--stop){background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] body.lc-std .lc-tree-node--start{color:#fcd34d;border-color:rgba(224,120,0,.5)} html[data-theme="dark"] body.lc-std .lc-tree-node--ask{color:#93c5fd;border-color:rgba(59,106,191,.5)}
+  html[data-theme="dark"] body.lc-std .lc-tree-node--fix{color:#6ee7b7;border-color:rgba(5,150,105,.5)} html[data-theme="dark"] body.lc-std .lc-tree-node--limp{color:#fdba74;border-color:rgba(192,90,0,.5)}
+  html[data-theme="dark"] body.lc-std .lc-tree-node--stop{color:#fca5a5;border-color:rgba(185,28,28,.6)}}
+@media print{.lc-tree{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* an inspection list with a tick box before each item (R20) */
+.lc-items--check > .lc-item > .lc-item-num::before{content:'';display:inline-block;width:12px;height:12px;border:1.5px solid var(--lc-text-2);border-radius:2px;margin-right:6px;vertical-align:-1px}
+body.lc-std :is(sup,sub){font-size:max(11px,.75em)}   /* a power or footnote mark keeps the 11px floor (R4 §0) */
+.lc-card[id]{scroll-margin-top:var(--lc-sticky-h,120px)}   /* a menu that jumps to a card (R4) lands below the sticky bar */
 .lc-band{display:flex;border-radius:4px;overflow:hidden;min-height:32px;margin:12px 0 4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}   /* a scale in coloured bands (R21 exhaust temperature); each band's width stays as the page sets it */
 .lc-band-seg{display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 2px;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.04em;line-height:1.25;color:#fff}
 .lc-band-seg--ok{background:#036a4c}.lc-band-seg--caution{background:#a84d00}.lc-band-seg--danger{background:#B91C1C}   /* white text 5.6:1 or better on each */
@@ -579,9 +607,10 @@ body.lc-std button.lc-chip:is([aria-pressed="true"],.lc-on){color:#fff;backgroun
   figure.lc-figure{break-inside:avoid}
   .lc-fig{break-inside:avoid;max-height:9cm;width:auto!important;max-width:100%}
   ol.lc-fig-key{font-size:9pt!important;break-inside:avoid}
-  .lc-row,.lc-row--stack{flex-direction:row!important;align-items:baseline!important;gap:12px!important;padding:2pt 0!important}
-  .lc-row-label,.lc-row--stack .lc-row-label{max-width:45%!important}
-  .lc-row--stack .lc-row-value{text-align:right!important}
+  .lc-row:not(.lc-row--stack){flex-direction:row!important;align-items:baseline!important;gap:12px!important;padding:2pt 0!important}
+  .lc-row:not(.lc-row--stack) .lc-row-label{max-width:45%!important}
+  .lc-row--stack{flex-direction:column!important;align-items:flex-start!important;gap:1pt!important;padding:2pt 0!important}   /* a label over its sentence stays so in print (R20) */
+  .lc-row--stack .lc-row-value{text-align:left!important}
   html:not(#_) body .lc-mh-title{font-family:'Bebas Neue','Arial Narrow',sans-serif!important;font-size:26pt!important;line-height:1!important;letter-spacing:.03em!important}
   html:not(#_) body .lc-section{font-family:'Bebas Neue','Arial Narrow',sans-serif!important;font-size:18pt!important;font-weight:400!important;line-height:1.1!important;letter-spacing:.04em!important}
   html:not(#_) body .lc-card-title{font-family:'Bebas Neue','Arial Narrow',sans-serif!important;font-size:13.5pt!important;font-weight:400!important}

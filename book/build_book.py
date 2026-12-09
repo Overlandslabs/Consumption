@@ -31,6 +31,7 @@ def load(f):
 def page_title(f):
     s = load(os.path.join(repo, f))
     t = s.find(class_=['std-title', 'mh-title', 'lc-mh-title'])
+    if t is not None and t.get('data-was') == 'use-title': t = None   # batch 3 (R4, R20): named by its <title>, as before the move
     return t.get_text(' ', strip=True) if t else (s.title.get_text(strip=True) if s.title else f)
 
 # ---------------- book map ----------------
@@ -1254,6 +1255,27 @@ def convert(ch):
         if t.name == 'style' and t.find_parent('svg') is not None: continue   # a drawing's own colours stay with it (R11 layouts)
         t.decompose()
     sub = soup.find(class_=['std-sub', 'mh-sub', 'lc-mh-sub'])
+    for e in list(body.find_all(attrs={'data-was': True})):   # batch 3 (R4, R20, R27): a block keeps its old name in data-was, so the book prints it as before
+        if e.parent is None: continue
+        w_ = e['data-was']; del e['data-was']
+        if w_ == 'unwrap': e.unwrap(); continue
+        if w_ == 'split-section':   # R20: kicker line and heading were two elements
+            sp_ = e.find_all('span', recursive=False)
+            lab_ = soup.new_tag('div'); lab_['class'] = ['section-label']; lab_.extend(list(sp_[0].contents))
+            h_ = soup.new_tag('h2'); h_.extend(list(sp_[-1].contents))
+            e.insert_before(lab_); e.insert_before(h_); e.decompose(); continue
+        tg_, _, cl_ = w_.partition('.'); e.name = tg_
+        if cl_: e['class'] = cl_.split()
+        elif e.get('class') is not None: del e['class']
+    for c_ in body.find_all(class_='comp-code'):   # R4: the spec line sat in the header
+        h_ = c_.find_previous_sibling(class_='comp-header')
+        if h_ is not None: h_.append(c_.extract())
+    for h_ in body.find_all(class_='comp-header'):   # R4: the number and its caption sat in an index box before the header
+        ix_ = [x.extract() for x in h_.find_all(class_=['comp-num', 'comp-glyph'], recursive=False)]
+        if ix_:
+            box_ = soup.new_tag('div'); box_['class'] = ['comp-index']
+            for x in ix_: box_.append(x)
+            h_.insert_before(box_)
     for e in body.find_all(class_=['lc-card', 'lc-card-title', 'lc-card-body']):   # phone standard (DG S12.4): read as the library's cards
         c_ = e.get('class') or []
         e['class'] = c_ + [{'lc-card': 'card', 'lc-card-title': 'card-title', 'lc-card-body': 'card-body'}[k] for k in ('lc-card', 'lc-card-title', 'lc-card-body') if k in c_] \
