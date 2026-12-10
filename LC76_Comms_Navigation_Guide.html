@@ -1,578 +1,398 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0d0e12">
-<title>LC76 — Communication & Navigation</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=Oswald:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta charset="utf-8"/><script>/* Light or Dark, as chosen on the Index (9 Dec 2026); otherwise the phone decides */try{var t=localStorage.getItem('lc76-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="#0d0e12" name="theme-color"/>
+<title>LC76 — Communication &amp; Navigation</title>
+
+
+<link href="LC76_Library.css" rel="stylesheet"/>
 <style>
-:root{--ink:#0d0e12;--paper:#dad2c0;--paper2:#edeae0;--amber:#b86800;--amber2:#e07800;--rule:#d4cfc4;--steeldk:#2a2f3a;--steelmd:#6a7080;--red-warn:#B91C1C;--green-ok:#059669;--blue-info:#1d4ed8}
-*{margin:0;padding:0;box-sizing:border-box}
-html{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
-body{font-family:Oswald,sans-serif;background:var(--paper);color:var(--steeldk);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;overscroll-behavior-x:none}
-.sticky-wrap{position:sticky;top:0;z-index:100;background:var(--ink);padding-top:env(safe-area-inset-top)}
-.sticky-wrap::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--ink)}
-.masthead{position:relative;background:var(--ink);color:#fff;padding:18px 24px 14px}
-.mh-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--steelmd);margin-bottom:6px}
-.mh-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,5vw,2.6rem);letter-spacing:.06em;color:var(--amber2);line-height:1}
-.mh-sub{font-family:'IBM Plex Mono',monospace;font-size:.54rem;letter-spacing:.12em;color:rgba(255,200,100,.65);margin-top:5px}
-.mh-vehicle{font-family:'IBM Plex Mono',monospace;font-size:.48rem;letter-spacing:.08em;color:var(--steelmd);margin-top:8px}
-.toc-bar{background:var(--steeldk);border-top:3px solid var(--amber2);border-bottom:1px solid rgba(255,255,255,.08);padding:0 20px;display:flex;gap:0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.toc-bar::-webkit-scrollbar{display:none}
-.toc-btn{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.06em;text-transform:uppercase;color:var(--steelmd);background:none;border:none;padding:9px 10px;cursor:pointer;white-space:nowrap;transition:color .2s}
-.toc-btn:hover,.toc-btn.active{color:var(--amber2)}
-.content{max-width:100%;padding:20px 5% 60px}
-.section{margin-bottom:20px
-  scroll-margin-top: 130px;
-}
-.section-num{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);margin-bottom:2px}
-.section h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.4rem,3.5vw,1.8rem);color:var(--steeldk);letter-spacing:.04em;margin-bottom:6px;line-height:1.1}
-.section h3{font-family:Oswald,sans-serif;font-size:.88rem;font-weight:600;color:var(--steeldk);margin:10px 0 5px;text-transform:uppercase;letter-spacing:.04em}
-.section p{font-size:.82rem;color:var(--steelmd);line-height:1.6;margin-bottom:6px}
-.section p strong{color:var(--steeldk)}
-.card{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px 12px;margin-bottom:7px}
-.card.warn{border-left:4px solid var(--red-warn);background:#fef7f7}
-.card.ok{border-left:4px solid var(--green-ok);background:#f0fdf8}
-.card.info{border-left:4px solid var(--blue-info);background:#eff6ff}
-.card.amber{border-left:4px solid var(--amber2);background:#fffbf0}
-.card p{font-size:.8rem;color:var(--steelmd);line-height:1.5}
-.tbl-wrap{overflow-x:auto;overscroll-behavior-x:contain;margin-bottom:8px;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;font-size:.76rem}
-th{background:var(--steeldk);color:var(--amber2);font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;padding:7px 8px;text-align:left;white-space:nowrap}
-td{padding:7px 8px;border-bottom:1px solid var(--rule);color:var(--steelmd);background:#fff;vertical-align:top}
-tr:nth-child(even) td{background:var(--paper2)}
-td:first-child{color:var(--steeldk);font-weight:500}
-td.ok{color:var(--green-ok);font-weight:600}
-td.warn{color:var(--red-warn);font-weight:600}
-footer div{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.08em;color:var(--steelmd);margin-bottom:4px}
-footer div:first-child{color:var(--amber2)}
-@media print{
-*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font-size:7.5pt;background:#fff}
-.sticky-wrap{position:static;padding-top:0}
-.sticky-wrap::before{content:none}
-.toc-bar{display:none}
-.masthead{padding:4mm 8mm;break-after:avoid background: #2a2f3a !important; color: #fff !important; border-bottom: 2pt solid #e07800 !important;}
-.mh-eyebrow{font-size:5pt}
-.mh-title{font-size:16pt color: #e07800 !important;}
-.mh-sub{font-size:5pt}
-.mh-vehicle{font-size:4.5pt}
-.content{max-width:100%;padding:4mm 8mm}
-.section{margin-bottom:2.5mm}
-.section-num{font-size:4.5pt;margin-bottom:0}
-.section h2{font-size:11pt;margin-bottom:1.5mm;break-after:avoid}
-.section h3{font-size:8pt;margin:2mm 0 1mm;break-after:avoid}
-.section p{font-size:7pt;line-height:1.35;margin-bottom:1mm}
-.card{padding:1.5mm 2.5mm;margin-bottom:1.5mm;break-inside:avoid}
-.card p{font-size:6.5pt;line-height:1.3}
-table{font-size:6pt;break-inside:auto}
-thead{display:table-header-group}
-th{font-size:5pt;padding:1mm 2mm}
-td{padding:1mm 2mm}
-.tbl-wrap{margin-bottom:2mm}
-footer div{font-size:4.5pt;margin-bottom:1mm}
-@page{size:A4;margin:7mm}
-}
-@media(max-width:600px){
-.masthead{padding:14px 16px 12px}
-.mh-title{font-size:1.6rem}
-.content{padding:16px 14px 40px}
-}
-
-/* Library home pill */
-.lib-home-btn{
-  position:absolute;
-  top:50%;
-  right:16px;
-  transform:translateY(-50%);
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  font-family:'IBM Plex Mono',monospace;
-  font-size:9px;
-  font-weight:600;
-  letter-spacing:.14em;
-  text-transform:uppercase;
-  text-decoration:none;
-  color:var(--amber2,#e07800);
-  background:rgba(232,120,0,.15);
-  border:1px solid var(--amber2,#e07800);
-  border-radius:20px;
-  padding:6px 12px;
-  min-height:32px;
-  white-space:nowrap;
-  z-index:10;
-  -webkit-tap-highlight-color:transparent;
-  transition:background .2s, border-color .2s;
-}
-.lib-home-btn:hover,
-.lib-home-btn:active{background:rgba(232,120,0,.30);border-color:var(--amber2,#e07800);}
-@media print{.lib-home-btn{display:none!important}}
-</style>
-<link rel="stylesheet" href="LC76_Library.css">
-</head>
-<body>
-
-<div class="sticky-wrap">
-  <div class="masthead">
-  <a href="index.html" class="lib-home-btn" title="Library Index">⌂ Index</a>
-    <div class="mh-eyebrow">Reference · R16<span class="mh-date">Last updated: 19 November 2026</span></div>
-    <div class="mh-title">Communication &amp; Navigation</div>
-    <div class="mh-sub">Navigation stack, satellite comms, cell coverage &amp; emergency protocols</div>
-  </div>
-  <div class="toc-bar" id="tocBar">
-    <button class="toc-btn" data-target="s1">Nav Setup</button>
-    <button class="toc-btn" data-target="s2">How to Use</button>
-    <button class="toc-btn" data-target="s3">Offline Prep</button>
-    <button class="toc-btn" data-target="s4">Sat Phone</button>
-    <button class="toc-btn" data-target="s5">Cell &amp; SIMs</button>
-    <button class="toc-btn" data-target="s6">Emergency</button>
-    <button class="toc-btn" data-target="s7">Power</button>
-    <button class="toc-btn" data-target="s8">Kit List</button>
-  </div>
-</div>
-
-<div class="content">
-
+/* print: A4 with the library's margins (as R1 and R45) */
+@media print{@page{margin:7mm;size:A4 portrait}}
+</style></head>
+<body class="lc-std">
+<div class="sticky-nav-unit lc-sticky"><header class="lc-mh"><a class="lib-home-btn" href="index.html" title="Library Index">⌂ Index</a><div class="lc-mh-eyebrow">Reference · R16<span class="mh-date">Last updated: 19 November 2026</span></div><h1 class="lc-mh-title">Communication &amp; Navigation</h1><p class="lc-mh-sub">Navigation stack, satellite comms, cell coverage &amp; emergency protocols</p></header><nav aria-label="Sections" class="toc-bar lc-menu"><a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'});return false;">Nav Setup</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'});return false;">How to Use</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'});return false;">Offline Prep</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'});return false;">Sat Phone</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s5').scrollIntoView({behavior:'smooth'});return false;">Cell &amp; SIMs</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s6').scrollIntoView({behavior:'smooth'});return false;">Emergency</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s7').scrollIntoView({behavior:'smooth'});return false;">Power</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s8').scrollIntoView({behavior:'smooth'});return false;">Kit List</a>
+</nav></div>
+<main class="lc-content">
 <!-- ─── 1. YOUR NAVIGATION SETUP ─── -->
-<div class="section" id="s1">
-  <div class="section-num">Section 1</div>
-  <h2>Your Navigation Stack</h2>
-  <p>Reliable navigation in Africa needs redundancy — no single device or app is enough. The job is spread across a dashboard GPS, two phones, an iPad, a satellite tracker and a paper atlas, each with different strengths. Knowing what each does well, and where it fails, is what keeps you found.</p>
 
-  <h3>The Devices</h3>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Device</th><th>What it runs</th><th>Notes</th></tr>
-    <tr><td><strong>Garmin Nuvi</strong></td><td>Tracks4Africa GPS maps</td><td>On the dash, wired to 12V. Its own GPS. Almost no internal battery (~30 seconds): it dies when the 12V does.</td></tr>
-    <tr><td><strong>iPhone 15</strong></td><td>OsmAnd Pro, Gaia GPS, T4A Guide, Google Maps, iOverlander</td><td>Its own GPS. Charges by USB-C.</td></tr>
-    <tr><td><strong>iPhone 16 Pro Max</strong></td><td>The same apps</td><td>Its own GPS. Charges by USB-C.</td></tr>
-    <tr><td><strong>iPad 7th generation (10.2-inch, 2019), Wi-Fi + Cellular</strong></td><td>The same apps, on a bigger screen</td><td>Built-in GPS — the cellular model has it, the Wi-Fi-only model does not (Apple technical specifications). Charges by Lightning. Runs iPadOS 18 at most — see the note below.</td></tr>
-    <tr><td><strong>Garmin inReach Mini 2</strong></td><td>Position, tracking, SOS</td><td>The satellite layer (Section 4). Reads you a position when everything else is dead.</td></tr>
-    <tr><td><strong>Paper atlas and notebook</strong></td><td>The big picture, and the last written position</td><td>Never runs flat.</td></tr>
-  </table>
-  </div>
 
-  <h3>The Apps and Maps</h3>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Tool</th><th>Offline?</th><th>Routing?</th><th>Strength</th><th>Weakness</th></tr>
-    <tr><td><strong>Garmin Nuvi (T4A maps)</strong></td><td class="ok">Fully offline</td><td class="ok">Full turn-by-turn</td><td>Independent device — doesn't drain a phone. Tracks4Africa routing, built from overlanders' own GPS tracks.</td><td>Dies if the 12V cuts. Older hardware. Small screen.</td></tr>
-    <tr><td><strong>OsmAnd Pro</strong> (annual)</td><td class="ok">Fully offline once the country map is downloaded</td><td class="ok">Full turn-by-turn, gravel and tracks included; follows a planned route</td><td>OpenStreetMap detail for rural Africa. Works out a route with no signal. Offroad map style. Pro adds unlimited maps and keeps settings, favourites and tracks the same on all three devices.</td><td>A track on the map is not proof the track is open. Satellite imagery is not built in. Battery hungry.</td></tr>
-    <tr><td><strong>Gaia GPS Premium</strong> (annual)</td><td class="ok">Offline with downloaded maps</td><td>Plans routes; its turn-by-turn works poorly for us</td><td>Planning on a big screen (gaiagps.com), synced to every device. Overland layer for off-road work. Satellite imagery to check a track is real. Track recording.</td><td>Downloads need an active Premium membership. Satellite downloads are capped. Battery hungry.</td></tr>
-    <tr><td><strong>T4A Guide App</strong></td><td class="ok">Fully offline</td><td>No — discovery and orientation only</td><td>The best overland places data in Africa: camps, fuel, services. Shows your position.</td><td>Not a navigation app. Being replaced by a new Tracks4Africa app (Section 2).</td></tr>
-    <tr><td><strong>Google Maps</strong></td><td>Partial — download areas for offline use</td><td class="ok">Full turn-by-turn</td><td>Best routing and arrival times on tar. Traffic when online.</td><td>Offline areas expire after ~30 days. Useless off the tar.</td></tr>
-    <tr><td><strong>iOverlander</strong></td><td>Online only for us — offline needs a paid plan</td><td>No — hands the place to another app</td><td>Other travellers' dated reports on wild camps, borders, fuel, water and mechanics.</td><td>Reports can be few, old, or one person's opinion. No map worth navigating by.</td></tr>
-  </table>
-  </div>
-
-  <div class="card ok">
-    <p><strong>The layered approach:</strong> Plan in Gaia — at gaiagps.com on the computer or on the iPad — and the route reaches both phones and the iPad. Use iOverlander and the T4A Guide for camps, fuel and what other travellers found. Drive with the Garmin Nuvi as the always-on dashboard navigator (it saves phone battery), and with Google Maps turn-by-turn wherever it knows the road. Off the tar, OsmAnd gives turn-by-turn on the phone, following the Gaia route if you planned one. Check it against the T4A Guide and Gaia's satellite view. Record the track in Gaia. Every device carries every app, so losing one does not lose the maps.</p>
-  </div>
-
-  <h3>Who Leads, Who Backs Up</h3>
-  <p>Every critical tool needs four answers: what you use first, what you use second, what you fall back on, and what is left when the electronics are gone. Decide it at home, not at the roadside.</p>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Tier</th><th>What you use</th><th>Takes over when</th></tr>
-    <tr><td><strong>Primary</strong></td><td>Garmin Nuvi with T4A maps on the dash, plus Google Maps turn-by-turn on the phone where it knows the road</td><td>Normal driving.</td></tr>
-    <tr><td><strong>Secondary</strong></td><td>OsmAnd on the phone, checked against the T4A Guide and Gaia's satellite layer</td><td>Off the tar, or when the primary is wrong or lost, or the vehicle's 12V has failed.</td></tr>
-    <tr><td><strong>Contingency</strong></td><td>The other iPhone or the iPad, carrying the same apps and the same offline maps</td><td>The first phone is flat, broken, lost or stolen.</td></tr>
-    <tr><td><strong>Emergency</strong></td><td>Paper atlas, with a position read off the inReach Mini 2 and the last position written in the notebook</td><td>No working phone, tablet or Garmin.</td></tr>
-  </table>
-  </div>
-  <div class="card info">
-    <p><strong>The contingency tier is only real if the maps are on it.</strong> A second device with no offline maps is not a backup. Each device downloads its own maps; no cloud copies them across. Load and test all three together (Section 3). OsmAnd and Gaia both run on the iPad, and every app works in flight mode (owner, 18 Oct 2026).</p>
-  </div>
-  <div class="card amber">
-    <p><strong>The iPad is the weak link for the expedition.</strong> The 7th-generation iPad cannot go past iPadOS 18 (EveryMac, checked 18 Oct 2026). Today OsmAnd needs iPadOS 15 or later and Gaia iPadOS 16 or later (App Store listings, checked 18 Oct 2026), so both still install. When an app raises its minimum above iPadOS 18, this iPad stops getting its updates. Check each app's minimum in the App Store before every trip.</p>
-    <p><strong>What would change this:</strong> if either app's minimum passes iPadOS 18, the iPad stops being a full contingency navigator and becomes a spare screen for whatever still runs on it.</p>
-  </div>
-
-  <h3>Check Before You Follow</h3>
-  <div class="card amber">
-    <p><strong>A navigator is a suggestion, not an instruction.</strong> Every one of these tools is sometimes wrong, and it is wrong with complete confidence.</p>
-    <p><strong>1. Zoom out before you set off.</strong> Look at the whole route. Does the direction and the distance agree with the paper atlas and with what you planned last night?</p>
-    <p><strong>2. Confirm what matters in a second source.</strong> A border post, a booked camp, the only fuel for the day: find it in the T4A Guide or OsmAnd as well, and check both put it in the same place.</p>
-    <p><strong>3. Question a surprise turn.</strong> If the device wants you off the main road and you did not expect it, stop and zoom out before you turn.</p>
-    <p><strong>4. After a wrong turn, stop and re-plan.</strong> Do not let it re-route you blind. Check fuel, daylight and the track ahead before you choose between going on and going back.</p>
-    <p><strong>5. Local advice outranks the screen.</strong> If someone who lives there says do not take that road, do not take it.</p>
-  </div>
+<h2 class="lc-section" id="s1"><span class="lc-section-num" data-was="div.section-num">Section 1</span>Your Navigation Stack</h2>
+<p>Reliable navigation in Africa needs redundancy — no single device or app is enough. The job is spread across a dashboard GPS, two phones, an iPad, a satellite tracker and a paper atlas, each with different strengths. Knowing what each does well, and where it fails, is what keeps you found.</p>
+<h3>The Devices</h3>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<thead><tr><th>Device</th><th>What it runs</th><th>Notes</th></tr></thead>
+<tr><td><strong>Garmin Nuvi</strong></td><td>Tracks4Africa GPS maps</td><td class="lc-long">On the dash, wired to 12V. Its own GPS. Almost no internal battery (~30 seconds): it dies when the 12V does.</td></tr>
+<tr><td><strong>iPhone 15</strong></td><td>OsmAnd Pro, Gaia GPS, T4A Guide, Google Maps, iOverlander</td><td>Its own GPS. Charges by USB-C.</td></tr>
+<tr><td><strong>iPhone 16 Pro Max</strong></td><td>The same apps</td><td>Its own GPS. Charges by USB-C.</td></tr>
+<tr><td><strong>iPad 7th generation (10.2-inch, 2019), Wi-Fi + Cellular</strong></td><td>The same apps, on a bigger screen</td><td class="lc-long">Built-in GPS — the cellular model has it, the Wi-Fi-only model does not (Apple technical specifications). Charges by Lightning. Runs iPadOS 18 at most — see the note below.</td></tr>
+<tr><td><strong>Garmin inReach Mini 2</strong></td><td>Position, tracking, SOS</td><td class="lc-long">The satellite layer (Section 4). Reads you a position when everything else is dead.</td></tr>
+<tr><td><strong>Paper atlas and notebook</strong></td><td>The big picture, and the last written position</td><td>Never runs flat.</td></tr>
+</table>
 </div>
+<h3>The Apps and Maps</h3>
+<div class="lc-table-wrap">
+<table class="lc-table lc-table--dense lc-table--wide">
+<thead><tr><th>Tool</th><th>Offline?</th><th>Routing?</th><th>Strength</th><th>Weakness</th></tr></thead>
+<tr><td><strong>Garmin Nuvi (T4A maps)</strong></td><td class="lc-good">Fully offline</td><td class="lc-good">Full turn-by-turn</td><td class="lc-long">Independent device — doesn't drain a phone. Tracks4Africa routing, built from overlanders' own GPS tracks.</td><td>Dies if the 12V cuts. Older hardware. Small screen.</td></tr>
+<tr><td><strong>OsmAnd Pro</strong> (annual)</td><td class="lc-good">Fully offline once the country map is downloaded</td><td class="lc-long lc-good">Full turn-by-turn, gravel and tracks included; follows a planned route</td><td class="lc-long">OpenStreetMap detail for rural Africa. Works out a route with no signal. Offroad map style. Pro adds unlimited maps and keeps settings, favourites and tracks the same on all three devices.</td><td class="lc-long">A track on the map is not proof the track is open. Satellite imagery is not built in. Battery hungry.</td></tr>
+<tr><td><strong>Gaia GPS Premium</strong> (annual)</td><td class="lc-good">Offline with downloaded maps</td><td>Plans routes; its turn-by-turn works poorly for us</td><td class="lc-long">Planning on a big screen (gaiagps.com), synced to every device. Overland layer for off-road work. Satellite imagery to check a track is real. Track recording.</td><td class="lc-long">Downloads need an active Premium membership. Satellite downloads are capped. Battery hungry.</td></tr>
+<tr><td><strong>T4A Guide App</strong></td><td class="lc-good">Fully offline</td><td>No — discovery and orientation only</td><td class="lc-long">The best overland places data in Africa: camps, fuel, services. Shows your position.</td><td class="lc-long">Not a navigation app. Being replaced by a new Tracks4Africa app (Section 2).</td></tr>
+<tr><td><strong>Google Maps</strong></td><td>Partial — download areas for offline use</td><td class="lc-good">Full turn-by-turn</td><td>Best routing and arrival times on tar. Traffic when online.</td><td>Offline areas expire after ~30 days. Useless off the tar.</td></tr>
+<tr><td><strong>iOverlander</strong></td><td>Online only for us — offline needs a paid plan</td><td>No — hands the place to another app</td><td class="lc-long">Other travellers' dated reports on wild camps, borders, fuel, water and mechanics.</td><td class="lc-long">Reports can be few, old, or one person's opinion. No map worth navigating by.</td></tr>
+</table>
+</div>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>The layered approach:</strong> Plan in Gaia — at gaiagps.com on the computer or on the iPad — and the route reaches both phones and the iPad. Use iOverlander and the T4A Guide for camps, fuel and what other travellers found. Drive with the Garmin Nuvi as the always-on dashboard navigator (it saves phone battery), and with Google Maps turn-by-turn wherever it knows the road. Off the tar, OsmAnd gives turn-by-turn on the phone, following the Gaia route if you planned one. Check it against the T4A Guide and Gaia's satellite view. Record the track in Gaia. Every device carries every app, so losing one does not lose the maps.</p>
+</div></div>
+<h3>Who Leads, Who Backs Up</h3>
+<p>Every critical tool needs four answers: what you use first, what you use second, what you fall back on, and what is left when the electronics are gone. Decide it at home, not at the roadside.</p>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<thead><tr><th>Tier</th><th>What you use</th><th>Takes over when</th></tr></thead>
+<tr><td><strong>Primary</strong></td><td class="lc-long">Garmin Nuvi with T4A maps on the dash, plus Google Maps turn-by-turn on the phone where it knows the road</td><td>Normal driving.</td></tr>
+<tr><td><strong>Secondary</strong></td><td class="lc-long">OsmAnd on the phone, checked against the T4A Guide and Gaia's satellite layer</td><td class="lc-long">Off the tar, or when the primary is wrong or lost, or the vehicle's 12V has failed.</td></tr>
+<tr><td><strong>Contingency</strong></td><td class="lc-long">The other iPhone or the iPad, carrying the same apps and the same offline maps</td><td>The first phone is flat, broken, lost or stolen.</td></tr>
+<tr><td><strong>Emergency</strong></td><td class="lc-long">Paper atlas, with a position read off the inReach Mini 2 and the last position written in the notebook</td><td>No working phone, tablet or Garmin.</td></tr>
+</table>
+</div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>The contingency tier is only real if the maps are on it.</strong> A second device with no offline maps is not a backup. Each device downloads its own maps; no cloud copies them across. Load and test all three together (Section 3). OsmAnd and Gaia both run on the iPad, and every app works in flight mode (owner, 18 Oct 2026).</p>
+</div></div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>The iPad is the weak link for the expedition.</strong> The 7th-generation iPad cannot go past iPadOS 18 (EveryMac, checked 18 Oct 2026). Today OsmAnd needs iPadOS 15 or later and Gaia iPadOS 16 or later (App Store listings, checked 18 Oct 2026), so both still install. When an app raises its minimum above iPadOS 18, this iPad stops getting its updates. Check each app's minimum in the App Store before every trip.</p>
+<p><strong>What would change this:</strong> if either app's minimum passes iPadOS 18, the iPad stops being a full contingency navigator and becomes a spare screen for whatever still runs on it.</p>
+</div></div>
+<h3>Check Before You Follow</h3>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>A navigator is a suggestion, not an instruction.</strong> Every one of these tools is sometimes wrong, and it is wrong with complete confidence.</p>
+<p><strong>1. Zoom out before you set off.</strong> Look at the whole route. Does the direction and the distance agree with the paper atlas and with what you planned last night?</p>
+<p><strong>2. Confirm what matters in a second source.</strong> A border post, a booked camp, the only fuel for the day: find it in the T4A Guide or OsmAnd as well, and check both put it in the same place.</p>
+<p><strong>3. Question a surprise turn.</strong> If the device wants you off the main road and you did not expect it, stop and zoom out before you turn.</p>
+<p><strong>4. After a wrong turn, stop and re-plan.</strong> Do not let it re-route you blind. Check fuel, daylight and the track ahead before you choose between going on and going back.</p>
+<p><strong>5. Local advice outranks the screen.</strong> If someone who lives there says do not take that road, do not take it.</p>
+</div></div>
 
 <!-- ─── 2. HOW TO USE EACH TOOL ─── -->
-<div class="section" id="s2">
-  <div class="section-num">Section 2</div>
-  <h2>How to Use Each Navigation Tool</h2>
 
-  <h3>Gaia or OsmAnd — Which Does What</h3>
-  <p>Both are paid, annual, and on all three devices. They overlap, so give each its own job.</p>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Job</th><th>Use</th><th>Why</th></tr>
-    <tr><td><strong>Plan a route</strong></td><td>Gaia, on the computer or the iPad</td><td>Big screen, the Overland and satellite layers, and the route syncs to every device.</td></tr>
-    <tr><td><strong>Turn-by-turn off the tar</strong></td><td>OsmAnd</td><td>It works out routes offline over gravel and tracks. Gaia's turn-by-turn works poorly for us.</td></tr>
-    <tr><td><strong>Drive a route you planned</strong></td><td>OsmAnd, with the route exported from Gaia as a GPX file</td><td>OsmAnd navigates along an imported track, with prompts.</td></tr>
-    <tr><td><strong>Is that track really there?</strong></td><td>Gaia's satellite layer</td><td>Satellite imagery is built into Gaia; in OsmAnd it would have to be added as an online source.</td></tr>
-    <tr><td><strong>Record where we drove</strong></td><td>Gaia, with inReach tracking as the second record</td><td>One track history, on every device and on the web.</td></tr>
-    <tr><td><strong>Keep the devices alike</strong></td><td>OsmAnd Cloud and Gaia's own sync</td><td>Settings, places and tracks match across devices. The maps themselves are downloaded on each device.</td></tr>
-  </table>
-  </div>
-  <div class="card info">
-    <p><strong>In Africa both draw on the same map.</strong> Gaia's Overland layer is built from OpenStreetMap — Gaia's map page credits Gaia and OpenStreetMap — and the extra road and land data it carries comes from US agencies, so it adds nothing here. OsmAnd is OpenStreetMap. Where OpenStreetMap is wrong or empty, both apps are wrong together. That is why the Tracks4Africa maps, built from overlanders' own GPS tracks, stay the cross-check on the Nuvi and in the Guide App.</p>
-    <p><strong>Basis, checked 18 Oct 2026:</strong> Gaia's Overland map page (gaiagps.com); Expedition Portal, 24 May 2022, on the layer's US Forest Service and BLM data; OsmAnd's iOS purchases and OsmAnd Cloud pages (osmand.net).</p>
-    <p><strong>Renewal check:</strong> Gaia earns its place by the planner and the satellite layer; OsmAnd by offline turn-by-turn. Renew each on that basis.</p>
-  </div>
 
-  <h3>Gaia GPS (Premium)</h3>
-  <div class="card">
-    <p><strong>Primary role:</strong> Route planning, track recording and a satellite view. Its turn-by-turn does not work well for us: plan the route in Gaia, then drive it with the Garmin or OsmAnd. Plan at gaiagps.com on the computer or on the iPad; routes, waypoints and tracks sync to the phones and the iPad when they next have signal.</p>
-    <p><strong>Map layers:</strong> Use the <strong>Gaia Overland</strong> layer for off-road work — road surfaces and places to stop, drawn for overlanding. Switch on <strong>satellite</strong> to check that a track on the map really exists on the ground before you commit to it.</p>
-    <p><strong>Downloads:</strong> Offline maps need an active Premium membership. Download the route corridor before you leave signal. Satellite imagery is capped at 10,000 tiles per download and 160,000 in total (Gadget Hacks, citing Gaia's help pages — a secondary report, not re-read at Gaia), so download satellite for the doubtful stretches, in pieces. Download at zoom level 15 or more for off-road areas.</p>
-    <p><strong>Key features for overlanding:</strong> Drop waypoints at key points (turn-offs, water, good camps). Import GPX tracks from other overlanders, and export a planned route as GPX for OsmAnd. Measure distances. Show coordinates in decimal degrees (Section 6).</p>
-    <p><strong>Record the track twice.</strong> Apps stop recording without telling you. Keep Gaia recording on the phone and inReach tracking running as the independent second record, and check at every stop that Gaia is still recording. We have not recorded a track in Gaia yet as at 4 October 2026 — the first one is tracked as OI-114.</p>
-  </div>
-
-  <h3>OsmAnd (Pro)</h3>
-  <div class="card">
-    <p><strong>Primary role:</strong> Turn-by-turn navigation on the phone once you leave the tar, with no signal needed. It works from OpenStreetMap, the community map that is usually the best record of African rural roads and tracks. It is the phone's answer when the Garmin is down, and the second opinion when you want to check the Garmin.</p>
-    <p><strong>Map style:</strong> Configure map → Styles for offline maps → <strong>Offroad</strong>. It brings tracks and surfaces forward.</p>
-    <p><strong>Routing:</strong> Use the car profile. Off the tar, make sure "avoid unpaved roads" is switched off: an avoided road type is left out of every route completely (OsmAnd's routing guide), so with it on, OsmAnd will not route you onto gravel at all. To drive a route planned in Gaia, open the GPX file in OsmAnd, tap the track and choose Navigate.</p>
-    <p><strong>Downloads:</strong> Pro allows every map we need. Maps come one country (or region) at a time and must be on each device before you leave coverage. Test at home: switch to flight mode and ask it for a route.</p>
-    <p><strong>OsmAnd Cloud (Pro):</strong> Keeps settings, profiles, favourites, tracks and avoided roads the same on all three devices. It does not copy the maps, and on the iPhones and the iPad it does not back up by itself: tap <strong>Sync now</strong> after any change (OsmAnd Cloud page; automatic backup is Android only).</p>
-    <p><strong>Pro extras:</strong> A weather forecast on the map and 3D relief. Hourly map updates matter little to us — few people edit OpenStreetMap in the remote places we drive.</p>
-    <p><strong>Limits:</strong> A track on the map tells you someone once drove it, not that it is open, dry or legal today. Where the country profile warns of landmines, stay on established routes whatever the map shows.</p>
-  </div>
-
-  <h3>Tracks4Africa Guide App</h3>
-  <div class="card">
-    <p><strong>Primary role:</strong> "Where is there a campsite / fuel station / mechanic near me?" This is the Africa-specific places database — no other app comes close for overland information. Toggle categories on and off (camping, fuel, lodging, services, parks) to see what's nearby. Tap a pin for details, contacts, facilities. It shows your position on the map but gives no turn-by-turn directions: use it for planning and discovery, not for driving.</p>
-    <p><strong>The app is being replaced.</strong> Tracks4Africa is moving Guide App users to a new Tracks4Africa app sold by subscription. Anyone who bought Guide App maps and guides gets a free Lifetime Base subscription once they link those purchases to a Tracks4Africa account. Support for the old app on Android ended on 1 June 2026; the date for iOS was still to be announced (Tracks4Africa help page, updated 29 Jul 2026, checked 18 Oct 2026).</p>
-    <p><strong>Done (owner, 4 Nov 2026):</strong> the Guide App works and is on the Tracks4Africa account. When the new app comes to iOS, sign in to it with the same account so what we bought moves across.</p>
-    <p><strong>Updates:</strong> You carry the full Africa set of guides and maps. Check for updated versions over Wi-Fi before each trip.</p>
-  </div>
-
-  <h3>Google Maps (Offline Areas)</h3>
-  <div class="card">
-    <p><strong>Primary role:</strong> Tar road routing between towns with turn-by-turn directions and ETA. Download offline areas for each major route segment before losing cell coverage. Each offline area covers a region roughly 100 × 100 km at useful detail. Download multiple areas to cover your planned route.</p>
-    <p><strong>Limitation:</strong> Offline areas expire after ~30 days. You'll need to re-download when you next have WiFi. Google Maps has almost no data on dirt tracks, 4×4 routes, or campsites — it will try to route you on tar even when a direct dirt road exists. Never use Google Maps as your only navigation tool off tar.</p>
-  </div>
-
-  <h3>Garmin Nuvi (T4A Maps)</h3>
-  <div class="card">
-    <p><strong>Primary role:</strong> Always-on dashboard navigation with T4A routing. Permanently mounted on the windscreen and wired into the 12V socket — it has essentially no internal battery (~30 seconds). It uses its own GPS chipset (doesn't drain your phone), and the T4A maps provide Africa-specific routing including gravel roads and 4×4 tracks that Google Maps doesn't know about. If the vehicle's 12V cuts out, the Nuvi dies immediately — your phone becomes primary.</p>
-    <p><strong>Map updates:</strong> Tracks4Africa sells the Garmin maps two ways: as a download with a 1-year or 5-year update subscription (new versions on 1 March, 1 June, 1 September and 1 December; v26.09 current), or on a preloaded micro-SD card (v26.05, May 2026) that comes with a free upgrade to the next mapset once the card is registered (Tracks4Africa shop and blog, checked 18 Oct 2026). Ours is the download with an update subscription (owner, 18 Oct 2026): before each trip, load the latest version from the computer with Garmin's map tools.</p>
-    <p><strong>Backup role:</strong> If a phone is lost, stolen, or broken, the Garmin keeps you navigating — as long as the vehicle's 12V is running. Because the Nuvi has no meaningful internal battery, the phones are actually the backup if the vehicle electrics fail. This is why both matter.</p>
-  </div>
-
-  <h3>iOverlander (Planning)</h3>
-  <div class="card">
-    <p><strong>Primary role:</strong> Planning, at camp or wherever you have signal. Other travellers' reports on wild camps, border crossings, fuel, water and mechanics. Use it alongside the T4A Guide: T4A for established places, iOverlander for what a traveller found last month.</p>
-    <p><strong>How to use it:</strong> Read the date on every report before you trust it. When you have chosen a place, copy its coordinates into OsmAnd or Gaia, or enter them in the Garmin — iOverlander does not navigate, it hands the place to another app.</p>
-    <p><strong>Limits:</strong> We use it online only. Offline use needs the newer iOverlander 2 app and a paid plan; whether that is worth having is undecided (OI-114). Until then, do the planning while you have signal and save the places you want. A spot everyone can see on the app gets heavy use: leave it cleaner than you found it (R17 no-trace doctrine).</p>
-  </div>
+<h2 class="lc-section" id="s2"><span class="lc-section-num" data-was="div.section-num">Section 2</span>How to Use Each Navigation Tool</h2>
+<h3>Gaia or OsmAnd — Which Does What</h3>
+<p>Both are paid, annual, and on all three devices. They overlap, so give each its own job.</p>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<thead><tr><th>Job</th><th>Use</th><th>Why</th></tr></thead>
+<tr><td><strong>Plan a route</strong></td><td>Gaia, on the computer or the iPad</td><td class="lc-long">Big screen, the Overland and satellite layers, and the route syncs to every device.</td></tr>
+<tr><td><strong>Turn-by-turn off the tar</strong></td><td>OsmAnd</td><td class="lc-long">It works out routes offline over gravel and tracks. Gaia's turn-by-turn works poorly for us.</td></tr>
+<tr><td><strong>Drive a route you planned</strong></td><td>OsmAnd, with the route exported from Gaia as a GPX file</td><td>OsmAnd navigates along an imported track, with prompts.</td></tr>
+<tr><td><strong>Is that track really there?</strong></td><td>Gaia's satellite layer</td><td class="lc-long">Satellite imagery is built into Gaia; in OsmAnd it would have to be added as an online source.</td></tr>
+<tr><td><strong>Record where we drove</strong></td><td>Gaia, with inReach tracking as the second record</td><td>One track history, on every device and on the web.</td></tr>
+<tr><td><strong>Keep the devices alike</strong></td><td>OsmAnd Cloud and Gaia's own sync</td><td class="lc-long">Settings, places and tracks match across devices. The maps themselves are downloaded on each device.</td></tr>
+</table>
 </div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>In Africa both draw on the same map.</strong> Gaia's Overland layer is built from OpenStreetMap — Gaia's map page credits Gaia and OpenStreetMap — and the extra road and land data it carries comes from US agencies, so it adds nothing here. OsmAnd is OpenStreetMap. Where OpenStreetMap is wrong or empty, both apps are wrong together. That is why the Tracks4Africa maps, built from overlanders' own GPS tracks, stay the cross-check on the Nuvi and in the Guide App.</p>
+<p><strong>Basis, checked 18 Oct 2026:</strong> Gaia's Overland map page (gaiagps.com); Expedition Portal, 24 May 2022, on the layer's US Forest Service and BLM data; OsmAnd's iOS purchases and OsmAnd Cloud pages (osmand.net).</p>
+<p><strong>Renewal check:</strong> Gaia earns its place by the planner and the satellite layer; OsmAnd by offline turn-by-turn. Renew each on that basis.</p>
+</div></div>
+<h3>Gaia GPS (Premium)</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Primary role:</strong> Route planning, track recording and a satellite view. Its turn-by-turn does not work well for us: plan the route in Gaia, then drive it with the Garmin or OsmAnd. Plan at gaiagps.com on the computer or on the iPad; routes, waypoints and tracks sync to the phones and the iPad when they next have signal.</p>
+<p><strong>Map layers:</strong> Use the <strong>Gaia Overland</strong> layer for off-road work — road surfaces and places to stop, drawn for overlanding. Switch on <strong>satellite</strong> to check that a track on the map really exists on the ground before you commit to it.</p>
+<p><strong>Downloads:</strong> Offline maps need an active Premium membership. Download the route corridor before you leave signal. Satellite imagery is capped at 10,000 tiles per download and 160,000 in total (Gadget Hacks, citing Gaia's help pages — a secondary report, not re-read at Gaia), so download satellite for the doubtful stretches, in pieces. Download at zoom level 15 or more for off-road areas.</p>
+<p><strong>Key features for overlanding:</strong> Drop waypoints at key points (turn-offs, water, good camps). Import GPX tracks from other overlanders, and export a planned route as GPX for OsmAnd. Measure distances. Show coordinates in decimal degrees (Section 6).</p>
+<p><strong>Record the track twice.</strong> Apps stop recording without telling you. Keep Gaia recording on the phone and inReach tracking running as the independent second record, and check at every stop that Gaia is still recording. We have not recorded a track in Gaia yet as at 4 October 2026 — the first one is tracked as OI-114.</p>
+</div></div>
+<h3>OsmAnd (Pro)</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Primary role:</strong> Turn-by-turn navigation on the phone once you leave the tar, with no signal needed. It works from OpenStreetMap, the community map that is usually the best record of African rural roads and tracks. It is the phone's answer when the Garmin is down, and the second opinion when you want to check the Garmin.</p>
+<p><strong>Map style:</strong> Configure map → Styles for offline maps → <strong>Offroad</strong>. It brings tracks and surfaces forward.</p>
+<p><strong>Routing:</strong> Use the car profile. Off the tar, make sure "avoid unpaved roads" is switched off: an avoided road type is left out of every route completely (OsmAnd's routing guide), so with it on, OsmAnd will not route you onto gravel at all. To drive a route planned in Gaia, open the GPX file in OsmAnd, tap the track and choose Navigate.</p>
+<p><strong>Downloads:</strong> Pro allows every map we need. Maps come one country (or region) at a time and must be on each device before you leave coverage. Test at home: switch to flight mode and ask it for a route.</p>
+<p><strong>OsmAnd Cloud (Pro):</strong> Keeps settings, profiles, favourites, tracks and avoided roads the same on all three devices. It does not copy the maps, and on the iPhones and the iPad it does not back up by itself: tap <strong>Sync now</strong> after any change (OsmAnd Cloud page; automatic backup is Android only).</p>
+<p><strong>Pro extras:</strong> A weather forecast on the map and 3D relief. Hourly map updates matter little to us — few people edit OpenStreetMap in the remote places we drive.</p>
+<p><strong>Limits:</strong> A track on the map tells you someone once drove it, not that it is open, dry or legal today. Where the country profile warns of landmines, stay on established routes whatever the map shows.</p>
+</div></div>
+<h3>Tracks4Africa Guide App</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Primary role:</strong> "Where is there a campsite / fuel station / mechanic near me?" This is the Africa-specific places database — no other app comes close for overland information. Toggle categories on and off (camping, fuel, lodging, services, parks) to see what's nearby. Tap a pin for details, contacts, facilities. It shows your position on the map but gives no turn-by-turn directions: use it for planning and discovery, not for driving.</p>
+<p><strong>The app is being replaced.</strong> Tracks4Africa is moving Guide App users to a new Tracks4Africa app sold by subscription. Anyone who bought Guide App maps and guides gets a free Lifetime Base subscription once they link those purchases to a Tracks4Africa account. Support for the old app on Android ended on 1 June 2026; the date for iOS was still to be announced (Tracks4Africa help page, updated 29 Jul 2026, checked 18 Oct 2026).</p>
+<p><strong>Done (owner, 4 Nov 2026):</strong> the Guide App works and is on the Tracks4Africa account. When the new app comes to iOS, sign in to it with the same account so what we bought moves across.</p>
+<p><strong>Updates:</strong> You carry the full Africa set of guides and maps. Check for updated versions over Wi-Fi before each trip.</p>
+</div></div>
+<h3>Google Maps (Offline Areas)</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Primary role:</strong> Tar road routing between towns with turn-by-turn directions and ETA. Download offline areas for each major route segment before losing cell coverage. Each offline area covers a region roughly 100 × 100 km at useful detail. Download multiple areas to cover your planned route.</p>
+<p><strong>Limitation:</strong> Offline areas expire after ~30 days. You'll need to re-download when you next have WiFi. Google Maps has almost no data on dirt tracks, 4×4 routes, or campsites — it will try to route you on tar even when a direct dirt road exists. Never use Google Maps as your only navigation tool off tar.</p>
+</div></div>
+<h3>Garmin Nuvi (T4A Maps)</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Primary role:</strong> Always-on dashboard navigation with T4A routing. Permanently mounted on the windscreen and wired into the 12V socket — it has essentially no internal battery (~30 seconds). It uses its own GPS chipset (doesn't drain your phone), and the T4A maps provide Africa-specific routing including gravel roads and 4×4 tracks that Google Maps doesn't know about. If the vehicle's 12V cuts out, the Nuvi dies immediately — your phone becomes primary.</p>
+<p><strong>Map updates:</strong> Tracks4Africa sells the Garmin maps two ways: as a download with a 1-year or 5-year update subscription (new versions on 1 March, 1 June, 1 September and 1 December; v26.09 current), or on a preloaded micro-SD card (v26.05, May 2026) that comes with a free upgrade to the next mapset once the card is registered (Tracks4Africa shop and blog, checked 18 Oct 2026). Ours is the download with an update subscription (owner, 18 Oct 2026): before each trip, load the latest version from the computer with Garmin's map tools.</p>
+<p><strong>Backup role:</strong> If a phone is lost, stolen, or broken, the Garmin keeps you navigating — as long as the vehicle's 12V is running. Because the Nuvi has no meaningful internal battery, the phones are actually the backup if the vehicle electrics fail. This is why both matter.</p>
+</div></div>
+<h3>iOverlander (Planning)</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Primary role:</strong> Planning, at camp or wherever you have signal. Other travellers' reports on wild camps, border crossings, fuel, water and mechanics. Use it alongside the T4A Guide: T4A for established places, iOverlander for what a traveller found last month.</p>
+<p><strong>How to use it:</strong> Read the date on every report before you trust it. When you have chosen a place, copy its coordinates into OsmAnd or Gaia, or enter them in the Garmin — iOverlander does not navigate, it hands the place to another app.</p>
+<p><strong>Limits:</strong> We use it online only. Offline use needs the newer iOverlander 2 app and a paid plan; whether that is worth having is undecided (OI-114). Until then, do the planning while you have signal and save the places you want. A spot everyone can see on the app gets heavy use: leave it cleaner than you found it (R17 no-trace doctrine).</p>
+</div></div>
 
 <!-- ─── 3. OFFLINE MAP PREPARATION ─── -->
-<div class="section" id="s3">
-  <div class="section-num">Section 3</div>
-  <h2>Offline Map Preparation — Before Each Country</h2>
-  <p>The golden rule: download everything you might need while you still have WiFi. Once you're in the bush, it's too late. Do this at every lodge, guesthouse, or café with WiFi along the route.</p>
 
-  <div class="card amber">
-    <p><strong>Pre-country download checklist:</strong></p>
-    <p><strong>1. T4A Guide App:</strong> The full Africa set is installed. Check for updates over Wi-Fi. Keep it signed in to the Tracks4Africa account until the move to the new app.</p>
-    <p><strong>2. Gaia GPS:</strong> Download the planned route corridor with a buffer (50+ km either side) in case you divert, at zoom level 15+ for off-road areas. Add satellite imagery for the stretches you are unsure of.</p>
-    <p><strong>3. OsmAnd:</strong> Download the map for the country you are entering and the one after it. Confirm in flight mode that it will work out a route. Tap Sync now in OsmAnd Cloud.</p>
-    <p><strong>4. Google Maps:</strong> Download offline areas covering your planned tar road segments. Remember — these expire in ~30 days.</p>
-    <p><strong>5. Garmin Nuvi:</strong> Load the latest T4A map. No per-country download needed — the T4A GPS map covers all of Africa.</p>
-    <p><strong>6. iOverlander:</strong> Plan the next country's camps, fuel and border crossing while you have signal, and save the coordinates of the places you choose into OsmAnd or Gaia. It does not work offline without a paid plan.</p>
-    <p><strong>7. Every device:</strong> Repeat steps 1 to 4 on the iPhone 15, the iPhone 16 Pro Max and the iPad. Each device downloads its own maps. A backup with no maps on it is not a backup.</p>
-  </div>
 
-  <div class="card info">
-    <p><strong>Paper maps:</strong> Carry a current paper road atlas of Southern and East Africa (T4A publishes one). Paper doesn't run out of battery, doesn't break when dropped, and gives you the big-picture strategic view that no phone screen can match. Use it for route planning at camp in the evening — mark your route, identify fuel stops, plan the next day's drive.</p>
-  </div>
-</div>
+<h2 class="lc-section" id="s3"><span class="lc-section-num" data-was="div.section-num">Section 3</span>Offline Map Preparation — Before Each Country</h2>
+<p>The golden rule: download everything you might need while you still have WiFi. Once you're in the bush, it's too late. Do this at every lodge, guesthouse, or café with WiFi along the route.</p>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>Pre-country download checklist:</strong></p>
+<p><strong>1. T4A Guide App:</strong> The full Africa set is installed. Check for updates over Wi-Fi. Keep it signed in to the Tracks4Africa account until the move to the new app.</p>
+<p><strong>2. Gaia GPS:</strong> Download the planned route corridor with a buffer (50+ km either side) in case you divert, at zoom level 15+ for off-road areas. Add satellite imagery for the stretches you are unsure of.</p>
+<p><strong>3. OsmAnd:</strong> Download the map for the country you are entering and the one after it. Confirm in flight mode that it will work out a route. Tap Sync now in OsmAnd Cloud.</p>
+<p><strong>4. Google Maps:</strong> Download offline areas covering your planned tar road segments. Remember — these expire in ~30 days.</p>
+<p><strong>5. Garmin Nuvi:</strong> Load the latest T4A map. No per-country download needed — the T4A GPS map covers all of Africa.</p>
+<p><strong>6. iOverlander:</strong> Plan the next country's camps, fuel and border crossing while you have signal, and save the coordinates of the places you choose into OsmAnd or Gaia. It does not work offline without a paid plan.</p>
+<p><strong>7. Every device:</strong> Repeat steps 1 to 4 on the iPhone 15, the iPhone 16 Pro Max and the iPad. Each device downloads its own maps. A backup with no maps on it is not a backup.</p>
+</div></div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Paper maps:</strong> Carry a current paper road atlas of Southern and East Africa (T4A publishes one). Paper doesn't run out of battery, doesn't break when dropped, and gives you the big-picture strategic view that no phone screen can match. Use it for route planning at camp in the evening — mark your route, identify fuel stops, plan the next day's drive.</p>
+</div></div>
 
 <!-- ─── 4. SATELLITE COMMUNICATION ─── -->
-<div class="section" id="s4">
-  <div class="section-num">Section 4</div>
-  <h2>Satellite Communication</h2>
-  <p>Cell coverage in Africa is surprisingly good along major routes — but disappears completely in national parks, remote tracks, border regions, and vast stretches of the countries on your route. A satellite communication device is non-negotiable for a long trip. You carry a Garmin InReach Mini 2 for tracking and SOS, and an Inmarsat IsatPhone 2.1 for satellite voice calls.</p>
 
-  <h3>Garmin InReach vs Inmarsat IsatPhone 2.1</h3>
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Feature</th><th>Garmin InReach Mini 2</th><th>Inmarsat IsatPhone 2.1</th></tr>
-    <tr><td><strong>Voice calls</strong></td><td class="warn">No (text messaging only)</td><td class="ok">Yes — full voice calls to any phone worldwide</td></tr>
-    <tr><td><strong>Text messaging</strong></td><td class="ok">Yes — two-way SMS via Iridium network</td><td class="ok">Yes — SMS capability</td></tr>
-    <tr><td><strong>SOS emergency</strong></td><td class="ok">One-button SOS to Garmin Response (24/7, worldwide)</td><td>Manual — you call the emergency number yourself</td></tr>
-    <tr><td><strong>Tracking</strong></td><td class="ok">Automatic location sharing at intervals (family can follow online)</td><td>GPS built in but no auto-tracking to contacts</td></tr>
-    <tr><td><strong>Coverage</strong></td><td class="ok">Global (Iridium LEO network) — 100% including poles</td><td>Near-global (Inmarsat I-4 GEO network) — all of Africa, Europe, Asia. Excluded: extreme poles only</td></tr>
-    <tr><td><strong>Battery life</strong></td><td class="ok">~14 days tracking mode / months in expedition mode</td><td>~8 hrs talk / 160 hrs standby (IsatPhone 2)</td></tr>
-    <tr><td><strong>Size / weight</strong></td><td class="ok">100g — fits in a pocket</td><td>~320g (IsatPhone 2) — larger handset</td></tr>
-    <tr><td><strong>Running cost</strong></td><td>Garmin subscription — keep it active (Section 6, RA-10)</td><td>Prepaid units — balance, expiry and top-up in R43 §5</td></tr>
-    <tr><td><strong>Best for</strong></td><td>Emergency SOS, tracking, short text communication</td><td>Full voice communication — coordinating with mechanics, embassies, border officials, medical advice, family calls</td></tr>
-  </table>
-  </div>
 
-  <div class="card ok">
-    <p><strong>Why we carry both.</strong> The InReach Mini 2 for its unbeatable SOS function, location tracking (so family knows where you are), and battery life. The sat phone for voice calls — when you need to actually talk to someone (a mechanic in the next town, an embassy, medical advice, your insurance company, or family in an emergency). The InReach is your passive safety net; the sat phone is your active communication tool.</p>
-  </div>
-
-    <h3>Inmarsat IsatPhone 2.1 — Our Satellite Phone</h3>
-  <div class="card amber">
-    <p><strong>Our satellite phone: Inmarsat IsatPhone 2.1.</strong> Best battery life of any satellite phone (8 hrs talk, 160 hrs standby). IP65 rated. Programmable Assistance button — not configured, and not an SOS for us (R43). Covers all of Africa, Europe, Asia — everywhere except extreme polar regions. The workhorse sat phone used by NGOs and aid workers across Africa.</p>
-    <p><strong>Device details:</strong> the satellite number, the plan and the SIM details are kept in Facts §11C. R43 is the handset manual.</p>
-    <p><strong>Doctrine:</strong> inReach Mini 2 for tracking/GPS/SOS plus the IsatPhone 2.1 for emergency voice calls. Both channels run simultaneously in a serious emergency — independent satellite networks (Iridium LEO + Inmarsat GEO). The inReach SOS reaches Garmin's rescue coordination centre; on the satphone you dial the provider yourself (method R43). R29 §3 is authoritative for the activation protocol.</p>
-    <p><strong>OUTSTANDING:</strong> the Assistance-button decision and a test-dial of the provider numbers from the handset (items 6–10 below, tracked as OI-3 / RA-10). Registering the satphone with Garmin's rescue centre was dropped (owner decision, 8 August 2026).</p>
-    <p><strong>Operational notes:</strong> For emergency-only use the airtime cost is small; the prepaid units, their expiry and when to top up are in R43 §5. Two caveats: being geostationary, the Inmarsat signal can be blocked in deep ravines or steep valleys where the Iridium-based inReach would still connect; and a handful of countries restrict sat-phone import or use, so check the rule at each border.</p>
-  </div>
-
-<h3>InReach Limitations You Must Know</h3>
-  <div class="card warn">
-    <p><strong>Cannot contact toll-free numbers.</strong> The InReach (and Iridium network generally) cannot message or call 0800, 1-800, or similar toll-free numbers. This means you cannot use the InReach to contact most insurance emergency lines, airline helpdesks, or embassy toll-free numbers. You need the sat phone or a local SIM for those calls. Pre-save the direct-dial (non-toll-free) numbers for your insurance, embassy contacts, and medical evacuation provider.</p>
-    <p><strong>Two-way messaging only — no voice.</strong> The InReach sends and receives short text messages via satellite. It cannot make voice calls. In a genuine emergency where you need to explain a complex situation, give medical details, or coordinate with local authorities, text is not enough. That's why the sat phone is essential alongside the InReach.</p>
-  </div>
-
-  <h3>InReach SOS — Who Pays for the Rescue?</h3>
-  <div class="card warn">
-    <p><strong>The InReach subscription includes SOS coordination — but NOT rescue costs.</strong> When you press the SOS button, Garmin Response (formerly GEOS) coordinates the rescue: they contact local emergency services, relay your position, and manage communication. This coordination is included in your InReach subscription. However, the actual cost of the rescue — helicopter, ambulance, search teams, medical evacuation — is NOT covered by the subscription.</p>
-    <p><strong>Garmin SAR Insurance</strong> (Search and Rescue) reimburses up to USD 100,000 in rescue costs. Currently ~USD 40/year but <strong>only available for US and Canada</strong>. Not applicable to your trip.</p>
-    <p><strong>What you need instead:</strong> Your travel insurance must explicitly include <strong>emergency evacuation and repatriation cover</strong> — ideally USD 500,000+. Confirm it covers helicopter evacuation, air ambulance, and medical repatriation from every country on your route. Also confirm it covers evacuation triggered by an InReach SOS (some policies only cover evacuations arranged through their own emergency line). Overwatch &amp; Rescue (OxR) at ~USD 80/year is an alternative that works internationally and covers rescue costs directly — worth investigating as a supplement to your travel insurance.</p>
-    <p><strong>Bottom line:</strong> The InReach SOS gets you found and gets help dispatched. Travel insurance with evacuation cover is what pays for the rescue itself — and none is chosen yet (OI-43). Without proper evacuation cover, an SOS in a remote African country could result in a USD 20,000–50,000 bill for a helicopter evacuation.</p>
-  </div>
-
-  <h3>Rescue Service Quality — Reality Check</h3>
-  <div class="tbl-wrap">
-  <table>
-    <thead><tr><th>Country</th><th>Rescue Capability</th><th>Notes</th></tr></thead>
-    <tbody>
-    <tr><td><strong>South Africa</strong></td><td class="ok">Excellent</td><td>Private and provincial ambulance services. Helicopter evacuation widely available. World-class medical facilities in major cities.</td></tr>
-    <tr><td><strong>Namibia</strong></td><td>Moderate</td><td>Private rescue services operate. Helicopter available from Windhoek. Remote areas (Kaokoland, Skeleton Coast): hours to reach.</td></tr>
-    <tr><td><strong>Botswana</strong></td><td>Moderate</td><td>Private air rescue services operate. Delta camps have airstrips. Remote Kalahari: very slow response.</td></tr>
-    <tr><td><strong>Zimbabwe</strong></td><td>Limited</td><td>A private air rescue service operates from Harare. Limited helicopter availability. Medical facilities basic outside Harare/Bulawayo.</td></tr>
-    <tr><td><strong>Mozambique</strong></td><td class="warn">Very limited</td><td>Almost no organised rescue outside Maputo. Provincial hospitals basic. Evacuation to SA for serious cases. Self-extraction may be your only option in the north.</td></tr>
-    <tr><td><strong>Zambia</strong></td><td>Limited</td><td>A private emergency service in Lusaka. Some tourist areas (Livingstone, South Luangwa) have lodge-based medical facilities. Otherwise very limited.</td></tr>
-    <tr><td><strong>Malawi</strong></td><td class="warn">Very limited</td><td>No organised rescue service. Basic hospitals in Lilongwe and Blantyre. Evacuation to SA for serious cases.</td></tr>
-    <tr><td><strong>Tanzania</strong></td><td>Moderate (tourist areas)</td><td>Air evacuation is flown in from Nairobi for the north (Serengeti, Kilimanjaro). Remote south/west: very limited. Our provider: R29 &sect;10.</td></tr>
-    <tr><td><strong>Kenya</strong></td><td class="ok">Good (by African standards)</td><td>Nairobi is the East African hub for air evacuation and has good hospitals. Our provider: R29 &sect;10.</td></tr>
-    <tr><td><strong>Angola</strong></td><td class="warn">Minimal</td><td>SOS International has some presence in Luanda. Southern Angola: no rescue services. Evacuation to Windhoek (Namibia) is the realistic option.</td></tr>
-    <tr><td><strong>Lesotho</strong></td><td class="warn">Very limited</td><td>Highlands: no rescue. Evacuation to SA (Bloemfontein or Durban) for serious cases.</td></tr>
-    <tr><td><strong>Eswatini</strong></td><td>Limited</td><td>Small country. Evacuation to SA (Nelspruit or Durban) straightforward.</td></tr>
-    </tbody>
-  </table>
-  </div>
-
-  <div class="card info">
-    <p><strong>The pattern is clear:</strong> South Africa and Kenya have good rescue capability. Namibia, Botswana and Tanzania (tourist areas) are moderate. Everything else ranges from limited to effectively non-existent. For most of your route, you are your own first responder. This is why R10 (Emergency Procedures), a comprehensive medical kit, first aid training, and the sat phone + InReach combination are all non-negotiable. The InReach SOS gets the coordination started — but the helicopter may be 4–12 hours away, or may not exist at all. Plan accordingly.</p>
-  </div>
-
-  <h3>Starlink &amp; High-Bandwidth Data (2026)</h3>
-  <div class="card info">
-    <p><strong>Read this first: Starlink is a data tool, not a safety device.</strong> It has no emergency SOS, needs mains-or-DC power, a clear sky and a few minutes to acquire — it cannot replace the InReach and sat phone, which remain your non-negotiable emergency layer. What it adds to a long trip is genuine broadband in the middle of nowhere: route and weather planning, downloading map and software updates, video calls home, banking, and working remotely. A comfort-and-logistics upgrade, not a lifeline.</p>
-  </div>
-
-  <p>Since this guide was first written, Starlink has gone from absent to widely available across the region — but availability is fragmented by country and the regulatory picture keeps moving. As of 2026, the position on your route is roughly:</p>
-
-  <div class="tbl-wrap">
-  <table>
-    <thead><tr><th>Country</th><th>Starlink status (2026)</th><th>Notes</th></tr></thead>
-    <tbody>
-    <tr><td><strong>South Africa</strong></td><td class="warn">Not licensed</td><td>Home base, but still blocked — ICASA’s 30% local-ownership rule. Grey-market kits are illegal and have been seized; earliest legal service late 2026 / 2027.</td></tr>
-    <tr><td><strong>Namibia</strong></td><td class="warn">Rejected (Mar 2026)</td><td>Licence application formally rejected for failing local-ownership requirements. Not legally available.</td></tr>
-    <tr><td><strong>Botswana</strong></td><td class="ok">Available</td><td>Licensed and operating — a practical place to acquire and activate a kit.</td></tr>
-    <tr><td><strong>Zimbabwe</strong></td><td class="ok">Available</td><td>Licensed; kits sold locally.</td></tr>
-    <tr><td><strong>Zambia</strong></td><td>Verify</td><td>Conflicting reports in early 2026 — confirm current status before relying on it.</td></tr>
-    <tr><td><strong>Mozambique</strong></td><td class="ok">Available</td><td>One of the earliest African launches.</td></tr>
-    <tr><td><strong>Malawi</strong></td><td class="ok">Available</td><td>Licensed and operating.</td></tr>
-    <tr><td><strong>Angola</strong></td><td>Verify</td><td>Long-delayed launch — confirm before counting on it in the south.</td></tr>
-    <tr><td><strong>Tanzania</strong></td><td>Verify</td><td>Absent from most "available" lists in early 2026 — confirm at travel time.</td></tr>
-    <tr><td><strong>Kenya</strong></td><td class="ok">Available</td><td>Licensed; rental / instalment options offered.</td></tr>
-    <tr><td><strong>Eswatini &middot; Lesotho</strong></td><td class="ok">Available</td><td>Licensed.</td></tr>
-    </tbody>
-  </table>
-  </div>
-
-  <div class="card warn">
-    <p><strong>Two structural catches for a long trip.</strong></p>
-    <p><strong>1. The home-base problem.</strong> Because South Africa is unlicensed, you cannot legally buy or register a kit at home. Plan to acquire and activate it in a country where it is licensed — Botswana is the obvious first stop on your route. A kit registered abroad and used inside SA risks seizure.</p>
-    <p><strong>2. Roaming is restricted, and the two-month rule bites.</strong> A single kit does not safely roam the whole continent: several governments (the Central African Republic, and earlier Botswana, Zimbabwe and SA) have cracked down on unauthorised roaming kits, and Starlink’s own Roam plans cap continuous international use at about two months per trip before forcing a plan re-evaluation. For a long, multi-country expedition you must actively manage the account’s country and plan as you go — this is not set-and-forget.</p>
-  </div>
-
-  <h3>Starlink Plans, Hardware &amp; Power</h3>
-  <div class="card">
-    <p><strong>Plan.</strong> The mobile plan is <strong>Roam</strong>, billed month-to-month with a Standby / pause mode (~USD 5/month) so you only pay for active months. In South African pricing the Roam package runs about <strong>ZAR 900/month for 100 GB</strong> of high-speed data, then throttles to under 1 Mbps; globally the tiers sit around USD 50 (regional, ~50–100 GB priority) to USD 165–200 (unlimited / global). "Unlimited" is marketing — every tier has a priority-data allowance, after which you are deprioritised. <em>Budget data like fuel:</em> one 4K film is ~14 GB, so 100 GB is comfortable for comms, planning and the odd call, not for streaming. Prices change often — verify at purchase.</p>
-    <p><strong>Hardware.</strong> The <strong>Starlink Mini</strong> is the right unit for overlanding: portable, no separate router, recently dropped to roughly USD 200–600 depending on market and promotion. It points manually (no motor), has no internal battery, and — being a small dish — suffers rain fade more than the full-size unit. Keep firmware current.</p>
-  </div>
-
-  <div class="card amber">
-    <p><strong>Power — and how it lands on the LC76 (cross-ref R26).</strong> The Mini draws about <strong>20–40 W in use (~15 W idle)</strong> on 12–48 V DC, but startup briefly spikes toward 100 W. Two rules for your setup:</p>
-    <p><strong>Run it on DC, not through the inverter.</strong> The MultiPlus gives you a clean AC path if you ever need one, but an inverter’s idle draw plus conversion losses can roughly double consumption for a 20 W device — a poor trade for a load this small. Power the Mini directly from the 12 V house system via its DC input and keep the MultiPlus off (or charger-only) while it runs.</p>
-    <p><strong>On the LiFePO4 system, run direct from 12 V — the step-up converter is no longer assumed necessary.</strong> The old advice to fit a 12 V → 30 V step-up existed because a lead-acid bank sagging below ~11.5 V under load would trip the Mini into a reboot loop on its startup spike. The Enertec 210Ah bank holds a flat ~13 V under load across most of its discharge curve, so that failure mode is largely gone. Test the Mini direct from a 12 V house outlet first; only add a step-up if long cable runs introduce enough voltage drop to cause startup resets — treat it as a fix for a measured problem, not default kit. Endurance is no longer the constraint it was: roughly 80–100 hours of Mini use from the 210Ah bank at 80% usable, before counting any solar input — but it still dies the instant the bank does, so budget power alongside data.</p>
-  </div>
-
-  <h3>Phone-Based Satellite — Emerging Backup Only</h3>
-  <div class="card">
-    <p>Recent phones can now reach satellites directly: <strong>iPhone 14 and later</strong> use Globalstar for Emergency SOS and, on iOS 18, Messages-via-satellite and roadside help; <strong>Pixel 9 / 10</strong> do satellite messaging via Skylo. Worth knowing your handset has it — but for this route in 2026 the coverage is geographically limited and carrier-dependent, far slower than cellular, and not something to depend on. Treat it as a <em>tertiary</em> fallback behind the InReach and sat phone, never a replacement for either.</p>
-  </div>
+<h2 class="lc-section" id="s4"><span class="lc-section-num" data-was="div.section-num">Section 4</span>Satellite Communication</h2>
+<p>Cell coverage in Africa is surprisingly good along major routes — but disappears completely in national parks, remote tracks, border regions, and vast stretches of the countries on your route. A satellite communication device is non-negotiable for a long trip. You carry a Garmin InReach Mini 2 for tracking and SOS, and an Inmarsat IsatPhone 2.1 for satellite voice calls.</p>
+<h3>Garmin InReach vs Inmarsat IsatPhone 2.1</h3>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<thead><tr><th>Feature</th><th>Garmin InReach Mini 2</th><th>Inmarsat IsatPhone 2.1</th></tr></thead>
+<tr><td><strong>Voice calls</strong></td><td class="lc-bad">No (text messaging only)</td><td class="lc-good">Yes — full voice calls to any phone worldwide</td></tr>
+<tr><td><strong>Text messaging</strong></td><td class="lc-good">Yes — two-way SMS via Iridium network</td><td class="lc-good">Yes — SMS capability</td></tr>
+<tr><td><strong>SOS emergency</strong></td><td class="lc-good">One-button SOS to Garmin Response (24/7, worldwide)</td><td>Manual — you call the emergency number yourself</td></tr>
+<tr><td><strong>Tracking</strong></td><td class="lc-long lc-good">Automatic location sharing at intervals (family can follow online)</td><td>GPS built in but no auto-tracking to contacts</td></tr>
+<tr><td><strong>Coverage</strong></td><td class="lc-good">Global (Iridium LEO network) — 100% including poles</td><td class="lc-long">Near-global (Inmarsat I-4 GEO network) — all of Africa, Europe, Asia. Excluded: extreme poles only</td></tr>
+<tr><td><strong>Battery life</strong></td><td class="lc-good">~14 days tracking mode / months in expedition mode</td><td>~8 hrs talk / 160 hrs standby (IsatPhone 2)</td></tr>
+<tr><td><strong>Size / weight</strong></td><td class="lc-good">100g — fits in a pocket</td><td>~320g (IsatPhone 2) — larger handset</td></tr>
+<tr><td><strong>Running cost</strong></td><td>Garmin subscription — keep it active (Section 6, RA-10)</td><td>Prepaid units — balance, expiry and top-up in R43 §5</td></tr>
+<tr><td><strong>Best for</strong></td><td>Emergency SOS, tracking, short text communication</td><td class="lc-long">Full voice communication — coordinating with mechanics, embassies, border officials, medical advice, family calls</td></tr>
+</table>
 </div>
+<div class="lc-card lc-card--ok"><div class="lc-card-body">
+<p><strong>Why we carry both.</strong> The InReach Mini 2 for its unbeatable SOS function, location tracking (so family knows where you are), and battery life. The sat phone for voice calls — when you need to actually talk to someone (a mechanic in the next town, an embassy, medical advice, your insurance company, or family in an emergency). The InReach is your passive safety net; the sat phone is your active communication tool.</p>
+</div></div>
+<h3>Inmarsat IsatPhone 2.1 — Our Satellite Phone</h3>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>Our satellite phone: Inmarsat IsatPhone 2.1.</strong> Best battery life of any satellite phone (8 hrs talk, 160 hrs standby). IP65 rated. Programmable Assistance button — not configured, and not an SOS for us (R43). Covers all of Africa, Europe, Asia — everywhere except extreme polar regions. The workhorse sat phone used by NGOs and aid workers across Africa.</p>
+<p><strong>Device details:</strong> the satellite number, the plan and the SIM details are kept in Facts §11C. R43 is the handset manual.</p>
+<p><strong>Doctrine:</strong> inReach Mini 2 for tracking/GPS/SOS plus the IsatPhone 2.1 for emergency voice calls. Both channels run simultaneously in a serious emergency — independent satellite networks (Iridium LEO + Inmarsat GEO). The inReach SOS reaches Garmin's rescue coordination centre; on the satphone you dial the provider yourself (method R43). R29 §3 is authoritative for the activation protocol.</p>
+<p><strong>OUTSTANDING:</strong> the Assistance-button decision and a test-dial of the provider numbers from the handset (items 6–10 below, tracked as OI-3 / RA-10). Registering the satphone with Garmin's rescue centre was dropped (owner decision, 8 August 2026).</p>
+<p><strong>Operational notes:</strong> For emergency-only use the airtime cost is small; the prepaid units, their expiry and when to top up are in R43 §5. Two caveats: being geostationary, the Inmarsat signal can be blocked in deep ravines or steep valleys where the Iridium-based inReach would still connect; and a handful of countries restrict sat-phone import or use, so check the rule at each border.</p>
+</div></div>
+<h3>InReach Limitations You Must Know</h3>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>Cannot contact toll-free numbers.</strong> The InReach (and Iridium network generally) cannot message or call 0800, 1-800, or similar toll-free numbers. This means you cannot use the InReach to contact most insurance emergency lines, airline helpdesks, or embassy toll-free numbers. You need the sat phone or a local SIM for those calls. Pre-save the direct-dial (non-toll-free) numbers for your insurance, embassy contacts, and medical evacuation provider.</p>
+<p><strong>Two-way messaging only — no voice.</strong> The InReach sends and receives short text messages via satellite. It cannot make voice calls. In a genuine emergency where you need to explain a complex situation, give medical details, or coordinate with local authorities, text is not enough. That's why the sat phone is essential alongside the InReach.</p>
+</div></div>
+<h3>InReach SOS — Who Pays for the Rescue?</h3>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>The InReach subscription includes SOS coordination — but NOT rescue costs.</strong> When you press the SOS button, Garmin Response (formerly GEOS) coordinates the rescue: they contact local emergency services, relay your position, and manage communication. This coordination is included in your InReach subscription. However, the actual cost of the rescue — helicopter, ambulance, search teams, medical evacuation — is NOT covered by the subscription.</p>
+<p><strong>Garmin SAR Insurance</strong> (Search and Rescue) reimburses up to USD 100,000 in rescue costs. Currently ~USD 40/year but <strong>only available for US and Canada</strong>. Not applicable to your trip.</p>
+<p><strong>What you need instead:</strong> Your travel insurance must explicitly include <strong>emergency evacuation and repatriation cover</strong> — ideally USD 500,000+. Confirm it covers helicopter evacuation, air ambulance, and medical repatriation from every country on your route. Also confirm it covers evacuation triggered by an InReach SOS (some policies only cover evacuations arranged through their own emergency line). Overwatch &amp; Rescue (OxR) at ~USD 80/year is an alternative that works internationally and covers rescue costs directly — worth investigating as a supplement to your travel insurance.</p>
+<p><strong>Bottom line:</strong> The InReach SOS gets you found and gets help dispatched. Travel insurance with evacuation cover is what pays for the rescue itself — and none is chosen yet (OI-43). Without proper evacuation cover, an SOS in a remote African country could result in a USD 20,000–50,000 bill for a helicopter evacuation.</p>
+</div></div>
+<h3>Rescue Service Quality — Reality Check</h3>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<thead><tr><th>Country</th><th>Rescue Capability</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>South Africa</strong></td><td class="lc-good">Excellent</td><td class="lc-long">Private and provincial ambulance services. Helicopter evacuation widely available. World-class medical facilities in major cities.</td></tr>
+<tr><td><strong>Namibia</strong></td><td>Moderate</td><td class="lc-long">Private rescue services operate. Helicopter available from Windhoek. Remote areas (Kaokoland, Skeleton Coast): hours to reach.</td></tr>
+<tr><td><strong>Botswana</strong></td><td>Moderate</td><td class="lc-long">Private air rescue services operate. Delta camps have airstrips. Remote Kalahari: very slow response.</td></tr>
+<tr><td><strong>Zimbabwe</strong></td><td>Limited</td><td class="lc-long">A private air rescue service operates from Harare. Limited helicopter availability. Medical facilities basic outside Harare/Bulawayo.</td></tr>
+<tr><td><strong>Mozambique</strong></td><td class="lc-bad">Very limited</td><td class="lc-long">Almost no organised rescue outside Maputo. Provincial hospitals basic. Evacuation to SA for serious cases. Self-extraction may be your only option in the north.</td></tr>
+<tr><td><strong>Zambia</strong></td><td>Limited</td><td class="lc-long">A private emergency service in Lusaka. Some tourist areas (Livingstone, South Luangwa) have lodge-based medical facilities. Otherwise very limited.</td></tr>
+<tr><td><strong>Malawi</strong></td><td class="lc-bad">Very limited</td><td class="lc-long">No organised rescue service. Basic hospitals in Lilongwe and Blantyre. Evacuation to SA for serious cases.</td></tr>
+<tr><td><strong>Tanzania</strong></td><td>Moderate (tourist areas)</td><td class="lc-long">Air evacuation is flown in from Nairobi for the north (Serengeti, Kilimanjaro). Remote south/west: very limited. Our provider: R29 §10.</td></tr>
+<tr><td><strong>Kenya</strong></td><td class="lc-good">Good (by African standards)</td><td class="lc-long">Nairobi is the East African hub for air evacuation and has good hospitals. Our provider: R29 §10.</td></tr>
+<tr><td><strong>Angola</strong></td><td class="lc-bad">Minimal</td><td class="lc-long">SOS International has some presence in Luanda. Southern Angola: no rescue services. Evacuation to Windhoek (Namibia) is the realistic option.</td></tr>
+<tr><td><strong>Lesotho</strong></td><td class="lc-bad">Very limited</td><td class="lc-long">Highlands: no rescue. Evacuation to SA (Bloemfontein or Durban) for serious cases.</td></tr>
+<tr><td><strong>Eswatini</strong></td><td>Limited</td><td class="lc-long">Small country. Evacuation to SA (Nelspruit or Durban) straightforward.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>The pattern is clear:</strong> South Africa and Kenya have good rescue capability. Namibia, Botswana and Tanzania (tourist areas) are moderate. Everything else ranges from limited to effectively non-existent. For most of your route, you are your own first responder. This is why R10 (Emergency Procedures), a comprehensive medical kit, first aid training, and the sat phone + InReach combination are all non-negotiable. The InReach SOS gets the coordination started — but the helicopter may be 4–12 hours away, or may not exist at all. Plan accordingly.</p>
+</div></div>
+<h3>Starlink &amp; High-Bandwidth Data (2026)</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Read this first: Starlink is a data tool, not a safety device.</strong> It has no emergency SOS, needs mains-or-DC power, a clear sky and a few minutes to acquire — it cannot replace the InReach and sat phone, which remain your non-negotiable emergency layer. What it adds to a long trip is genuine broadband in the middle of nowhere: route and weather planning, downloading map and software updates, video calls home, banking, and working remotely. A comfort-and-logistics upgrade, not a lifeline.</p>
+</div></div>
+<p>Since this guide was first written, Starlink has gone from absent to widely available across the region — but availability is fragmented by country and the regulatory picture keeps moving. As of 2026, the position on your route is roughly:</p>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<thead><tr><th>Country</th><th>Starlink status (2026)</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>South Africa</strong></td><td class="lc-bad">Not licensed</td><td class="lc-long">Home base, but still blocked — ICASA’s 30% local-ownership rule. Grey-market kits are illegal and have been seized; earliest legal service late 2026 / 2027.</td></tr>
+<tr><td><strong>Namibia</strong></td><td class="lc-bad">Rejected (Mar 2026)</td><td class="lc-long">Licence application formally rejected for failing local-ownership requirements. Not legally available.</td></tr>
+<tr><td><strong>Botswana</strong></td><td class="lc-good">Available</td><td class="lc-long">Licensed and operating — a practical place to acquire and activate a kit.</td></tr>
+<tr><td><strong>Zimbabwe</strong></td><td class="lc-good">Available</td><td>Licensed; kits sold locally.</td></tr>
+<tr><td><strong>Zambia</strong></td><td>Verify</td><td class="lc-long">Conflicting reports in early 2026 — confirm current status before relying on it.</td></tr>
+<tr><td><strong>Mozambique</strong></td><td class="lc-good">Available</td><td>One of the earliest African launches.</td></tr>
+<tr><td><strong>Malawi</strong></td><td class="lc-good">Available</td><td>Licensed and operating.</td></tr>
+<tr><td><strong>Angola</strong></td><td>Verify</td><td class="lc-long">Long-delayed launch — confirm before counting on it in the south.</td></tr>
+<tr><td><strong>Tanzania</strong></td><td>Verify</td><td class="lc-long">Absent from most "available" lists in early 2026 — confirm at travel time.</td></tr>
+<tr><td><strong>Kenya</strong></td><td class="lc-good">Available</td><td>Licensed; rental / instalment options offered.</td></tr>
+<tr><td><strong>Eswatini · Lesotho</strong></td><td class="lc-good">Available</td><td>Licensed.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>Two structural catches for a long trip.</strong></p>
+<p><strong>1. The home-base problem.</strong> Because South Africa is unlicensed, you cannot legally buy or register a kit at home. Plan to acquire and activate it in a country where it is licensed — Botswana is the obvious first stop on your route. A kit registered abroad and used inside SA risks seizure.</p>
+<p><strong>2. Roaming is restricted, and the two-month rule bites.</strong> A single kit does not safely roam the whole continent: several governments (the Central African Republic, and earlier Botswana, Zimbabwe and SA) have cracked down on unauthorised roaming kits, and Starlink’s own Roam plans cap continuous international use at about two months per trip before forcing a plan re-evaluation. For a long, multi-country expedition you must actively manage the account’s country and plan as you go — this is not set-and-forget.</p>
+</div></div>
+<h3>Starlink Plans, Hardware &amp; Power</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Plan.</strong> The mobile plan is <strong>Roam</strong>, billed month-to-month with a Standby / pause mode (~USD 5/month) so you only pay for active months. In South African pricing the Roam package runs about <strong>ZAR 900/month for 100 GB</strong> of high-speed data, then throttles to under 1 Mbps; globally the tiers sit around USD 50 (regional, ~50–100 GB priority) to USD 165–200 (unlimited / global). "Unlimited" is marketing — every tier has a priority-data allowance, after which you are deprioritised. <em>Budget data like fuel:</em> one 4K film is ~14 GB, so 100 GB is comfortable for comms, planning and the odd call, not for streaming. Prices change often — verify at purchase.</p>
+<p><strong>Hardware.</strong> The <strong>Starlink Mini</strong> is the right unit for overlanding: portable, no separate router, recently dropped to roughly USD 200–600 depending on market and promotion. It points manually (no motor), has no internal battery, and — being a small dish — suffers rain fade more than the full-size unit. Keep firmware current.</p>
+</div></div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>Power — and how it lands on the LC76 (cross-ref R26).</strong> The Mini draws about <strong>20–40 W in use (~15 W idle)</strong> on 12–48 V DC, but startup briefly spikes toward 100 W. Two rules for your setup:</p>
+<p><strong>Run it on DC, not through the inverter.</strong> The MultiPlus gives you a clean AC path if you ever need one, but an inverter’s idle draw plus conversion losses can roughly double consumption for a 20 W device — a poor trade for a load this small. Power the Mini directly from the 12 V house system via its DC input and keep the MultiPlus off (or charger-only) while it runs.</p>
+<p><strong>On the LiFePO4 system, run direct from 12 V — the step-up converter is no longer assumed necessary.</strong> The old advice to fit a 12 V → 30 V step-up existed because a lead-acid bank sagging below ~11.5 V under load would trip the Mini into a reboot loop on its startup spike. The Enertec 210Ah bank holds a flat ~13 V under load across most of its discharge curve, so that failure mode is largely gone. Test the Mini direct from a 12 V house outlet first; only add a step-up if long cable runs introduce enough voltage drop to cause startup resets — treat it as a fix for a measured problem, not default kit. Endurance is no longer the constraint it was: roughly 80–100 hours of Mini use from the 210Ah bank at 80% usable, before counting any solar input — but it still dies the instant the bank does, so budget power alongside data.</p>
+</div></div>
+<h3>Phone-Based Satellite — Emerging Backup Only</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p>Recent phones can now reach satellites directly: <strong>iPhone 14 and later</strong> use Globalstar for Emergency SOS and, on iOS 18, Messages-via-satellite and roadside help; <strong>Pixel 9 / 10</strong> do satellite messaging via Skylo. Worth knowing your handset has it — but for this route in 2026 the coverage is geographically limited and carrier-dependent, far slower than cellular, and not something to depend on. Treat it as a <em>tertiary</em> fallback behind the InReach and sat phone, never a replacement for either.</p>
+</div></div>
 
 <!-- ─── 5. CELL COVERAGE & SIM CARDS ─── -->
-<div class="section" id="s5">
-  <div class="section-num">Section 5</div>
-  <h2>Cell Coverage &amp; SIM Card Strategy</h2>
-  <p>Cell coverage in Africa is better than most people expect — virtually every town of any size has 3G or 4G coverage, and major highways between towns often have signal. The gaps are in national parks, remote border regions, and the long empty stretches between population centres.</p>
 
-  <h3>SIM Card Strategy</h3>
-  <div class="card">
-    <p><strong>Buy a local SIM in every country.</strong> This is by far the cheapest way to get data and voice. A local SIM with 5–10 GB of data typically costs USD 3–10 and lasts 30 days. With a local number you can make local calls (arranging campsites, mechanics, border info) at local rates. Your iPhone must be unlocked — verify this before the trip.</p>
-    <p><strong>Where to buy:</strong> At the border (vendors often sell SIMs right at the crossing), at the first town's mobile operator shop, or at the airport. Major operators: Vodacom/MTN (SA, Tanzania, Mozambique), Airtel (across East Africa), Safaricom (Kenya), MTN (Zambia). You'll need your passport for registration in most countries — this is mandatory and they won't activate without it.</p>
-    <p><strong>Tip:</strong> Keep your SA SIM active (put it on the cheapest plan or pay-as-you-go) for WhatsApp verification and banking OTPs. Use a dual-SIM phone or carry your SA SIM in a small holder.</p>
-  </div>
 
-  <h3>Coverage by Country</h3>
-  <div class="tbl-wrap">
-  <table>
-    <thead><tr><th>Country</th><th>Major Operator</th><th>Town Coverage</th><th>Highway Coverage</th><th>Remote / Parks</th><th>Notes</th></tr></thead>
-    <tbody>
-    <tr><td><strong>South Africa</strong></td><td>Vodacom / MTN</td><td class="ok">Excellent</td><td class="ok">Very good</td><td>Variable</td><td>Home base. Best infrastructure on the continent.</td></tr>
-    <tr><td><strong>Namibia</strong></td><td>MTC</td><td class="ok">Good</td><td>Patchy</td><td class="warn">Very limited</td><td>Vast empty stretches with no signal. Etosha has some coverage at camps. Skeleton Coast/Kaokoland: nothing.</td></tr>
-    <tr><td><strong>Botswana</strong></td><td>Mascom / beMobile</td><td class="ok">Good</td><td>Patchy</td><td class="warn">Very limited</td><td>Okavango Delta, Makgadikgadi, Central Kalahari: no coverage. Towns along the A1/A3 are fine.</td></tr>
-    <tr><td><strong>Zimbabwe</strong></td><td>Econet / NetOne</td><td class="ok">Good</td><td>Moderate</td><td class="warn">Limited</td><td>Econet is most reliable. Coverage improving but patchy outside main corridors.</td></tr>
-    <tr><td><strong>Mozambique</strong></td><td>Vodacom MZ</td><td class="ok">Good</td><td>Patchy</td><td class="warn">Limited</td><td>EN1 corridor well covered. Northern provinces much less so. Data speeds can be slow.</td></tr>
-    <tr><td><strong>Zambia</strong></td><td>Airtel / MTN</td><td class="ok">Good</td><td>Moderate</td><td class="warn">Limited</td><td>South Luangwa and Lower Zambezi have camp coverage. Remote parks: nothing.</td></tr>
-    <tr><td><strong>Malawi</strong></td><td>Airtel / TNM</td><td class="ok">Good</td><td>Moderate</td><td>Variable</td><td>Small country — never far from a town. Lakeshore mostly covered.</td></tr>
-    <tr><td><strong>Tanzania</strong></td><td>Vodacom TZ / Airtel</td><td class="ok">Good</td><td>Moderate</td><td class="warn">Very limited</td><td>Serengeti, Ngorongoro: some lodge coverage. Remote west/south: nothing. Dar/Arusha corridor excellent.</td></tr>
-    <tr><td><strong>Kenya</strong></td><td>Safaricom</td><td class="ok">Excellent</td><td class="ok">Good</td><td>Variable</td><td>Best East African network. M-Pesa everywhere. Masai Mara has coverage at gates and lodges.</td></tr>
-    <tr><td><strong>Angola</strong></td><td>Unitel</td><td>Moderate</td><td>Patchy</td><td class="warn">None</td><td>Luanda excellent. Southern Angola (Iona, Cunene): nothing. SIM registration can be difficult for foreigners.</td></tr>
-    <tr><td><strong>Lesotho</strong></td><td>Vodacom LS</td><td class="ok">Good</td><td>Moderate</td><td class="warn">Very limited</td><td>Highlands have almost no coverage. Lowland towns fine.</td></tr>
-    <tr><td><strong>Eswatini</strong></td><td>MTN ES</td><td class="ok">Good</td><td class="ok">Good</td><td>Moderate</td><td>Small country, generally good coverage throughout.</td></tr>
-    </tbody>
-  </table>
-  </div>
+<h2 class="lc-section" id="s5"><span class="lc-section-num" data-was="div.section-num">Section 5</span>Cell Coverage &amp; SIM Card Strategy</h2>
+<p>Cell coverage in Africa is better than most people expect — virtually every town of any size has 3G or 4G coverage, and major highways between towns often have signal. The gaps are in national parks, remote border regions, and the long empty stretches between population centres.</p>
+<h3>SIM Card Strategy</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Buy a local SIM in every country.</strong> This is by far the cheapest way to get data and voice. A local SIM with 5–10 GB of data typically costs USD 3–10 and lasts 30 days. With a local number you can make local calls (arranging campsites, mechanics, border info) at local rates. Your iPhone must be unlocked — verify this before the trip.</p>
+<p><strong>Where to buy:</strong> At the border (vendors often sell SIMs right at the crossing), at the first town's mobile operator shop, or at the airport. Major operators: Vodacom/MTN (SA, Tanzania, Mozambique), Airtel (across East Africa), Safaricom (Kenya), MTN (Zambia). You'll need your passport for registration in most countries — this is mandatory and they won't activate without it.</p>
+<p><strong>Tip:</strong> Keep your SA SIM active (put it on the cheapest plan or pay-as-you-go) for WhatsApp verification and banking OTPs. Use a dual-SIM phone or carry your SA SIM in a small holder.</p>
+</div></div>
+<h3>Coverage by Country</h3>
+<div class="lc-table-wrap">
+<table class="lc-table lc-table--dense lc-table--wide">
+<thead><tr><th>Country</th><th>Major Operator</th><th>Town Coverage</th><th>Highway Coverage</th><th>Remote / Parks</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>South Africa</strong></td><td>Vodacom / MTN</td><td class="lc-good">Excellent</td><td class="lc-good">Very good</td><td>Variable</td><td>Home base. Best infrastructure on the continent.</td></tr>
+<tr><td><strong>Namibia</strong></td><td>MTC</td><td class="lc-good">Good</td><td>Patchy</td><td class="lc-bad">Very limited</td><td class="lc-long">Vast empty stretches with no signal. Etosha has some coverage at camps. Skeleton Coast/Kaokoland: nothing.</td></tr>
+<tr><td><strong>Botswana</strong></td><td>Mascom / beMobile</td><td class="lc-good">Good</td><td>Patchy</td><td class="lc-bad">Very limited</td><td class="lc-long">Okavango Delta, Makgadikgadi, Central Kalahari: no coverage. Towns along the A1/A3 are fine.</td></tr>
+<tr><td><strong>Zimbabwe</strong></td><td>Econet / NetOne</td><td class="lc-good">Good</td><td>Moderate</td><td class="lc-bad">Limited</td><td class="lc-long">Econet is most reliable. Coverage improving but patchy outside main corridors.</td></tr>
+<tr><td><strong>Mozambique</strong></td><td>Vodacom MZ</td><td class="lc-good">Good</td><td>Patchy</td><td class="lc-bad">Limited</td><td class="lc-long">EN1 corridor well covered. Northern provinces much less so. Data speeds can be slow.</td></tr>
+<tr><td><strong>Zambia</strong></td><td>Airtel / MTN</td><td class="lc-good">Good</td><td>Moderate</td><td class="lc-bad">Limited</td><td class="lc-long">South Luangwa and Lower Zambezi have camp coverage. Remote parks: nothing.</td></tr>
+<tr><td><strong>Malawi</strong></td><td>Airtel / TNM</td><td class="lc-good">Good</td><td>Moderate</td><td>Variable</td><td class="lc-long">Small country — never far from a town. Lakeshore mostly covered.</td></tr>
+<tr><td><strong>Tanzania</strong></td><td>Vodacom TZ / Airtel</td><td class="lc-good">Good</td><td>Moderate</td><td class="lc-bad">Very limited</td><td class="lc-long">Serengeti, Ngorongoro: some lodge coverage. Remote west/south: nothing. Dar/Arusha corridor excellent.</td></tr>
+<tr><td><strong>Kenya</strong></td><td>Safaricom</td><td class="lc-good">Excellent</td><td class="lc-good">Good</td><td>Variable</td><td class="lc-long">Best East African network. M-Pesa everywhere. Masai Mara has coverage at gates and lodges.</td></tr>
+<tr><td><strong>Angola</strong></td><td>Unitel</td><td>Moderate</td><td>Patchy</td><td class="lc-bad">None</td><td class="lc-long">Luanda excellent. Southern Angola (Iona, Cunene): nothing. SIM registration can be difficult for foreigners.</td></tr>
+<tr><td><strong>Lesotho</strong></td><td>Vodacom LS</td><td class="lc-good">Good</td><td>Moderate</td><td class="lc-bad">Very limited</td><td>Highlands have almost no coverage. Lowland towns fine.</td></tr>
+<tr><td><strong>Eswatini</strong></td><td>MTN ES</td><td class="lc-good">Good</td><td class="lc-good">Good</td><td>Moderate</td><td>Small country, generally good coverage throughout.</td></tr>
+</tbody>
+</table>
 </div>
 
 <!-- ─── 6. EMERGENCY COMMUNICATION ─── -->
-<div class="section" id="s6">
-  <div class="section-num">Section 6</div>
-  <h2>Emergency Communication Protocol</h2>
-  <p>When something goes wrong — breakdown, medical emergency, accident — clear communication can be the difference between a minor inconvenience and a serious situation. Have this protocol agreed and practiced before the trip. Cross-reference R10 (Emergency Procedures) for the broader emergency framework, and R38 §1 for the check-in SOP and escalation tree this protocol plugs into.</p>
 
-  <h3>Step-by-Step Emergency Communication</h3>
-  <div class="card warn">
-    <p><strong>1. Assess safety.</strong> Are you and Mary-Ann safe? Is the vehicle off the road? Is there an immediate threat? Address safety first — communication second.</p>
-    <p><strong>2. Determine your position.</strong> Open Gaia GPS or any GPS-enabled app. Read your coordinates in <strong>decimal degrees</strong> format (e.g. -22.57890, 29.12345). This is the universal format that rescue services, embassies, and insurance companies understand. Write them down on paper in case your phone dies.</p>
-    <p><strong>3. Choose your communication device:</strong> Cell signal available? → Use your phone. No signal? → Use the sat phone for voice. Sat phone not working or can't get a clear sky view? → Use the InReach Mini 2 to send a text message with your coordinates. Life-threatening emergency with no other option? → Press the InReach SOS button — this triggers Garmin Response (formerly GEOS), the International Emergency Response Centre (24/7), who will coordinate rescue with local authorities.</p>
-    <p><strong>4. Make the call.</strong> State clearly: Who you are. Where you are (coordinates in decimal degrees + nearest town/landmark). What happened. What you need. How many people are involved. Any injuries.</p>
-    <p><strong>5. Stay in position.</strong> Unless you're in immediate danger, stay with the vehicle. It's easier to find than two people walking.</p>
-  </div>
 
-  <h3>Fail-Safe Device Verification — RA-10</h3>
-  <div class="card">
-    <p>The InReach is the layer that works when everything else is dead — but only if it is registered, subscribed, charged, and on your person. A packed device burns or sinks with the vehicle. Verified before each trip (the R38 §1 check-in SOP holds the matching sign-off placeholders):</p>
-    <p><strong>1. Registration current.</strong> Garmin account emergency contacts and personal details up to date — Garmin Response works from what is on file, not what you meant to update.</p>
-    <p><strong>2. Subscription active.</strong> Confirm the plan is live and covers the route. A lapsed subscription fails silently — the device looks normal until you need it.</p>
-    <p><strong>3. Live test.</strong> Send a test message and confirm the anchor (R38 §1) received it — an end-to-end proof, not a battery check. Log the date.</p>
-    <p><strong>4. Carried on the person.</strong> InReach travels in a pocket or on a belt when away from the vehicle, and within arm's reach when driving — never buried in a drawer system.</p>
-    <p><strong>5. Named owner.</strong> One crew member owns charge, carriage, and currency. Shared responsibility is no responsibility.</p>
-    <p style="margin-top:10px"><strong>Satellite phone verification (IsatPhone 2.1 — OI-3 / RA-10):</strong></p>
-    <p><strong>6. Emergency method known.</strong> The satphone is not registered with Garmin's rescue centre (owner decision, 8 August 2026). In an emergency you dial the provider yourself — numbers in R29 §2, handset steps in R43. The Assistance button is not configured; whether to set it, and to which number, is still open (OI-3).</p>
-    <p><strong>7. SIM &amp; airtime live.</strong> Prepaid balance or postpaid plan confirmed active; a dead SIM fails as silently as a lapsed InReach plan. Re-verify after every top-up or plan change.</p>
-    <p><strong>8. Test call.</strong> Make a short test call from the handset after any SIM or plan change. Log the date alongside the InReach live-test date.</p>
-    <p><strong>9. Carried accessibly.</strong> The handset lives where a passenger can reach it in a damaged vehicle — not buried in the drawer system. Antenna use requires open sky toward the equator; know that before the emergency.</p>
-    <p><strong>10. Medevac numbers TEST-DIALLED from this handset.</strong> Dial each international medevac number in the R29 §2 master set from the satphone itself and confirm a human answers, then log the date. This is not pedantry: the numbers are provider-published but were not voice-tested when they were written into the library, and a number that has never been dialled on the equipment that will dial it is an assumption, not a control. No medevac number has yet been test-dialled on the satellite phone (OI-3). Re-test after any SIM, plan or handset change.</p>
-  </div>
-
-  <h3>Emergency Contacts — Pre-Load These</h3>
-  <div class="card">
-    <p><strong>Travel insurance emergency line:</strong> Save both the local and international number. Test that it works from your sat phone before the trip.</p>
-    <p><strong>SA Embassy contacts:</strong> For each country on your route, save the SA embassy/consulate phone number and physical address. Cross-reference R15 (Border Crossings) country cards.</p>
-    <p><strong>Medical evacuation:</strong> the inReach SOS, and the medevac provider on the satphone — <strong>no provider is bought yet</strong> (R29 §2 and §10, OI-43); its number is saved here once one is. Save international forms only: South African short-dial codes (112, 082 911, 084 124) and share-call numbers cannot be routed by Iridium or Inmarsat. These numbers are OWNED by R29 §2 — if this page ever disagrees with it, R29 is right. The crew’s own cover inside South Africa — Neil’s Genesis (0861 436 374; ER24 ambulance 084 124, not a member), Mary-Ann’s Bonitas SOS (0860 555 505) — are SA-network-only codes for the <strong>cellphone</strong> tier. Cross Country, for the vehicle only, is +27 11 966 5004 from the satphone (0800 005 688 in-country). Genesis has no cover abroad and no satphone line.</p>
-    <p><strong>Vehicle recovery:</strong> Save AA of SA's international number. In practice, local recovery is arranged through your insurance or by calling a local contact — but having the AA number gives you a starting point.</p>
-    <p><strong>Family contact:</strong> One designated person at home who knows your route, has your insurance details, and can coordinate on your behalf if you're incapacitated. Share your InReach tracking link with them.</p>
-  </div>
-
-  <h3>Coordinate Format Reference</h3>
-  <div class="card info">
-    <p><strong>Always use decimal degrees for emergency communication.</strong> Example: <strong>-22.578901, 29.123456</strong> (negative = south of equator, positive = east of Greenwich). This format is unambiguous — rescue services, Google Maps, and WhatsApp location sharing all understand it. Avoid degrees-minutes-seconds (DMS) for emergencies — it's easy to mis-read or mis-transcribe. Set all your navigation apps to display decimal degrees as the primary format.</p>
-  </div>
-</div>
+<h2 class="lc-section" id="s6"><span class="lc-section-num" data-was="div.section-num">Section 6</span>Emergency Communication Protocol</h2>
+<p>When something goes wrong — breakdown, medical emergency, accident — clear communication can be the difference between a minor inconvenience and a serious situation. Have this protocol agreed and practiced before the trip. Cross-reference R10 (Emergency Procedures) for the broader emergency framework, and R38 §1 for the check-in SOP and escalation tree this protocol plugs into.</p>
+<h3>Step-by-Step Emergency Communication</h3>
+<div class="lc-card lc-card--danger"><div class="lc-card-body">
+<p><strong>1. Assess safety.</strong> Are you and Mary-Ann safe? Is the vehicle off the road? Is there an immediate threat? Address safety first — communication second.</p>
+<p><strong>2. Determine your position.</strong> Open Gaia GPS or any GPS-enabled app. Read your coordinates in <strong>decimal degrees</strong> format (e.g. -22.57890, 29.12345). This is the universal format that rescue services, embassies, and insurance companies understand. Write them down on paper in case your phone dies.</p>
+<p><strong>3. Choose your communication device:</strong> Cell signal available? → Use your phone. No signal? → Use the sat phone for voice. Sat phone not working or can't get a clear sky view? → Use the InReach Mini 2 to send a text message with your coordinates. Life-threatening emergency with no other option? → Press the InReach SOS button — this triggers Garmin Response (formerly GEOS), the International Emergency Response Centre (24/7), who will coordinate rescue with local authorities.</p>
+<p><strong>4. Make the call.</strong> State clearly: Who you are. Where you are (coordinates in decimal degrees + nearest town/landmark). What happened. What you need. How many people are involved. Any injuries.</p>
+<p><strong>5. Stay in position.</strong> Unless you're in immediate danger, stay with the vehicle. It's easier to find than two people walking.</p>
+</div></div>
+<h3>Fail-Safe Device Verification — RA-10</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p>The InReach is the layer that works when everything else is dead — but only if it is registered, subscribed, charged, and on your person. A packed device burns or sinks with the vehicle. Verified before each trip (the R38 §1 check-in SOP holds the matching sign-off placeholders):</p>
+<p><strong>1. Registration current.</strong> Garmin account emergency contacts and personal details up to date — Garmin Response works from what is on file, not what you meant to update.</p>
+<p><strong>2. Subscription active.</strong> Confirm the plan is live and covers the route. A lapsed subscription fails silently — the device looks normal until you need it.</p>
+<p><strong>3. Live test.</strong> Send a test message and confirm the anchor (R38 §1) received it — an end-to-end proof, not a battery check. Log the date.</p>
+<p><strong>4. Carried on the person.</strong> InReach travels in a pocket or on a belt when away from the vehicle, and within arm's reach when driving — never buried in a drawer system.</p>
+<p><strong>5. Named owner.</strong> One crew member owns charge, carriage, and currency. Shared responsibility is no responsibility.</p>
+<p><strong>Satellite phone verification (IsatPhone 2.1 — OI-3 / RA-10):</strong></p>
+<p><strong>6. Emergency method known.</strong> The satphone is not registered with Garmin's rescue centre (owner decision, 8 August 2026). In an emergency you dial the provider yourself — numbers in R29 §2, handset steps in R43. The Assistance button is not configured; whether to set it, and to which number, is still open (OI-3).</p>
+<p><strong>7. SIM &amp; airtime live.</strong> Prepaid balance or postpaid plan confirmed active; a dead SIM fails as silently as a lapsed InReach plan. Re-verify after every top-up or plan change.</p>
+<p><strong>8. Test call.</strong> Make a short test call from the handset after any SIM or plan change. Log the date alongside the InReach live-test date.</p>
+<p><strong>9. Carried accessibly.</strong> The handset lives where a passenger can reach it in a damaged vehicle — not buried in the drawer system. Antenna use requires open sky toward the equator; know that before the emergency.</p>
+<p><strong>10. Medevac numbers TEST-DIALLED from this handset.</strong> Dial each international medevac number in the R29 §2 master set from the satphone itself and confirm a human answers, then log the date. This is not pedantry: the numbers are provider-published but were not voice-tested when they were written into the library, and a number that has never been dialled on the equipment that will dial it is an assumption, not a control. No medevac number has yet been test-dialled on the satellite phone (OI-3). Re-test after any SIM, plan or handset change.</p>
+</div></div>
+<h3>Emergency Contacts — Pre-Load These</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Travel insurance emergency line:</strong> Save both the local and international number. Test that it works from your sat phone before the trip.</p>
+<p><strong>SA Embassy contacts:</strong> For each country on your route, save the SA embassy/consulate phone number and physical address. Cross-reference R15 (Border Crossings) country cards.</p>
+<p><strong>Medical evacuation:</strong> the inReach SOS, and the medevac provider on the satphone — <strong>no provider is bought yet</strong> (R29 §2 and §10, OI-43); its number is saved here once one is. Save international forms only: South African short-dial codes (112, 082 911, 084 124) and share-call numbers cannot be routed by Iridium or Inmarsat. These numbers are OWNED by R29 §2 — if this page ever disagrees with it, R29 is right. The crew’s own cover inside South Africa — Neil’s Genesis (0861 436 374; ER24 ambulance 084 124, not a member), Mary-Ann’s Bonitas SOS (0860 555 505) — are SA-network-only codes for the <strong>cellphone</strong> tier. Cross Country, for the vehicle only, is +27 11 966 5004 from the satphone (0800 005 688 in-country). Genesis has no cover abroad and no satphone line.</p>
+<p><strong>Vehicle recovery:</strong> Save AA of SA's international number. In practice, local recovery is arranged through your insurance or by calling a local contact — but having the AA number gives you a starting point.</p>
+<p><strong>Family contact:</strong> One designated person at home who knows your route, has your insurance details, and can coordinate on your behalf if you're incapacitated. Share your InReach tracking link with them.</p>
+</div></div>
+<h3>Coordinate Format Reference</h3>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>Always use decimal degrees for emergency communication.</strong> Example: <strong>-22.578901, 29.123456</strong> (negative = south of equator, positive = east of Greenwich). This format is unambiguous — rescue services, Google Maps, and WhatsApp location sharing all understand it. Avoid degrees-minutes-seconds (DMS) for emergencies — it's easy to mis-read or mis-transcribe. Set all your navigation apps to display decimal degrees as the primary format.</p>
+</div></div>
 
 <!-- ─── 7. DEVICE POWER MANAGEMENT ─── -->
-<div class="section" id="s7">
-  <div class="section-num">Section 7</div>
-  <h2>Device Power Management</h2>
-  <p>Your navigation and communication devices are useless with flat batteries. On a long trip, power discipline is a daily habit.</p>
 
-  <div class="card">
-    <p><strong>iPhone:</strong> The biggest power consumer. GPS + screen + navigation app = flat in 3–4 hours. Plug into the 12V charger whenever driving. Use the Garmin Nuvi as primary dashboard navigation to preserve phone battery. Turn off WiFi, Bluetooth, and background app refresh when not needed. Enable low-power mode when off the charger. Carry a 20,000 mAh power bank as backup — charges the iPhone 4–5 times. The iPad follows the same rules; it charges by Lightning, the two iPhones by USB-C.</p>
-    <p><strong>Garmin Nuvi:</strong> Permanently wired to 12V — has essentially no internal battery (~30 seconds). If the engine is running, the Nuvi is running. If the vehicle electrics fail, the Nuvi dies. This means your iPhone (with its own battery and power bank) is your true emergency backup, not the Nuvi.</p>
-    <p><strong>Sat phone (IsatPhone 2.1):</strong> Outstanding standby life (160 hours). Keep it off unless you need to make a call or are expecting one. Check it once daily. Charge it off the house bank with its car charger, or from USB (R43 §2).</p>
-    <p><strong>InReach Mini 2:</strong> In 10-minute tracking mode, battery lasts ~3.5 days. In 30-minute tracking mode, ~7 days. In expedition mode (1-hour intervals), ~14 days. Charge via USB when driving. The InReach's power efficiency is one of its biggest advantages over a sat phone for always-on tracking.</p>
-    <p><strong>Charging:</strong> All devices charge via USB. The vehicle's 12V system (the LiFePO4 house battery) feeds a multi-port USB charger on the dashboard. Carry two chargers (one in the cab, one at camp) and a quality multi-cable. Cross-reference R5 (Battery Training) for auxiliary system details.</p>
-  </div>
-</div>
+
+<h2 class="lc-section" id="s7"><span class="lc-section-num" data-was="div.section-num">Section 7</span>Device Power Management</h2>
+<p>Your navigation and communication devices are useless with flat batteries. On a long trip, power discipline is a daily habit.</p>
+<div class="lc-card"><div class="lc-card-body">
+<p><strong>iPhone:</strong> The biggest power consumer. GPS + screen + navigation app = flat in 3–4 hours. Plug into the 12V charger whenever driving. Use the Garmin Nuvi as primary dashboard navigation to preserve phone battery. Turn off WiFi, Bluetooth, and background app refresh when not needed. Enable low-power mode when off the charger. Carry a 20,000 mAh power bank as backup — charges the iPhone 4–5 times. The iPad follows the same rules; it charges by Lightning, the two iPhones by USB-C.</p>
+<p><strong>Garmin Nuvi:</strong> Permanently wired to 12V — has essentially no internal battery (~30 seconds). If the engine is running, the Nuvi is running. If the vehicle electrics fail, the Nuvi dies. This means your iPhone (with its own battery and power bank) is your true emergency backup, not the Nuvi.</p>
+<p><strong>Sat phone (IsatPhone 2.1):</strong> Outstanding standby life (160 hours). Keep it off unless you need to make a call or are expecting one. Check it once daily. Charge it off the house bank with its car charger, or from USB (R43 §2).</p>
+<p><strong>InReach Mini 2:</strong> In 10-minute tracking mode, battery lasts ~3.5 days. In 30-minute tracking mode, ~7 days. In expedition mode (1-hour intervals), ~14 days. Charge via USB when driving. The InReach's power efficiency is one of its biggest advantages over a sat phone for always-on tracking.</p>
+<p><strong>Charging:</strong> All devices charge via USB. The vehicle's 12V system (the LiFePO4 house battery) feeds a multi-port USB charger on the dashboard. Carry two chargers (one in the cab, one at camp) and a quality multi-cable. Cross-reference R5 (Battery Training) for auxiliary system details.</p>
+</div></div>
 
 <!-- ─── 8. KIT LIST ─── -->
-<div class="section" id="s8">
-  <div class="section-num">Section 8</div>
-  <h2>Communication &amp; Navigation Kit List</h2>
 
-  <div class="tbl-wrap">
-  <table>
-    <tr><th>Item</th><th>Purpose</th><th>Notes</th></tr>
-    <tr><td><strong>iPhone 15 and iPhone 16 Pro Max (both unlocked)</strong></td><td>OsmAnd Pro, Gaia GPS, T4A Guide, Google Maps, iOverlander, WhatsApp, camera</td><td>Each carries every app and its own offline maps, so either can lead. Unlocked for local SIMs. Carry in waterproof cases.</td></tr>
-    <tr><td><strong>iPad 7th generation (Wi-Fi + Cellular)</strong></td><td>Planning and navigation on a larger screen</td><td>The same apps and offline maps. Runs iPadOS 18 at most: check each app's minimum before a trip (Section 1). OsmAnd and Gaia run on it; every app works in flight mode (18 Oct 2026).</td></tr>
-    <tr><td><strong>Garmin Nuvi (T4A loaded)</strong></td><td>Dashboard navigation + backup GPS</td><td>Permanently windscreen-mounted, wired to 12V. No internal battery. All T4A maps pre-loaded.</td></tr>
-    <tr><td><strong>Satellite phone</strong></td><td>Voice calls when no cell coverage</td><td>Inmarsat IsatPhone 2.1. Prepaid SIM; keep the airtime live (R43 §5). In an emergency you dial the provider yourself (R43).</td></tr>
-    <tr><td><strong>Garmin InReach Mini 2</strong></td><td>SOS, tracking, text messaging</td><td>Active subscription. Share tracking link with family contact. Test SOS before departure.</td></tr>
-    <tr><td><strong>Local SIM cards</strong></td><td>Data + voice in each country</td><td>Buy at borders/first town. Passport required for registration. Keep SA SIM active for OTPs.</td></tr>
-    <tr><td><strong>SIM card holder</strong></td><td>Store multiple SIMs safely</td><td>Small wallet-style holder. Label each SIM with country name.</td></tr>
-    <tr><td><strong>SIM ejector pin</strong></td><td>iPhone SIM tray tool</td><td>Carry 2 — they're tiny and easy to lose. A paperclip works as backup.</td></tr>
-    <tr><td><strong>Paper road atlas</strong></td><td>Strategic planning, backup navigation</td><td>T4A Southern & East Africa atlas. Mark your route with pencil.</td></tr>
-    <tr><td><strong>12V USB charger (multi-port)</strong></td><td>In-vehicle charging for all devices</td><td>Quality unit with at least 3 USB ports. Carry a spare.</td></tr>
-    <tr><td><strong>20,000 mAh power bank</strong></td><td>Backup power for phone and devices</td><td>Charges iPhone 4–5 times. Charge the power bank while driving.</td></tr>
-    <tr><td><strong>USB cables</strong></td><td>Charging all devices</td><td>USB-C (both iPhones, InReach), Lightning (iPad), micro-USB (Garmin Nuvi). The sat phone uses its own car charger or USB (R43 §2). Carry 2 of each.</td></tr>
-    <tr><td><strong>Waterproof phone case</strong></td><td>Protect iPhone from rain, dust, water crossings</td><td>LifeProof, Catalyst, or similar. Allows touch through the case.</td></tr>
-    <tr><td><strong>Windscreen mount (phone)</strong></td><td>Secure phone for navigation while driving</td><td>Suction cup or vent mount. Must hold firm on corrugated roads.</td></tr>
-    <tr><td><strong>Notebook + pen</strong></td><td>Write down coordinates, phone numbers, WiFi passwords</td><td>Paper doesn't run out of battery. Waterproof notebook (Rite in the Rain) is ideal.</td></tr>
-  </table>
-  </div>
 
-  <div class="card amber">
-    <p><strong>Before departure checklist:</strong> All T4A maps and guides updated to latest version, and the Guide App still signed in to the Tracks4Africa account. Gaia offline tiles downloaded for first country. OsmAnd map downloaded for first country and tested in flight mode; OsmAnd Cloud synced. Google Maps offline areas downloaded. The same downloads on the other iPhone and the iPad — each device downloads its own maps. The iPad still installs the current OsmAnd and Gaia versions. Garmin Nuvi T4A maps updated to latest version. Sat phone tested (make a test call). InReach subscription active and SOS tested. Medevac membership and travel insurance: decide (OI-43; R29 §10). Non-toll-free numbers saved for insurance, embassies, evacuation provider. All devices fully charged. Power bank fully charged. All cables tested. Emergency contacts pre-loaded in all devices. Family contact has InReach tracking link. Paper atlas with route marked in pencil.</p>
-  </div>
+<h2 class="lc-section" id="s8"><span class="lc-section-num" data-was="div.section-num">Section 8</span>Communication &amp; Navigation Kit List</h2>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<thead><tr><th>Item</th><th>Purpose</th><th>Notes</th></tr></thead>
+<tr><td><strong>iPhone 15 and iPhone 16 Pro Max (both unlocked)</strong></td><td class="lc-long">OsmAnd Pro, Gaia GPS, T4A Guide, Google Maps, iOverlander, WhatsApp, camera</td><td class="lc-long">Each carries every app and its own offline maps, so either can lead. Unlocked for local SIMs. Carry in waterproof cases.</td></tr>
+<tr><td><strong>iPad 7th generation (Wi-Fi + Cellular)</strong></td><td>Planning and navigation on a larger screen</td><td class="lc-long">The same apps and offline maps. Runs iPadOS 18 at most: check each app's minimum before a trip (Section 1). OsmAnd and Gaia run on it; every app works in flight mode (18 Oct 2026).</td></tr>
+<tr><td><strong>Garmin Nuvi (T4A loaded)</strong></td><td>Dashboard navigation + backup GPS</td><td class="lc-long">Permanently windscreen-mounted, wired to 12V. No internal battery. All T4A maps pre-loaded.</td></tr>
+<tr><td><strong>Satellite phone</strong></td><td>Voice calls when no cell coverage</td><td class="lc-long">Inmarsat IsatPhone 2.1. Prepaid SIM; keep the airtime live (R43 §5). In an emergency you dial the provider yourself (R43).</td></tr>
+<tr><td><strong>Garmin InReach Mini 2</strong></td><td>SOS, tracking, text messaging</td><td class="lc-long">Active subscription. Share tracking link with family contact. Test SOS before departure.</td></tr>
+<tr><td><strong>Local SIM cards</strong></td><td>Data + voice in each country</td><td class="lc-long">Buy at borders/first town. Passport required for registration. Keep SA SIM active for OTPs.</td></tr>
+<tr><td><strong>SIM card holder</strong></td><td>Store multiple SIMs safely</td><td>Small wallet-style holder. Label each SIM with country name.</td></tr>
+<tr><td><strong>SIM ejector pin</strong></td><td>iPhone SIM tray tool</td><td class="lc-long">Carry 2 — they're tiny and easy to lose. A paperclip works as backup.</td></tr>
+<tr><td><strong>Paper road atlas</strong></td><td>Strategic planning, backup navigation</td><td class="lc-long">T4A Southern &amp; East Africa atlas. Mark your route with pencil.</td></tr>
+<tr><td><strong>12V USB charger (multi-port)</strong></td><td>In-vehicle charging for all devices</td><td>Quality unit with at least 3 USB ports. Carry a spare.</td></tr>
+<tr><td><strong>20,000 mAh power bank</strong></td><td>Backup power for phone and devices</td><td class="lc-long">Charges iPhone 4–5 times. Charge the power bank while driving.</td></tr>
+<tr><td><strong>USB cables</strong></td><td>Charging all devices</td><td class="lc-long">USB-C (both iPhones, InReach), Lightning (iPad), micro-USB (Garmin Nuvi). The sat phone uses its own car charger or USB (R43 §2). Carry 2 of each.</td></tr>
+<tr><td><strong>Waterproof phone case</strong></td><td>Protect iPhone from rain, dust, water crossings</td><td class="lc-long">LifeProof, Catalyst, or similar. Allows touch through the case.</td></tr>
+<tr><td><strong>Windscreen mount (phone)</strong></td><td>Secure phone for navigation while driving</td><td class="lc-long">Suction cup or vent mount. Must hold firm on corrugated roads.</td></tr>
+<tr><td><strong>Notebook + pen</strong></td><td>Write down coordinates, phone numbers, WiFi passwords</td><td class="lc-long">Paper doesn't run out of battery. Waterproof notebook (Rite in the Rain) is ideal.</td></tr>
+</table>
 </div>
+<div class="lc-card lc-card--caution"><div class="lc-card-body">
+<p><strong>Before departure checklist:</strong> All T4A maps and guides updated to latest version, and the Guide App still signed in to the Tracks4Africa account. Gaia offline tiles downloaded for first country. OsmAnd map downloaded for first country and tested in flight mode; OsmAnd Cloud synced. Google Maps offline areas downloaded. The same downloads on the other iPhone and the iPad — each device downloads its own maps. The iPad still installs the current OsmAnd and Gaia versions. Garmin Nuvi T4A maps updated to latest version. Sat phone tested (make a test call). InReach subscription active and SOS tested. Medevac membership and travel insurance: decide (OI-43; R29 §10). Non-toll-free numbers saved for insurance, embassies, evacuation provider. All devices fully charged. Power bank fully charged. All cables tested. Emergency contacts pre-loaded in all devices. Family contact has InReach tracking link. Paper atlas with route marked in pencil.</p>
+</div></div>
 
-</div>
-<script>
-document.querySelectorAll('.toc-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const target = document.getElementById(btn.dataset.target);
-    if (target) {
-      const offset = document.querySelector('.sticky-wrap').offsetHeight + 8;
-      const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
-  });
-});
-const sections = document.querySelectorAll('.section[id]');
-const buttons = document.querySelectorAll('.toc-btn');
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      buttons.forEach(b => b.classList.remove('active'));
-      const btn = document.querySelector(`.toc-btn[data-target="${entry.target.id}"]`);
-      if (btn) btn.classList.add('active');
-    }
-  });
-}, { rootMargin: '-20% 0px -70% 0px' });
-sections.forEach(s => observer.observe(s));
-</script>
+</main>
 
 <script src="LC76_Library.js"></script>
 </body>
