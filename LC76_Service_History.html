@@ -1,1047 +1,765 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0d0e12">
+<meta charset="utf-8"/><script>/* Light or Dark, as chosen on the Index (9 Dec 2026); otherwise the phone decides */try{var t=localStorage.getItem('lc76-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="#0d0e12" name="theme-color"/>
 <title>LC76 · Service History</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=Oswald:wght@300;400;600&display=swap" rel="stylesheet">
+
+
+<link href="LC76_Library.css" rel="stylesheet"/>
 <style>
-:root{--ink:#0d0e12;--paper:#dad2c0;--paper2:#edeae0;--amber:#b86800;--amber2:#e07800;--rule:#d4cfc4;--steeldk:#2a2f3a;--steelmd:#6a7080;--red-warn:#B91C1C;--green-ok:#059669;--green-field:#10b981}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
-body{font-family:Oswald,sans-serif;background:var(--paper);color:var(--steeldk);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip;overscroll-behavior-x:none}
-.sticky-nav-unit{position:sticky;top:0;z-index:100;background:var(--ink);padding-top:env(safe-area-inset-top)}
-.sticky-nav-unit::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--ink)}
-/* ── MASTHEAD ────────────────────────────────────────────── */
-.std-header{background:var(--ink);color:#fff;padding:18px 24px 14px;position:relative}
-.std-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--steelmd);margin-bottom:6px}
-.std-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,5vw,2.6rem);letter-spacing:.06em;color:var(--amber2);line-height:1}
-.std-sub{font-family:'IBM Plex Mono',monospace;font-size:.54rem;letter-spacing:.12em;color:rgba(255,200,100,.65);margin-top:5px}
-.std-vehicle{font-family:'IBM Plex Mono',monospace;font-size:.48rem;letter-spacing:.08em;color:var(--steelmd);margin-top:8px}
+/* print: A4 with the library's margins (as R1 and R45) */
+@media print{@page{margin:7mm;size:A4 portrait}}
+</style></head>
+<body class="lc-std">
+<div class="sticky-nav-unit lc-sticky"><header class="lc-mh"><a class="lib-home-btn" href="index.html" title="Library Index">⌂ Index</a><div class="lc-mh-eyebrow">Reference · R8<span class="mh-date">Last updated: 8 December 2026</span></div><h1 class="lc-mh-title">Service History</h1><p class="lc-mh-sub">Service &amp; cost dashboard — 338 records · spend analysis · forward plan</p></header><nav aria-label="Sections" class="toc-bar lc-menu"><span class="toc-label">Sections</span><a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'});return false;">1. Cost Dashboard</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'});return false;">2. Status</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'});return false;">3. Forward Plan</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'});return false;">4. Highlights</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s5').scrollIntoView({behavior:'smooth'});return false;">5. Critical Systems</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s6').scrollIntoView({behavior:'smooth'});return false;">6. Turbo</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s7').scrollIntoView({behavior:'smooth'});return false;">7. Lifecycle</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s8').scrollIntoView({behavior:'smooth'});return false;">8. Red Flags</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s9').scrollIntoView({behavior:'smooth'});return false;">9. Interval Grid</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s10').scrollIntoView({behavior:'smooth'});return false;">10. Ledgers</a>
+</nav></div><main class="lc-content"><div class="lc-card"><div class="lc-card-body"><div class="lc-row lc-row--rev"><span class="lc-row-value"><span data-fact="odometer">316,547 km</span></span><span class="lc-row-label">Current Odometer</span></div><div class="lc-row lc-row--rev"><span class="lc-row-value">314,819km</span><span class="lc-row-label">Last Routine Service<br/>08/10/2026</span></div><div class="lc-row lc-row--rev"><span class="lc-row-value">R 898,734</span><span class="lc-row-label">Total Service Spend (maintenance &amp; repair)</span></div><div class="lc-row lc-row--rev"><span class="lc-row-value">338</span><span class="lc-row-label">Service Records</span></div>
 
-.status-bar{background:var(--steeldk);color:#fff;padding:1rem 1.5rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem}
-.status-item{text-align:center}
-.status-value{font-family:Bebas Neue,sans-serif;font-size:1.8rem;color:var(--amber2);display:block}
-.status-label{font-family:IBM Plex Mono,monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:1px;opacity:.8;line-height:1.3}
-main{padding:1.5rem 5% 80px}
-.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;margin-bottom:1.5rem}
-.card{background:#fff;border:2px solid var(--rule);border-radius:8px;overflow:hidden}
-.card-header{background:var(--paper2);padding:0.75rem 1rem;border-bottom:2px solid var(--rule)}
-.card-title{font-family:Bebas Neue,sans-serif;font-size:1.3rem;color:var(--steeldk);margin-bottom:.2rem}
-.card-why{font-family:Oswald,sans-serif;font-size:.75rem;font-style:italic;color:var(--steelmd);font-weight:300;line-height:1.3}
-.card-body{padding:1rem}
-.card-body p{margin-bottom:.5rem;font-size:.9rem}
-.card-body p:last-child{margin-bottom:0}
-.card.alert .card-body p{margin-bottom:.35rem;font-size:.9rem}
-.card.alert .card-body p:last-child{margin-bottom:0}
-.status-ok{color:var(--green-ok)}
-.status-warn{color:var(--amber2)}
-.status-critical{color:var(--red-warn);font-weight:600}
-.card.alert{border-color:var(--red-warn);border-width:3px}
-.card.alert .card-header{background:var(--red-warn);color:#fff}
-.card.alert .card-title{color:#fff}
-.card.alert .card-why{color:rgba(255,255,255,.95)}
-.table-card{background:#fff;border:2px solid var(--rule);border-radius:8px;overflow:hidden;margin-bottom:1.5rem}
-.table-card-header{background:var(--paper2);padding:1rem 1.25rem;border-bottom:2px solid var(--rule)}
-.table-card-title{font-family:Bebas Neue,sans-serif;font-size:1.6rem;color:var(--steeldk)}
 
-.table-wrapper{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;font-size:.85rem}
-thead{background:var(--ink);color:var(--amber2);position:sticky;top:0}
-th{padding:1rem .75rem;text-align:left;font-family:IBM Plex Mono,monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:1px;font-weight:600}
-td{padding:.75rem;border-bottom:1px solid var(--rule)}
-#serviceTable td:nth-child(6){white-space:nowrap}
-.table-wrapper table{min-width:700px}
-#serviceTable{min-width:820px}
-tbody tr:active{background:var(--paper2)}
 
-h2{font-family:Bebas Neue,sans-serif;font-size:2rem;margin:1.25rem 0 0.75rem;color:var(--steeldk)}
-@media(max-width:768px){
-.std-header{padding:14px 16px 12px}
-.std-title{font-size:1.6rem}
 
-.status-bar{grid-template-columns:repeat(2,1fr);padding:1rem;gap:1rem}
-.status-value{font-size:1.4rem}
-.status-label{font-size:.65rem}
-main{padding:1rem}
-.card-grid{grid-template-columns:1fr;gap:1rem}
-.card-title{font-size:1.2rem}
-.card-why{font-size:.75rem}
-.card-body{padding:1rem}
-.card-body p{font-size:.9rem}
-h2{font-size:1.8rem;margin:1.5rem 0 .75rem}
-.table-card-header{padding:1rem}
-.table-card-title{font-size:1.5rem}
+</div></div>
+<h2 class="lc-section" id="s1"><span class="lc-section-num">§1</span><span>Service &amp; Cost Dashboard</span><span class="lc-section-sub">338 RECORDS · 2010–2026</span></h2>
+<div class="lc-card"><div class="lc-card-body"><div class="lc-row lc-row--rev"><div class="lc-row-value" id="kTotal"></div><div class="lc-row-label">Lifetime service spend (maintenance &amp; repair)</div></div><div class="lc-row lc-row--rev"><div class="lc-row-value" id="kRpk"></div><div class="lc-row-label">Rand per km (<span data-fact="odometer">316,547 km</span>)</div></div><div class="lc-row lc-row--rev"><div class="lc-row-value" id="kSched"></div><div class="lc-row-label">Scheduled servicing share</div></div><div class="lc-row lc-row--rev"><div class="lc-row-value" id="kDrive"></div><div class="lc-row-label">Driveline share (gearbox · clutch · diff · propshaft)</div></div><div class="lc-row lc-row--rev"><div class="lc-row-value" id="kRecs"></div><div class="lc-row-label">Service records · ledger of record: xlsx</div></div>
 
-th{padding:.75rem .5rem;font-size:.65rem}
-td{padding:.6rem .5rem;font-size:.8rem}
 
-.ig{grid-template-columns:1fr!important;gap:.75rem!important}
-}
-@media(max-width:480px){
-.std-title{font-size:1.4rem}
-.status-bar{grid-template-columns:repeat(2,1fr)}
-.status-item{text-align:center}
-th,td{font-size:.75rem;padding:.5rem .4rem}
-}
-@media(min-width:769px) and (max-width:1100px){
-.ig[style*="repeat(4"]{grid-template-columns:repeat(2,1fr)!important}
-.ig[style*="1fr 1fr 1fr"]{grid-template-columns:1fr 1fr!important}
-}
-/* == TOC BAR (R26/R32 standard) == */
-.toc-bar{background:var(--steeldk);padding:7px 24px;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-bottom:2px solid var(--amber)}
-.toc-bar::-webkit-scrollbar{display:none}
-.toc-label{font-family:'IBM Plex Mono',monospace;font-size:.46rem;letter-spacing:.18em;color:#a8b0bc;text-transform:uppercase;margin-right:4px;flex-shrink:0}
-.toc-link{font-family:'IBM Plex Mono',monospace;font-size:.46rem;color:rgba(255,255,255,.45);text-decoration:none;padding:2px 6px;border:1px solid transparent;transition:all .12s;white-space:nowrap;cursor:pointer}
-.toc-link:hover,.toc-link.active{color:var(--amber2);border-color:var(--amber2);background:rgba(232,120,0,.1)}
-/* == SECTION HEADERS (R26/R32 standard) == */
-.sec-header{display:flex;align-items:center;gap:12px;padding:10px 5%;background:var(--steeldk);border-left:5px solid var(--amber2);margin:34px -5% 14px}
-.sec-num{font-family:'IBM Plex Mono',monospace;font-size:.58rem;font-weight:600;color:#fff;background:var(--amber);padding:3px 8px;letter-spacing:.12em;flex-shrink:0}
-.sec-title{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:.10em;color:#fff;line-height:1}
-.sec-sub{font-family:'IBM Plex Mono',monospace;font-size:.44rem;letter-spacing:.10em;color:#a8b0bc;margin-left:auto;flex-shrink:0;text-align:right}
-/* == COST DASHBOARD == */
-.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 18px}
-.kpi{background:var(--steeldk);padding:12px 14px;border-left:4px solid var(--amber2)}
-.kpi-val{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;color:var(--amber2);line-height:1.05}
-.kpi-lbl{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:#a8b0bc;margin-top:4px;line-height:1.4}
-.chart-card{background:var(--paper2);border:1px solid var(--rule);padding:14px 14px 8px;margin:14px 0}
-.chart-title{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:.08em;color:var(--steeldk)}
-.chart-note{font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.06em;color:var(--steelmd);margin:2px 0 8px;line-height:1.5}
-.chart-svg{width:100%;height:auto;display:block}
-.v1-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 6px}
-.v1-leg-item{font-family:'IBM Plex Mono',monospace;font-size:.54rem;letter-spacing:.04em;color:var(--steeldk);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.v1-leg-num{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--red-warn);color:#fff;font-size:.5rem;font-weight:600;flex-shrink:0}
-.mw-table td:first-child,.mw-table th:first-child,.mw-table td:last-child,.mw-table th:last-child{white-space:nowrap}
-.supp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
-.supp-card{background:var(--paper2);border:1px solid var(--rule);border-left:4px solid var(--amber);padding:14px}
-.supp-name{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.08em;color:var(--steeldk)}
-.supp-desc{font-size:.8rem;color:var(--steelmd);margin-top:5px;line-height:1.5}
-.supp-tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;margin-top:8px;background:var(--amber);color:#fff}
-a.supp-link{text-decoration:none;color:inherit;display:block}
 
-@media print{
-@page{size:A4;margin:7mm}
-*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-body{background:#fff;padding:0;margin:0;font-size:7pt;line-height:1.3}
-.sticky-nav-unit{position:static;padding-top:0}
-.sticky-nav-unit::before{content:none}
-.std-header{position:static;padding:4mm 8mm;page-break-after:avoid;background:#2a2f3a!important;color:#fff!important;border-bottom:2pt solid #e07800!important}
-.std-eyebrow{font-size:5pt}
-.std-title{font-size:16pt;color:#e07800!important}
-.std-sub{font-size:5pt}
-.std-vehicle{font-size:4.5pt}
-.lib-home-btn{display:none!important}
-.toc-bar{display:none!important}
-.sec-header{background:#2a2f3a!important;border-left:4px solid #e07800!important;margin-left:0!important;margin-right:0!important;page-break-after:avoid}
-.sec-num{background:#b86800!important;color:#fff!important}
-.sec-title{color:#fff!important}
-.sec-sub{color:#a8b0bc!important}
-.chart-card,.kpi,.supp-card{break-inside:avoid}
-.kpi{background:#2a2f3a!important}
 
-.status-bar{page-break-after:avoid;padding:0.1cm;gap:0.15cm}
-.status-value{font-size:9pt}
-.status-label{font-size:5pt}
-h2{page-break-after:avoid;margin:0.12cm 0 0.06cm;font-size:9pt}
-main{padding:0.1cm}
-/* Card grid: 2-col, align-items:start eliminates height inflation in paired rows */
-.card-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0.12cm;margin-bottom:0.12cm;page-break-before:avoid;align-items:start}
-.card{page-break-inside:avoid;break-inside:avoid;margin-bottom:0}
-/* Alert cards span full width and can break across pages */
-.card.alert{grid-column:1 / -1;page-break-inside:auto;break-inside:auto}
-.card-header{padding:0.08cm 0.15cm;page-break-after:avoid;break-after:avoid}
-/* Alert card header: allow break after so body can flow to next page without dragging header */
-.card.alert .card-header{page-break-after:auto!important;break-after:auto!important}
-.card.alert .card-body{page-break-inside:auto!important;break-inside:auto!important}
-/* .ig grids STAY as grids (do NOT force display:block — that wastes the right half of the page).
-   Allow breaking within, add align-items:start so columns don't inflate each other's height. */
-.ig{align-items:start!important}
-.card.alert .card-body .ig{page-break-inside:auto!important;break-inside:auto!important}
-.card.alert .card-body .ig>div{page-break-inside:auto!important;break-inside:auto!important;min-width:0}
-/* Reduce wide grids in print: 4-col → 2-col, 3-col → 2-col */
-.ig[style*="repeat(4"]{grid-template-columns:repeat(2,1fr)!important}
-.ig[style*="1fr 1fr 1fr"]{grid-template-columns:1fr 1fr!important}
-.card-title{font-size:7.5pt}
-.card-why{font-size:6pt;line-height:1.2}
-.card-body{padding:0.08cm 0.15cm}
-.card-body p{margin-bottom:0.04cm;font-size:6.5pt;line-height:1.25}
-.card-body p[style]{margin-bottom:0.04cm!important;font-size:6.5pt!important}
-.card-body div[style*="border-left"]{padding:0.05cm 0.1cm!important;margin-top:0.05cm!important}
-.card-body div[style*="border-left"] p{margin-bottom:0.03cm!important}
-.table-card{page-break-inside:auto;margin-bottom:0.12cm}
-.table-card-header{padding:0.08cm;page-break-after:avoid}
-.table-card-title{font-size:9pt}
-table{font-size:6pt;page-break-inside:auto}
-thead{display:table-header-group}
-th{padding:0.08cm 0.1cm;font-size:5pt}
-td{padding:0.05cm 0.1cm}
-tr{page-break-inside:avoid;page-break-after:auto}
-tbody tr:first-child{page-break-before:avoid}
 
-/* Section C milestone table card: allow it to break rather than jump to next page whole */
-.milestone-card{page-break-inside:auto!important;break-inside:auto!important;page-break-before:avoid!important;break-before:avoid!important}
-/* Section B: no forced break after it — keeps C attached */
-.plan-critical{page-break-after:avoid!important;break-after:avoid!important}
-/* Lifecycle tracking: single column avoids height-mismatch gaps between paired cards */
-.lifecycle-grid{grid-template-columns:1fr!important;align-items:start}
-.lifecycle-grid .card{page-break-inside:avoid;break-inside:avoid}
-}
+</div></div>
+<div class="lc-card">
+<h3 class="lc-card-title">Total Cost of Ownership</h3>
+<div class="lc-card-sub">Roll-up across three registers — this dashboard is the maintenance line only</div>
 
-/* Library home pill */
-.lib-home-btn{
-  display:inline-flex;align-items:center;gap:5px;
-  font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;
-  letter-spacing:.14em;text-transform:uppercase;text-decoration:none;
-  color:var(--amber2,#e07800);background:rgba(232,120,0,.15);
-  border:1px solid var(--amber2,#e07800);border-radius:20px;
-  padding:6px 12px;min-height:32px;white-space:nowrap;
-  position:absolute;top:1rem;right:1.5rem;
-  -webkit-tap-highlight-color:transparent;transition:background .2s;
-}
-.lib-home-btn:hover,.lib-home-btn:active{background:rgba(232,120,0,.30);}
-#maintGrid th[data-sort]{cursor:pointer;user-select:none;}
-#maintGrid th[data-sort]::after{content:' ↕';opacity:.7;font-size:.8em;}
-#maintGrid th[data-sort][data-dir="asc"]::after{content:' ↑';opacity:1;}
-#maintGrid th[data-sort][data-dir="desc"]::after{content:' ↓';opacity:1;}
-@media print{#maintGrid th[data-sort]::after,#maintGrid th[data-sort][data-dir]::after{content:'';}}
-.tco-panel{border:2px solid var(--amber2);border-radius:8px;background:var(--paper2);padding:14px 16px;margin:0 0 1.4rem}
-.tco-head{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;letter-spacing:.02em;color:var(--amber2)}
-.tco-sub{font-family:'IBM Plex Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--steelmd);margin:.15rem 0 .6rem}
-.tco-row{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;padding:.28rem 0;border-bottom:1px solid var(--rule)}
-.tco-l{font-family:'Oswald','Arial Narrow',sans-serif;font-size:.82rem;color:var(--ink)}
-.tco-l a{color:var(--amber2)}
-.tco-v{font-family:'IBM Plex Mono',monospace;font-size:.82rem;color:var(--ink);white-space:nowrap}
-.tco-total{border-bottom:none;border-top:2px solid var(--amber2);margin-top:.2rem;padding-top:.45rem}
-.tco-total .tco-l{font-weight:600}
-.tco-total .tco-v{font-weight:700;color:var(--amber2);font-size:.95rem}
-.tco-note{font-family:'Oswald','Arial Narrow',sans-serif;font-size:.7rem;color:var(--steelmd);margin-top:.5rem;line-height:1.35}
-</style>
-<link rel="stylesheet" href="LC76_Library.css">
-</head>
-<body>
-<div class="sticky-nav-unit"><div class="std-header">
-<a href="index.html" class="lib-home-btn" title="Library Index">⌂ Index</a>
-<div class="std-eyebrow">Reference · R8<span class="mh-date">Last updated: 8 December 2026</span></div>
-<div class="std-title">Service History</div>
-<div class="std-sub">Service &amp; cost dashboard — 338 records · spend analysis · forward plan</div>
-</div>
-<div class="toc-bar">
-  <span class="toc-label">Sections</span>
-  <a href="javascript:void(0)" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">1. Cost Dashboard</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">2. Status</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">3. Forward Plan</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">4. Highlights</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s5').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">5. Critical Systems</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s6').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">6. Turbo</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s7').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">7. Lifecycle</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s8').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">8. Red Flags</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s9').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">9. Interval Grid</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s10').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">10. Ledgers</a>
-</div>
-</div><!-- end sticky-nav-unit -->
 
-<div class="status-bar">
-<div class="status-item"><span class="status-value"><span data-fact="odometer">316,547 km</span></span><span class="status-label">Current Odometer</span></div>
-<div class="status-item"><span class="status-value">314,819km</span><span class="status-label">Last Routine Service<br>08/10/2026</span></div>
-<div class="status-item"><span class="status-value">R 898,734</span><span class="status-label">Total Service Spend (maintenance &amp; repair)</span></div>
-<div class="status-item"><span class="status-value">338</span><span class="status-label">Service Records</span></div>
-</div>
 
-<main>
-<div class="sec-header" id="s1"><span class="sec-num">§1</span><span class="sec-title">Service &amp; Cost Dashboard</span><span class="sec-sub">338 RECORDS · 2010–2026</span></div>
 
-<div class="kpi-strip">
-<div class="kpi"><div class="kpi-val" id="kTotal"></div><div class="kpi-lbl">Lifetime service spend (maintenance &amp; repair)</div></div>
-<div class="kpi"><div class="kpi-val" id="kRpk"></div><div class="kpi-lbl">Rand per km (<span data-fact="odometer">316,547 km</span>)</div></div>
-<div class="kpi"><div class="kpi-val" id="kSched"></div><div class="kpi-lbl">Scheduled servicing share</div></div>
-<div class="kpi"><div class="kpi-val" id="kDrive"></div><div class="kpi-lbl">Driveline share (gearbox · clutch · diff · propshaft)</div></div>
-<div class="kpi"><div class="kpi-val" id="kRecs"></div><div class="kpi-lbl">Service records · ledger of record: xlsx</div></div>
-</div>
 
-<div class="tco-panel">
-<div class="tco-head">Total Cost of Ownership</div>
-<div class="tco-sub">Roll-up across three registers — this dashboard is the maintenance line only</div>
-<div class="tco-row"><span class="tco-l">Base vehicle — original purchase, 10 Feb 2010</span><span class="tco-v">R 394,000.00</span></div>
-<div class="tco-row"><span class="tco-l">Build &amp; accessory kit (<a href="LC76_Build_Register.html">Build Register</a>, 101 items)</span><span class="tco-v">R 577,436.01</span></div>
-<div class="tco-row"><span class="tco-l">Maintenance &amp; repair (this dashboard, lifetime to <span data-fact="odometer">316,547 km</span>)</span><span class="tco-v">R 898,734.26</span></div>
-<div class="tco-row tco-total"><span class="tco-l">Total cost of ownership</span><span class="tco-v">R 1,870,170.27</span></div>
-<div class="tco-note">Of which R1,793,250.27 invoiced (base + build/kit at cost + maintenance) and R76,920.00 at replacement value where no invoice is on record. The base vehicle is insured on retail value under the policy schedule (R29 §5), not this 2010 purchase cost.</div>
-</div>
+<div class="lc-card-body"><div class="lc-row"><span class="lc-row-label">Base vehicle — original purchase, 10 Feb 2010</span><span class="lc-row-value">R 394,000.00</span></div><div class="lc-row"><span class="lc-row-label">Build &amp; accessory kit (<a href="LC76_Build_Register.html">Build Register</a>, 101 items)</span><span class="lc-row-value">R 577,436.01</span></div><div class="lc-row"><span class="lc-row-label">Maintenance &amp; repair (this dashboard, lifetime to <span data-fact="odometer">316,547 km</span>)</span><span class="lc-row-value">R 898,734.26</span></div><div class="lc-row lc-row--total"><span class="lc-row-label">Total cost of ownership</span><span class="lc-row-value">R 1,870,170.27</span></div><div class="lc-note">Of which R1,793,250.27 invoiced (base + build/kit at cost + maintenance) and R76,920.00 at replacement value where no invoice is on record. The base vehicle is insured on retail value under the policy schedule (R29 §5), not this 2010 purchase cost.</div></div></div>
+<p class="lc-lead">The lifetime average conceals the story. Spend ran under R20,000/year for the first decade, then climbed steeply from 2021 — not decay, but a deliberate renewal programme (drivetrain, clutch, suspension, turbo, injection) building the vehicle toward expedition standard. Only ~26% of lifetime spend is scheduled servicing; the underlying keep-it-running cost of the 1HZ platform is low.</p>
+<div class="lc-card"><h3 class="lc-card-title">V1 · Cumulative Cost vs Odometer</h3><div class="lc-card-sub">MAJOR RENEWAL EVENTS ANNOTATED · THE KNEE AT ~212,000 KM MARKS THE START OF THE RENEWAL ERA</div><div class="lc-card-body">
 
-<p class="lead" style="font-size:.88rem;color:var(--steeldk);line-height:1.65;margin:0 0 6px">The lifetime average conceals the story. Spend ran under R20,000/year for the first decade, then climbed steeply from 2021 — not decay, but a deliberate renewal programme (drivetrain, clutch, suspension, turbo, injection) building the vehicle toward expedition standard. Only ~26% of lifetime spend is scheduled servicing; the underlying keep-it-running cost of the 1HZ platform is low.</p>
+<div class="lc-chart" id="v1"></div><div class="v1-legend lc-chart-key" id="v1legend"></div></div></div>
+<div class="lc-card"><h3 class="lc-card-title">V2 · Annual Spend — Scheduled vs Unscheduled / Renewal</h3><div class="lc-card-sub">CLASSIFICATION RULE-BASED: "MANUFACTURERS SERVICE" + "IN BETWEEN SERVICE" = SCHEDULED · ALL ELSE = UNSCHEDULED/RENEWAL</div><div class="lc-card-body">
 
-<div class="chart-card"><div class="chart-title">V1 · Cumulative Cost vs Odometer</div>
-<div class="chart-note">MAJOR RENEWAL EVENTS ANNOTATED · THE KNEE AT ~212,000 KM MARKS THE START OF THE RENEWAL ERA</div>
-<div id="v1"></div><div class="v1-legend" id="v1legend"></div></div>
+<div class="lc-chart" id="v2"></div></div></div>
+<div class="lc-card"><h3 class="lc-card-title">V3 · System Pareto — Unscheduled / Renewal Spend</h3><div class="lc-card-sub">TOP 10 SYSTEMS + CUMULATIVE % OF UNSCHEDULED SPEND (R679,155)</div><div class="lc-card-body">
 
-<div class="chart-card"><div class="chart-title">V2 · Annual Spend — Scheduled vs Unscheduled / Renewal</div>
-<div class="chart-note">CLASSIFICATION RULE-BASED: "MANUFACTURERS SERVICE" + "IN BETWEEN SERVICE" = SCHEDULED · ALL ELSE = UNSCHEDULED/RENEWAL</div>
-<div id="v2"></div></div>
+<div class="lc-chart" id="v3"></div></div></div>
+<div class="lc-card"><h3 class="lc-card-title">V4 · Cost of Ownership — R/km per 50,000 km Band</h3><div class="lc-card-sub">FINAL BAND PARTIAL (11,000 KM TRAVELLED) · RENEWAL CAPEX CONCENTRATES IN 200–300K</div><div class="lc-card-body">
 
-<div class="chart-card"><div class="chart-title">V3 · System Pareto — Unscheduled / Renewal Spend</div>
-<div class="chart-note">TOP 10 SYSTEMS + CUMULATIVE % OF UNSCHEDULED SPEND (R679,155)</div>
-<div id="v3"></div></div>
+<div class="lc-chart" id="v4"></div></div></div>
+<div class="lc-card"><h3 class="lc-card-title">Major-Works Event Register</h3><div class="lc-card-sub">RENEWAL &amp; MAJOR EVENTS ≥ R20,000 EQUIVALENT · GROUPED BY INVOICE · FULL LINE DETAIL IN THE LEDGER SUPPLEMENTS</div><div class="lc-card-body">
 
-<div class="chart-card"><div class="chart-title">V4 · Cost of Ownership — R/km per 50,000 km Band</div>
-<div class="chart-note">FINAL BAND PARTIAL (11,000 KM TRAVELLED) · RENEWAL CAPEX CONCENTRATES IN 200–300K</div>
-<div id="v4"></div></div>
-
-<div class="chart-card"><div class="chart-title">Major-Works Event Register</div>
-<div class="chart-note">RENEWAL &amp; MAJOR EVENTS ≥ R20,000 EQUIVALENT · GROUPED BY INVOICE · FULL LINE DETAIL IN THE LEDGER SUPPLEMENTS</div>
-<div class="table-wrapper"><table class="mw-table" style="width:100%;min-width:660px;border-collapse:collapse;font-size:.78rem">
-<thead><tr><th style="text-align:left">Date</th><th style="text-align:right">Odometer</th><th style="text-align:left">Event</th><th style="text-align:left">Workshop</th><th style="text-align:right">Cost</th></tr></thead>
+<div><div class="lc-table-wrap"><table class="lc-table lc-table--dense lc-table--wide">
+<thead><tr><th>Date</th><th>Odometer</th><th>Event</th><th>Workshop</th><th>Cost</th></tr></thead>
 <tbody>
-<tr><td>2022-04</td><td style="text-align:right">212,330</td><td>Transfer shaft &amp; gearbox work</td><td>Toyota Vredendal</td><td style="text-align:right;font-weight:600">R 38,754</td></tr>
-<tr><td>2023-08</td><td style="text-align:right">224,406</td><td>Turbo recon (SAC)</td><td>SAC</td><td style="text-align:right;font-weight:600">R 20,810</td></tr>
-<tr><td>2023-11</td><td style="text-align:right">245,370</td><td>Hub set replacement</td><td>Toyota Matatiele</td><td style="text-align:right;font-weight:600">R 27,769</td></tr>
-<tr><td>2024-02</td><td style="text-align:right">250,894</td><td>Clutch 3 — heavy duty kit</td><td>SAC</td><td style="text-align:right;font-weight:600">R 22,489</td></tr>
-<tr><td>2024-11</td><td style="text-align:right">263,000</td><td>Tyres — Maxxis AT811 ×4 (Set 4)</td><td>First Alignment</td><td style="text-align:right;font-weight:600">R 21,873</td></tr>
-<tr><td>2025-02</td><td style="text-align:right">271,200</td><td>Complete drivetrain rebuild — gearbox, transfer, both diffs, wheel bearings</td><td>Cape Transmissions</td><td style="text-align:right;font-weight:600">R 97,786</td></tr>
-<tr><td>2025-04</td><td style="text-align:right">273,023</td><td>275k service + cambelt full kit</td><td>PW Auto Centre</td><td style="text-align:right;font-weight:600">R 39,643</td></tr>
-<tr><td>2026-01</td><td style="text-align:right">294,500</td><td>OME rear leaf springs + shocks</td><td>4X4 Megaworld</td><td style="text-align:right;font-weight:600">R 38,903</td></tr>
-<tr><td>2026-02</td><td style="text-align:right">296,500</td><td>Clutch 4 — TT 4WD HD</td><td>Cape Transmissions</td><td style="text-align:right;font-weight:600">R 21,239</td></tr>
-<tr><td>2026-06</td><td style="text-align:right">310,412</td><td>Fuel-injection overhaul — VE pump rebuild, 6 injectors, valve set</td><td>Udel Stellenbosch</td><td style="text-align:right;font-weight:600">R 36,729</td></tr>
-<tr><td>2026-10</td><td style="text-align:right">314,819</td><td>315k service + all gear oils, brake/clutch bleed, rear wheel bearings &amp; hub seals, knuckle kits both sides, rocker cover &amp; intake gaskets</td><td>PW Auto Centre</td><td style="text-align:right;font-weight:600">R 74,548</td></tr>
-</tbody></table></div>
-<p class="chart-note" style="margin-top:8px">DATA SOURCE: LC_Service_history_FINAL.xlsx — SERVICES SHEET (MAINTENANCE &amp; REPAIR LEDGER OF RECORD, 338 ROWS AT 20 OCT 2026). BUILD &amp; ACCESSORY KIT IS CAPITALISED SEPARATELY IN THE BUILD_ACCESSORIES SHEET (FEEDS THE INSURANCE VALUATION) AND IS NOT COUNTED HERE. COST-0 CONVENTION: A ZERO-COST ROW IS A LINE ITEM OF THE PARENT INVOICE ROW ABOVE. RECLASSIFIED 6 AUG 2026.</p>
-</div>
+<tr><td>2022-04</td><td>212,330</td><td>Transfer shaft &amp; gearbox work</td><td>Toyota Vredendal</td><td>R 38,754</td></tr>
+<tr><td>2023-08</td><td>224,406</td><td>Turbo recon (SAC)</td><td>SAC</td><td>R 20,810</td></tr>
+<tr><td>2023-11</td><td>245,370</td><td>Hub set replacement</td><td>Toyota Matatiele</td><td>R 27,769</td></tr>
+<tr><td>2024-02</td><td>250,894</td><td>Clutch 3 — heavy duty kit</td><td>SAC</td><td>R 22,489</td></tr>
+<tr><td>2024-11</td><td>263,000</td><td>Tyres — Maxxis AT811 ×4 (Set 4)</td><td>First Alignment</td><td>R 21,873</td></tr>
+<tr><td>2025-02</td><td>271,200</td><td class="lc-long">Complete drivetrain rebuild — gearbox, transfer, both diffs, wheel bearings</td><td>Cape Transmissions</td><td>R 97,786</td></tr>
+<tr><td>2025-04</td><td>273,023</td><td>275k service + cambelt full kit</td><td>PW Auto Centre</td><td>R 39,643</td></tr>
+<tr><td>2026-01</td><td>294,500</td><td>OME rear leaf springs + shocks</td><td>4X4 Megaworld</td><td>R 38,903</td></tr>
+<tr><td>2026-02</td><td>296,500</td><td>Clutch 4 — TT 4WD HD</td><td>Cape Transmissions</td><td>R 21,239</td></tr>
+<tr><td>2026-06</td><td>310,412</td><td class="lc-long">Fuel-injection overhaul — VE pump rebuild, 6 injectors, valve set</td><td>Udel Stellenbosch</td><td>R 36,729</td></tr>
+<tr><td>2026-10</td><td>314,819</td><td class="lc-long">315k service + all gear oils, brake/clutch bleed, rear wheel bearings &amp; hub seals, knuckle kits both sides, rocker cover &amp; intake gaskets</td><td>PW Auto Centre</td><td>R 74,548</td></tr>
+</tbody></table></div></div>
+<p class="lc-note">DATA SOURCE: LC_Service_history_FINAL.xlsx — SERVICES SHEET (MAINTENANCE &amp; REPAIR LEDGER OF RECORD, 338 ROWS AT 20 OCT 2026). BUILD &amp; ACCESSORY KIT IS CAPITALISED SEPARATELY IN THE BUILD_ACCESSORIES SHEET (FEEDS THE INSURANCE VALUATION) AND IS NOT COUNTED HERE. COST-0 CONVENTION: A ZERO-COST ROW IS A LINE ITEM OF THE PARENT INVOICE ROW ABOVE. RECLASSIFIED 6 AUG 2026.</p>
+</div></div>
+<h2 class="lc-section" id="s2"><span class="lc-section-num">§2</span><span>Current Service Status</span><span class="lc-section-sub">LAST SERVICE · MONITORS</span></h2>
+<div class="lc-card lc-card--ok">
 
-<div class="sec-header" id="s2"><span class="sec-num">§2</span><span class="sec-title">Current Service Status</span><span class="sec-sub">LAST SERVICE · MONITORS</span></div>
-<div class="card" style="margin-bottom:1.5rem;border-color:var(--green-ok);border-width:2px;">
-<div class="card-header" style="background:var(--green-ok);">
-<div class="card-title" style="color:#fff;">&#10003; Service Complete · 8 Oct 2026 · 314,819km · PW Auto Centre (invoice 299944)</div>
-<div class="card-why" style="color:rgba(255,255,255,.9);">Engine oil + filter kit · all four gear oils · brake &amp; clutch fluid bleed · wheel bearings new all round · knuckle kits · rocker cover and intake gaskets. Source: Facts §2 and §4, service ledger.</div>
-</div>
-<div class="card-body">
+<h3 class="lc-card-title">✓ Service Complete · 8 Oct 2026 · 314,819km · PW Auto Centre (invoice 299944)</h3>
+<p class="lc-card-sub">Engine oil + filter kit · all four gear oils · brake &amp; clutch fluid bleed · wheel bearings new all round · knuckle kits · rocker cover and intake gaskets. Source: Facts §2 and §4, service ledger.</p>
 
-<p style="font-weight:600;margin-bottom:0.35rem;color:var(--green-ok);">&#10003; DONE THIS SERVICE (8 Oct 2026 @ 314,819km)</p>
-<div class="ig" style="display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;margin-bottom:.75rem;">
+<div class="lc-card-body">
+<p class="lc-good">✓ DONE THIS SERVICE (8 Oct 2026 @ 314,819km)</p>
 <div>
-<p style="line-height:1.5;">
-<span class="status-ok">&#10003;</span> Engine oil + filter kit (oil, fuel, air — Terrain Tamer)<br>
-<span class="status-ok">&#10003;</span> Gearbox, transfer case, front and rear diff oils<br>
-<span class="status-ok">&#10003;</span> Brake and clutch fluid — full bleed and change<br>
-<span class="status-ok">&#10003;</span> Propshaft and suspension greased · coolant and PS fluid topped up
+<div>
+<p>
+<span class="lc-good">✓</span> Engine oil + filter kit (oil, fuel, air — Terrain Tamer)<br/>
+<span class="lc-good">✓</span> Gearbox, transfer case, front and rear diff oils<br/>
+<span class="lc-good">✓</span> Brake and clutch fluid — full bleed and change<br/>
+<span class="lc-good">✓</span> Propshaft and suspension greased · coolant and PS fluid topped up
 </p>
 </div>
 <div>
-<p style="line-height:1.5;">
-<span class="status-ok">&#10003;</span> Wheel bearings new, front and rear (rear HD kits with new hub seals)<br>
-<span class="status-ok">&#10003;</span> Steering knuckle kits both sides + CV grease<br>
-<span class="status-ok">&#10003;</span> Rear axle flanges machined · right rear stub thread repaired<br>
-<span class="status-ok">&#10003;</span> Rocker cover gasket + half-moon seal · intake manifold gaskets
+<p>
+<span class="lc-good">✓</span> Wheel bearings new, front and rear (rear HD kits with new hub seals)<br/>
+<span class="lc-good">✓</span> Steering knuckle kits both sides + CV grease<br/>
+<span class="lc-good">✓</span> Rear axle flanges machined · right rear stub thread repaired<br/>
+<span class="lc-good">✓</span> Rocker cover gasket + half-moon seal · intake manifold gaskets
 </p>
 </div>
 </div>
-
-<p style="font-weight:600;margin-bottom:0.35rem;color:var(--green-ok);">&#10003; SINCE THE SERVICE</p>
-<p style="line-height:1.5;margin-bottom:.75rem;">
-<span class="status-ok">&#10003;</span> Front shocks — OME Nitrocharger Plus 63008, 20 Oct 2026 (4x4 Megaworld)<br>
-<span class="status-ok">&#10003;</span> Turbo flange bolts secured and dyno run, 26 Oct 2026 @ 315,115km (invoice 123000) — the oil sweat item is closed
+<p class="lc-good">✓ SINCE THE SERVICE</p>
+<p>
+<span class="lc-good">✓</span> Front shocks — OME Nitrocharger Plus 63008, 20 Oct 2026 (4x4 Megaworld)<br/>
+<span class="lc-good">✓</span> Turbo flange bolts secured and dyno run, 26 Oct 2026 @ 315,115km (invoice 123000) — the oil sweat item is closed
 </p>
-
-<p style="font-weight:600;margin-bottom:0.35rem;color:var(--amber);">&#128269; STILL OPEN (Facts §3; status in the Open Items Register)</p>
-<p style="line-height:1.5;margin-bottom:.75rem;">
-<span class="status-critical">&#10060;</span> <strong>Water pump</strong> — no replacement record · no leak detected Apr 2026 · bundle with the cambelt (OI-70)<br>
-<span class="status-critical">&#10060;</span> <strong>Thermostat</strong> — no record · replace before a major trip (OI-70)<br>
-<span class="status-warn">&#9888;&#65039;</span> <strong>Radiator</strong> — Nov 2024 unit flagged as poor quality · replace with a quality unit before departure (OI-6)<br>
-<span class="status-warn">&#9888;&#65039;</span> <strong>Steering linkage grease</strong> — last in the ledger Jan 2026 @ 293,949km, past its 5,000km interval · grease at the next service<br>
-<span class="status-warn">&#9888;&#65039;</span> <strong>Turbo oil feed line and drain hose</strong> — both past their 40,000km inspection (Aug 2023 and Mar 2025) · inspect at the next service
+<p class="lc-card-sub lc-warn">🔍 STILL OPEN (Facts §3; status in the Open Items Register)</p>
+<p>
+<strong class="lc-bad">❌</strong> <strong>Water pump</strong> — no replacement record · no leak detected Apr 2026 · bundle with the cambelt (OI-70)<br/>
+<strong class="lc-bad">❌</strong> <strong>Thermostat</strong> — no record · replace before a major trip (OI-70)<br/>
+<span class="lc-warn">⚠️</span> <strong>Radiator</strong> — Nov 2024 unit flagged as poor quality · replace with a quality unit before departure (OI-6)<br/>
+<span class="lc-warn">⚠️</span> <strong>Steering linkage grease</strong> — last in the ledger Jan 2026 @ 293,949km, past its 5,000km interval · grease at the next service<br/>
+<span class="lc-warn">⚠️</span> <strong>Turbo oil feed line and drain hose</strong> — both past their 40,000km inspection (Aug 2023 and Mar 2025) · inspect at the next service
 </p>
-
-<div style="margin-top:.5rem;padding:.4rem .7rem;background:var(--paper2);border-left:3px solid var(--amber);">
-<p style="margin:0;color:var(--steeldk);"><strong>Next oil change:</strong> ~319,800km (5,000km turbo interval, Service Checklist) · <strong>Engine oil since:</strong> <span data-fact="km_since_engine_oil">~1,728 km</span> · <strong>Cambelt:</strong> replaced at the pre-departure service (RA-3) · Read the full schedule in the <a href="LC76_Service_Checklist.html">Service Checklist</a>.</p>
-</div>
-
+<div>
+<p><strong>Next oil change:</strong> ~319,800km (5,000km turbo interval, Service Checklist) · <strong>Engine oil since:</strong> <span data-fact="km_since_engine_oil">~1,728 km</span> · <strong>Cambelt:</strong> replaced at the pre-departure service (RA-3) · Read the full schedule in the <a href="LC76_Service_Checklist.html">Service Checklist</a>.</p>
 </div>
 </div>
-
-<div class="sec-header" id="s3"><span class="sec-num">§3</span><span class="sec-title">Next Service Plan — Forward View</span><span class="sec-sub">DUE · OPEN · MILESTONES</span></div>
-<p style="font-style:italic;color:var(--steelmd);margin-bottom:.75rem;font-size:.9rem;">
+</div>
+<h2 class="lc-section" id="s3"><span class="lc-section-num">§3</span><span>Next Service Plan — Forward View</span><span class="lc-section-sub">DUE · OPEN · MILESTONES</span></h2>
+<p>
 What's due, what's open, and what to brief the workshop on at the next service. The <a href="LC76_Service_Checklist.html">Service Checklist</a> is the master of the schedule and LC76_Facts.txt holds the dates; this section follows them. Cross-ref: <strong>R23 Pre-Trip Prep</strong>; <strong>R31 Upgrade Assessment</strong> for non-service items.
 </p>
-<div style="margin-bottom:1rem;padding:.5rem .8rem;background:var(--paper2);border-left:3px solid var(--amber);">
-<p style="margin:0;line-height:1.55;font-size:.88rem;color:var(--steeldk);"><strong>Standing policies (Jul 2026):</strong> <strong>RA-2 oil-analysis programme</strong> — a spectrographic sample is drawn at every oil change (same lab throughout); the lab reports file with this document. <strong>En-route service policy</strong> — follow the schedule at Toyota dealers where the route allows; oil changes are never deferred, and every en-route change is a sampling point. <strong>RA-3</strong> — cambelt + tensioner replaced at the pre-departure service; the ~373,000km interval is pre-empted (see the timeline below).</p>
+<div>
+<p><strong>Standing policies (Jul 2026):</strong> <strong>RA-2 oil-analysis programme</strong> — a spectrographic sample is drawn at every oil change (same lab throughout); the lab reports file with this document. <strong>En-route service policy</strong> — follow the schedule at Toyota dealers where the route allows; oil changes are never deferred, and every en-route change is a sampling point. <strong>RA-3</strong> — cambelt + tensioner replaced at the pre-departure service; the ~373,000km interval is pre-empted (see the timeline below).</p>
 </div>
-
 <!-- ═══ A. NEXT SERVICE WINDOW ═══ -->
-<div class="card" style="margin-bottom:1rem;border-color:var(--green-ok);border-width:2px;">
-<div class="card-header" style="background:var(--green-ok);">
-<div class="card-title" style="color:#fff;">&#128197; A · Next Service — ~319,800km (5,000km after 8 Oct 2026)</div>
-<div class="card-why" style="color:rgba(255,255,255,.9);">Routine 5,000km items from the Service Checklist, plus the 10,000km checks that fall due by then.</div>
-</div>
-<div class="card-body">
+<div class="lc-card lc-card--ok">
 
-<div class="ig" style="display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;">
+<h3 class="lc-card-title">📅 A · Next Service — ~319,800km (5,000km after 8 Oct 2026)</h3>
+<p class="lc-card-sub">Routine 5,000km items from the Service Checklist, plus the 10,000km checks that fall due by then.</p>
+
+<div class="lc-card-body">
 <div>
-<p style="font-weight:600;margin-bottom:.35rem;color:var(--amber);">SCHEDULED ITEMS</p>
-<p style="line-height:1.6;">
-&#9633; <strong>Engine oil + oil filter</strong> — 5,000km turbo interval; draw the RA-2 oil sample<br>
-&#9633; <strong>Steering linkage grease</strong> — overdue (last in the ledger Jan 2026); grease and check for play<br>
-&#9633; <strong>Propshaft and suspension grease</strong> — every service<br>
-&#9633; <strong>Tyre pressures and condition</strong> — KO3 set (fitted 17 Sep 2026)<br>
-&#9633; <strong>Fluid levels</strong> — coolant, brake, PS fluid, washer
+<div>
+<p class="lc-card-sub lc-warn">SCHEDULED ITEMS</p>
+<p>
+□ <strong>Engine oil + oil filter</strong> — 5,000km turbo interval; draw the RA-2 oil sample<br/>
+□ <strong>Steering linkage grease</strong> — overdue (last in the ledger Jan 2026); grease and check for play<br/>
+□ <strong>Propshaft and suspension grease</strong> — every service<br/>
+□ <strong>Tyre pressures and condition</strong> — KO3 set (fitted 17 Sep 2026)<br/>
+□ <strong>Fluid levels</strong> — coolant, brake, PS fluid, washer
 </p>
 </div>
 <div>
-<p style="font-weight:600;margin-bottom:.35rem;color:var(--amber);">CONDITION CHECKS</p>
-<p style="line-height:1.6;">
-&#9633; <strong>New seals stay dry</strong> — rear hub seals, knuckle seals, rocker cover (all renewed Oct 2026)<br>
-&#9633; <strong>Water pump weep hole</strong> · <strong>rear main seal</strong><br>
-&#9633; <strong>Turbo flange, oil feed line and drain hose</strong> — flange dry after the Oct 2026 bolt work; both hoses past their 40,000km inspection<br>
-&#9633; <strong>Boost pipes and intercooler boots</strong> — listen for hissing, look for oil weep
+<p class="lc-card-sub lc-warn">CONDITION CHECKS</p>
+<p>
+□ <strong>New seals stay dry</strong> — rear hub seals, knuckle seals, rocker cover (all renewed Oct 2026)<br/>
+□ <strong>Water pump weep hole</strong> · <strong>rear main seal</strong><br/>
+□ <strong>Turbo flange, oil feed line and drain hose</strong> — flange dry after the Oct 2026 bolt work; both hoses past their 40,000km inspection<br/>
+□ <strong>Boost pipes and intercooler boots</strong> — listen for hissing, look for oil weep
 </p>
 </div>
 </div>
-
 </div>
 </div>
-
 <!-- ═══ B. OPEN ITEMS ═══ -->
-<div class="card alert plan-critical" style="margin-bottom:1rem;">
-<div class="card-header">
-<div class="card-title">&#9888;&#65039; B · Open — Schedule Independently of Mileage</div>
-<div class="card-why">Items with no record or flagged for replacement. Each must be done before the expedition; status lives in the Open Items Register.</div>
-</div>
-<div class="card-body">
+<div class="lc-card lc-card--danger">
 
-<div class="ig" style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+<h3 class="lc-card-title">⚠️ B · Open — Schedule Independently of Mileage</h3>
+<p class="lc-card-sub">Items with no record or flagged for replacement. Each must be done before the expedition; status lives in the Open Items Register.</p>
+
+<div class="lc-card-body">
 <div>
-<p style="font-weight:600;color:var(--amber);margin-bottom:.35rem;">1 · THERMOSTAT (OI-70)</p>
-<p style="line-height:1.5;font-size:.88rem;"><span class="status-critical">&#10060;</span> <strong>NO RECORD</strong> — a cheap part. A stuck thermostat is a common cause of overheating. Toyota's opens at 74–78°C (Facts §5); fit one of the same rating as the part stamped in the engine (OI-125).</p>
-<p style="margin-top:.3rem;line-height:1.5;font-size:.88rem;"><strong>Action:</strong> replace at a workshop visit, or with the cambelt and water pump at the pre-departure service. Carry the removed unit as a spare.</p>
-
-<p style="font-weight:600;color:var(--amber);margin-top:1rem;margin-bottom:.35rem;">2 · WATER PUMP (OI-70)</p>
-<p style="line-height:1.5;font-size:.88rem;"><span class="status-critical">&#10060;</span> <strong>NO RECORD</strong> — no leak detected Apr 2026. <strong>Action:</strong> replace proactively with the cambelt at the pre-departure service (RA-3).</p>
+<div>
+<p class="lc-card-sub lc-warn">1 · THERMOSTAT (OI-70)</p>
+<p><strong class="lc-bad">❌</strong> <strong>NO RECORD</strong> — a cheap part. A stuck thermostat is a common cause of overheating. Toyota's opens at 74–78°C (Facts §5); fit one of the same rating as the part stamped in the engine (OI-125).</p>
+<p><strong>Action:</strong> replace at a workshop visit, or with the cambelt and water pump at the pre-departure service. Carry the removed unit as a spare.</p>
+<p class="lc-card-sub lc-warn">2 · WATER PUMP (OI-70)</p>
+<p><strong class="lc-bad">❌</strong> <strong>NO RECORD</strong> — no leak detected Apr 2026. <strong>Action:</strong> replace proactively with the cambelt at the pre-departure service (RA-3).</p>
 </div>
 <div>
-<p style="font-weight:600;color:var(--amber);margin-bottom:.35rem;">3 · RADIATOR (OI-6, RA-5)</p>
-<p style="line-height:1.5;font-size:.88rem;"><span class="status-warn">&#9888;&#65039;</span> The Nov 2024 unit was flagged as poor quality when fitted. Pressure test passed Apr 2026. <strong>Action:</strong> replace with a quality unit before departure.</p>
-
-<p style="font-weight:600;color:var(--amber);margin-top:1rem;margin-bottom:.35rem;">4 · RADIATOR HOSES</p>
-<p style="line-height:1.5;font-size:.88rem;"><span class="status-warn">&#9888;&#65039;</span> Checked good Jun 2026; no standalone replacement record. <strong>Action:</strong> squeeze-test before the expedition.</p>
+<p class="lc-card-sub lc-warn">3 · RADIATOR (OI-6, RA-5)</p>
+<p><span class="lc-warn">⚠️</span> The Nov 2024 unit was flagged as poor quality when fitted. Pressure test passed Apr 2026. <strong>Action:</strong> replace with a quality unit before departure.</p>
+<p class="lc-card-sub lc-warn">4 · RADIATOR HOSES</p>
+<p><span class="lc-warn">⚠️</span> Checked good Jun 2026; no standalone replacement record. <strong>Action:</strong> squeeze-test before the expedition.</p>
 </div>
 </div>
-
 </div>
 </div>
-
 <!-- ═══ C. SERVICE MILESTONE TIMELINE ═══ -->
-<div class="card milestone-card" style="margin-bottom:1.5rem;">
-<div class="card-header">
-<div class="card-title">&#128202; C · Service Milestone Timeline — 2026–2030</div>
-<div class="card-why">Major intervals from the Service Checklist, counted from the dates in Facts. Use it to plan workshop bookings across the pre-expedition period.</div>
-</div>
-<div class="card-body">
+<div class="lc-card">
 
-<div class="table-wrapper">
-<table style="font-size:.85rem;">
+<h3 class="lc-card-title">📊 C · Service Milestone Timeline — 2026–2030</h3>
+<p class="lc-card-sub">Major intervals from the Service Checklist, counted from the dates in Facts. Use it to plan workshop bookings across the pre-expedition period.</p>
+
+<div class="lc-card-body">
+<div>
+<div class="lc-table-wrap"><table class="lc-table">
 <thead>
 <tr><th>Milestone (km / date)</th><th>Service Items Due</th><th>Type</th><th>Notes</th></tr>
 </thead>
 <tbody>
-<tr><td><strong>~319,800km</strong></td><td>Engine oil + filter · Steering, propshaft and suspension grease · Fluid levels · Seal checks</td><td><span class="status-ok">Routine</span></td><td>5,000km after 8 Oct 2026.</td></tr>
-<tr style="background:var(--paper2);"><td><strong>~324,600–324,800km</strong></td><td>Engine oil + filter · <strong>Tyre rotation</strong> (10,000km on the KO3s) · Brake measurement · Turbo shaft play</td><td><span class="status-ok">Routine</span></td><td>10,000km checks (Service Checklist). Boost pipes were last checked Apr 2026 — they fall due at ~318,200km.</td></tr>
-<tr><td><strong>~328,200–328,500km</strong></td><td><strong>Cabin filter</strong> · <strong>fan clutch test</strong></td><td><span class="status-ok">Routine</span></td><td>20,000km from Apr 2026.</td></tr>
-<tr style="background:var(--paper2);"><td><strong>~329,800km</strong></td><td>Engine oil + filter · <strong>Air filter</strong></td><td><span class="status-ok">Routine</span></td><td>15,000km air filter (shorter in dust).</td></tr>
-<tr><td><strong>~330,400km</strong></td><td><strong>Intercooler</strong> core, fins and boots</td><td><span class="status-ok">Routine</span></td><td>20,000km from the Jun 2026 check.</td></tr>
-<tr style="background:rgba(232,120,0,.08);"><td><strong>~333,900km</strong> or <strong>Jan 2028</strong></td><td><strong>Coolant full change</strong></td><td><span class="status-warn">Major</span></td><td>40,000km / 2 years from Jan 2026 @ 293,949km.</td></tr>
-<tr><td><strong>~334,600–334,800km</strong></td><td><strong>Fuel filter</strong> · shocks, ball joints, bushings · wheel alignment</td><td><span class="status-warn">Major</span></td><td>20,000km items (alignment from 17 Sep 2026).</td></tr>
-<tr style="background:rgba(232,120,0,.08);"><td><strong>Oct 2028</strong></td><td><strong>Brake and clutch fluid change</strong></td><td><span class="status-warn">Major</span></td><td>2 years from 8 Oct 2026.</td></tr>
-<tr style="background:rgba(184,28,28,.06);"><td><strong>Pre-departure service</strong></td><td><strong>Full pre-expedition prep per R23</strong> · <strong>Cambelt + tensioner kit (RA-3, ~T-3 months)</strong> with water pump, cam and crank seals and thermostat at the same visit · valve-clearance re-check · RA-2 diagnostic baseline repeat · radiator replacement (OI-6)</td><td><span class="status-critical">Expedition</span></td><td>The big push. Reference R23 + R31. The removed Apr 2025 belt is inspected, bagged and carried as the emergency spare.</td></tr>
-<tr><td><strong>~348,200km</strong></td><td><strong>Fan belt kit</strong></td><td><span class="status-warn">Major</span></td><td>40,000km from Apr 2026.</td></tr>
-<tr style="background:var(--paper2);"><td><strong>~354,800km</strong></td><td><strong>All four gear oils</strong> · <strong>wheel bearing repack</strong> · valve clearances (~355,000km, Facts §3)</td><td><span class="status-warn">Major</span></td><td>40,000km after 8 Oct 2026 (bearings: owner, 25 Oct 2026).</td></tr>
-<tr style="background:var(--paper2);"><td><strong>~373,000km</strong> or <strong>Apr 2030</strong></td><td><strong>Cambelt interval point — pre-empted by RA-3</strong></td><td><span class="status-ok">Pre-empted</span></td><td>The 100,000km / 5-year interval would fall mid-expedition, so RA-3 replaces the belt at the pre-departure service; the clock restarts from that event.</td></tr>
+<tr><td><strong>~319,800km</strong></td><td class="lc-long">Engine oil + filter · Steering, propshaft and suspension grease · Fluid levels · Seal checks</td><td><span class="lc-good">Routine</span></td><td>5,000km after 8 Oct 2026.</td></tr>
+<tr><td><strong>~324,600–324,800km</strong></td><td class="lc-long">Engine oil + filter · <strong>Tyre rotation</strong> (10,000km on the KO3s) · Brake measurement · Turbo shaft play</td><td><span class="lc-good">Routine</span></td><td class="lc-long">10,000km checks (Service Checklist). Boost pipes were last checked Apr 2026 — they fall due at ~318,200km.</td></tr>
+<tr><td><strong>~328,200–328,500km</strong></td><td><strong>Cabin filter</strong> · <strong>fan clutch test</strong></td><td><span class="lc-good">Routine</span></td><td>20,000km from Apr 2026.</td></tr>
+<tr><td><strong>~329,800km</strong></td><td>Engine oil + filter · <strong>Air filter</strong></td><td><span class="lc-good">Routine</span></td><td>15,000km air filter (shorter in dust).</td></tr>
+<tr><td><strong>~330,400km</strong></td><td><strong>Intercooler</strong> core, fins and boots</td><td><span class="lc-good">Routine</span></td><td>20,000km from the Jun 2026 check.</td></tr>
+<tr><td><strong>~333,900km</strong> or <strong>Jan 2028</strong></td><td><strong>Coolant full change</strong></td><td><span class="lc-warn">Major</span></td><td>40,000km / 2 years from Jan 2026 @ 293,949km.</td></tr>
+<tr><td><strong>~334,600–334,800km</strong></td><td class="lc-long"><strong>Fuel filter</strong> · shocks, ball joints, bushings · wheel alignment</td><td><span class="lc-warn">Major</span></td><td>20,000km items (alignment from 17 Sep 2026).</td></tr>
+<tr><td><strong>Oct 2028</strong></td><td><strong>Brake and clutch fluid change</strong></td><td><span class="lc-warn">Major</span></td><td>2 years from 8 Oct 2026.</td></tr>
+<tr><td><strong>Pre-departure service</strong></td><td class="lc-long"><strong>Full pre-expedition prep per R23</strong> · <strong>Cambelt + tensioner kit (RA-3, ~T-3 months)</strong> with water pump, cam and crank seals and thermostat at the same visit · valve-clearance re-check · RA-2 diagnostic baseline repeat · radiator replacement (OI-6)</td><td><strong class="lc-bad">Expedition</strong></td><td class="lc-long">The big push. Reference R23 + R31. The removed Apr 2025 belt is inspected, bagged and carried as the emergency spare.</td></tr>
+<tr><td><strong>~348,200km</strong></td><td><strong>Fan belt kit</strong></td><td><span class="lc-warn">Major</span></td><td>40,000km from Apr 2026.</td></tr>
+<tr><td><strong>~354,800km</strong></td><td class="lc-long"><strong>All four gear oils</strong> · <strong>wheel bearing repack</strong> · valve clearances (~355,000km, Facts §3)</td><td><span class="lc-warn">Major</span></td><td>40,000km after 8 Oct 2026 (bearings: owner, 25 Oct 2026).</td></tr>
+<tr><td><strong>~373,000km</strong> or <strong>Apr 2030</strong></td><td><strong>Cambelt interval point — pre-empted by RA-3</strong></td><td><span class="lc-good">Pre-empted</span></td><td class="lc-long">The 100,000km / 5-year interval would fall mid-expedition, so RA-3 replaces the belt at the pre-departure service; the clock restarts from that event.</td></tr>
 </tbody>
-</table>
-</div>
-
-<div style="margin-top:.6rem;padding:.4rem .7rem;background:var(--paper2);border-left:3px solid var(--amber);">
-<p style="margin:0;line-height:1.5;font-size:.88rem;color:var(--steeldk);"><strong>How to read it:</strong> kilometre points are counted from the last service date in Facts and the interval in the Service Checklist; if the two disagree with this table, they win. Update this timeline after every service.</p>
-</div>
-
-</div>
-</div>
-
-<div class="sec-header" id="s4"><span class="sec-num">§4</span><span class="sec-title">Service Highlights</span><span class="sec-sub">OCT 2026 @ 314,819 KM</span></div>
-<div class="card-grid" style="grid-template-columns:1fr;">
-
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#10003; 1 · Leaks Fixed at the Oct 2026 Service</div>
-<div class="card-why">The April 2026 monitors are closed. Source: Facts §3 (OI-61, OI-66, OI-71 closed).</div>
-</div>
-<div class="card-body">
-<p style="line-height:1.5;"><span class="status-ok">&#10003;</span> <strong>Rear hub seals</strong> — new with the rear HD wheel-bearing kits, 8 Oct 2026 @ 314,819km. The rear drums are the parking brake: if oil ever reaches the shoes again, they lose grip — check the drums at each service.</p>
-<p style="margin-top:.4rem;line-height:1.5;"><span class="status-ok">&#10003;</span> <strong>Front knuckle grease leak</strong> — knuckle kits both sides and fresh CV grease, 8 Oct 2026. Check the knuckle seals stay dry; a dry Birfield wears fast.</p>
-<p style="margin-top:.4rem;line-height:1.5;"><span class="status-ok">&#10003;</span> <strong>Cylinder head oil seepage</strong> — breather routing checked, then rocker cover gasket and half-moon seal renewed; the intake manifold gaskets were renewed for sweating, 8 Oct 2026.</p>
-<p style="margin-top:.4rem;line-height:1.5;"><span class="status-ok">&#10003;</span> <strong>Front shocks</strong> — the leaking 2023 pair replaced with OME Nitrocharger Plus 63008, 20 Oct 2026.</p>
-<p style="margin-top:.4rem;line-height:1.5;"><span class="status-ok">&#10003;</span> <strong>Turbo oil sweat</strong> — flange bolts secured, 26 Oct 2026 @ 315,115km (OI-122 closed).</p>
-</div>
-</div>
-
-<div class="card alert" style="grid-column:1 / -1;">
-<div class="card-header">
-<div class="card-title">&#128297; 2 · Propshaft UJ Failure Pattern — Apr 2026</div>
-<div class="card-why">Front propshaft UJ failed at only 37,048km after the Feb 2025 replacement. Worth investigating cause before expedition.</div>
-</div>
-<div class="card-body">
-<p style="line-height:1.5;"><span class="status-warn">&#9888;&#65039;</span> <strong>UJ-230 GUT 21 (front propshaft) failed Apr 2026 @ 308,248km</strong> — replaced by Propshaft Engineering along with the sliding assy. The previous replacement was Feb 2025 @ 271,200km, also by Propshaft Engineering. That is only 37,048km on a UJ that should last 100,000km+ with proper greasing.</p>
-<p style="margin-top:.5rem;line-height:1.5;color:var(--steelmd);"><strong>Possible causes:</strong> Angola beach and river crossing work (salt water ingestion destroys UJ needle bearings rapidly even when greased) · Inferior quality UJ in the Feb 2025 fitment · Insufficient greasing frequency during the Angola trip · The propshaft was also balanced at this service, suggesting possible vibration that could indicate underlying alignment issues.</p>
-<p style="margin-top:.5rem;line-height:1.5;"><strong>Action before expedition:</strong> Confirm greasing interval is every 5,000km or after every water crossing — not just at services. Brief Mary-Ann on UJ greasing as a field task. Consider carrying a spare UJ set (UJ-230 GUT 21 and UJ-234 GUT 20) in the spares kit — these are small, light, and a propshaft failure in the field is a trip-ender without them.</p>
-</div>
-</div>
-
-<div class="card alert" style="grid-column:1 / -1;">
-<div class="card-header">
-<div class="card-title">&#128297; 3 · Rear Propshaft Dust Cover — Minor Grease Weep — 2026</div>
-<div class="card-why">Owner daily-check finding. Slip-joint dust cover on the rear propshaft weeping a little grease and protruding slightly. No noise, vibration, or other symptom.</div>
-</div>
-<div class="card-body">
-<p style="line-height:1.5;"><span class="status-warn">&#9888;&#65039;</span> <strong>Observation:</strong> The dust cover over the rear propshaft sliding spline (slip joint) is weeping a small amount of grease and protrudes ever so slightly. No noises, vibration, or anything else unusual noticed.</p>
-<p style="margin-top:.4rem;line-height:1.5;color:var(--steelmd);">The dust cap and seal over the slip joint retain the spline grease and keep grit out. A slight protrusion means the slip joint is sitting a little further extended than before — consistent with the rear ride-height change from the OME leaf-spring set fitted Jan 2026 @ 294,500km, which alters the propshaft working length. A minor grease weep here is common and usually benign, but a displaced or split boot lets the spline pick up grit — the same contamination path that shortens UJ life (see item 4).</p>
-<p style="margin-top:.4rem;line-height:1.5;"><strong>Action:</strong> Monitor — not urgent in the absence of noise or vibration. At the next service have the dust cover/boot inspected and reseated, the spline re-greased, and confirm no grit ingress or play. Keep the area clean and watch for increasing protrusion, a torn boot, or any new clunk on torque take-up.</p>
-</div>
-</div>
-
-<div class="card alert" style="grid-column:1 / -1;">
-<div class="card-header">
-<div class="card-title">&#128266; 4 · Low-RPM Gear Rattle — Confirmed Benign — 2026</div>
-<div class="card-why">Light clattering at low RPM in gear under light load. Diagnosed as benign gear rattle from the Terrain Tamer 4WD HD clutch damper — not a fault. Full diagnosis in R13.</div>
-</div>
-<div class="card-body">
-<p style="line-height:1.5;"><span class="status-ok">&#10003;</span> <strong>Diagnosis:</strong> Gear rattle. The Terrain Tamer 4WD HD clutch (fitted Feb 2026 @ 296,500km) uses stiffer torsion-damper springs than a standard clutch, so it passes more of the 1HZ's torsional pulses into the gearbox. At low RPM under light load — where net torque hovers near zero — the unloaded gears jiggle across their tooth backlash and rattle. It is a known characteristic of the HD clutch, not a defect, and serves as an audible lugging cue (change down or ease off).</p>
-<p style="margin-top:.4rem;line-height:1.5;color:var(--steelmd);"><strong>Confirmed by the clutch-dip test:</strong> rolling in gear with the noise present, dipping the clutch pedal (decoupling the engine) stops the rattle instantly; the vehicle is silent in neutral at idle. That signature isolates it to engine-pulse-driven gear rattle.</p>
-<p style="margin-top:.4rem;line-height:1.5;"><strong>Ruled out:</strong> valve-clearance clatter (would track engine RPM regardless of gear/load and be present in neutral — it is silent in neutral); release/throw-out bearing (would change or worsen with the pedal pressed in — it vanishes); driveline UJ (would track road speed as a clunk on take-up, not a continuous rattle).</p>
-<p style="margin-top:.4rem;line-height:1.5;"><strong>Action:</strong> None required — awareness only. Re-run the clutch-dip test if the character changes (appears in neutral, tracks road speed, or worsens with the pedal in). Full field-diagnosis write-up in R13 Drivetrain Training.</p>
-</div>
-</div>
-
-</div>
-
-<div class="sec-header" id="s5"><span class="sec-num">§5</span><span class="sec-title">Critical System Status</span><span class="sec-sub">EGT · COOLING · TURBO · OIL</span></div>
-<div class="card-grid">
-<div class="card alert" style="grid-column:1 / -1;">
-<div class="card-header">
-<div class="card-title">&#127777;&#65039; EGT Warning System &amp; Turbo Monitoring</div>
-<div class="card-why">Exhaust heat is the turbocharged 1HZ's main threat — watch the pyrometer. The limits are in R21 and are being settled with Udel.</div>
-</div>
-<div class="card-body">
-<div class="ig" style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">
-<div>
-<p style="font-weight:600;margin-bottom:.2rem;color:var(--amber);">EGT LIMITS</p>
-<p><span class="status-ok">&#10003;</span> Gauge: Madman pyrometer installed</p>
-<p><span class="status-ok">&#10003;</span> Sensor: post-turbo</p>
-<p><span class="status-warn">&#9888;&#65039;</span> Limits: R21 §2 (being settled with Udel)</p>
+</table></div>
 </div>
 <div>
-<p style="font-weight:600;margin-bottom:.2rem;color:var(--amber);">BOOST &amp; INTERCOOLER</p>
-<p><span class="status-ok">&#10003;</span> Boost: confirmed 0.6 bar (~8.7 psi) Jun 2026</p>
-<p><span class="status-ok">&#10003;</span> Boost stable at 0.6 bar (Udel, Jun 2026)</p>
-<p><span class="status-ok">&#10003;</span> Intercooler: Installed Jul 2012</p>
-<p><span class="status-ok">&#10003;</span> Boost pipes &amp; boots: checked Jun 2026 (Udel) — no leaks</p>
+<p><strong>How to read it:</strong> kilometre points are counted from the last service date in Facts and the interval in the Service Checklist; if the two disagree with this table, they win. Update this timeline after every service.</p>
 </div>
 </div>
 </div>
-</div>
+<h2 class="lc-section" id="s4"><span class="lc-section-num">§4</span><span>Service Highlights</span><span class="lc-section-sub">OCT 2026 @ 314,819 KM</span></h2>
+<div class="lc-cards">
+<div class="lc-card">
 
-<div class="card" style="grid-column:1 / -1;">
-<div class="card-header">
-<div class="card-title">&#127777;&#65039; Cooling System Health</div>
-<div class="card-why">1HZ prone to overheating when turbocharged. Causes cracked heads (most expensive failure). Aggressive monitoring is non-negotiable on a high-km tour rig.</div>
-</div>
-<div class="card-body">
-<div class="ig" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem;">
-<div>
-<p style="font-weight:600;color:var(--amber);margin-bottom:.35rem;">CORE COMPONENTS</p>
-<p><span class="status-warn">&#9888;&#65039;</span> Radiator: Replaced Nov 2024 @ 264,347km (G-Tec, R10,149)</p>
-<p style="margin-left:.75rem;color:var(--steelmd);">"Not the best quality according to PW" — flagged at install. Monitor closely; budget for replacement with a heavy-duty unit before any major expedition.</p>
-<p><span class="status-ok">&#10003;</span> Radiator cap: Replaced Apr 2025 @ 273,023km (PW Auto Centre)</p>
-<p><span class="status-critical">&#10060;</span> Water pump: NO RECORD OF REPLACEMENT · no leak detected at 308,248km · replace proactively</p>
-<p style="margin-left:.75rem;color:var(--steelmd);">Critical pre-trip item. Replace with timing belt at next opportunity.</p>
-<p><span class="status-critical">&#10060;</span> Thermostat: NO RECORD</p>
-<p style="margin-left:.75rem;color:var(--steelmd);">Stuck-closed thermostat is one of the top three 1HZ overheating causes. Cheap part, easy fix — do not depart without one fitted in living memory.</p>
-<p><span class="status-ok">&#10003;</span> Viscous fan clutch: Tested Apr 2026 @ 308,500km (Radiator King) — cold spin, hot spin, visual all passed</p>
-<p style="margin-left:.75rem;color:var(--steelmd);">Cold engine: smooth resistance, stops after 1–3 rotations. Hot engine (after shutdown): significant resistance, stops almost instantly. Visual: housing clean and dry, no leaks, no wobble.</p>
-</div>
-<div>
-<p style="font-weight:600;color:var(--amber);margin-bottom:.35rem;">COOLANT &amp; FLUSH HISTORY</p>
-<p><span class="status-ok">&#10003;</span> Full change: <strong>Jan 2026 @ 293,949km</strong> (PW Auto Centre) — counts as the flush (owner, 4 Nov 2026)</p>
-<p style="margin-left:.75rem;color:var(--steelmd);"><span data-fact="km_since_coolant">~22,598 km</span> since. Next full change ~333,900km or Jan 2028 (40,000km / 2 years, Service Checklist). Topped up Apr and Oct 2026. Previous flush Aug 2023 @ 224,406km.</p>
-<p><span class="status-ok">&#10003;</span> Pressure check: Apr 2026 @ 308,500km (Radiator King) — <strong>passed</strong></p>
-<p style="margin-left:.75rem;color:var(--steelmd);">Full pressure test and chemical block test. No leaks detected. No combustion gases in coolant — head gasket intact.</p>
-<p style="font-weight:600;color:var(--amber);margin-top:.75rem;margin-bottom:.35rem;">FAN BELT HISTORY</p>
-<p><span class="status-ok">&#10003;</span> Current fan belt kit: Apr 2026 @ 308,248km (PW Auto Centre)</p>
-<p><span class="status-warn">&#9888;&#65039;</span> Historical: Jan 2025 fitment (G-Tec) was "inferior quality per PW" — replaced within 2,000km</p>
-<p style="margin-left:.75rem;color:var(--steelmd);">Seven fan belt fitments since 2019 (Aug 2019, Apr 2024, May 2024, Jan 2025, Apr 2025, Jan 2026, Apr 2026). Multiple replacements in short succession suggest belt-quality issues. Carry a spare from a trusted source.</p>
-</div>
-<div>
-<p style="font-weight:600;color:var(--amber);margin-bottom:.35rem;">MONITORING &amp; ANCILLARY</p>
-<p><span class="status-ok">&#10003;</span> Coolant temperature (Madman): read from the start (owner, 8 Dec 2026); the ledger's Mar 2023 @ 220,615km SAC line reads 'Coolant sensor fited into Madman'</p>
-<p style="margin-left:.75rem;color:var(--steelmd);">Active dashboard monitoring — early-warning system for any cooling drift.</p>
-<p><span class="status-ok">&#10003;</span> Oil hose: Replaced Aug 2023 @ 224,406km (SAC)</p>
-<p><span class="status-ok">&#10003;</span> Turbo drain hose: Replaced Mar 2025 @ 272,185km (DupDiesel)</p>
-<p><span class="status-ok">&#10003;</span> Intercooler: Jul 2012 @ 50,637km — inspected &amp; verified by Udel Jun 2026 @ 310,412km</p>
-<p style="margin-left:.75rem;color:var(--steelmd);">No replacement record, but inspected and verified good by Udel (Jun 2026) — fins, mounts and boot connections all sound.</p>
-<p><span class="status-ok">&#10003;</span> Radiator hoses (top &amp; bottom): checked — good, no perishing</p>
-<p style="margin-left:.75rem;color:var(--steelmd);">Possibly replaced with the radiator in Nov 2024 but not separately invoiced. Verify condition by squeeze test before any major trip.</p>
-</div>
-</div>
-</div>
-</div>
+<h3 class="lc-card-title">✓ 1 · Leaks Fixed at the Oct 2026 Service</h3>
+<p class="lc-card-sub">The April 2026 monitors are closed. Source: Facts §3 (OI-61, OI-66, OI-71 closed).</p>
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#128168; Turbo &amp; Boost System</div>
-<div class="card-why">Monitor EGT; no boost gauge is fitted, so have boost checked at a workshop. Overboost destroys head gasket.</div>
-</div>
-<div class="card-body">
-<p><span class="status-ok">&#10003;</span> SAC turbo install: 2011</p>
-<p><span class="status-ok">&#10003;</span> Turbo recon: Aug 2023 @ 224,406km</p>
-<p><span class="status-ok">&#10003;</span> Km since recon: <span data-fact="km_since_turbo">~92,141 km</span></p>
-<p><span class="status-ok">&#10003;</span> Turbo drain hose: Mar 2025</p>
-<p><span class="status-ok">&#10003;</span> Turbo pipe: Nov 2024</p>
-<p><span class="status-warn">&#9888;&#65039;</span> Boost leaks: Listen for hissing</p>
+<div class="lc-card-body">
+<p><span class="lc-good">✓</span> <strong>Rear hub seals</strong> — new with the rear HD wheel-bearing kits, 8 Oct 2026 @ 314,819km. The rear drums are the parking brake: if oil ever reaches the shoes again, they lose grip — check the drums at each service.</p>
+<p><span class="lc-good">✓</span> <strong>Front knuckle grease leak</strong> — knuckle kits both sides and fresh CV grease, 8 Oct 2026. Check the knuckle seals stay dry; a dry Birfield wears fast.</p>
+<p><span class="lc-good">✓</span> <strong>Cylinder head oil seepage</strong> — breather routing checked, then rocker cover gasket and half-moon seal renewed; the intake manifold gaskets were renewed for sweating, 8 Oct 2026.</p>
+<p><span class="lc-good">✓</span> <strong>Front shocks</strong> — the leaking 2023 pair replaced with OME Nitrocharger Plus 63008, 20 Oct 2026.</p>
+<p><span class="lc-good">✓</span> <strong>Turbo oil sweat</strong> — flange bolts secured, 26 Oct 2026 @ 315,115km (OI-122 closed).</p>
 </div>
 </div>
+<div class="lc-card lc-card--danger">
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#128738; Engine Oil — Turbo Demands</div>
-<div class="card-why">Turbo increases heat and oil breakdown rate. Diesel soot causes thickening.</div>
+<h3 class="lc-card-title">🔩 2 · Propshaft UJ Failure Pattern — Apr 2026</h3>
+<p class="lc-card-sub">Front propshaft UJ failed at only 37,048km after the Feb 2025 replacement. Worth investigating cause before expedition.</p>
+
+<div class="lc-card-body">
+<p><span class="lc-warn">⚠️</span> <strong>UJ-230 GUT 21 (front propshaft) failed Apr 2026 @ 308,248km</strong> — replaced by Propshaft Engineering along with the sliding assy. The previous replacement was Feb 2025 @ 271,200km, also by Propshaft Engineering. That is only 37,048km on a UJ that should last 100,000km+ with proper greasing.</p>
+<p><strong>Possible causes:</strong> Angola beach and river crossing work (salt water ingestion destroys UJ needle bearings rapidly even when greased) · Inferior quality UJ in the Feb 2025 fitment · Insufficient greasing frequency during the Angola trip · The propshaft was also balanced at this service, suggesting possible vibration that could indicate underlying alignment issues.</p>
+<p><strong>Action before expedition:</strong> Confirm greasing interval is every 5,000km or after every water crossing — not just at services. Brief Mary-Ann on UJ greasing as a field task. Consider carrying a spare UJ set (UJ-230 GUT 21 and UJ-234 GUT 20) in the spares kit — these are small, light, and a propshaft failure in the field is a trip-ender without them.</p>
 </div>
-<div class="card-body">
-<p><span class="status-ok">&#10003;</span> Last change: Oct 2026 @ 314,819km</p>
-<p><span class="status-ok">&#10003;</span> Km since: <span data-fact="km_since_engine_oil">~1,728 km</span> — next ~319,800km</p>
-<p><span class="status-ok">&#10003;</span> Turbo oil feed/return lines: Recent service</p>
-<p style="margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--rule);">
-<strong>Turbo requirements:</strong><br>
-• 5,000km MAX interval (strict)<br>
-• Diesel-rated oil (15W-40)<br>
+</div>
+<div class="lc-card lc-card--danger">
+
+<h3 class="lc-card-title">🔩 3 · Rear Propshaft Dust Cover — Minor Grease Weep — 2026</h3>
+<p class="lc-card-sub">Owner daily-check finding. Slip-joint dust cover on the rear propshaft weeping a little grease and protruding slightly. No noise, vibration, or other symptom.</p>
+
+<div class="lc-card-body">
+<p><span class="lc-warn">⚠️</span> <strong>Observation:</strong> The dust cover over the rear propshaft sliding spline (slip joint) is weeping a small amount of grease and protrudes ever so slightly. No noises, vibration, or anything else unusual noticed.</p>
+<p>The dust cap and seal over the slip joint retain the spline grease and keep grit out. A slight protrusion means the slip joint is sitting a little further extended than before — consistent with the rear ride-height change from the OME leaf-spring set fitted Jan 2026 @ 294,500km, which alters the propshaft working length. A minor grease weep here is common and usually benign, but a displaced or split boot lets the spline pick up grit — the same contamination path that shortens UJ life (see item 4).</p>
+<p><strong>Action:</strong> Monitor — not urgent in the absence of noise or vibration. At the next service have the dust cover/boot inspected and reseated, the spline re-greased, and confirm no grit ingress or play. Keep the area clean and watch for increasing protrusion, a torn boot, or any new clunk on torque take-up.</p>
+</div>
+</div>
+<div class="lc-card lc-card--danger">
+
+<h3 class="lc-card-title">🔊 4 · Low-RPM Gear Rattle — Confirmed Benign — 2026</h3>
+<p class="lc-card-sub">Light clattering at low RPM in gear under light load. Diagnosed as benign gear rattle from the Terrain Tamer 4WD HD clutch damper — not a fault. Full diagnosis in R13.</p>
+
+<div class="lc-card-body">
+<p><span class="lc-good">✓</span> <strong>Diagnosis:</strong> Gear rattle. The Terrain Tamer 4WD HD clutch (fitted Feb 2026 @ 296,500km) uses stiffer torsion-damper springs than a standard clutch, so it passes more of the 1HZ's torsional pulses into the gearbox. At low RPM under light load — where net torque hovers near zero — the unloaded gears jiggle across their tooth backlash and rattle. It is a known characteristic of the HD clutch, not a defect, and serves as an audible lugging cue (change down or ease off).</p>
+<p><strong>Confirmed by the clutch-dip test:</strong> rolling in gear with the noise present, dipping the clutch pedal (decoupling the engine) stops the rattle instantly; the vehicle is silent in neutral at idle. That signature isolates it to engine-pulse-driven gear rattle.</p>
+<p><strong>Ruled out:</strong> valve-clearance clatter (would track engine RPM regardless of gear/load and be present in neutral — it is silent in neutral); release/throw-out bearing (would change or worsen with the pedal pressed in — it vanishes); driveline UJ (would track road speed as a clunk on take-up, not a continuous rattle).</p>
+<p><strong>Action:</strong> None required — awareness only. Re-run the clutch-dip test if the character changes (appears in neutral, tracks road speed, or worsens with the pedal in). Full field-diagnosis write-up in R13 Drivetrain Training.</p>
+</div>
+</div>
+</div>
+<h2 class="lc-section" id="s5"><span class="lc-section-num">§5</span><span>Critical System Status</span><span class="lc-section-sub">EGT · COOLING · TURBO · OIL</span></h2>
+<div class="lc-cards">
+<div class="lc-card lc-card--danger">
+
+<h3 class="lc-card-title">🌡️ EGT Warning System &amp; Turbo Monitoring</h3>
+<p class="lc-card-sub">Exhaust heat is the turbocharged 1HZ's main threat — watch the pyrometer. The limits are in R21 and are being settled with Udel.</p>
+
+<div class="lc-card-body">
+<div>
+<div>
+<p class="lc-card-sub lc-warn">EGT LIMITS</p>
+<p><span class="lc-good">✓</span> Gauge: Madman pyrometer installed</p>
+<p><span class="lc-good">✓</span> Sensor: post-turbo</p>
+<p><span class="lc-warn">⚠️</span> Limits: R21 §2 (being settled with Udel)</p>
+</div>
+<div>
+<p class="lc-card-sub lc-warn">BOOST &amp; INTERCOOLER</p>
+<p><span class="lc-good">✓</span> Boost: confirmed 0.6 bar (~8.7 psi) Jun 2026</p>
+<p><span class="lc-good">✓</span> Boost stable at 0.6 bar (Udel, Jun 2026)</p>
+<p><span class="lc-good">✓</span> Intercooler: Installed Jul 2012</p>
+<p><span class="lc-good">✓</span> Boost pipes &amp; boots: checked Jun 2026 (Udel) — no leaks</p>
+</div>
+</div>
+</div>
+</div>
+<div class="lc-card">
+
+<h3 class="lc-card-title">🌡️ Cooling System Health</h3>
+<p class="lc-card-sub">1HZ prone to overheating when turbocharged. Causes cracked heads (most expensive failure). Aggressive monitoring is non-negotiable on a high-km tour rig.</p>
+
+<div class="lc-card-body">
+<div>
+<div>
+<p class="lc-card-sub lc-warn">CORE COMPONENTS</p>
+<p><span class="lc-warn">⚠️</span> Radiator: Replaced Nov 2024 @ 264,347km (G-Tec, R10,149)</p>
+<p>"Not the best quality according to PW" — flagged at install. Monitor closely; budget for replacement with a heavy-duty unit before any major expedition.</p>
+<p><span class="lc-good">✓</span> Radiator cap: Replaced Apr 2025 @ 273,023km (PW Auto Centre)</p>
+<p><strong class="lc-bad">❌</strong> Water pump: NO RECORD OF REPLACEMENT · no leak detected at 308,248km · replace proactively</p>
+<p>Critical pre-trip item. Replace with timing belt at next opportunity.</p>
+<p><strong class="lc-bad">❌</strong> Thermostat: NO RECORD</p>
+<p>Stuck-closed thermostat is one of the top three 1HZ overheating causes. Cheap part, easy fix — do not depart without one fitted in living memory.</p>
+<p><span class="lc-good">✓</span> Viscous fan clutch: Tested Apr 2026 @ 308,500km (Radiator King) — cold spin, hot spin, visual all passed</p>
+<p>Cold engine: smooth resistance, stops after 1–3 rotations. Hot engine (after shutdown): significant resistance, stops almost instantly. Visual: housing clean and dry, no leaks, no wobble.</p>
+</div>
+<div>
+<p class="lc-card-sub lc-warn">COOLANT &amp; FLUSH HISTORY</p>
+<p><span class="lc-good">✓</span> Full change: <strong>Jan 2026 @ 293,949km</strong> (PW Auto Centre) — counts as the flush (owner, 4 Nov 2026)</p>
+<p><span data-fact="km_since_coolant">~22,598 km</span> since. Next full change ~333,900km or Jan 2028 (40,000km / 2 years, Service Checklist). Topped up Apr and Oct 2026. Previous flush Aug 2023 @ 224,406km.</p>
+<p><span class="lc-good">✓</span> Pressure check: Apr 2026 @ 308,500km (Radiator King) — <strong>passed</strong></p>
+<p>Full pressure test and chemical block test. No leaks detected. No combustion gases in coolant — head gasket intact.</p>
+<p class="lc-card-sub lc-warn">FAN BELT HISTORY</p>
+<p><span class="lc-good">✓</span> Current fan belt kit: Apr 2026 @ 308,248km (PW Auto Centre)</p>
+<p><span class="lc-warn">⚠️</span> Historical: Jan 2025 fitment (G-Tec) was "inferior quality per PW" — replaced within 2,000km</p>
+<p>Seven fan belt fitments since 2019 (Aug 2019, Apr 2024, May 2024, Jan 2025, Apr 2025, Jan 2026, Apr 2026). Multiple replacements in short succession suggest belt-quality issues. Carry a spare from a trusted source.</p>
+</div>
+<div>
+<p class="lc-card-sub lc-warn">MONITORING &amp; ANCILLARY</p>
+<p><span class="lc-good">✓</span> Coolant temperature (Madman): read from the start (owner, 8 Dec 2026); the ledger's Mar 2023 @ 220,615km SAC line reads 'Coolant sensor fited into Madman'</p>
+<p>Active dashboard monitoring — early-warning system for any cooling drift.</p>
+<p><span class="lc-good">✓</span> Oil hose: Replaced Aug 2023 @ 224,406km (SAC)</p>
+<p><span class="lc-good">✓</span> Turbo drain hose: Replaced Mar 2025 @ 272,185km (DupDiesel)</p>
+<p><span class="lc-good">✓</span> Intercooler: Jul 2012 @ 50,637km — inspected &amp; verified by Udel Jun 2026 @ 310,412km</p>
+<p>No replacement record, but inspected and verified good by Udel (Jun 2026) — fins, mounts and boot connections all sound.</p>
+<p><span class="lc-good">✓</span> Radiator hoses (top &amp; bottom): checked — good, no perishing</p>
+<p>Possibly replaced with the radiator in Nov 2024 but not separately invoiced. Verify condition by squeeze test before any major trip.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="lc-card">
+
+<h3 class="lc-card-title">💨 Turbo &amp; Boost System</h3>
+<p class="lc-card-sub">Monitor EGT; no boost gauge is fitted, so have boost checked at a workshop. Overboost destroys head gasket.</p>
+
+<div class="lc-card-body">
+<p><span class="lc-good">✓</span> SAC turbo install: 2011</p>
+<p><span class="lc-good">✓</span> Turbo recon: Aug 2023 @ 224,406km</p>
+<p><span class="lc-good">✓</span> Km since recon: <span data-fact="km_since_turbo">~92,141 km</span></p>
+<p><span class="lc-good">✓</span> Turbo drain hose: Mar 2025</p>
+<p><span class="lc-good">✓</span> Turbo pipe: Nov 2024</p>
+<p><span class="lc-warn">⚠️</span> Boost leaks: Listen for hissing</p>
+</div>
+</div>
+<div class="lc-card">
+
+<h3 class="lc-card-title">🛢 Engine Oil — Turbo Demands</h3>
+<p class="lc-card-sub">Turbo increases heat and oil breakdown rate. Diesel soot causes thickening.</p>
+
+<div class="lc-card-body">
+<p><span class="lc-good">✓</span> Last change: Oct 2026 @ 314,819km</p>
+<p><span class="lc-good">✓</span> Km since: <span data-fact="km_since_engine_oil">~1,728 km</span> — next ~319,800km</p>
+<p><span class="lc-good">✓</span> Turbo oil feed/return lines: Recent service</p>
+<p>
+<strong>Turbo requirements:</strong><br/>
+• 5,000km MAX interval (strict)<br/>
+• Diesel-rated oil (15W-40)<br/>
 • NEVER exceed 10,000km
 </p>
 </div>
 </div>
 </div>
+<h2 class="lc-section" id="s6"><span class="lc-section-num">§6</span><span>Turbo-Specific Systems</span><span class="lc-section-sub">HEALTH CHECKLIST</span></h2>
+<div class="lc-cards">
+<div class="lc-card lc-card--danger">
 
-<div class="sec-header" id="s6"><span class="sec-num">§6</span><span class="sec-title">Turbo-Specific Systems</span><span class="sec-sub">HEALTH CHECKLIST</span></div>
-<div class="card-grid">
-<div class="card alert" style="grid-column:1 / -1;">
-<div class="card-header">
-<div class="card-title">&#128295; Turbo System Health Checklist</div>
-<div class="card-why">SAC low boost turbo (2011) &amp; intercooler (Jul 2012). Pre-trip and periodic verification to ensure turbo system running within safe parameters for engine longevity.</div>
-</div>
-<div class="card-body">
-<div class="ig" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.75rem;">
-<div>
-<p style="font-weight:600;margin-bottom:0.35rem;color:var(--amber);">MONITORING SYSTEM</p>
-<div style="line-height:1.6;font-size:.9rem;">
-<span class="status-ok">&#10003;</span> EGT gauge installed (Madman)<br>
-<span class="status-ok">&#10003;</span> EGT monitored (limits: R21)<br>
-<span class="status-ok">&#10003;</span> Boost: confirmed 0.6 bar (~8.7 psi) Jun 2026<br>
-<span class="status-ok">&#10003;</span> Boost 0.6 bar (~8.7 psi) — the figure Udel measured (Facts §1)
-</div>
-</div>
-<div>
-<p style="font-weight:600;margin-bottom:0.35rem;color:var(--amber);">INJECTION SYSTEM</p>
-<div style="line-height:1.6;font-size:.9rem;">
-<span class="status-ok">&#10003;</span> Pump rebuilt: Jun 2026 (Udel) · prior Mar 2025<br>
-<span class="status-ok">&#10003;</span> Dyno: 123kW, 375Nm (26 Oct 2026, after the rebuild)<br>
-<span class="status-ok">&#10003;</span> Injectors: Jun 2026 recon (Udel) · prior Mar 2025<br>
-<span class="status-warn">&#9888;&#65039;</span> Smoke check: Monitor exhaust
-</div>
-</div>
-<div>
-<p style="font-weight:600;margin-bottom:0.35rem;color:var(--amber);">INTERCOOLER SYSTEM</p>
-<div style="line-height:1.6;font-size:.9rem;">
-<span class="status-ok">&#10003;</span> Intercooler installed: Jul 2012<br>
-<span class="status-warn">&#9888;&#65039;</span> Boost leaks: Listen for hissing<br>
-<span class="status-ok">&#10003;</span> Intercooler: checked Jun 2026 (Udel) — good<br>
-<span class="status-ok">&#10003;</span> Intercooler boots: checked Jun 2026 (Udel) — good
-</div>
-</div>
-<div>
-<p style="font-weight:600;margin-bottom:0.35rem;color:var(--amber);">ENGINE PROTECTION</p>
-<div style="line-height:1.6;font-size:.9rem;">
-<span class="status-ok">&#10003;</span> Oil changes: 5,000km (strict)<br>
-<span class="status-ok">&#10003;</span> Last oil: Oct 2026 @ 314,819km<br>
-<span class="status-ok">&#10003;</span> Turbo oil lines: Inspected<br>
-<span class="status-ok">&#10003;</span> Feed/drain hoses: Mar 2025<br>
-<span class="status-ok">&#10003;</span> Valve clearances: SET Jun 2026 (Udel)
-</div>
-</div>
-<div style="grid-column:1 / -1;border-top:1px solid var(--rule);padding-top:.5rem;margin-top:.1rem;">
-<p style="font-weight:600;margin-bottom:0.35rem;color:var(--amber);">COOLING SYSTEM</p>
-<div class="ig" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0 1rem;line-height:1.6;font-size:.9rem;">
-<div>
-<span class="status-warn">&#9888;&#65039;</span> Radiator: Nov 2024 — quality flagged<br>
-<span class="status-ok">&#10003;</span> Radiator cap: Apr 2025<br>
-<span class="status-critical">&#10060;</span> Thermostat: NO RECORD<br>
-<span class="status-warn">&#9888;&#65039;</span> Water pump: no replacement record · weep hole dry Apr 2026 · monitor
-</div>
-<div>
-<span class="status-ok">&#10003;</span> Coolant: full change Jan 2026 (counts as the flush) · topped up Oct 2026<br>
-<span class="status-ok">&#10003;</span> Pressure check: Apr 2026 (Radiator King — passed)<br>
-<span class="status-ok">&#10003;</span> Chemical block test: Apr 2026 — no combustion gases
-</div>
-<div>
-<span class="status-ok">&#10003;</span> Coolant temp sensor (Madman): active<br>
-<span class="status-ok">&#10003;</span> Viscous fan clutch: Tested Apr 2026 — all tests passed<br>
-<span class="status-ok">&#10003;</span> No overheating events
-</div>
-</div>
-</div>
-<div>
-<p style="font-weight:600;margin-bottom:0.35rem;color:var(--amber);">CYLINDER HEAD &amp; GASKET</p>
-<div style="line-height:1.6;font-size:.9rem;">
-<span class="status-ok">&#10003;</span> Chemical block test: Apr 2026 — no combustion gases, head gasket intact<br>
-<span class="status-ok">&#10003;</span> No coolant pressurization<br>
-<span class="status-ok">&#10003;</span> No coolant loss reported<br>
-<span class="status-ok">&#10003;</span> Rocker cover gasket + half-moon seal and intake gaskets renewed Oct 2026 (seepage fixed)<br>
-<span class="status-warn">&#9888;&#65039;</span> Monitor for white smoke
-</div>
-</div>
-<div>
-<p style="font-weight:600;margin-bottom:0.35rem;color:var(--amber);">TURBO UNIT HEALTH</p>
-<div style="line-height:1.6;font-size:.9rem;">
-<span class="status-ok">&#10003;</span> Last recon: Aug 2023 (<span data-fact="km_since_turbo">~92,141 km</span> ago)<br>
-<span class="status-ok">&#10003;</span> Turbo checked Jun 2026 (Udel) — functioning well<br>
-<span style="margin-left:.75rem;color:var(--steelmd);display:block;line-height:1.4;">Compressor/turbine shaft movement within the bearing housing</span>
-<span class="status-ok">&#10003;</span> No oil leaks reported<br>
-<span class="status-ok">&#10003;</span> No abnormal noise
-</div>
-</div>
-<div>
-<p style="font-weight:600;margin-bottom:0.35rem;color:var(--amber);">DRIVELINE</p>
-<div style="line-height:1.6;font-size:.9rem;">
-<span class="status-ok">&#10003;</span> Clutch installed: Feb 2026 (Cape Transmissions TT)<br>
-<span class="status-ok">&#10003;</span> Clutch holding torque: Good<br>
-<span class="status-ok">&#10003;</span> Gearbox rebuilt: Feb 2025<br>
-<span class="status-ok">&#10003;</span> No driveline issues
-</div>
-</div>
-</div>
+<h3 class="lc-card-title">🔧 Turbo System Health Checklist</h3>
+<p class="lc-card-sub">SAC low boost turbo (2011) &amp; intercooler (Jul 2012). Pre-trip and periodic verification to ensure turbo system running within safe parameters for engine longevity.</p>
 
-<div style="margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--rule);">
-<p style="font-weight:600;margin-bottom:0.35rem;color:var(--amber);">DRIVING PRACTICE</p>
-<p style="line-height:1.5;">
-<span class="status-warn">&#9888;&#65039;</span> Warm-up before boost (oil temp &gt;60&#176;C)<br>
-<span class="status-warn">&#9888;&#65039;</span> Idle 30-60 seconds before shutdown<br>
-<span class="status-warn">&#9888;&#65039;</span> Cool-down after hard driving<br>
-<span class="status-warn">&#9888;&#65039;</span> Never lug the engine at low RPM
+<div class="lc-card-body">
+<div>
+<div>
+<p class="lc-card-sub lc-warn">MONITORING SYSTEM</p>
+<div>
+<span class="lc-good">✓</span> EGT gauge installed (Madman)<br/>
+<span class="lc-good">✓</span> EGT monitored (limits: R21)<br/>
+<span class="lc-good">✓</span> Boost: confirmed 0.6 bar (~8.7 psi) Jun 2026<br/>
+<span class="lc-good">✓</span> Boost 0.6 bar (~8.7 psi) — the figure Udel measured (Facts §1)
+</div>
+</div>
+<div>
+<p class="lc-card-sub lc-warn">INJECTION SYSTEM</p>
+<div>
+<span class="lc-good">✓</span> Pump rebuilt: Jun 2026 (Udel) · prior Mar 2025<br/>
+<span class="lc-good">✓</span> Dyno: 123kW, 375Nm (26 Oct 2026, after the rebuild)<br/>
+<span class="lc-good">✓</span> Injectors: Jun 2026 recon (Udel) · prior Mar 2025<br/>
+<span class="lc-warn">⚠️</span> Smoke check: Monitor exhaust
+</div>
+</div>
+<div>
+<p class="lc-card-sub lc-warn">INTERCOOLER SYSTEM</p>
+<div>
+<span class="lc-good">✓</span> Intercooler installed: Jul 2012<br/>
+<span class="lc-warn">⚠️</span> Boost leaks: Listen for hissing<br/>
+<span class="lc-good">✓</span> Intercooler: checked Jun 2026 (Udel) — good<br/>
+<span class="lc-good">✓</span> Intercooler boots: checked Jun 2026 (Udel) — good
+</div>
+</div>
+<div>
+<p class="lc-card-sub lc-warn">ENGINE PROTECTION</p>
+<div>
+<span class="lc-good">✓</span> Oil changes: 5,000km (strict)<br/>
+<span class="lc-good">✓</span> Last oil: Oct 2026 @ 314,819km<br/>
+<span class="lc-good">✓</span> Turbo oil lines: Inspected<br/>
+<span class="lc-good">✓</span> Feed/drain hoses: Mar 2025<br/>
+<span class="lc-good">✓</span> Valve clearances: SET Jun 2026 (Udel)
+</div>
+</div>
+<div>
+<p class="lc-card-sub lc-warn">COOLING SYSTEM</p>
+<div>
+<div>
+<span class="lc-warn">⚠️</span> Radiator: Nov 2024 — quality flagged<br/>
+<span class="lc-good">✓</span> Radiator cap: Apr 2025<br/>
+<strong class="lc-bad">❌</strong> Thermostat: NO RECORD<br/>
+<span class="lc-warn">⚠️</span> Water pump: no replacement record · weep hole dry Apr 2026 · monitor
+</div>
+<div>
+<span class="lc-good">✓</span> Coolant: full change Jan 2026 (counts as the flush) · topped up Oct 2026<br/>
+<span class="lc-good">✓</span> Pressure check: Apr 2026 (Radiator King — passed)<br/>
+<span class="lc-good">✓</span> Chemical block test: Apr 2026 — no combustion gases
+</div>
+<div>
+<span class="lc-good">✓</span> Coolant temp sensor (Madman): active<br/>
+<span class="lc-good">✓</span> Viscous fan clutch: Tested Apr 2026 — all tests passed<br/>
+<span class="lc-good">✓</span> No overheating events
+</div>
+</div>
+</div>
+<div>
+<p class="lc-card-sub lc-warn">CYLINDER HEAD &amp; GASKET</p>
+<div>
+<span class="lc-good">✓</span> Chemical block test: Apr 2026 — no combustion gases, head gasket intact<br/>
+<span class="lc-good">✓</span> No coolant pressurization<br/>
+<span class="lc-good">✓</span> No coolant loss reported<br/>
+<span class="lc-good">✓</span> Rocker cover gasket + half-moon seal and intake gaskets renewed Oct 2026 (seepage fixed)<br/>
+<span class="lc-warn">⚠️</span> Monitor for white smoke
+</div>
+</div>
+<div>
+<p class="lc-card-sub lc-warn">TURBO UNIT HEALTH</p>
+<div>
+<span class="lc-good">✓</span> Last recon: Aug 2023 (<span data-fact="km_since_turbo">~92,141 km</span> ago)<br/>
+<span class="lc-good">✓</span> Turbo checked Jun 2026 (Udel) — functioning well<br/>
+<span>Compressor/turbine shaft movement within the bearing housing</span>
+<span class="lc-good">✓</span> No oil leaks reported<br/>
+<span class="lc-good">✓</span> No abnormal noise
+</div>
+</div>
+<div>
+<p class="lc-card-sub lc-warn">DRIVELINE</p>
+<div>
+<span class="lc-good">✓</span> Clutch installed: Feb 2026 (Cape Transmissions TT)<br/>
+<span class="lc-good">✓</span> Clutch holding torque: Good<br/>
+<span class="lc-good">✓</span> Gearbox rebuilt: Feb 2025<br/>
+<span class="lc-good">✓</span> No driveline issues
+</div>
+</div>
+</div>
+<div>
+<p class="lc-card-sub lc-warn">DRIVING PRACTICE</p>
+<p>
+<span class="lc-warn">⚠️</span> Warm-up before boost (oil temp &gt;60°C)<br/>
+<span class="lc-warn">⚠️</span> Idle 30-60 seconds before shutdown<br/>
+<span class="lc-warn">⚠️</span> Cool-down after hard driving<br/>
+<span class="lc-warn">⚠️</span> Never lug the engine at low RPM
 </p>
 </div>
-
-<div style="margin-top:.4rem;padding:.3rem;background:var(--paper2);border-left:3px solid var(--amber);">
-<p style="margin:0;"><strong>Injection Pump Tuning History (dyno runs; the stock figure is Toyota's rating):</strong><br>
-Stock (Toyota rating): 96kW, 285Nm &#8594; Mar 2023 @ 220,615km: 112kW, 363Nm &#8594; Feb 2024 @ 249,468km: 121kW, 371Nm &#8594; Mar 2025 @ 272,185km: 118kW, 373Nm &#8594; Oct 2026 @ 315,115km: 122.69kW, 374.55Nm (current — first dyno after the Jun 2026 rebuild)</p>
-</div>
-</div>
-</div>
-
-<div class="card alert" style="grid-column:1 / -1;">
-<div class="card-header">
-<div class="card-title">&#129138; Cylinder Head &amp; Head Gasket</div>
-<div class="card-why">1HZ head prone to cracking when turbocharged.</div>
-</div>
-<div class="card-body">
-<div class="ig" style="display:grid;grid-template-columns:1fr;gap:1.25rem;">
 <div>
-<p><span class="status-ok">&#10003;</span> Chemical block test: Apr 2026 — no combustion gases | <span class="status-ok">&#10003;</span> No coolant loss | <span class="status-ok">&#10003;</span> No pressurisation issues at Apr 2026 inspection</p>
+<p><strong>Injection Pump Tuning History (dyno runs; the stock figure is Toyota's rating):</strong><br/>
+Stock (Toyota rating): 96kW, 285Nm → Mar 2023 @ 220,615km: 112kW, 363Nm → Feb 2024 @ 249,468km: 121kW, 371Nm → Mar 2025 @ 272,185km: 118kW, 373Nm → Oct 2026 @ 315,115km: 122.69kW, 374.55Nm (current — first dyno after the Jun 2026 rebuild)</p>
+</div>
+</div>
+</div>
+<div class="lc-card lc-card--danger">
 
-<p style="margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--rule);">
+<h3 class="lc-card-title">🡲 Cylinder Head &amp; Head Gasket</h3>
+<p class="lc-card-sub">1HZ head prone to cracking when turbocharged.</p>
+
+<div class="lc-card-body">
+<div>
+<div>
+<p><span class="lc-good">✓</span> Chemical block test: Apr 2026 — no combustion gases | <span class="lc-good">✓</span> No coolant loss | <span class="lc-good">✓</span> No pressurisation issues at Apr 2026 inspection</p>
+<p>
 <strong>Watch for:</strong> White smoke • Coolant loss (no external leaks) • Oil in coolant • Combustion gas in cooling system
 </p>
 </div>
 </div>
 </div>
 </div>
+<div class="lc-card">
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#127744; Turbocharger Unit Health</div>
-<div class="card-why">Turbo shaft play and oil leaks indicate bearing wear. Regular inspection prevents catastrophic failure.</div>
-</div>
-<div class="card-body">
-<p><span class="status-ok">&#10003;</span> Last recon: Aug 2023 (<span data-fact="km_since_turbo">~92,141 km</span> ago)</p>
-<p><span class="status-ok">&#10003;</span> No abnormal turbo noise reported</p>
-<p><span class="status-ok">&#10003;</span> No oil consumption increase</p>
-<p style="margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--rule);">
-<strong>Inspect periodically:</strong><br>
-• Shaft play (in/out &amp; side-to-side)<br>
-• Oil leaks from turbo housing<br>
-• Whining or grinding noises<br>
+<h3 class="lc-card-title">🌀 Turbocharger Unit Health</h3>
+<p class="lc-card-sub">Turbo shaft play and oil leaks indicate bearing wear. Regular inspection prevents catastrophic failure.</p>
+
+<div class="lc-card-body">
+<p><span class="lc-good">✓</span> Last recon: Aug 2023 (<span data-fact="km_since_turbo">~92,141 km</span> ago)</p>
+<p><span class="lc-good">✓</span> No abnormal turbo noise reported</p>
+<p><span class="lc-good">✓</span> No oil consumption increase</p>
+<p>
+<strong>Inspect periodically:</strong><br/>
+• Shaft play (in/out &amp; side-to-side)<br/>
+• Oil leaks from turbo housing<br/>
+• Whining or grinding noises<br/>
 • Excessive blue smoke (oil burning)
 </p>
 </div>
 </div>
+<div class="lc-card">
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#128664; Driving Style &amp; Habits</div>
-<div class="card-why">Critical but often ignored. Proper warm-up and cool-down extend turbo life significantly.</div>
-</div>
-<div class="card-body">
+<h3 class="lc-card-title">🚘 Driving Style &amp; Habits</h3>
+<p class="lc-card-sub">Critical but often ignored. Proper warm-up and cool-down extend turbo life significantly.</p>
+
+<div class="lc-card-body">
 <p><strong>Required habits:</strong></p>
-<p style="margin-left:.5rem;">
-<span class="status-warn">&#9888;&#65039;</span> Warm-up before boost (oil temp &gt;60&#176;C)<br>
-<span class="status-warn">&#9888;&#65039;</span> Idle 30-60 seconds before shutdown<br>
-<span class="status-warn">&#9888;&#65039;</span> Allow turbo to cool after hard driving
+<p>
+<span class="lc-warn">⚠️</span> Warm-up before boost (oil temp &gt;60°C)<br/>
+<span class="lc-warn">⚠️</span> Idle 30-60 seconds before shutdown<br/>
+<span class="lc-warn">⚠️</span> Allow turbo to cool after hard driving
 </p>
-<p style="margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--rule);">
-<strong>Why critical:</strong><br>
-• Cold oil &#8594; turbo bearing damage<br>
-• Immediate shutdown &#8594; oil coking<br>
-• Cooked oil &#8594; turbo failure
+<p>
+<strong>Why critical:</strong><br/>
+• Cold oil → turbo bearing damage<br/>
+• Immediate shutdown → oil coking<br/>
+• Cooked oil → turbo failure
 </p>
 </div>
 </div>
 </div>
+<h2 class="lc-section" id="s7"><span class="lc-section-num">§7</span><span>Lifecycle Tracking</span><span class="lc-section-sub">WEAR ITEMS · INTERVALS</span></h2>
+<div class="lc-cards">
+<div class="lc-card lc-card--danger">
 
-<div class="sec-header" id="s7"><span class="sec-num">§7</span><span class="sec-title">Lifecycle Tracking</span><span class="sec-sub">WEAR ITEMS · INTERVALS</span></div>
-<div class="card-grid lifecycle-grid">
-<div class="card alert">
-<div class="card-header">
-<div class="card-title">&#9881;&#65039; Valve Clearances (Tappets)</div>
-<div class="card-why">1HZ uses valve shims which wear. Tight valves &#8594; poor economy, hard starting, BURNT VALVES.</div>
-</div>
-<div class="card-body">
-<p><span class="status-ok">&#10003;</span> <strong>SET Jun 2026</strong> — interval 40,000-50,000km</p>
+<h3 class="lc-card-title">⚙️ Valve Clearances (Tappets)</h3>
+<p class="lc-card-sub">1HZ uses valve shims which wear. Tight valves → poor economy, hard starting, BURNT VALVES.</p>
+
+<div class="lc-card-body">
+<p><span class="lc-good">✓</span> <strong>SET Jun 2026</strong> — interval 40,000-50,000km</p>
 <p>Set 19 Jun 2026 @ 310,412km (Udel, 12 shims) | Next ~355,000km</p>
-<p style="margin-top:.3rem;padding-top:.3rem;border-top:1px solid var(--rule);">
+<p>
 <strong>Symptoms:</strong> Valve ticking • Hard starting • Power loss • Poor economy • Burnt valves
 </p>
 </div>
 </div>
+<div class="lc-card">
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#9201;&#65039; Timing Belt (Cambelt)</div>
-<div class="card-why">Interference engine — belt failure bends valves and destroys the head. Replace every 100,000km or 5 years.</div>
-</div>
-<div class="card-body">
-<p><span class="status-ok">&#10003;</span> Last: Apr 2025 @ 273,023km</p>
-<p><span class="status-ok">&#10003;</span> Km since: <span data-fact="km_since_cambelt">43,524 km</span></p>
-<p><span class="status-ok">&#10003;</span> Tensioner &amp; idlers replaced</p>
-<p><span class="status-critical">&#10060;</span> Water pump: NO RECORD OF REPLACEMENT · no leak detected 308,500km · replace proactively</p>
-<p style="margin-top:.25rem;">Interval: 100,000km or 5 years (whichever first)</p>
-</div>
-</div>
+<h3 class="lc-card-title">⏱️ Timing Belt (Cambelt)</h3>
+<p class="lc-card-sub">Interference engine — belt failure bends valves and destroys the head. Replace every 100,000km or 5 years.</p>
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#9971; Fuel Injection System</div>
-<div class="card-why">Worn injectors cause smoke. Injection pump wear causes hard starting and power loss.</div>
-</div>
-<div class="card-body">
-<p><span class="status-ok">&#10003;</span> Injectors: Jun 2026 recon, new nozzles x6 (Udel) · prior Mar 2025 reman</p>
-<p><span class="status-ok">&#10003;</span> Injection pump: Jun 2026 VE rebuild (Udel) · prior Mar 2025</p>
-<p style="margin-left:.75rem;color:var(--steelmd);">Dyno after the rebuild: 123kW / 375Nm (26 Oct 2026); Mar 2025: 118kW / 373Nm</p>
-<p><span class="status-ok">&#10003;</span> Compression test: Mar 2025 — Passed</p>
-<p><span class="status-ok">&#10003;</span> Glow plugs: Tested Mar 2025 — Passed (R&amp;R Jun 2026, Udel — not re-tested)</p>
-<p><span class="status-ok">&#10003;</span> Filter kit: Oct 2026 @ 314,819km (oil, fuel, air — Terrain Tamer)</p>
-<p style="margin-left:.75rem;color:var(--steelmd);">Includes all filters: fuel, air, oil</p>
+<div class="lc-card-body">
+<p><span class="lc-good">✓</span> Last: Apr 2025 @ 273,023km</p>
+<p><span class="lc-good">✓</span> Km since: <span data-fact="km_since_cambelt">43,524 km</span></p>
+<p><span class="lc-good">✓</span> Tensioner &amp; idlers replaced</p>
+<p><strong class="lc-bad">❌</strong> Water pump: NO RECORD OF REPLACEMENT · no leak detected 308,500km · replace proactively</p>
+<p>Interval: 100,000km or 5 years (whichever first)</p>
 </div>
 </div>
+<div class="lc-card">
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#128168; Air &amp; Filtration System</div>
-<div class="card-why">Critical in African dusty conditions. Clean filters prevent engine wear and maintain performance.</div>
+<h3 class="lc-card-title">⛳ Fuel Injection System</h3>
+<p class="lc-card-sub">Worn injectors cause smoke. Injection pump wear causes hard starting and power loss.</p>
+
+<div class="lc-card-body">
+<p><span class="lc-good">✓</span> Injectors: Jun 2026 recon, new nozzles x6 (Udel) · prior Mar 2025 reman</p>
+<p><span class="lc-good">✓</span> Injection pump: Jun 2026 VE rebuild (Udel) · prior Mar 2025</p>
+<p>Dyno after the rebuild: 123kW / 375Nm (26 Oct 2026); Mar 2025: 118kW / 373Nm</p>
+<p><span class="lc-good">✓</span> Compression test: Mar 2025 — Passed</p>
+<p><span class="lc-good">✓</span> Glow plugs: Tested Mar 2025 — Passed (R&amp;R Jun 2026, Udel — not re-tested)</p>
+<p><span class="lc-good">✓</span> Filter kit: Oct 2026 @ 314,819km (oil, fuel, air — Terrain Tamer)</p>
+<p>Includes all filters: fuel, air, oil</p>
 </div>
-<div class="card-body">
-<p><span class="status-ok">&#10003;</span> Filter kit (oil, fuel, air): Oct 2026 @ 314,819km</p>
-<p style="margin-left:.75rem;color:var(--steelmd);">Cabin filter last Apr 2026 @ 308,248km</p>
-<p><span class="status-ok">&#10003;</span> Air filter: Part of filter kit (Oct 2026)</p>
-<p><span class="status-ok">&#10003;</span> Fuel filter: Part of filter kit (Oct 2026; also Jun 2026, Udel)</p>
-<p><span class="status-ok">&#10003;</span> Oil filter: Part of filter kit (every 5,000km)</p>
-<p style="margin-top:.3rem;padding-top:.3rem;border-top:1px solid var(--rule);">
-<strong>Recommended intervals:</strong><br>
-Air filter: 15,000km (shorten in dusty conditions)<br>
-Fuel filter: 20,000km (15,000km with poor fuel)<br>
+</div>
+<div class="lc-card">
+
+<h3 class="lc-card-title">💨 Air &amp; Filtration System</h3>
+<p class="lc-card-sub">Critical in African dusty conditions. Clean filters prevent engine wear and maintain performance.</p>
+
+<div class="lc-card-body">
+<p><span class="lc-good">✓</span> Filter kit (oil, fuel, air): Oct 2026 @ 314,819km</p>
+<p>Cabin filter last Apr 2026 @ 308,248km</p>
+<p><span class="lc-good">✓</span> Air filter: Part of filter kit (Oct 2026)</p>
+<p><span class="lc-good">✓</span> Fuel filter: Part of filter kit (Oct 2026; also Jun 2026, Udel)</p>
+<p><span class="lc-good">✓</span> Oil filter: Part of filter kit (every 5,000km)</p>
+<p>
+<strong>Recommended intervals:</strong><br/>
+Air filter: 15,000km (shorten in dusty conditions)<br/>
+Fuel filter: 20,000km (15,000km with poor fuel)<br/>
 Oil filter: 5,000km (strict with turbo)
 </p>
 </div>
 </div>
+<div class="lc-card">
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#128706; Tyre Lifecycle</div>
-</div>
-<div class="card-body">
+<h3 class="lc-card-title">🛂 Tyre Lifecycle</h3>
+
+<div class="lc-card-body">
 <p>Set 1 (BFG KO2): 100,000-179,000km = <strong>79,000km</strong></p>
 <p>Set 2: Single tyre @ 179,000km</p>
 <p>Set 3 (BFG KO2): 215,000-263,000km = <strong>48,000km</strong></p>
 <p>Set 4 (Maxxis AT811): Nov 2024 @ 263,000km – Sep 2026 @ 314,624km = <strong>51,624km</strong></p>
-<p><span class="status-ok">&#10003;</span> Set 5 (BFG All-Terrain KO3 265/75R16): fitted 17 Sep 2026 @ 314,624km — current (Facts §6)</p>
+<p><span class="lc-good">✓</span> Set 5 (BFG All-Terrain KO3 265/75R16): fitted 17 Sep 2026 @ 314,624km — current (Facts §6)</p>
 </div>
 </div>
+<div class="lc-card">
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#9881;&#65039; Clutch — Abnormal Wear Pattern</div>
-<div class="card-why">Turbo increases torque. Clutch 2 failed early (12,076km only).</div>
-</div>
-<div class="card-body">
-<p>Clutch 1 (OEM): 0-212,330km = <strong>212,330km &#10003;</strong></p>
-<p><span class="status-critical">&#10060;</span> Clutch 2: <strong>12,076km ONLY</strong></p>
-<p><span class="status-warn">&#9888;&#65039;</span> Clutch 3 (HD): <strong>26,488km</strong></p>
-<p><span class="status-ok">&#10003;</span> Clutch 4 (4WD HD): Feb 2026 — NEW</p>
+<h3 class="lc-card-title">⚙️ Clutch — Abnormal Wear Pattern</h3>
+<p class="lc-card-sub">Turbo increases torque. Clutch 2 failed early (12,076km only).</p>
+
+<div class="lc-card-body">
+<p>Clutch 1 (OEM): 0-212,330km = <strong>212,330km ✓</strong></p>
+<p><strong class="lc-bad">❌</strong> Clutch 2: <strong>12,076km ONLY</strong></p>
+<p><span class="lc-warn">⚠️</span> Clutch 3 (HD): <strong>26,488km</strong></p>
+<p><span class="lc-good">✓</span> Clutch 4 (4WD HD): Feb 2026 — NEW</p>
 <p>Heavy duty 4WD spec should handle turbo torque better</p>
 </div>
 </div>
+<div class="lc-card">
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#128665; Drivetrain &amp; 4WD System</div>
-<div class="card-why">Complete drivetrain rebuild Feb 2025 @ 271,200km. Gearbox, transfer case, and both diffs fully rebuilt with upgraded components.</div>
-</div>
-<div class="card-body">
+<h3 class="lc-card-title">🚙 Drivetrain &amp; 4WD System</h3>
+<p class="lc-card-sub">Complete drivetrain rebuild Feb 2025 @ 271,200km. Gearbox, transfer case, and both diffs fully rebuilt with upgraded components.</p>
+
+<div class="lc-card-body">
 <p><strong>Feb 2025 Complete Rebuild @ 271,200km:</strong></p>
-<p style="margin-left:.5rem;">
-<span class="status-ok">&#10003;</span> Gearbox: Fully rebuilt with upgraded 5th gear, mainshaft, input shaft<br>
-<span class="status-ok">&#10003;</span> Transfer case: Input gear &amp; bearing seal kit<br>
-<span class="status-ok">&#10003;</span> Front diff: Rebuilt with solid spacer bearing kit, new CV joints<br>
-<span class="status-ok">&#10003;</span> Rear diff: Rebuilt with solid spacer bearing kit, rechromed driveshaft<br>
-<span class="status-ok">&#10003;</span> U-joints: All replaced (GUT 20 &amp; GUT 21)<br>
-<span class="status-ok">&#10003;</span> Wheel bearings: Front &amp; rear replaced
+<p>
+<span class="lc-good">✓</span> Gearbox: Fully rebuilt with upgraded 5th gear, mainshaft, input shaft<br/>
+<span class="lc-good">✓</span> Transfer case: Input gear &amp; bearing seal kit<br/>
+<span class="lc-good">✓</span> Front diff: Rebuilt with solid spacer bearing kit, new CV joints<br/>
+<span class="lc-good">✓</span> Rear diff: Rebuilt with solid spacer bearing kit, rechromed driveshaft<br/>
+<span class="lc-good">✓</span> U-joints: All replaced (GUT 20 &amp; GUT 21)<br/>
+<span class="lc-good">✓</span> Wheel bearings: Front &amp; rear replaced
 </p>
-
-<p style="margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--rule);"><strong>GEARBOX + TRANSFER CASE</strong></p>
-<p style="margin-left:.5rem;">
-<strong>Interval:</strong> Oil change 40,000km<br>
-<span class="status-ok">&#10003;</span> Gearbox oil: Oct 2026 @ 314,819km (<span data-fact="km_since_gearbox_oil">~1,728 km</span>)<br>
-<span class="status-ok">&#10003;</span> Transfer case oil: Oct 2026 @ 314,819km (<span data-fact="km_since_transfer">~1,728 km</span>)<br>
-<span class="status-warn">&#9888;&#65039;</span> Check especially if towing/off-road
+<p><strong>GEARBOX + TRANSFER CASE</strong></p>
+<p>
+<strong>Interval:</strong> Oil change 40,000km<br/>
+<span class="lc-good">✓</span> Gearbox oil: Oct 2026 @ 314,819km (<span data-fact="km_since_gearbox_oil">~1,728 km</span>)<br/>
+<span class="lc-good">✓</span> Transfer case oil: Oct 2026 @ 314,819km (<span data-fact="km_since_transfer">~1,728 km</span>)<br/>
+<span class="lc-warn">⚠️</span> Check especially if towing/off-road
 </p>
-
-<p style="margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--rule);"><strong>DIFFERENTIALS (FRONT + REAR)</strong></p>
-<p style="margin-left:.5rem;">
-<strong>Interval:</strong> Oil change 40,000km<br>
-<span class="status-ok">&#10003;</span> Front diff oil: Oct 2026 @ 314,819km (<span data-fact="km_since_front_diff">~1,728 km</span>)<br>
-<span class="status-ok">&#10003;</span> Rear diff oil: Oct 2026 @ 314,819km (<span data-fact="km_since_rear_diff">~1,728 km</span>)<br>
-<span class="status-warn">&#9888;&#65039;</span> After water crossings &#8594; immediate check<br>
-<span class="status-warn">&#9888;&#65039;</span> Water contamination history?
+<p><strong>DIFFERENTIALS (FRONT + REAR)</strong></p>
+<p>
+<strong>Interval:</strong> Oil change 40,000km<br/>
+<span class="lc-good">✓</span> Front diff oil: Oct 2026 @ 314,819km (<span data-fact="km_since_front_diff">~1,728 km</span>)<br/>
+<span class="lc-good">✓</span> Rear diff oil: Oct 2026 @ 314,819km (<span data-fact="km_since_rear_diff">~1,728 km</span>)<br/>
+<span class="lc-warn">⚠️</span> After water crossings → immediate check<br/>
+<span class="lc-warn">⚠️</span> Water contamination history?
 </p>
-
-<p style="margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--rule);"><strong>PROPSHAFT &amp; UNIVERSAL JOINTS</strong></p>
-<p style="margin-left:.5rem;">
-<strong>Critical:</strong> Grease every 5,000km and after water crossings<br>
-<span class="status-ok">&#10003;</span> Propshaft greasing: Oct 2026 @ 314,819km<br>
-<span class="status-ok">&#10003;</span> U-joints replaced: Feb 2025 + front UJ replaced again Apr 2026 @ 308,248km<br>
-<strong>Toyota note:</strong> Must be greased frequently, especially off-road<br>
-<span class="status-ok">&#10003;</span> Regular greasing recorded
+<p><strong>PROPSHAFT &amp; UNIVERSAL JOINTS</strong></p>
+<p>
+<strong>Critical:</strong> Grease every 5,000km and after water crossings<br/>
+<span class="lc-good">✓</span> Propshaft greasing: Oct 2026 @ 314,819km<br/>
+<span class="lc-good">✓</span> U-joints replaced: Feb 2025 + front UJ replaced again Apr 2026 @ 308,248km<br/>
+<strong>Toyota note:</strong> Must be greased frequently, especially off-road<br/>
+<span class="lc-good">✓</span> Regular greasing recorded
 </p>
 </div>
 </div>
+<div class="lc-card">
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#128295; Suspension, Steering &amp; Brakes</div>
-<div class="card-why">Recent full suspension overhaul. Heavy-duty components fitted for overlanding.</div>
-</div>
-<div class="card-body">
+<h3 class="lc-card-title">🔧 Suspension, Steering &amp; Brakes</h3>
+<p class="lc-card-sub">Recent full suspension overhaul. Heavy-duty components fitted for overlanding.</p>
+
+<div class="lc-card-body">
 <p><strong>SUSPENSION:</strong></p>
-<p style="margin-left:.5rem;">
-<span class="status-ok">&#10003;</span> Rear leaf springs: OME CS058R (Jan 2026 @ 294,500km)<br>
-<span class="status-ok">&#10003;</span> Front shocks: OME Nitrocharger Plus 63008 (20 Oct 2026)<br>
-<span class="status-ok">&#10003;</span> Rear shocks: OME Nitrocharger Plus 63111 (Jan 2026 @ 294,500km)<br>
-<span class="status-ok">&#10003;</span> Spring bushes: Greasable shackles (Jan 2026 @ 294,500km)<br>
-<span class="status-ok">&#10003;</span> Wheel alignment: 17 Sep 2026 @ 314,624km (with the KO3 fitting)<br>
-<span class="status-warn">&#9888;&#65039;</span> Ball joints: Inspection needed<br>
-<span class="status-warn">&#9888;&#65039;</span> Bushings: Inspection needed
+<p>
+<span class="lc-good">✓</span> Rear leaf springs: OME CS058R (Jan 2026 @ 294,500km)<br/>
+<span class="lc-good">✓</span> Front shocks: OME Nitrocharger Plus 63008 (20 Oct 2026)<br/>
+<span class="lc-good">✓</span> Rear shocks: OME Nitrocharger Plus 63111 (Jan 2026 @ 294,500km)<br/>
+<span class="lc-good">✓</span> Spring bushes: Greasable shackles (Jan 2026 @ 294,500km)<br/>
+<span class="lc-good">✓</span> Wheel alignment: 17 Sep 2026 @ 314,624km (with the KO3 fitting)<br/>
+<span class="lc-warn">⚠️</span> Ball joints: Inspection needed<br/>
+<span class="lc-warn">⚠️</span> Bushings: Inspection needed
 </p>
-
-<p style="margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--rule);"><strong>STEERING:</strong></p>
-<p style="margin-left:.5rem;">
-<strong>Interval:</strong> Lubrication every 5,000km<br>
-<span class="status-warn">&#9888;&#65039;</span> Steering linkage lube: last in the ledger Jan 2026 @ 293,949km — past its 5,000km interval; grease at the next service<br>
-<span class="status-warn">&#9888;&#65039;</span> Check for play in steering?<br>
-<span class="status-warn">&#9888;&#65039;</span> Uneven tyre wear?
+<p><strong>STEERING:</strong></p>
+<p>
+<strong>Interval:</strong> Lubrication every 5,000km<br/>
+<span class="lc-warn">⚠️</span> Steering linkage lube: last in the ledger Jan 2026 @ 293,949km — past its 5,000km interval; grease at the next service<br/>
+<span class="lc-warn">⚠️</span> Check for play in steering?<br/>
+<span class="lc-warn">⚠️</span> Uneven tyre wear?
 </p>
-
-<p style="margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--rule);"><strong>BRAKING SYSTEM:</strong></p>
-<p style="margin-left:.5rem;">
-<strong>Maintenance:</strong><br>
-• Brake pads/shoes: inspect frequently<br>
-• Brake fluid: replace every 2 years<br>
-<span class="status-ok">&#10003;</span> Brake fluid: Oct 2026, full bleed with the clutch (due Oct 2028)<br>
-<span class="status-ok">&#10003;</span> Rear brake shoes: Jan 2026<br>
-<span class="status-ok">&#10003;</span> Rear brake drums: Jan 2026<br>
-<span class="status-ok">&#10003;</span> <strong>Rear hub seals:</strong> new Oct 2026 — check the drums stay dry<br>
-<span class="status-warn">&#9888;&#65039;</span> <strong>Severe use:</strong> More frequent inspections required
+<p><strong>BRAKING SYSTEM:</strong></p>
+<p>
+<strong>Maintenance:</strong><br/>
+• Brake pads/shoes: inspect frequently<br/>
+• Brake fluid: replace every 2 years<br/>
+<span class="lc-good">✓</span> Brake fluid: Oct 2026, full bleed with the clutch (due Oct 2028)<br/>
+<span class="lc-good">✓</span> Rear brake shoes: Jan 2026<br/>
+<span class="lc-good">✓</span> Rear brake drums: Jan 2026<br/>
+<span class="lc-good">✓</span> <strong>Rear hub seals:</strong> new Oct 2026 — check the drums stay dry<br/>
+<span class="lc-warn">⚠️</span> <strong>Severe use:</strong> More frequent inspections required
 </p>
-
-<p style="margin-top:.4rem;padding-top:.4rem;border-top:1px solid var(--rule);"><strong>WHEEL BEARINGS:</strong></p>
-<p style="margin-left:.5rem;">
-<strong>Interval:</strong> Repack every 40,000km (owner, 25 Oct 2026)<br>
-<span class="status-ok">&#10003;</span> Wheel bearings: all four new 8 Oct 2026 @ 314,819km (rear HD kits with hub seals)<br>
-<span class="status-ok">&#10003;</span> Next repack ~354,800km (<span data-fact="km_since_wheel_bearings">~1,728 km</span> since)
+<p><strong>WHEEL BEARINGS:</strong></p>
+<p>
+<strong>Interval:</strong> Repack every 40,000km (owner, 25 Oct 2026)<br/>
+<span class="lc-good">✓</span> Wheel bearings: all four new 8 Oct 2026 @ 314,819km (rear HD kits with hub seals)<br/>
+<span class="lc-good">✓</span> Next repack ~354,800km (<span data-fact="km_since_wheel_bearings">~1,728 km</span> since)
 </p>
-
-<p style="margin-top:.3rem;padding-top:.3rem;border-top:1px solid var(--rule);">
+<p>
 <strong>Recommended intervals:</strong> Steering linkage lube 5,000km | Wheel bearings repack 40,000km | Shock inspection 20,000km
 </p>
 </div>
 </div>
-
 </div>
+<h2 class="lc-section" id="s8"><span class="lc-section-num">§8</span><span>Critical Inspections &amp; Red Flags</span><span class="lc-section-sub">STOP-DRIVING CONDITIONS</span></h2>
+<div class="lc-cards">
+<div class="lc-card">
 
-<div class="sec-header" id="s8"><span class="sec-num">§8</span><span class="sec-title">Critical Inspections &amp; Red Flags</span><span class="sec-sub">STOP-DRIVING CONDITIONS</span></div>
-<div class="card-grid">
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#9888;&#65039; Daily/Weekly Visual Checks</div>
-<div class="card-why">Regular visual checks prevent catastrophic failures.</div>
-</div>
-<div class="card-body">
+<h3 class="lc-card-title">⚠️ Daily/Weekly Visual Checks</h3>
+<p class="lc-card-sub">Regular visual checks prevent catastrophic failures.</p>
+
+<div class="lc-card-body">
 <p><strong>Daily/Weekly:</strong></p>
-<p style="margin-left:.5rem;">
-&#9633; Viscous fan (should NOT spin freely when hot)<br>
-&#9633; Boost leaks (listen for hissing)<br>
-&#9633; Oil leaks (turbo, rocker cover, rear main seal)<br>
-&#9633; Coolant level<br>
-&#9633; EGT readings under load
+<p>
+□ Viscous fan (should NOT spin freely when hot)<br/>
+□ Boost leaks (listen for hissing)<br/>
+□ Oil leaks (turbo, rocker cover, rear main seal)<br/>
+□ Coolant level<br/>
+□ EGT readings under load
 </p>
-<p style="margin-top:.4rem;"><strong>Every 10,000km:</strong></p>
-<p style="margin-left:.5rem;">
-&#9633; Blow-by check (oil filler cap @ idle)<br>
-&#9633; Turbo shaft play<br>
-&#9633; Intercooler boots (oil sweating)<br>
-&#9633; Air intake (smoke test)
+<p><strong>Every 10,000km:</strong></p>
+<p>
+□ Blow-by check (oil filler cap @ idle)<br/>
+□ Turbo shaft play<br/>
+□ Intercooler boots (oil sweating)<br/>
+□ Air intake (smoke test)
 </p>
 </div>
 </div>
+<div class="lc-card lc-card--danger">
 
-<div class="card alert">
-<div class="card-header">
-<div class="card-title">&#128680; Red Flag Conditions — STOP DRIVING</div>
-<div class="card-why">These symptoms indicate imminent failure. Continued driving causes catastrophic damage.</div>
-</div>
-<div class="card-body">
+<h3 class="lc-card-title">🚨 Red Flag Conditions — STOP DRIVING</h3>
+<p class="lc-card-sub">These symptoms indicate imminent failure. Continued driving causes catastrophic damage.</p>
+
+<div class="lc-card-body">
 <p><strong>STOP IMMEDIATELY if you observe:</strong></p>
-<p style="margin-top:.25rem;">
-<span class="status-critical">&#10060;</span> Rising EGT under same load •
-<span class="status-critical">&#10060;</span> Sudden coolant loss •
-<span class="status-critical">&#10060;</span> White smoke (head gasket) •
-<span class="status-critical">&#10060;</span> Excessive black smoke •
-<span class="status-critical">&#10060;</span> Loss of power + high temps •
-<span class="status-critical">&#10060;</span> Metallic engine noises
+<p>
+<strong class="lc-bad">❌</strong> Rising EGT under same load •
+<strong class="lc-bad">❌</strong> Sudden coolant loss •
+<strong class="lc-bad">❌</strong> White smoke (head gasket) •
+<strong class="lc-bad">❌</strong> Excessive black smoke •
+<strong class="lc-bad">❌</strong> Loss of power + high temps •
+<strong class="lc-bad">❌</strong> Metallic engine noises
 </p>
 </div>
 </div>
-
 </div>
-<div class="sec-header" id="s9"><span class="sec-num">§9</span><span class="sec-title">System Maintenance Status Grid</span><span class="sec-sub">TOYOTA + TURBO INTERVALS</span></div>
-<div class="table-card">
-<div class="table-card-header">
-<div class="table-card-title">System Maintenance Status Grid</div>
-<div class="card-why" style="margin-top:.25rem;font-style:italic;color:var(--steelmd);">Toyota service manual intervals + turbo-specific adjustments for 1HZ + SAC low-boost aftermarket turbo. Africa severe-use conditions apply throughout.</div>
-<div style="display:flex;gap:.75rem;margin-top:.6rem;flex-wrap:wrap;align-items:center;">
-<label style="font-family:IBM Plex Mono,monospace;font-size:.8rem;color:var(--steelmd);display:flex;align-items:center;gap:.4rem;">System:
-<select id="filterSystem" onchange="filterGrid()" style="font-family:IBM Plex Mono,monospace;font-size:.8rem;padding:.35rem .55rem;border:2px solid var(--rule);border-radius:4px;background:#fff;cursor:pointer;">
+<h2 class="lc-section" id="s9"><span class="lc-section-num">§9</span><span>System Maintenance Status Grid</span><span class="lc-section-sub">TOYOTA + TURBO INTERVALS</span></h2>
+<div class="lc-card"><div class="lc-card-body">
+<div class="lc-card-head">
+<h3 class="lc-card-title">System Maintenance Status Grid</h3>
+<p class="lc-card-sub">Toyota service manual intervals + turbo-specific adjustments for 1HZ + SAC low-boost aftermarket turbo. Africa severe-use conditions apply throughout.</p>
+<div class="lc-filters">
+<label>System:
+<select class="lc-input" id="filterSystem" onchange="filterGrid()">
 <option value="">All</option>
 <option value="Brakes">Brakes</option>
 <option value="Cooling">Cooling</option>
@@ -1051,8 +769,8 @@ Oil filter: 5,000km (strict with turbo)
 <option value="Suspension">Suspension</option>
 <option value="Turbo">Turbo</option>
 </select></label>
-<label style="font-family:IBM Plex Mono,monospace;font-size:.8rem;color:var(--steelmd);display:flex;align-items:center;gap:.4rem;">Interval:
-<select id="filterInterval" onchange="filterGrid()" style="font-family:IBM Plex Mono,monospace;font-size:.8rem;padding:.35rem .55rem;border:2px solid var(--rule);border-radius:4px;background:#fff;cursor:pointer;">
+<label>Interval:
+<select class="lc-input" id="filterInterval" onchange="filterGrid()">
 <option value="">All</option>
 <option value="5000">5,000 km</option>
 <option value="10000">10,000 km</option>
@@ -1064,105 +782,105 @@ Oil filter: 5,000km (strict with turbo)
 <option value="150000">150,000 km</option>
 <option value="monitor">Monitor</option>
 </select></label>
-<span id="gridCount" style="font-family:IBM Plex Mono,monospace;font-size:.75rem;color:var(--amber);"></span>
+<span class="lc-warn" id="gridCount"></span>
 </div>
 </div>
-<div class="table-wrapper">
-<table id="maintGrid">
+<div>
+<div class="lc-table-wrap"><table class="lc-table lc-table--dense lc-ledger" id="maintGrid">
 <colgroup>
-<col style="width:7%;"><!-- System -->
-<col style="width:11%;"><!-- Item -->
-<col style="width:9%;"><!-- Interval -->
-<col style="width:24%;"><!-- Conditions -->
-<col style="width:25%;"><!-- Last Service -->
-<col style="width:24%;"><!-- Status -->
+<col/><!-- System -->
+<col/><!-- Item -->
+<col/><!-- Interval -->
+<col/><!-- Conditions -->
+<col/><!-- Last Service -->
+<col/><!-- Status -->
 </colgroup>
 <thead>
-<tr><th data-sort="system" data-dir="asc" onclick="sortGrid('system')">System</th><th>Item</th><th data-sort="interval" data-dir="" onclick="sortGrid('interval')">Interval</th><th>Conditions</th><th>Last Service</th><th>Status</th></tr>
+<tr><th data-dir="asc" data-sort="system" onclick="sortGrid('system')">System</th><th>Item</th><th data-dir="" data-sort="interval" onclick="sortGrid('interval')">Interval</th><th>Conditions</th><th>Last Service</th><th>Status</th></tr>
 </thead>
 <tbody>
 <!-- BRAKES -->
-<tr data-system="Brakes" data-interval="40000"><td style="font-weight:600;color:var(--amber);">Brakes</td><td style="font-weight:600;">Brake Fluid</td><td>40,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Also 24 months, whichever first</td><td>Oct 2026 @ 314,819km (full bleed and change, brakes and clutch)</td><td><span class="status-ok">&#10003;</span> Due Oct 2028 (2 years)</td></tr>
-<tr data-system="Brakes" data-interval="10000"><td style="font-weight:600;color:var(--amber);">Brakes</td><td style="font-weight:600;">Brake Pads/Shoes</td><td>10,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Measure at each 10,000km service (Service Checklist); more often after heavy off-road use. Check the drums for oil.</td><td>Rear shoes + drums Jan 2026 @ 293,949km · front pads Feb 2025 @ 271,200km</td><td><span class="status-ok">&#10003;</span> Measure at the next 10,000km service</td></tr>
+<tr data-interval="40000" data-system="Brakes"><td class="lc-warn">Brakes</td><td>Brake Fluid</td><td>40,000 km</td><td>Also 24 months, whichever first</td><td class="lc-long">Oct 2026 @ 314,819km (full bleed and change, brakes and clutch)</td><td><span class="lc-good">✓</span> Due Oct 2028 (2 years)</td></tr>
+<tr data-interval="10000" data-system="Brakes"><td class="lc-warn">Brakes</td><td>Brake Pads/Shoes</td><td>10,000 km</td><td class="lc-long">Measure at each 10,000km service (Service Checklist); more often after heavy off-road use. Check the drums for oil.</td><td class="lc-long">Rear shoes + drums Jan 2026 @ 293,949km · front pads Feb 2025 @ 271,200km</td><td><span class="lc-good">✓</span> Measure at the next 10,000km service</td></tr>
 <!-- COOLING -->
-<tr data-system="Cooling" data-interval="40000"><td style="font-weight:600;color:var(--amber);">Cooling</td><td style="font-weight:600;">Coolant — Flush</td><td>40,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">A full change (not just a top-up) restores the corrosion inhibitor package. Every 40,000km / 2 years (Service Checklist).</td><td>Full change Jan 2026 @ 293,949km (counts as the flush — owner, 4 Nov 2026) · topped up Apr and Oct 2026 · pressure test Apr 2026 (passed)</td><td><span class="status-ok">&#10003;</span> <span data-fact="km_since_coolant">~22,598 km</span> since — next ~333,900km or Jan 2028</td></tr>
-<tr data-system="Cooling" data-interval="40000" style="background:#fffbeb;"><td style="font-weight:600;color:var(--amber);">Cooling</td><td style="font-weight:600;">Hoses (Radiator/Cooling)</td><td>40,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Squeeze test; replace if soft, cracking, or spongy. Replace with radiator or any cooling job.</td><td>No standalone record · checked good, no perishing (Jun 2026)</td><td><span class="status-warn">&#9888;&#65039;</span> Squeeze-test before the expedition</td></tr>
-<tr data-system="Cooling" data-interval="100000" style="background:#fef2f2;"><td style="font-weight:600;color:var(--amber);">Cooling</td><td style="font-weight:600;">Thermostat</td><td>100,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Same rating as the fitted part (Toyota: opens 74–78°C). Bundle with coolant flush.</td><td><strong>NO RECORD</strong></td><td><span class="status-critical">&#10060; CRITICAL — no record</span></td></tr>
-<tr data-system="Cooling" data-interval="20000"><td style="font-weight:600;color:var(--amber);">Cooling</td><td style="font-weight:600;">Viscous Fan Clutch</td><td>20,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Proper cold + hot spin test at each major service. Daily visual for oil weep or wobble.</td><td>Apr 2026 @ 308,500km (Radiator King) — cold spin, hot spin, visual all passed</td><td><span class="status-ok">&#10003;</span> All tests passed Apr 2026 — healthy</td></tr>
-<tr data-system="Cooling" data-interval="100000" style="background:#fef2f2;"><td style="font-weight:600;color:var(--amber);">Cooling</td><td style="font-weight:600;">Water Pump</td><td>100,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Bundle with cambelt. Inspect weep hole at every service. A pump failure in the field is an expedition-ender.</td><td><strong>NO RECORD</strong> · no leak detected Apr 2026 @ 308,248km</td><td><span class="status-critical">&#10060; CRITICAL — replace proactively</span></td></tr>
+<tr data-interval="40000" data-system="Cooling"><td class="lc-warn">Cooling</td><td>Coolant — Flush</td><td>40,000 km</td><td class="lc-long">A full change (not just a top-up) restores the corrosion inhibitor package. Every 40,000km / 2 years (Service Checklist).</td><td class="lc-long">Full change Jan 2026 @ 293,949km (counts as the flush — owner, 4 Nov 2026) · topped up Apr and Oct 2026 · pressure test Apr 2026 (passed)</td><td><span class="lc-good">✓</span> <span data-fact="km_since_coolant">~22,598 km</span> since — next ~333,900km or Jan 2028</td></tr>
+<tr data-interval="40000" data-system="Cooling"><td class="lc-warn">Cooling</td><td>Hoses (Radiator/Cooling)</td><td>40,000 km</td><td class="lc-long">Squeeze test; replace if soft, cracking, or spongy. Replace with radiator or any cooling job.</td><td>No standalone record · checked good, no perishing (Jun 2026)</td><td><span class="lc-warn">⚠️</span> Squeeze-test before the expedition</td></tr>
+<tr data-interval="100000" data-system="Cooling"><td class="lc-warn">Cooling</td><td>Thermostat</td><td>100,000 km</td><td class="lc-long">Same rating as the fitted part (Toyota: opens 74–78°C). Bundle with coolant flush.</td><td><strong>NO RECORD</strong></td><td><strong class="lc-bad">❌ CRITICAL — no record</strong></td></tr>
+<tr data-interval="20000" data-system="Cooling"><td class="lc-warn">Cooling</td><td>Viscous Fan Clutch</td><td>20,000 km</td><td class="lc-long">Proper cold + hot spin test at each major service. Daily visual for oil weep or wobble.</td><td class="lc-long">Apr 2026 @ 308,500km (Radiator King) — cold spin, hot spin, visual all passed</td><td><span class="lc-good">✓</span> All tests passed Apr 2026 — healthy</td></tr>
+<tr data-interval="100000" data-system="Cooling"><td class="lc-warn">Cooling</td><td>Water Pump</td><td>100,000 km</td><td class="lc-long">Bundle with cambelt. Inspect weep hole at every service. A pump failure in the field is an expedition-ender.</td><td><strong>NO RECORD</strong> · no leak detected Apr 2026 @ 308,248km</td><td><strong class="lc-bad">❌ CRITICAL — replace proactively</strong></td></tr>
 <!-- DRIVETRAIN -->
-<tr data-system="Drivetrain" data-interval="40000"><td style="font-weight:600;color:var(--amber);">Drivetrain</td><td style="font-weight:600;">Differential Oils (F &amp; R)</td><td>40,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">After any crossing deeper than about 400 mm, check the oil; change it if milky (R13 §7).</td><td>Both Oct 2026 @ 314,819km (Castrol Transmax Axle EPX 85W-140)</td><td><span class="status-ok">&#10003;</span> <span data-fact="km_since_front_diff">~1,728 km</span> since — next ~354,800km</td></tr>
-<tr data-system="Drivetrain" data-interval="40000"><td style="font-weight:600;color:var(--amber);">Drivetrain</td><td style="font-weight:600;">Gearbox Oil (GL-4)</td><td>40,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">More frequent after water crossings. Check for milky colour.</td><td>Oct 2026 @ 314,819km (rebuilt Feb 2025 @ 271,200km)</td><td><span class="status-ok">&#10003;</span> <span data-fact="km_since_gearbox_oil">~1,728 km</span> since — next ~354,800km</td></tr>
-<tr data-system="Drivetrain" data-interval="5000"><td style="font-weight:600;color:var(--amber);">Drivetrain</td><td style="font-weight:600;">Propshaft Greasing</td><td>5,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Also after every water crossing. Front UJ failed at 37,048km — grease discipline is critical.</td><td>Oct 2026 @ 314,819km</td><td><span class="status-ok">&#10003;</span> Greased at the Oct 2026 service</td></tr>
-<tr data-system="Drivetrain" data-interval="40000"><td style="font-weight:600;color:var(--amber);">Drivetrain</td><td style="font-weight:600;">Transfer Case Oil</td><td>40,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">More frequent after water crossings.</td><td>Oct 2026 @ 314,819km (rebuilt Feb 2025 @ 271,200km)</td><td><span class="status-ok">&#10003;</span> <span data-fact="km_since_transfer">~1,728 km</span> since — next ~354,800km</td></tr>
-<tr data-system="Drivetrain" data-interval="5000"><td style="font-weight:600;color:var(--amber);">Drivetrain</td><td style="font-weight:600;">Universal Joints (U-Joints)</td><td>5,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Grease every 5,000km or after water crossing. Front UJ failed twice in 3 yrs — carry spare set (UJ-230 GUT21 + UJ-234 GUT20).</td><td>Front UJ replaced Apr 2026 @ 308,248km · all replaced Feb 2025 · greased Oct 2026</td><td><span class="status-ok">&#10003;</span> Greased Oct 2026</td></tr>
+<tr data-interval="40000" data-system="Drivetrain"><td class="lc-warn">Drivetrain</td><td>Differential Oils (F &amp; R)</td><td>40,000 km</td><td class="lc-long">After any crossing deeper than about 400 mm, check the oil; change it if milky (R13 §7).</td><td class="lc-long">Both Oct 2026 @ 314,819km (Castrol Transmax Axle EPX 85W-140)</td><td><span class="lc-good">✓</span> <span data-fact="km_since_front_diff">~1,728 km</span> since — next ~354,800km</td></tr>
+<tr data-interval="40000" data-system="Drivetrain"><td class="lc-warn">Drivetrain</td><td>Gearbox Oil (GL-4)</td><td>40,000 km</td><td>More frequent after water crossings. Check for milky colour.</td><td>Oct 2026 @ 314,819km (rebuilt Feb 2025 @ 271,200km)</td><td><span class="lc-good">✓</span> <span data-fact="km_since_gearbox_oil">~1,728 km</span> since — next ~354,800km</td></tr>
+<tr data-interval="5000" data-system="Drivetrain"><td class="lc-warn">Drivetrain</td><td>Propshaft Greasing</td><td>5,000 km</td><td class="lc-long">Also after every water crossing. Front UJ failed at 37,048km — grease discipline is critical.</td><td>Oct 2026 @ 314,819km</td><td><span class="lc-good">✓</span> Greased at the Oct 2026 service</td></tr>
+<tr data-interval="40000" data-system="Drivetrain"><td class="lc-warn">Drivetrain</td><td>Transfer Case Oil</td><td>40,000 km</td><td>More frequent after water crossings.</td><td>Oct 2026 @ 314,819km (rebuilt Feb 2025 @ 271,200km)</td><td><span class="lc-good">✓</span> <span data-fact="km_since_transfer">~1,728 km</span> since — next ~354,800km</td></tr>
+<tr data-interval="5000" data-system="Drivetrain"><td class="lc-warn">Drivetrain</td><td>Universal Joints (U-Joints)</td><td>5,000 km</td><td class="lc-long">Grease every 5,000km or after water crossing. Front UJ failed twice in 3 yrs — carry spare set (UJ-230 GUT21 + UJ-234 GUT20).</td><td class="lc-long">Front UJ replaced Apr 2026 @ 308,248km · all replaced Feb 2025 · greased Oct 2026</td><td><span class="lc-good">✓</span> Greased Oct 2026</td></tr>
 <!-- ENGINE -->
-<tr data-system="Engine" data-interval="15000"><td style="font-weight:600;color:var(--amber);">Engine</td><td style="font-weight:600;">Air Filter</td><td>15,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Shorten to 10,000km in Africa dusty conditions. Turbo amplifies damage from dirty air — do not skip.</td><td>Oct 2026 @ 314,819km (filter kit)</td><td><span class="status-ok">&#10003;</span> Next ~329,800km (shorter in dust)</td></tr>
-<tr data-system="Engine" data-interval="40000"><td style="font-weight:600;color:var(--amber);">Engine</td><td style="font-weight:600;">Belts (Fan Belt Kit)</td><td>40,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Replace immediately if cracking, glazing, or squealing. Multiple quality issues at G-Tec — use PW Auto Centre sourced belt only. Always carry a spare.</td><td>Apr 2026 @ 308,248km (PW Auto) · 7 fitments since 2019</td><td><span class="status-ok">&#10003;</span> Replaced Apr 2026</td></tr>
-<tr data-system="Engine" data-interval="5000"><td style="font-weight:600;color:var(--amber);">Engine</td><td style="font-weight:600;">Engine Oil</td><td>5,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Strict turbo interval — never exceed. 15W-40 diesel-rated oil (API CI-4 or higher). Turbo heat and soot degrade oil faster than NA engine.</td><td>Oct 2026 @ 314,819km</td><td><span class="status-ok">&#10003;</span> <span data-fact="km_since_engine_oil">~1,728 km</span> since — next ~319,800km</td></tr>
-<tr data-system="Engine" data-interval="5000"><td style="font-weight:600;color:var(--amber);">Engine</td><td style="font-weight:600;">Engine Oil Filter</td><td>5,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Change with every oil change — turbo requirement. Use genuine Toyota or GUD filter only.</td><td>Oct 2026 @ 314,819km (filter kit)</td><td><span class="status-ok">&#10003;</span> Changed with the oil</td></tr>
-<tr data-system="Engine" data-interval="monitor"><td style="font-weight:600;color:var(--amber);">Engine</td><td style="font-weight:600;">Engine Seals</td><td>Monitor</td><td style="font-size:.8rem;color:var(--steelmd);">Inspect at every service. Renewed Oct 2026: rear hub seals, knuckle kits, rocker cover gasket + half-moon seal, intake manifold gaskets.</td><td>Oct 2026 @ 314,819km</td><td><span class="status-ok">&#10003;</span> Renewed Oct 2026 — check they stay dry</td></tr>
-<tr data-system="Engine" data-interval="monitor"><td style="font-weight:600;color:var(--amber);">Engine</td><td style="font-weight:600;">Head Studs (Turbo)</td><td>Monitor</td><td style="font-size:.8rem;color:var(--steelmd);">Udel confirmed Jun 2026 that ARP head studs are not necessary for this engine and use case. Apr 2026 chemical block test passed — head gasket intact. Stock head bolts retained.</td><td><strong>NOT REQUIRED</strong></td><td><span class="status-ok">&#10003; Stock bolts adequate (Udel, Jun 2026)</span></td></tr>
-<tr data-system="Engine" data-interval="100000"><td style="font-weight:600;color:var(--amber);">Engine</td><td style="font-weight:600;">Timing Belt (Cambelt)</td><td>100,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Also 5 years, whichever first. Bundle water pump + cam/crank seals + thermostat at same visit.</td><td>Apr 2025 @ 273,023km (PW Auto — belt, tensioner, idler, cover)</td><td><span class="status-ok">&#10003;</span> Good (<span data-fact="km_since_cambelt">43,524 km</span> since) · replaced at the pre-departure service (RA-3)</td></tr>
-<tr data-system="Engine" data-interval="40000" style="background:#fef2f2;"><td style="font-weight:600;color:var(--amber);">Engine</td><td style="font-weight:600;">Valve Clearances (Tappets)</td><td>40,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Shim-type adjustment; all 12 valves reset to spec — see Valve Clearance Record card.</td><td>19 Jun 2026 @ 310,412km (Udel — 12 shims)</td><td><span class="status-ok">&#10003;</span> Set Jun 2026 — first recorded adjustment</td></tr>
+<tr data-interval="15000" data-system="Engine"><td class="lc-warn">Engine</td><td>Air Filter</td><td>15,000 km</td><td class="lc-long">Shorten to 10,000km in Africa dusty conditions. Turbo amplifies damage from dirty air — do not skip.</td><td>Oct 2026 @ 314,819km (filter kit)</td><td><span class="lc-good">✓</span> Next ~329,800km (shorter in dust)</td></tr>
+<tr data-interval="40000" data-system="Engine"><td class="lc-warn">Engine</td><td>Belts (Fan Belt Kit)</td><td>40,000 km</td><td class="lc-long">Replace immediately if cracking, glazing, or squealing. Multiple quality issues at G-Tec — use PW Auto Centre sourced belt only. Always carry a spare.</td><td>Apr 2026 @ 308,248km (PW Auto) · 7 fitments since 2019</td><td><span class="lc-good">✓</span> Replaced Apr 2026</td></tr>
+<tr data-interval="5000" data-system="Engine"><td class="lc-warn">Engine</td><td>Engine Oil</td><td>5,000 km</td><td class="lc-long">Strict turbo interval — never exceed. 15W-40 diesel-rated oil (API CI-4 or higher). Turbo heat and soot degrade oil faster than NA engine.</td><td>Oct 2026 @ 314,819km</td><td><span class="lc-good">✓</span> <span data-fact="km_since_engine_oil">~1,728 km</span> since — next ~319,800km</td></tr>
+<tr data-interval="5000" data-system="Engine"><td class="lc-warn">Engine</td><td>Engine Oil Filter</td><td>5,000 km</td><td class="lc-long">Change with every oil change — turbo requirement. Use genuine Toyota or GUD filter only.</td><td>Oct 2026 @ 314,819km (filter kit)</td><td><span class="lc-good">✓</span> Changed with the oil</td></tr>
+<tr data-interval="monitor" data-system="Engine"><td class="lc-warn">Engine</td><td>Engine Seals</td><td>Monitor</td><td class="lc-long">Inspect at every service. Renewed Oct 2026: rear hub seals, knuckle kits, rocker cover gasket + half-moon seal, intake manifold gaskets.</td><td>Oct 2026 @ 314,819km</td><td><span class="lc-good">✓</span> Renewed Oct 2026 — check they stay dry</td></tr>
+<tr data-interval="monitor" data-system="Engine"><td class="lc-warn">Engine</td><td>Head Studs (Turbo)</td><td>Monitor</td><td class="lc-long">Udel confirmed Jun 2026 that ARP head studs are not necessary for this engine and use case. Apr 2026 chemical block test passed — head gasket intact. Stock head bolts retained.</td><td><strong>NOT REQUIRED</strong></td><td><span class="lc-good">✓ Stock bolts adequate (Udel, Jun 2026)</span></td></tr>
+<tr data-interval="100000" data-system="Engine"><td class="lc-warn">Engine</td><td>Timing Belt (Cambelt)</td><td>100,000 km</td><td class="lc-long">Also 5 years, whichever first. Bundle water pump + cam/crank seals + thermostat at same visit.</td><td class="lc-long">Apr 2025 @ 273,023km (PW Auto — belt, tensioner, idler, cover)</td><td class="lc-long"><span class="lc-good">✓</span> Good (<span data-fact="km_since_cambelt">43,524 km</span> since) · replaced at the pre-departure service (RA-3)</td></tr>
+<tr data-interval="40000" data-system="Engine"><td class="lc-warn">Engine</td><td>Valve Clearances (Tappets)</td><td>40,000 km</td><td class="lc-long">Shim-type adjustment; all 12 valves reset to spec — see Valve Clearance Record card.</td><td>19 Jun 2026 @ 310,412km (Udel — 12 shims)</td><td><span class="lc-good">✓</span> Set Jun 2026 — first recorded adjustment</td></tr>
 <!-- FUEL SYSTEM -->
-<tr data-system="Fuel System" data-interval="20000"><td style="font-weight:600;color:var(--amber);">Fuel System</td><td style="font-weight:600;">Fuel Filter</td><td>20,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Shorten to 15,000km with low-grade or dirty diesel. Turbo amplifies injection system damage from contaminated fuel.</td><td>Oct 2026 @ 314,819km (filter kit; also Jun 2026, Udel)</td><td><span class="status-ok">&#10003;</span> Next ~334,800km</td></tr>
-<tr data-system="Fuel System" data-interval="100000"><td style="font-weight:600;color:var(--amber);">Fuel System</td><td style="font-weight:600;">Glow Plugs</td><td>100,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Test at each 100,000km service; replace a plug that fails the test (owner, 18 Nov 2026).</td><td>Tested Mar 2025 @ 272,185km (DupDiesel); R&amp;R Jun 2026 (Udel, injector recon) — not re-tested</td><td><span class="status-ok">&#10003;</span> Tested Mar 2025; R&amp;R Jun 2026</td></tr>
-<tr data-system="Fuel System" data-interval="100000"><td style="font-weight:600;color:var(--amber);">Fuel System</td><td style="font-weight:600;">Injection Pump</td><td>100,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Service and calibrate at major km milestones or if smoke, power loss, or hard-starting develops.</td><td>Jun 2026 @ 310,412km (Udel — VE pump rebuild) · prior Mar 2025 (DupDiesel, dyno 118kW/373Nm)</td><td><span class="status-ok">&#10003;</span> Rebuilt Jun 2026 (<span data-fact="km_since_injpump">~6,135 km</span> since)</td></tr>
-<tr data-system="Fuel System" data-interval="100000"><td style="font-weight:600;color:var(--amber);">Fuel System</td><td style="font-weight:600;">Injectors</td><td>100,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Pop test or flow test; replace if excessive smoke or uneven running. With turbo, worn injectors cause high EGT and uneven cylinder loading.</td><td>Jun 2026 @ 310,412km (Udel — recon, new nozzles x6) · prior Mar 2025 reman Toyota</td><td><span class="status-ok">&#10003;</span> Reconditioned Jun 2026 (<span data-fact="km_since_injectors">~6,135 km</span> since)</td></tr>
+<tr data-interval="20000" data-system="Fuel System"><td class="lc-warn">Fuel System</td><td>Fuel Filter</td><td>20,000 km</td><td class="lc-long">Shorten to 15,000km with low-grade or dirty diesel. Turbo amplifies injection system damage from contaminated fuel.</td><td>Oct 2026 @ 314,819km (filter kit; also Jun 2026, Udel)</td><td><span class="lc-good">✓</span> Next ~334,800km</td></tr>
+<tr data-interval="100000" data-system="Fuel System"><td class="lc-warn">Fuel System</td><td>Glow Plugs</td><td>100,000 km</td><td class="lc-long">Test at each 100,000km service; replace a plug that fails the test (owner, 18 Nov 2026).</td><td class="lc-long">Tested Mar 2025 @ 272,185km (DupDiesel); R&amp;R Jun 2026 (Udel, injector recon) — not re-tested</td><td><span class="lc-good">✓</span> Tested Mar 2025; R&amp;R Jun 2026</td></tr>
+<tr data-interval="100000" data-system="Fuel System"><td class="lc-warn">Fuel System</td><td>Injection Pump</td><td>100,000 km</td><td class="lc-long">Service and calibrate at major km milestones or if smoke, power loss, or hard-starting develops.</td><td class="lc-long">Jun 2026 @ 310,412km (Udel — VE pump rebuild) · prior Mar 2025 (DupDiesel, dyno 118kW/373Nm)</td><td><span class="lc-good">✓</span> Rebuilt Jun 2026 (<span data-fact="km_since_injpump">~6,135 km</span> since)</td></tr>
+<tr data-interval="100000" data-system="Fuel System"><td class="lc-warn">Fuel System</td><td>Injectors</td><td>100,000 km</td><td class="lc-long">Pop test or flow test; replace if excessive smoke or uneven running. With turbo, worn injectors cause high EGT and uneven cylinder loading.</td><td class="lc-long">Jun 2026 @ 310,412km (Udel — recon, new nozzles x6) · prior Mar 2025 reman Toyota</td><td><span class="lc-good">✓</span> Reconditioned Jun 2026 (<span data-fact="km_since_injectors">~6,135 km</span> since)</td></tr>
 <!-- SUSPENSION -->
-<tr data-system="Suspension" data-interval="20000" style="background:#fffbeb;"><td style="font-weight:600;color:var(--amber);">Suspension</td><td style="font-weight:600;">Ball Joints</td><td>20,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Inspect at every major service. Check for play and torn boots.</td><td>No dedicated record — check at the Snyman 4×4 assessment (date not set)</td><td><span class="status-warn">&#9888;&#65039;</span> Inspection needed</td></tr>
-<tr data-system="Suspension" data-interval="20000" style="background:#fffbeb;"><td style="font-weight:600;color:var(--amber);">Suspension</td><td style="font-weight:600;">Bushings (Suspension)</td><td>20,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Inspect at each major service. Greasable shackles fitted Jan 2026 — check nipples are clear and accepting grease.</td><td>Polyurethane rear bushes + greasable shackles: Apr 2025 @ 273,023km · Regrease: Mar 2026 @ 296,000km</td><td><span class="status-warn">&#9888;&#65039;</span> Inspect at next service</td></tr>
-<tr data-system="Suspension" data-interval="20000"><td style="font-weight:600;color:var(--amber);">Suspension</td><td style="font-weight:600;">Shock Absorbers</td><td>20,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Inspect for leaking seals and worn lower bushings.</td><td>Front OME Nitrocharger Plus 63008: 20 Oct 2026 · rear 63111: Jan 2026 @ 294,500km</td><td><span class="status-ok">&#10003;</span> Both pairs recent</td></tr>
-<tr data-system="Suspension" data-interval="5000" style="background:#fffbeb;"><td style="font-weight:600;color:var(--amber);">Suspension</td><td style="font-weight:600;">Steering Linkage Lubrication</td><td>5,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Every service, strict. Grease all nipples. Check for play and torn boots at same time.</td><td>Jan 2026 @ 293,949km (last in the ledger)</td><td><span class="status-warn">&#9888;&#65039;</span> Past its 5,000km interval — grease at the next service</td></tr>
-<tr data-system="Suspension" data-interval="40000"><td style="font-weight:600;color:var(--amber);">Suspension</td><td style="font-weight:600;">Wheel Bearings (Repack)</td><td>40,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">All four new Oct 2026; repack every 40,000km (owner, 25 Oct 2026). Inspect seals at the same time.</td><td>All four new Oct 2026 @ 314,819km (rear HD kits with hub seals)</td><td><span class="status-ok">&#10003;</span> <span data-fact="km_since_wheel_bearings">~1,728 km</span> since — next repack ~354,800km</td></tr>
+<tr data-interval="20000" data-system="Suspension"><td class="lc-warn">Suspension</td><td>Ball Joints</td><td>20,000 km</td><td class="lc-long">Inspect at every major service. Check for play and torn boots.</td><td class="lc-long">No dedicated record — check at the Snyman 4×4 assessment (date not set)</td><td><span class="lc-warn">⚠️</span> Inspection needed</td></tr>
+<tr data-interval="20000" data-system="Suspension"><td class="lc-warn">Suspension</td><td>Bushings (Suspension)</td><td>20,000 km</td><td class="lc-long">Inspect at each major service. Greasable shackles fitted Jan 2026 — check nipples are clear and accepting grease.</td><td class="lc-long">Polyurethane rear bushes + greasable shackles: Apr 2025 @ 273,023km · Regrease: Mar 2026 @ 296,000km</td><td><span class="lc-warn">⚠️</span> Inspect at next service</td></tr>
+<tr data-interval="20000" data-system="Suspension"><td class="lc-warn">Suspension</td><td>Shock Absorbers</td><td>20,000 km</td><td>Inspect for leaking seals and worn lower bushings.</td><td class="lc-long">Front OME Nitrocharger Plus 63008: 20 Oct 2026 · rear 63111: Jan 2026 @ 294,500km</td><td><span class="lc-good">✓</span> Both pairs recent</td></tr>
+<tr data-interval="5000" data-system="Suspension"><td class="lc-warn">Suspension</td><td>Steering Linkage Lubrication</td><td>5,000 km</td><td class="lc-long">Every service, strict. Grease all nipples. Check for play and torn boots at same time.</td><td>Jan 2026 @ 293,949km (last in the ledger)</td><td><span class="lc-warn">⚠️</span> Past its 5,000km interval — grease at the next service</td></tr>
+<tr data-interval="40000" data-system="Suspension"><td class="lc-warn">Suspension</td><td>Wheel Bearings (Repack)</td><td>40,000 km</td><td class="lc-long">All four new Oct 2026; repack every 40,000km (owner, 25 Oct 2026). Inspect seals at the same time.</td><td class="lc-long">All four new Oct 2026 @ 314,819km (rear HD kits with hub seals)</td><td><span class="lc-good">✓</span> <span data-fact="km_since_wheel_bearings">~1,728 km</span> since — next repack ~354,800km</td></tr>
 <!-- TURBO -->
-<tr data-system="Turbo" data-interval="10000" style="background:#fffbeb;"><td style="font-weight:600;color:var(--amber);">Turbo</td><td style="font-weight:600;">Boost Pipes &amp; Clamps</td><td>10,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Listen for hissing under load. Check all intercooler pipe clamps are tight. A boost leak drops power and raises EGT — can cause overheat.</td><td>Visual check Apr 2026 @ 308,248km (PW Auto)</td><td><span class="status-warn">&#9888;&#65039;</span> Inspect at next service — clamp condition unconfirmed</td></tr>
-<tr data-system="Turbo" data-interval="20000" style="background:#fffbeb;"><td style="font-weight:600;color:var(--amber);">Turbo</td><td style="font-weight:600;">Intercooler</td><td>20,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">External fin clean every 20,000km. Inspect rubber boots for oil contamination (indicates turbo seal wear). Check mounting brackets for cracks.</td><td>Intercooler installed Jul 2012 @ 50,637km · checked Jun 2026 (Udel)</td><td><span class="status-ok">&#10003;</span> Checked Jun 2026 — functioning well</td></tr>
-<tr data-system="Turbo" data-interval="40000" style="background:#fffbeb;"><td style="font-weight:600;color:var(--amber);">Turbo</td><td style="font-weight:600;">Turbo Drain Hose</td><td>40,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Replace if oil-soaked, cracking, soft, or collapsed. A blocked drain hose forces oil past turbo seals — direct cause of blue smoke.</td><td>Mar 2025 @ 272,185km (DupDiesel)</td><td><span class="status-warn">&#9888;&#65039;</span> Over 40,000km since Mar 2025 — inspect at the next service</td></tr>
-<tr data-system="Turbo" data-interval="40000" style="background:#fffbeb;"><td style="font-weight:600;color:var(--amber);">Turbo</td><td style="font-weight:600;">Turbo Oil Feed Line</td><td>40,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Inspect banjo fittings and hose condition. Replace if cracking or oil-soaked. Feeds pressurised oil to turbo bearings — failure = turbo seizure.</td><td>Oil hose replaced Aug 2023 @ 224,406km (SAC)</td><td><span class="status-warn">&#9888;&#65039;</span> <span data-fact="km_since_turbo">~92,141 km</span> since replacement — inspect at next service</td></tr>
-<tr data-system="Turbo" data-interval="10000" style="background:#fffbeb;"><td style="font-weight:600;color:var(--amber);">Turbo</td><td style="font-weight:600;">Turbo Shaft Play</td><td>10,000 km</td><td style="font-size:.8rem;color:var(--steelmd);">Grasp shaft and check radial + axial play. Minimal radial play acceptable; significant axial (in/out) play indicates bearing wear. Check after any smoke event.</td><td>Turbo recon Aug 2023 @ 224,406km (SAC) · <span data-fact="km_since_turbo">~92,141 km</span> on reconditioned unit · Shaft play not recorded</td><td><span class="status-warn">&#9888;&#65039;</span> No shaft play record — check at next service</td></tr>
+<tr data-interval="10000" data-system="Turbo"><td class="lc-warn">Turbo</td><td>Boost Pipes &amp; Clamps</td><td>10,000 km</td><td class="lc-long">Listen for hissing under load. Check all intercooler pipe clamps are tight. A boost leak drops power and raises EGT — can cause overheat.</td><td>Visual check Apr 2026 @ 308,248km (PW Auto)</td><td><span class="lc-warn">⚠️</span> Inspect at next service — clamp condition unconfirmed</td></tr>
+<tr data-interval="20000" data-system="Turbo"><td class="lc-warn">Turbo</td><td>Intercooler</td><td>20,000 km</td><td class="lc-long">External fin clean every 20,000km. Inspect rubber boots for oil contamination (indicates turbo seal wear). Check mounting brackets for cracks.</td><td class="lc-long">Intercooler installed Jul 2012 @ 50,637km · checked Jun 2026 (Udel)</td><td><span class="lc-good">✓</span> Checked Jun 2026 — functioning well</td></tr>
+<tr data-interval="40000" data-system="Turbo"><td class="lc-warn">Turbo</td><td>Turbo Drain Hose</td><td>40,000 km</td><td class="lc-long">Replace if oil-soaked, cracking, soft, or collapsed. A blocked drain hose forces oil past turbo seals — direct cause of blue smoke.</td><td>Mar 2025 @ 272,185km (DupDiesel)</td><td class="lc-long"><span class="lc-warn">⚠️</span> Over 40,000km since Mar 2025 — inspect at the next service</td></tr>
+<tr data-interval="40000" data-system="Turbo"><td class="lc-warn">Turbo</td><td>Turbo Oil Feed Line</td><td>40,000 km</td><td class="lc-long">Inspect banjo fittings and hose condition. Replace if cracking or oil-soaked. Feeds pressurised oil to turbo bearings — failure = turbo seizure.</td><td>Oil hose replaced Aug 2023 @ 224,406km (SAC)</td><td><span class="lc-warn">⚠️</span> <span data-fact="km_since_turbo">~92,141 km</span> since replacement — inspect at next service</td></tr>
+<tr data-interval="10000" data-system="Turbo"><td class="lc-warn">Turbo</td><td>Turbo Shaft Play</td><td>10,000 km</td><td class="lc-long">Grasp shaft and check radial + axial play. Minimal radial play acceptable; significant axial (in/out) play indicates bearing wear. Check after any smoke event.</td><td class="lc-long">Turbo recon Aug 2023 @ 224,406km (SAC) · <span data-fact="km_since_turbo">~92,141 km</span> on reconditioned unit · Shaft play not recorded</td><td><span class="lc-warn">⚠️</span> No shaft play record — check at next service</td></tr>
 </tbody>
-</table>
+</table></div>
 </div>
-</div>
+</div></div>
+<div class="lc-card">
 
-<div class="card">
-<div class="card-header">
-<div class="card-title">&#128295; Valve Clearance Record — 19 Jun 2026 (Udel)</div>
-<div class="card-why">First recorded 12-valve adjustment in the vehicle's history. Shim-type; all valves measured and reset into spec.</div>
-</div>
-<div class="card-body">
-<p style="margin:0 0 .5rem;font-size:.9rem;line-height:1.5;">Spec: <strong>Intake 0.15–0.25 mm</strong> · <strong>Exhaust 0.35–0.45 mm</strong> (cold). All figures in mm — <strong>was</strong> = measured before adjustment, <strong>set</strong> = after.</p>
-<table style="width:100%;border-collapse:collapse;font-size:.85rem;line-height:1.4;">
-<thead><tr style="background:var(--steeldk);color:#fff;">
-<th style="padding:.3rem .5rem;text-align:left;">Cyl</th>
-<th style="padding:.3rem .5rem;">Intake was</th>
-<th style="padding:.3rem .5rem;">Intake set</th>
-<th style="padding:.3rem .5rem;">Exhaust was</th>
-<th style="padding:.3rem .5rem;">Exhaust set</th>
+<h3 class="lc-card-title">🔧 Valve Clearance Record — 19 Jun 2026 (Udel)</h3>
+<p class="lc-card-sub">First recorded 12-valve adjustment in the vehicle's history. Shim-type; all valves measured and reset into spec.</p>
+
+<div class="lc-card-body">
+<p>Spec: <strong>Intake 0.15–0.25 mm</strong> · <strong>Exhaust 0.35–0.45 mm</strong> (cold). All figures in mm — <strong>was</strong> = measured before adjustment, <strong>set</strong> = after.</p>
+<div class="lc-table-wrap"><table class="lc-table lc-table--dense">
+<thead><tr>
+<th>Cyl</th>
+<th>Intake was</th>
+<th>Intake set</th>
+<th>Exhaust was</th>
+<th>Exhaust set</th>
 </tr></thead>
 <tbody>
-<tr><td style="padding:.25rem .5rem;font-weight:600;">1</td><td style="padding:.25rem .5rem;text-align:center;">0.08</td><td style="padding:.25rem .5rem;text-align:center;font-weight:600;color:var(--green-ok);">0.23</td><td style="padding:.25rem .5rem;text-align:center;">0.33</td><td style="padding:.25rem .5rem;text-align:center;font-weight:600;color:var(--green-ok);">0.43</td></tr>
-<tr><td style="padding:.25rem .5rem;font-weight:600;">2</td><td style="padding:.25rem .5rem;text-align:center;">0.08</td><td style="padding:.25rem .5rem;text-align:center;font-weight:600;color:var(--green-ok);">0.23</td><td style="padding:.25rem .5rem;text-align:center;">0.35</td><td style="padding:.25rem .5rem;text-align:center;font-weight:600;color:var(--green-ok);">0.43</td></tr>
-<tr><td style="padding:.25rem .5rem;font-weight:600;">3</td><td style="padding:.25rem .5rem;text-align:center;">0.08</td><td style="padding:.25rem .5rem;text-align:center;font-weight:600;color:var(--green-ok);">0.23</td><td style="padding:.25rem .5rem;text-align:center;">0.38</td><td style="padding:.25rem .5rem;text-align:center;font-weight:600;color:var(--green-ok);">0.43</td></tr>
-<tr><td style="padding:.25rem .5rem;font-weight:600;">4</td><td style="padding:.25rem .5rem;text-align:center;">0.08</td><td style="padding:.25rem .5rem;text-align:center;font-weight:600;color:var(--green-ok);">0.26</td><td style="padding:.25rem .5rem;text-align:center;">0.28</td><td style="padding:.25rem .5rem;text-align:center;font-weight:600;color:var(--green-ok);">0.45</td></tr>
-<tr><td style="padding:.25rem .5rem;font-weight:600;">5</td><td style="padding:.25rem .5rem;text-align:center;">0.08</td><td style="padding:.25rem .5rem;text-align:center;font-weight:600;color:var(--green-ok);">0.25</td><td style="padding:.25rem .5rem;text-align:center;">0.35</td><td style="padding:.25rem .5rem;text-align:center;font-weight:600;color:var(--green-ok);">0.45</td></tr>
-<tr><td style="padding:.25rem .5rem;font-weight:600;">6</td><td style="padding:.25rem .5rem;text-align:center;">0.08</td><td style="padding:.25rem .5rem;text-align:center;font-weight:600;color:var(--green-ok);">0.25</td><td style="padding:.25rem .5rem;text-align:center;">0.33</td><td style="padding:.25rem .5rem;text-align:center;font-weight:600;color:var(--green-ok);">0.43</td></tr>
+<tr><td>1</td><td>0.08</td><td class="lc-good">0.23</td><td>0.33</td><td class="lc-good">0.43</td></tr>
+<tr><td>2</td><td>0.08</td><td class="lc-good">0.23</td><td>0.35</td><td class="lc-good">0.43</td></tr>
+<tr><td>3</td><td>0.08</td><td class="lc-good">0.23</td><td>0.38</td><td class="lc-good">0.43</td></tr>
+<tr><td>4</td><td>0.08</td><td class="lc-good">0.26</td><td>0.28</td><td class="lc-good">0.45</td></tr>
+<tr><td>5</td><td>0.08</td><td class="lc-good">0.25</td><td>0.35</td><td class="lc-good">0.45</td></tr>
+<tr><td>6</td><td>0.08</td><td class="lc-good">0.25</td><td>0.33</td><td class="lc-good">0.43</td></tr>
 </tbody>
-</table>
-<p style="margin:.6rem 0 0;font-size:.82rem;color:var(--steelmd);line-height:1.5;">All six intakes were tight at 0.08 mm — below the 0.15 mm minimum, the classic high-km 1HZ tightening pattern — and reset to the upper half of spec to allow for future seat recession. Two values sit on the limit: cyl 4 intake 0.26 mm (0.01 over max) and exhausts on cyl 4/5 at 0.45 mm (= max).</p>
+</table></div>
+<p>All six intakes were tight at 0.08 mm — below the 0.15 mm minimum, the classic high-km 1HZ tightening pattern — and reset to the upper half of spec to allow for future seat recession. Two values sit on the limit: cyl 4 intake 0.26 mm (0.01 over max) and exhausts on cyl 4/5 at 0.45 mm (= max).</p>
 </div>
 </div>
+<h2 class="lc-section" id="s10"><span class="lc-section-num">§10</span><span>Ledger Supplements</span><span class="lc-section-sub">FULL CHRONOLOGICAL RECORD</span></h2>
+<p class="lc-lead">The complete 338-row chronological service ledger lives in two R8 supplements, split at the 200,000 km boundary. All future service entries land in the Current ledger only. The Excel workbook remains the ledger of record.</p>
+<div class="lc-cards">
+<a class="lc-card-link" href="LC76_Service_Checklist.html"><div class="lc-card"><h3 class="lc-card-title">Service Checklist</h3><div class="lc-card-body">Interactive interval checklist — what is due at each service milestone.</div><span class="lc-badge">Open</span></div></a>
+<a class="lc-card-link" href="LC76_Service_Ledger_Archive.html"><div class="lc-card"><h3 class="lc-card-title">Service Ledger — Archive</h3><div class="lc-card-body">Chronological line-item record, 0–200,000 km (2010–2021). Closed era.</div><span class="lc-badge">Open</span></div></a>
+<a class="lc-card-link" href="LC76_Service_Ledger_Current.html"><div class="lc-card"><h3 class="lc-card-title">Service Ledger — Current</h3><div class="lc-card-body">Chronological line-item record, 200,000 km to present. Live era — future entries land here.</div><span class="lc-badge">Open</span></div></a>
+</div>
+</main><!-- end sticky-nav-unit -->
 
-<div class="sec-header" id="s10"><span class="sec-num">§10</span><span class="sec-title">Ledger Supplements</span><span class="sec-sub">FULL CHRONOLOGICAL RECORD</span></div>
-<p class="lead" style="font-size:.86rem;color:var(--steeldk);line-height:1.65;margin:0 0 6px">The complete 338-row chronological service ledger lives in two R8 supplements, split at the 200,000 km boundary. All future service entries land in the Current ledger only. The Excel workbook remains the ledger of record.</p>
-<div class="supp-grid">
-<a class="supp-link" href="LC76_Service_Checklist.html"><div class="supp-card"><div class="supp-name">Service Checklist</div><div class="supp-desc">Interactive interval checklist — what is due at each service milestone.</div><span class="supp-tag">Open</span></div></a>
-<a class="supp-link" href="LC76_Service_Ledger_Archive.html"><div class="supp-card"><div class="supp-name">Service Ledger — Archive</div><div class="supp-desc">Chronological line-item record, 0–200,000 km (2010–2021). Closed era.</div><span class="supp-tag">Open</span></div></a>
-<a class="supp-link" href="LC76_Service_Ledger_Current.html"><div class="supp-card"><div class="supp-name">Service Ledger — Current</div><div class="supp-desc">Chronological line-item record, 200,000 km to present. Live era — future entries land here.</div><span class="supp-tag">Open</span></div></a>
-</div>
-</main>
+
 <script>
 const AGG={"total":898734,"rpk":2.85,"schedPct":24.4,"drivelinePct":27,"records":338,"odo":314819,"yearly":[[2010,5964,0],[2011,1821,0],[2012,7696,684],[2013,6430,0],[2014,6163,1200],[2015,2727,0],[2016,0,19723],[2017,10687,4454],[2018,11781,3740],[2019,17225,0],[2020,8688,4719],[2021,13774,25139],[2022,3374,57568],[2023,29783,83593],[2024,11765,94344],[2025,38205,158333],[2026,43496,225658]],"cum":[[10384,2031],[20000,5963],[29606,7785],[42304,13480],[49913,15481],[50637,16165],[60633,21077],[70707,22595],[81065,29958],[89395,32685],[100000,50425],[103832,52408],[115033,61297],[116600,64276],[128648,66074],[135023,67549],[140260,74280],[146929,76228],[151354,83070],[159805,96070],[165942,97345],[170324,100295],[175011,101578],[179000,106297],[179578,111016],[191658,113702],[196464,132851],[202066,152615],[210834,155409],[212330,194163],[212769,194743],[215000,213557],[218742,224712],[220615,230612],[221000,245825],[224406,278605],[228696,281085],[243189,295159],[245370,322928],[247000,326933],[249468,331878],[250894,354367],[252724,356639],[252800,373883],[255000,374133],[260491,381305],[263000,403178],[263500,405878],[264005,415827],[264347,433042],[271056,446801],[271200,552113],[272185,570371],[273023,613120],[275000,617126],[278675,622740],[281671,629580],[293444,629580],[293949,672865],[294500,712493],[296000,713091],[296500,734330],[296600,735080],[308248,751538],[308500,751788],[308684,752738],[310412,789467],[311263,792104],[314624,816890],[314819,898734]],"pareto":[["Tyres",88882],["Gearbox",74995],["Clutch",66692],["Suspension",66215],["Diff",52131],["Brakes",38586],["Workshop labour",35362],["Hub set",27769],["Axles & hubs",25749],["Turbo",19457],["Other",183317]],"unschedTotal":679155,"bands":[["0\u201350k",15482,0.31,false],["50\u2013100k",17204,0.34,false],["100\u2013150k",43544,0.87,false],["150\u2013200k",56622,1.13,false],["200\u2013250k",199027,3.98,false],["250\u2013300k",403202,8.06,false],["300\u2013350k",163654,11.04,true]],"ann":[[212330,38754,"Transfer shaft"],[224406,20810,"Turbo recon"],[245370,27769,"Hub set"],[250894,22489,"Clutch 3 HD"],[271200,97786,"Drivetrain rebuild"],[273023,39643,"275k svc + cambelt"],[294500,38903,"OME leaf springs"],[310412,36729,"Injection overhaul"],[314819,74548,"315k svc + axles"]]};
 function filterGrid(){const sys=document.getElementById('filterSystem').value;const interval=document.getElementById('filterInterval').value;const rows=document.querySelectorAll('#maintGrid tbody tr');let visible=0;rows.forEach(row=>{const sysMatch=!sys||row.dataset.system===sys;const intMatch=!interval||row.dataset.interval===interval;const show=sysMatch&&intMatch;row.style.display=show?'':'none';if(show)visible++;});const count=document.getElementById('gridCount');if(sys||interval){count.textContent=visible+' item'+(visible!==1?'s':'');}else{count.textContent='';}}
