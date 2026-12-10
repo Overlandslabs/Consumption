@@ -1,628 +1,380 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="LC76 Library">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0d0e12">
+<meta charset="utf-8"/><script>/* Light or Dark, as chosen on the Index (9 Dec 2026); otherwise the phone decides */try{var t=localStorage.getItem('lc76-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<meta content="width=device-width,initial-scale=1.0,viewport-fit=cover" name="viewport"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="LC76 Library" name="apple-mobile-web-app-title"/>
+<meta content="yes" name="mobile-web-app-capable"/>
+<meta content="#0d0e12" name="theme-color"/>
 <title>LC76 · Crank Battery Care</title>
-<link rel="manifest" href="manifest-ref.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="manifest-ref.json" rel="manifest"/>
+
+
+
+<link href="LC76_Library.css" rel="stylesheet"/>
 <style>
-:root{
-  --ink:#0d0e12;--paper:#dad2c0;--paper2:#edeae0;--rule:#d4cfc4;
-  --amber:#b86800;--amber2:#e07800;
-  --steeldk:#2a2f3a;--steelmd:#6a7080;--steellt:#a8b0bc;
-  --red-warn:#B91C1C;--green-ok:#059669;
-  --mono:'IBM Plex Mono',monospace;
-  --sans:'Oswald',sans-serif;
-  --display:'Bebas Neue',sans-serif;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;overflow-x:clip;overscroll-behavior-x:none}
-
-/* ── STICKY NAV ── */
-.sticky-nav-unit{position:sticky;top:0;z-index:100;padding-top:env(safe-area-inset-top);background:var(--ink)}
-.sticky-nav-unit::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--ink)}
-.std-header{background:var(--ink);padding:18px 24px 14px;position:relative;border-bottom:3px solid var(--amber)}
-.std-eyebrow{font-family:var(--mono);font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--steelmd);margin-bottom:6px}
-.std-title{font-family:var(--display);font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:.06em;color:var(--amber2);line-height:1}
-.std-sub{font-family:var(--mono);font-size:.54rem;letter-spacing:.12em;color:rgba(255,200,100,.65);margin-top:5px}
-.std-vehicle{font-family:var(--mono);font-size:.48rem;letter-spacing:.08em;color:var(--steelmd);margin-top:8px}
-.lib-home-btn{position:absolute;top:14px;right:16px;display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--amber2);background:rgba(232,120,0,.15);border:1px solid var(--amber2);border-radius:20px;padding:6px 12px;min-height:32px;white-space:nowrap;transition:background .2s}
-.lib-home-btn:hover{background:rgba(232,120,0,.30)}
-.toc-bar::-webkit-scrollbar{display:none}
-  .toc-bar{background:var(--steeldk);padding:7px 24px;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-bottom:2px solid var(--amber)}
-.toc-label{font-family:var(--mono);font-size:.46rem;letter-spacing:.18em;color:var(--steellt);text-transform:uppercase;margin-right:4px;flex-shrink:0}
-.toc-link{font-family:var(--mono);font-size:.46rem;color:rgba(255,255,255,.45);text-decoration:none;padding:2px 6px;border:1px solid transparent;transition:all .12s;white-space:nowrap;cursor:pointer}
-.toc-link:hover,.toc-link.active{color:var(--amber2);border-color:var(--amber2);background:rgba(232,120,0,.1)}
-
-/* ── CONTENT ── */
-.content{padding:24px 5% 80px;max-width:100%}
-.lead{font-size:.92rem;color:var(--steeldk);line-height:1.7;margin:6px 0 4px}
-.p{font-size:.86rem;color:var(--steeldk);line-height:1.65;margin:10px 0}
-.p strong{color:var(--ink);font-weight:600}
-
-/* ── SECTION HEADERS ── */
-.sec-header{display:flex;align-items:center;gap:12px;padding:10px 5%;background:var(--steeldk);border-left:5px solid var(--amber2);margin:34px 0 0;margin-left:-5%;margin-right:-5%}
-.sec-num{font-family:var(--mono);font-size:.58rem;font-weight:600;color:#fff;background:var(--amber);padding:3px 8px;letter-spacing:.12em;flex-shrink:0}
-.sec-title{font-family:var(--display);font-size:1.7rem;letter-spacing:.10em;color:#fff;line-height:1}
-.sec-sub{font-family:var(--mono);font-size:.44rem;letter-spacing:.10em;color:var(--steellt);margin-left:auto;flex-shrink:0;text-align:right}
-
-/* ── SUBSECTIONS ── */
-.subsec{background:var(--paper2);border-left:3px solid var(--amber);padding:6px 16px 6px 14px;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
-.subsec-title{font-family:var(--display);font-size:1.1rem;letter-spacing:.12em;color:var(--ink)}
-.subsec-tag{font-family:var(--mono);font-size:.44rem;letter-spacing:.12em;color:var(--steelmd);text-transform:uppercase;margin-left:auto}
-
-/* ── RULE BOXES ── */
-.rule{border-left:4px solid;padding:11px 15px;margin:12px 0;font-family:var(--sans);font-size:.86rem;line-height:1.65}
-.rule .rule-hdr{font-weight:700;display:block;margin-bottom:5px;font-family:var(--sans);font-size:.92rem;letter-spacing:.01em}
-.rule strong{font-weight:700;color:inherit}
-.rule u{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
-.rule-warn{background:#fff4f0;border-color:var(--red-warn);color:#5a1010}
-.rule-warn .rule-hdr{color:var(--red-warn)}
-.rule-note{background:#fffbe8;border-color:var(--amber2);color:#4a3000}
-.rule-note .rule-hdr{color:var(--amber)}
-.rule-ok{background:#f0fff8;border-color:var(--green-ok);color:#0a3a20}
-.rule-ok .rule-hdr{color:var(--green-ok)}
-.rule-info{background:var(--paper2);border-color:var(--steelmd);color:var(--steeldk)}
-.rule-info .rule-hdr{color:var(--steelmd)}
-
-/* ── SPEC TABLES ── */
-.spec-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.82rem}
-.spec-table caption{font-family:var(--mono);font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:var(--steelmd);text-align:left;padding-bottom:6px}
-.spec-table th{background:var(--steeldk);color:#fff;font-family:var(--mono);font-size:.44rem;letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;text-align:left}
-.spec-table td{padding:6px 10px;border-bottom:1px solid var(--rule);vertical-align:top;font-family:var(--sans)}
-.spec-table tr:nth-child(even) td{background:var(--paper2)}
-.mono{font-family:var(--mono);font-size:.72rem;color:var(--amber)}
-.v-good{color:var(--green-ok);font-weight:600}
-.v-warn{color:var(--amber);font-weight:600}
-.v-bad{color:var(--red-warn);font-weight:600}
-
-/* ── CHECK LISTS ── */
-.task{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
-.task-box{width:16px;height:16px;min-width:16px;border:2px solid var(--steelmd);border-radius:2px;flex-shrink:0;margin-top:3px}
-.task-body{flex:1}
-.task-name{font-family:var(--sans);font-size:.88rem;font-weight:600;color:var(--ink)}
-.task-detail{font-family:var(--sans);font-size:.8rem;color:var(--steeldk);line-height:1.5;margin-top:2px}
-.task-spec{font-family:var(--mono);font-size:.54rem;color:var(--steeldk);margin-top:4px;border-top:1px solid var(--rule);padding-top:4px}
-.freq{font-family:var(--mono);font-size:.42rem;letter-spacing:.10em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--steelmd);color:var(--steelmd);white-space:nowrap;font-weight:600;border-radius:2px}
-
-/* ── CARDS ── */
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
-.data-card{background:var(--paper2);border:1px solid var(--rule);border-top:3px solid var(--amber);padding:12px 14px}
-.data-card h4{font-family:var(--display);font-size:1.05rem;letter-spacing:.08em;color:var(--ink);margin-bottom:6px}
-.data-card p{font-size:.8rem;color:var(--steeldk);line-height:1.55}
-.data-card .big{font-family:var(--mono);font-size:1.1rem;font-weight:600;color:var(--amber);display:block;margin:2px 0}
-
-/* ── STEP LIST ── */
-.steps{counter-reset:step;margin:12px 0;padding:0;list-style:none}
-.steps li{counter-increment:step;position:relative;padding:8px 0 8px 38px;border-bottom:1px solid var(--rule);font-size:.84rem;color:var(--steeldk);line-height:1.55}
-.steps li::before{content:counter(step);position:absolute;left:0;top:8px;width:24px;height:24px;background:var(--amber);color:#fff;font-family:var(--mono);font-size:.7rem;font-weight:600;display:flex;align-items:center;justify-content:center;border-radius:50%}
-.steps li strong{color:var(--ink);font-weight:600}
-
-/* ── DECISION ── */
-.tree{margin:14px 0}
-.tree-row{display:flex;gap:0;border:1px solid var(--rule);margin-bottom:-1px;background:var(--paper2)}
-.tree-q{flex:1;padding:9px 12px;font-size:.82rem;color:var(--ink);font-weight:600}
-.tree-a{flex:1.4;padding:9px 12px;font-size:.8rem;color:var(--steeldk);border-left:3px solid var(--amber);background:#fff}
-
-/* ── XREF ── */
-.xref-bar{background:var(--steeldk);padding:9px 5%;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:32px -5% 0}
-.xref-label{font-family:var(--mono);font-size:.46rem;letter-spacing:.16em;color:var(--steellt);text-transform:uppercase;margin-right:6px}
-.xref-pill{font-family:var(--mono);font-size:.46rem;letter-spacing:.08em;color:var(--amber2);background:rgba(232,120,0,.12);border:1px solid rgba(232,120,0,.4);padding:3px 9px;text-decoration:none;white-space:nowrap}
-.xref-pill:hover{background:rgba(232,120,0,.25)}
-
-/* ── FOOTER ── */
-
-/* ── MOBILE ── */
-@media(max-width:600px){
-  .std-header{padding:14px 16px 12px}
-  .std-title{font-size:clamp(1.6rem,6vw,2.4rem)}
-  .lib-home-btn{top:12px;right:12px}
-  .toc-bar{padding:5px 12px!important}
-  .toc-bar::-webkit-scrollbar{display:none}
-  .toc-link{font-size:.42rem!important;padding:2px 5px!important}
-  .content{padding:14px 4% 60px}
-  .sec-header{margin-left:-4%;margin-right:-4%;padding:10px 4%}
-  .xref-bar{margin-left:-4%;margin-right:-4%;padding:9px 4%}
-  .grid2{grid-template-columns:1fr}
-  .spec-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .tree-row{flex-direction:column}
-  .tree-a{border-left:none;border-top:3px solid var(--amber)}
-  .toc-bar,.spec-table{overscroll-behavior-x:contain}
-}
-
-/* ── PRINT ── */
-@media print{
-  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
-  @page{margin:7mm;size:A4}
-  :root{
-    --ink:#0d0e12;--paper:#ffffff;--paper2:#edeae0;--rule:#d4cfc4;
-    --amber:#b86800;--amber2:#e07800;--steeldk:#2a2f3a;--steelmd:#6a7080;
-    --steellt:#a8b0bc;--red-warn:#B91C1C;--green-ok:#059669;
-  }
-  body{font-size:7.5pt;background:#fff!important}
-  .lib-home-btn,.toc-bar{display:none!important}
-  .sticky-nav-unit{position:static!important}
-  .sticky-nav-unit::before{content:none}
-  .std-header{background:#0d0e12!important;padding:8px 14px 6px!important;border-bottom:2px solid #e07800!important}
-  .std-title{color:#e07800!important;font-size:1.5rem!important}
-  .std-eyebrow,.std-vehicle{color:#9aa0ae!important}
-  .std-sub{color:#e8c864!important}
-  .sec-header{background:#2a2f3a!important;border-left:4px solid #e07800!important;padding:6px 14px!important;page-break-after:avoid;margin-left:0!important;margin-right:0!important}
-  .sec-num{background:#b86800!important;color:#fff!important}
-  .sec-title{color:#fff!important}
-  .sec-sub{color:#a8b0bc!important}
-  .subsec{background:#edeae0!important;page-break-after:avoid}
-  .spec-table{break-inside:auto}
-  .spec-table thead{display:table-header-group}
-  .spec-table th{background:#2a2f3a!important;color:#fff!important}
-  .spec-table tr:nth-child(even) td{background:#edeae0!important}
-  .rule,.data-card,.task,.tree-row{break-inside:avoid}
-  .rule-warn{background:#fff4f0!important}
-  .rule-note{background:#fffbe8!important}
-  .rule-ok{background:#f0fff8!important}
-  .rule-info,.data-card{background:#edeae0!important}
-  .xref-bar{background:#2a2f3a!important;margin-left:0!important;margin-right:0!important}
-  .xref-pill{color:#e07800!important;background:#fff!important}
-  .steps li::before{background:#b86800!important;color:#fff!important}
-}
-</style>
-<link rel="stylesheet" href="LC76_Library.css">
-</head>
-<body>
-
-<div class="sticky-nav-unit">
-<div class="std-header">
-  <a href="index.html" class="lib-home-btn">⌂ Index</a>
-  <div class="std-eyebrow">Reference · R32<span class="mh-date">Last updated: 9 December 2026</span></div>
-  <div class="std-title">Crank Battery Care</div>
-  <div class="std-sub">Starting battery — care, checks &amp; field diagnosis</div>
-</div>
-<div class="toc-bar">
-  <span class="toc-label">Sections</span>
-  <a href="javascript:void(0)" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">1. System</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">2. Battery Types</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">3. Voltmeter</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">4. Check Schedule</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s5').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">5. Heat &amp; Vibration</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s6').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">6. Charging</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s7').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">7. Home / Short Trips</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s8').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">8. Trouble Signs</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s9').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">9. Replace &amp; Emergency</a>
-</div>
-</div>
-
-<div class="content">
-
-<p class="lead">The crank (starting) battery has one job: deliver a high-current burst to turn the 1HZ over. On this vehicle it is electrically separate from the auxiliary/house battery, fully separate from the LiFePO4 house battery — no relay joins them, and the Orion XS DC-DC only ever draws from the crank side while the engine runs. The 1HZ runs 22.4:1 compression, so cold-cranking current peaks high — a tired crank battery shows up as a slow, laboured start long before it leaves you stranded. This document covers how to look after it, what to check and when, how to read it with the multimeter you carry, and how to tell when it is in trouble.</p>
-
-<div class="rule rule-note">
-  <span class="rule-hdr">⚠ Read this first — current system status</span>
+/* print: A4 with the library's margins (as R1 and R45) */
+@media print{@page{margin:7mm;size:A4 portrait}}
+</style></head>
+<body class="lc-std">
+<div class="sticky-nav-unit lc-sticky"><header class="lc-mh"><a class="lib-home-btn" href="index.html">⌂ Index</a><div class="lc-mh-eyebrow">Reference · R32<span class="mh-date">Last updated: 9 December 2026</span></div><h1 class="lc-mh-title">Crank Battery Care</h1><p class="lc-mh-sub">Starting battery — care, checks &amp; field diagnosis</p></header><nav aria-label="Sections" class="toc-bar lc-menu"><span class="toc-label">Sections</span><a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'});return false;">1. System</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'});return false;">2. Battery Types</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'});return false;">3. Voltmeter</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'});return false;">4. Check Schedule</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s5').scrollIntoView({behavior:'smooth'});return false;">5. Heat &amp; Vibration</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s6').scrollIntoView({behavior:'smooth'});return false;">6. Charging</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s7').scrollIntoView({behavior:'smooth'});return false;">7. Home / Short Trips</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s8').scrollIntoView({behavior:'smooth'});return false;">8. Trouble Signs</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s9').scrollIntoView({behavior:'smooth'});return false;">9. Replace &amp; Emergency</a>
+</nav></div><main class="lc-content">
+<p class="lc-lead">The crank (starting) battery has one job: deliver a high-current burst to turn the 1HZ over. On this vehicle it is electrically separate from the auxiliary/house battery, fully separate from the LiFePO4 house battery — no relay joins them, and the Orion XS DC-DC only ever draws from the crank side while the engine runs. The 1HZ runs 22.4:1 compression, so cold-cranking current peaks high — a tired crank battery shows up as a slow, laboured start long before it leaves you stranded. This document covers how to look after it, what to check and when, how to read it with the multimeter you carry, and how to tell when it is in trouble.</p>
+<div class="lc-alert lc-alert--caution">
+<span class="lc-alert-title rule-hdr">⚠ Read this first — current system status</span>
   This guide describes the <strong>dual-chemistry system as fitted (July 2026)</strong>: a lead-acid crank battery plus an Enertec Power+ 210 Ah LiFePO4 house battery on the all-Victron stack (installed by Manjaro Industries, quote LC76SW004 — see R7 and R26). The two batteries are never paralleled: the Victron Orion XS 12/12-50A Non-isolated DC-DC (capped ~30 A) charges the house bank from the crank/alternator side while the engine runs, and nothing feeds back the other way. The crank battery's job, and every check in this guide, is unchanged by the upgrade.
 </div>
-
 <!-- S1 ──────────────────────────────────────────────── -->
-<div class="sec-header" id="s1">
-  <span class="sec-num">S1</span>
-  <span class="sec-title">The System &amp; the Crank Battery's Job</span>
-  <span class="sec-sub">Architecture · Role</span>
-</div>
-
-<p class="p">The electrical system is a <strong>dual-chemistry setup with the batteries kept apart</strong>. The crank battery sits under the bonnet and does nothing but start the engine and run the vehicle's own systems. The LiFePO4 house battery runs camp loads — fridge, lights, charging, the inverter. The only link between them is the one-way Orion XS DC-DC, which draws from the crank side while the engine runs — so a flat fridge can never leave you unable to start.</p>
-
-<table class="spec-table">
-  <caption>Current electrical system — as fitted July 2026 (per R7/R26)</caption>
-  <thead><tr><th>Component</th><th>Fitment</th><th>Role</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Crank battery</strong></td><td>Enertec 650B-BLS Premium Plus Silver · SMF (sealed, calcium/maintenance-free) · 12 V · 92 Ah · 750 CCA (SAE) / 680 EN</td><td>Engine starting + vehicle systems only</td></tr>
-    <tr><td><strong>House battery</strong></td><td>Enertec Power+ 12.8 V 210 Ah LiFePO4 · internal BMS + Bluetooth</td><td>Fridge, camp lights, inverter, accessory loads</td></tr>
-    <tr><td><strong>DC&ndash;DC charger</strong></td><td>Victron Orion XS 12/12-50A Non-isolated · capped ~30 A</td><td>One-way charge, crank/alternator side &rarr; house bank, engine running only</td></tr>
-    <tr><td><strong>Monitor</strong></td><td>Victron BMV-712 Smart (house bank + crank via aux input) · multimeter (crank cross-check) · Madman gauge (crank voltage while driving; no alarm set, none wanted — owner, 9 Dec 2026)</td><td>BMV-712 reads the LiFePO4 house on its main channel and the crank on its Start-battery (aux) screen; the multimeter is the rested-reading cross-check</td></tr>
-    <tr><td><strong>Mains charging</strong></td><td>Victron MultiPlus 12/500/20-16 via 16 A shore inlet</td><td>Charges the <em>house</em> bank — no dedicated crank maintainer is fitted</td></tr>
-    <tr><td><strong>Solar</strong></td><td>Hardkorr 200 W portable via SmartSolar MPPT 100/30</td><td>House bank only — the crank battery gets no solar</td></tr>
-    <tr><td><strong>Inverter</strong></td><td>Victron MultiPlus 12/500/20-16 (~430 W continuous)</td><td>230 V loads off the house bank</td></tr>
-    <tr><td><strong>Emergency start</strong></td><td>ARB portable lithium jump pack + HD jumper cables</td><td>Self-rescue if crank battery is flat</td></tr>
-  </tbody>
-</table>
-
-<div class="rule rule-info">
-  <span class="rule-hdr">Why the 1HZ is hard on a crank battery</span>
+<h2 class="lc-section" id="s1">
+<span class="lc-section-num">S1</span>
+<span>The System &amp; the Crank Battery's Job</span>
+<span class="lc-section-sub">Architecture · Role</span>
+</h2>
+<p>The electrical system is a <strong>dual-chemistry setup with the batteries kept apart</strong>. The crank battery sits under the bonnet and does nothing but start the engine and run the vehicle's own systems. The LiFePO4 house battery runs camp loads — fridge, lights, charging, the inverter. The only link between them is the one-way Orion XS DC-DC, which draws from the crank side while the engine runs — so a flat fridge can never leave you unable to start.</p>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Current electrical system — as fitted July 2026 (per R7/R26)</caption>
+<thead><tr><th>Component</th><th>Fitment</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td><strong>Crank battery</strong></td><td class="lc-long">Enertec 650B-BLS Premium Plus Silver · SMF (sealed, calcium/maintenance-free) · 12 V · 92 Ah · 750 CCA (SAE) / 680 EN</td><td>Engine starting + vehicle systems only</td></tr>
+<tr><td><strong>House battery</strong></td><td class="lc-long">Enertec Power+ 12.8 V 210 Ah LiFePO4 · internal BMS + Bluetooth</td><td>Fridge, camp lights, inverter, accessory loads</td></tr>
+<tr><td><strong>DC–DC charger</strong></td><td>Victron Orion XS 12/12-50A Non-isolated · capped ~30 A</td><td class="lc-long">One-way charge, crank/alternator side → house bank, engine running only</td></tr>
+<tr><td><strong>Monitor</strong></td><td class="lc-long">Victron BMV-712 Smart (house bank + crank via aux input) · multimeter (crank cross-check) · Madman gauge (crank voltage while driving; no alarm set, none wanted — owner, 9 Dec 2026)</td><td class="lc-long">BMV-712 reads the LiFePO4 house on its main channel and the crank on its Start-battery (aux) screen; the multimeter is the rested-reading cross-check</td></tr>
+<tr><td><strong>Mains charging</strong></td><td>Victron MultiPlus 12/500/20-16 via 16 A shore inlet</td><td class="lc-long">Charges the <em>house</em> bank — no dedicated crank maintainer is fitted</td></tr>
+<tr><td><strong>Solar</strong></td><td>Hardkorr 200 W portable via SmartSolar MPPT 100/30</td><td>House bank only — the crank battery gets no solar</td></tr>
+<tr><td><strong>Inverter</strong></td><td>Victron MultiPlus 12/500/20-16 (~430 W continuous)</td><td>230 V loads off the house bank</td></tr>
+<tr><td><strong>Emergency start</strong></td><td>ARB portable lithium jump pack + HD jumper cables</td><td>Self-rescue if crank battery is flat</td></tr>
+</tbody>
+</table></div>
+<div class="lc-alert">
+<span class="lc-alert-title rule-hdr">Why the 1HZ is hard on a crank battery</span>
   High compression and indirect injection mean a big starting draw (a 2.5 kW starter — Toyota, Facts §8). Add under-bonnet heat from the SAC turbo, long stationary spells between trips, and corrugation vibration — and the crank battery lives one of the harder lives in the vehicle. Expect roughly <strong>3–5 years from a quality flooded battery, 5–7 from a good AGM</strong> — heat and deep discharge cut both figures sharply.
 </div>
-
 <!-- S2 ──────────────────────────────────────────────── -->
-<div class="sec-header" id="s2">
-  <span class="sec-num">S2</span>
-  <span class="sec-title">Best Battery Types for the 1HZ</span>
-  <span class="sec-sub">Selection · CCA · Form factor</span>
-</div>
-
-<p class="p">The 76 takes a tall <strong>N70ZZ-class case (JIS 80D26R / D31R family), positive terminal on the right</strong>. Target roughly <strong>650–720 CCA</strong> and a reserve capacity strong enough to also feed the T-Max winch without bottoming out. Because camp loads sit on the auxiliary, the crank battery is doing near-pure starting duty — which keeps the choice simple. Three tiers are worth knowing, cheapest first.</p>
-
-<table class="spec-table">
-  <caption>Crank battery options — South African market (indicative pricing, 2026)</caption>
-  <thead><tr><th>Tier · Type</th><th>Examples (SA)</th><th>~Price</th><th>Verdict for this vehicle</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><strong>Flooded N70ZZ</strong><br><span class="mono">Standard / SMF</span></td>
-      <td>Raylite, Willard Mega Cycle, Enertec, Exide</td>
-      <td>R2,000–R2,800</td>
-      <td>The default 1HZ choice across Africa. Cheap, field-serviceable, proven. Sealed maintenance-free (SMF) versions remove the top-up chore. Shortest life under heat.</td>
-    </tr>
-    <tr>
-      <td><strong>EFB / Premium SMF</strong><br><span class="mono">Enhanced flooded</span></td>
-      <td>First National Battery SuperStart, Exide Torque Premium</td>
-      <td>R2,800–R3,800</td>
-      <td>Better vibration and cycling tolerance than plain flooded, no top-ups. Sensible middle ground if AGM is more than you want to spend.</td>
-    </tr>
-    <tr>
-      <td><strong>AGM N70ZZ</strong><br><span class="mono">Absorbed glass mat</span></td>
-      <td>Exide Sprinter AGM, FNB Enduro Life AGM</td>
-      <td>R4,500–R5,500</td>
-      <td><strong>Recommended for the expedition.</strong> Sealed, vibration- and heat-tolerant, true OE drop-in fitment. Best CCA-per-rand in the AGM tier and serviceable through any FNB / Battery Centre branch across the subcontinent.</td>
-    </tr>
-    <tr>
-      <td><strong>AGM spiral-cell</strong><br><span class="mono">Premium / badge</span></td>
-      <td>Optima RedTop (e.g. D34R)</td>
-      <td>R6,500–R7,500</td>
-      <td>Iconic and extremely vibration-resistant, but the case is <strong>smaller than the OE tray and needs a bracket/spacer adapter</strong>, and pan-African support is thinner. Worth it only with a history of vibration damage.</td>
-    </tr>
-  </tbody>
-</table>
-
-<div class="rule rule-ok">
-  <span class="rule-hdr">✓ Recommendation</span>
+<h2 class="lc-section" id="s2">
+<span class="lc-section-num">S2</span>
+<span>Best Battery Types for the 1HZ</span>
+<span class="lc-section-sub">Selection · CCA · Form factor</span>
+</h2>
+<p>The 76 takes a tall <strong>N70ZZ-class case (JIS 80D26R / D31R family), positive terminal on the right</strong>. Target roughly <strong>650–720 CCA</strong> and a reserve capacity strong enough to also feed the T-Max winch without bottoming out. Because camp loads sit on the auxiliary, the crank battery is doing near-pure starting duty — which keeps the choice simple. Three tiers are worth knowing, cheapest first.</p>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Crank battery options — South African market (indicative pricing, 2026)</caption>
+<thead><tr><th>Tier · Type</th><th>Examples (SA)</th><th>~Price</th><th>Verdict for this vehicle</th></tr></thead>
+<tbody>
+<tr>
+<td><strong>Flooded N70ZZ</strong><br/><span>Standard / SMF</span></td>
+<td>Raylite, Willard Mega Cycle, Enertec, Exide</td>
+<td>R2,000–R2,800</td>
+<td class="lc-long">The default 1HZ choice across Africa. Cheap, field-serviceable, proven. Sealed maintenance-free (SMF) versions remove the top-up chore. Shortest life under heat.</td>
+</tr>
+<tr>
+<td><strong>EFB / Premium SMF</strong><br/><span>Enhanced flooded</span></td>
+<td>First National Battery SuperStart, Exide Torque Premium</td>
+<td>R2,800–R3,800</td>
+<td class="lc-long">Better vibration and cycling tolerance than plain flooded, no top-ups. Sensible middle ground if AGM is more than you want to spend.</td>
+</tr>
+<tr>
+<td><strong>AGM N70ZZ</strong><br/><span>Absorbed glass mat</span></td>
+<td>Exide Sprinter AGM, FNB Enduro Life AGM</td>
+<td>R4,500–R5,500</td>
+<td class="lc-long"><strong>Recommended for the expedition.</strong> Sealed, vibration- and heat-tolerant, true OE drop-in fitment. Best CCA-per-rand in the AGM tier and serviceable through any FNB / Battery Centre branch across the subcontinent.</td>
+</tr>
+<tr>
+<td><strong>AGM spiral-cell</strong><br/><span>Premium / badge</span></td>
+<td>Optima RedTop (e.g. D34R)</td>
+<td>R6,500–R7,500</td>
+<td class="lc-long">Iconic and extremely vibration-resistant, but the case is <strong>smaller than the OE tray and needs a bracket/spacer adapter</strong>, and pan-African support is thinner. Worth it only with a history of vibration damage.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="lc-alert lc-alert--ok">
+<span class="lc-alert-title rule-hdr">✓ Recommendation</span>
   For an expedition vehicle that may need spares support north of the border, a true <strong>N70ZZ-cased AGM (FNB Enduro Life AGM or Exide Sprinter AGM)</strong> is the sweet spot: AGM benefits, straight OE drop-in (no adapter), mid-tier price, and a support network that reaches across Southern and East Africa. Match or exceed the outgoing CCA and confirm positive-terminal-on-right before paying.
 </div>
-
-<div class="rule rule-warn">
-  <span class="rule-hdr">Buying discipline</span>
+<div class="lc-alert lc-alert--danger">
+<span class="lc-alert-title rule-hdr">Buying discipline</span>
   Check the <strong>manufacture date code</strong> on the case — buy stock under 6 months old. Counterfeit and re-stamped batteries are widespread north of the Limpopo, so <strong>buy the expedition battery in South Africa before crossing</strong>. Keep the receipt: there is a R150–R300 recycling deposit refund on the old unit at any major SA supplier.
 </div>
-
-<div class="subsec"><span class="subsec-title">Your Fitted Battery — Assessment</span><span class="subsec-tag">Confirmed 4 Aug 2026</span></div>
-
-<p class="p">The crank battery currently fitted is an <strong>Enertec 650B-BLS Premium Plus Silver</strong> — an SMF (sealed maintenance-free) calcium battery of the "Enhanced Capacity" class: 12 V, 92 Ah, 750 CCA (SAE) / 680 EN, fitted 4 Aug 2026 @ 311,263 km (replacing the earlier Willard 650). Enertec is a South African make (First National Battery group) with wide service support across the subcontinent. Being sealed, it needs no electrolyte top-up, and it carries a built-in charge-state "magic eye" (green = charged and healthy; dark/clear = needs charging or replacement).</p>
-
-<table class="spec-table">
-  <caption>Enertec 650B-BLS measured against the targets above</caption>
-  <thead><tr><th>Measure</th><th>Fitted</th><th>Target / Tier</th><th>Assessment</th></tr></thead>
-  <tbody>
-    <tr><td>Cranking (CCA)</td><td class="mono">750 A SAE / 680 EN</td><td>650–720 A</td><td class="v-good">Above target — strong, good winch headroom</td></tr>
-    <tr><td>Capacity</td><td class="mono">92 Ah</td><td>~75–95 Ah</td><td class="v-good">Generous reserve for a crank battery</td></tr>
-    <tr><td>Type</td><td>SMF calcium (sealed)</td><td>Flooded / EFB / SMF / AGM</td><td class="v-good">Mid tier — sealed, better heat &amp; vibration tolerance than plain flooded; not AGM</td></tr>
-    <tr><td>Brand / support</td><td>Enertec (FNB group)</td><td>Pan-African support preferred</td><td class="v-good">Excellent SA &amp; cross-border support</td></tr>
-  </tbody>
-</table>
-
-<div class="rule rule-ok">
-  <span class="rule-hdr">✓ Verdict</span>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Your Fitted Battery — Assessment</span> <span class="lc-badge" data-was="span.subsec-tag">Confirmed 4 Aug 2026</span></h3>
+<p>The crank battery currently fitted is an <strong>Enertec 650B-BLS Premium Plus Silver</strong> — an SMF (sealed maintenance-free) calcium battery of the "Enhanced Capacity" class: 12 V, 92 Ah, 750 CCA (SAE) / 680 EN, fitted 4 Aug 2026 @ 311,263 km (replacing the earlier Willard 650). Enertec is a South African make (First National Battery group) with wide service support across the subcontinent. Being sealed, it needs no electrolyte top-up, and it carries a built-in charge-state "magic eye" (green = charged and healthy; dark/clear = needs charging or replacement).</p>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Enertec 650B-BLS measured against the targets above</caption>
+<thead><tr><th>Measure</th><th>Fitted</th><th>Target / Tier</th><th>Assessment</th></tr></thead>
+<tbody>
+<tr><td>Cranking (CCA)</td><td>750 A SAE / 680 EN</td><td>650–720 A</td><td class="lc-good">Above target — strong, good winch headroom</td></tr>
+<tr><td>Capacity</td><td>92 Ah</td><td>~75–95 Ah</td><td class="lc-good">Generous reserve for a crank battery</td></tr>
+<tr><td>Type</td><td>SMF calcium (sealed)</td><td>Flooded / EFB / SMF / AGM</td><td class="lc-long lc-good">Mid tier — sealed, better heat &amp; vibration tolerance than plain flooded; not AGM</td></tr>
+<tr><td>Brand / support</td><td>Enertec (FNB group)</td><td>Pan-African support preferred</td><td class="lc-good">Excellent SA &amp; cross-border support</td></tr>
+</tbody>
+</table></div>
+<div class="lc-alert lc-alert--ok">
+<span class="lc-alert-title rule-hdr">✓ Verdict</span>
   A <u>well-specced, correctly-sized SMF calcium crank battery</u> that comfortably exceeds the cranking target. Being sealed and maintenance-free with better heat and vibration tolerance than plain flooded, it is a sensible step up for daily use and a reasonable expedition battery. A true N70ZZ-class AGM remains the theoretical ideal <strong>for the extended expedition specifically</strong> (best heat/vibration/deep-cycle tolerance) — but there is <u>no reason to replace this healthy Enertec early</u>; the owner may run it for the expedition or step up to AGM nearer departure as a dedicated decision.
 </div>
-
 <!-- S3 ──────────────────────────────────────────────── -->
-<div class="sec-header" id="s3">
-  <span class="sec-num">S3</span>
-  <span class="sec-title">Using the Voltmeter</span>
-  <span class="sec-sub">Multimeter · Readings</span>
-</div>
-
-<p class="p">The BMV-712 Smart’s second voltage input is wired to the crank battery, so the crank now reads live on the monitor’s Start-battery (aux) screen and in VictronConnect — the multimeter is no longer the only instrument on it. The BMV-712 main channel and the Enertec Bluetooth app watch the LiFePO4 house bank. The multimeter remains the tool to trust for a rested diagnostic reading; the BMV-712 aux screen is the quick day-to-day check. Voltage is a proxy for state of charge <strong>only when the battery has rested</strong> — measured straight after driving or charging it reads falsely high (surface charge). Let it sit at least 2 hours, ideally overnight, for a true resting reading.</p>
-
-<div class="subsec"><span class="subsec-title">Resting Voltage → State of Charge</span><span class="subsec-tag">Engine off · rested ≥2 hr · ~25°C</span></div>
-
-<table class="spec-table">
-  <caption>12 V lead-acid at rest (AGM reads ~0.1–0.2 V higher)</caption>
-  <thead><tr><th>Resting Voltage</th><th>State of Charge</th><th>Action</th></tr></thead>
-  <tbody>
-    <tr><td class="v-good mono">≥ 12.70 V</td><td>100%</td><td class="v-good">Fully charged — healthy</td></tr>
-    <tr><td class="v-good mono">12.50 V</td><td>~80–90%</td><td>Good</td></tr>
-    <tr><td class="v-warn mono">12.40 V</td><td>~70%</td><td class="v-warn">Recharge soon</td></tr>
-    <tr><td class="v-warn mono">12.20 V</td><td>~50%</td><td class="v-warn">Recharge now — sulphation begins below here</td></tr>
-    <tr><td class="v-bad mono">12.00 V</td><td>~25%</td><td class="v-bad">Deeply discharged</td></tr>
-    <tr><td class="v-bad mono">≤ 11.80 V</td><td>~0%</td><td class="v-bad">Flat — likely damaged if left here</td></tr>
-  </tbody>
-</table>
-
-<div class="subsec"><span class="subsec-title">Charging &amp; Cranking Voltages</span><span class="subsec-tag">Engine running / under start</span></div>
-
-<table class="spec-table">
-  <caption>Measured at the crank battery terminals</caption>
-  <thead><tr><th>Condition</th><th>Healthy Reading</th><th>If Outside Range</th></tr></thead>
-  <tbody>
-    <tr><td>Engine running, ~1500 rpm, loads off</td><td class="v-good mono">13.8 – 14.4 V</td><td><span class="v-bad">&lt;13.6 V</span> = undercharging / alternator; <span class="v-bad">&gt;14.8 V</span> = overcharge risk (sealed SMF/AGM ceiling ~14.7 V)</td></tr>
-    <tr><td>During cranking (someone turns key while you watch)</td><td class="v-good mono">stays above ~9.6 V</td><td><span class="v-bad">drops below 9.5 V</span> = weak/failing battery</td></tr>
-    <tr><td>Alternator ripple (meter on AC volts, engine running)</td><td class="v-good mono">&lt; 0.1 V AC</td><td><span class="v-bad">higher</span> = failing diode pack in alternator</td></tr>
-  </tbody>
-</table>
-
-<div class="subsec"><span class="subsec-title">How to Take Each Reading</span></div>
-
-<ol class="steps">
-  <li><strong>Resting / SoC:</strong> meter to DC volts (20 V range). Engine off, rested. Red probe to <strong>+</strong>, black to <strong>−</strong>. Read and compare to the table above.</li>
-  <li><strong>Alternator check:</strong> probes still on the terminals, start the engine, hold ~1500 rpm with everything off. Reading should climb to 13.8–14.4 V.</li>
-  <li><strong>Cranking (load) test:</strong> probes on terminals, have someone crank the engine while you watch the dip. A healthy battery holds above ~9.6 V through the crank.</li>
-  <li><strong>Parasitic draw:</strong> everything off, key out, doors closed, bonnet light disabled. Meter to DC <strong>amps</strong> (10 A jack), disconnect the negative lead, put the meter <strong>in series</strong> between post and lead. Wait 30 min for modules to sleep, then read. Target <strong>&lt; 50 mA</strong>; over 100 mA means chase the drain (Multi Media Unit, alarm, dashcam, tracker).</li>
-  <li><strong>House-side cross-check:</strong> the BMV-712 (VictronConnect) and the Enertec app read the LiFePO4 house bank only. If the house bank looks starved despite driving, check the crank/alternator side first — the Orion XS feeds the house from it.</li>
+<h2 class="lc-section" id="s3">
+<span class="lc-section-num">S3</span>
+<span>Using the Voltmeter</span>
+<span class="lc-section-sub">Multimeter · Readings</span>
+</h2>
+<p>The BMV-712 Smart’s second voltage input is wired to the crank battery, so the crank now reads live on the monitor’s Start-battery (aux) screen and in VictronConnect — the multimeter is no longer the only instrument on it. The BMV-712 main channel and the Enertec Bluetooth app watch the LiFePO4 house bank. The multimeter remains the tool to trust for a rested diagnostic reading; the BMV-712 aux screen is the quick day-to-day check. Voltage is a proxy for state of charge <strong>only when the battery has rested</strong> — measured straight after driving or charging it reads falsely high (surface charge). Let it sit at least 2 hours, ideally overnight, for a true resting reading.</p>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Resting Voltage → State of Charge</span> <span class="lc-badge" data-was="span.subsec-tag">Engine off · rested ≥2 hr · ~25°C</span></h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>12 V lead-acid at rest (AGM reads ~0.1–0.2 V higher)</caption>
+<thead><tr><th>Resting Voltage</th><th>State of Charge</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td class="lc-good">≥ 12.70 V</td><td>100%</td><td class="lc-good">Fully charged — healthy</td></tr>
+<tr><td class="lc-good">12.50 V</td><td>~80–90%</td><td>Good</td></tr>
+<tr><td class="lc-warn">12.40 V</td><td>~70%</td><td class="lc-warn">Recharge soon</td></tr>
+<tr><td class="lc-warn">12.20 V</td><td>~50%</td><td class="lc-warn">Recharge now — sulphation begins below here</td></tr>
+<tr><td class="lc-bad">12.00 V</td><td>~25%</td><td class="lc-bad">Deeply discharged</td></tr>
+<tr><td class="lc-bad">≤ 11.80 V</td><td>~0%</td><td class="lc-bad">Flat — likely damaged if left here</td></tr>
+</tbody>
+</table></div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Charging &amp; Cranking Voltages</span> <span class="lc-badge" data-was="span.subsec-tag">Engine running / under start</span></h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Measured at the crank battery terminals</caption>
+<thead><tr><th>Condition</th><th>Healthy Reading</th><th>If Outside Range</th></tr></thead>
+<tbody>
+<tr><td>Engine running, ~1500 rpm, loads off</td><td class="lc-good">13.8 – 14.4 V</td><td class="lc-long"><span class="lc-bad">&lt;13.6 V</span> = undercharging / alternator; <span class="lc-bad">&gt;14.8 V</span> = overcharge risk (sealed SMF/AGM ceiling ~14.7 V)</td></tr>
+<tr><td>During cranking (someone turns key while you watch)</td><td class="lc-good">stays above ~9.6 V</td><td><span class="lc-bad">drops below 9.5 V</span> = weak/failing battery</td></tr>
+<tr><td>Alternator ripple (meter on AC volts, engine running)</td><td class="lc-good">&lt; 0.1 V AC</td><td><span class="lc-bad">higher</span> = failing diode pack in alternator</td></tr>
+</tbody>
+</table></div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">How to Take Each Reading</span></h3>
+<ol class="lc-items">
+<li><strong>Resting / SoC:</strong> meter to DC volts (20 V range). Engine off, rested. Red probe to <strong>+</strong>, black to <strong>−</strong>. Read and compare to the table above.</li>
+<li><strong>Alternator check:</strong> probes still on the terminals, start the engine, hold ~1500 rpm with everything off. Reading should climb to 13.8–14.4 V.</li>
+<li><strong>Cranking (load) test:</strong> probes on terminals, have someone crank the engine while you watch the dip. A healthy battery holds above ~9.6 V through the crank.</li>
+<li><strong>Parasitic draw:</strong> everything off, key out, doors closed, bonnet light disabled. Meter to DC <strong>amps</strong> (10 A jack), disconnect the negative lead, put the meter <strong>in series</strong> between post and lead. Wait 30 min for modules to sleep, then read. Target <strong>&lt; 50 mA</strong>; over 100 mA means chase the drain (Multi Media Unit, alarm, dashcam, tracker).</li>
+<li><strong>House-side cross-check:</strong> the BMV-712 (VictronConnect) and the Enertec app read the LiFePO4 house bank only. If the house bank looks starved despite driving, check the crank/alternator side first — the Orion XS feeds the house from it.</li>
 </ol>
-
-<div class="rule rule-warn">
-  <span class="rule-hdr">Amps mode safety</span>
+<div class="lc-alert lc-alert--danger">
+<span class="lc-alert-title rule-hdr">Amps mode safety</span>
   Never touch the meter probes across the terminals (start the engine) while the meter is set to <strong>amps</strong> — it will blow the meter's internal fuse instantly. Amps mode is only ever used in series, engine off.
 </div>
-
 <!-- S4 ──────────────────────────────────────────────── -->
-<div class="sec-header" id="s4">
-  <span class="sec-num">S4</span>
-  <span class="sec-title">Check Schedule</span>
-  <span class="sec-sub">Daily · Weekly · Monthly · Pre-trip</span>
-</div>
+<h2 class="lc-section" id="s4">
+<span class="lc-section-num">S4</span>
+<span>Check Schedule</span>
+<span class="lc-section-sub">Daily · Weekly · Monthly · Pre-trip</span>
+</h2>
+<p>On the trail, the 1HZ is your first instrument: any slowing of the cranking speed is the earliest warning and is worth investigating the same day. The checks below scale from a glance to a proper service.</p>
+<div class="lc-items lc-items--tasks" data-was="unwrap"><div class="lc-item" data-was="div.task">
 
-<p class="p">On the trail, the 1HZ is your first instrument: any slowing of the cranking speed is the earliest warning and is worth investigating the same day. The checks below scale from a glance to a proper service.</p>
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-badge" data-was="span.freq">Daily / each start</span>
+<span class="lc-item-label" data-was="div.task-name">Listen to the crank</span>
+<div data-was="div.task-detail">Engine should spin briskly and fire promptly. Any sluggishness, hesitation, or slow churn → investigate before the next start.</div>
+</div>
+</div><div class="lc-item" data-was="div.task">
 
-<div class="task">
-  <span class="task-box"></span>
-  <div class="task-body">
-    <span class="freq">Daily / each start</span>
-    <div class="task-name">Listen to the crank</div>
-    <div class="task-detail">Engine should spin briskly and fire promptly. Any sluggishness, hesitation, or slow churn → investigate before the next start.</div>
-  </div>
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-badge" data-was="span.freq">Daily / fuel stop</span>
+<span class="lc-item-label" data-was="div.task-name">Quick visual</span>
+<div data-was="div.task-detail">Terminals clean, dry and tight; case not swollen or cracked; hold-down secure; no white/green corrosion bloom; no smell.</div>
+<div class="lc-note" data-was="div.task-spec">Rotten-egg (sulphur) smell = overcharge or internal fault — stop and diagnose.</div>
 </div>
-<div class="task">
-  <span class="task-box"></span>
-  <div class="task-body">
-    <span class="freq">Daily / fuel stop</span>
-    <div class="task-name">Quick visual</div>
-    <div class="task-detail">Terminals clean, dry and tight; case not swollen or cracked; hold-down secure; no white/green corrosion bloom; no smell.</div>
-    <div class="task-spec">Rotten-egg (sulphur) smell = overcharge or internal fault — stop and diagnose.</div>
-  </div>
+</div><div class="lc-item" data-was="div.task">
+
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-badge" data-was="span.freq">Weekly</span>
+<span class="lc-item-label" data-was="div.task-name">Resting voltage</span>
+<div data-was="div.task-detail">Multimeter first thing in the morning before starting. Want ≥ 12.5 V. Below 12.4 V → recharge / drive longer that day.</div>
+<div class="lc-note" data-was="div.task-spec">See §3 voltage table.</div>
 </div>
-<div class="task">
-  <span class="task-box"></span>
-  <div class="task-body">
-    <span class="freq">Weekly</span>
-    <div class="task-name">Resting voltage</div>
-    <div class="task-detail">Multimeter first thing in the morning before starting. Want ≥ 12.5 V. Below 12.4 V → recharge / drive longer that day.</div>
-    <div class="task-spec">See §3 voltage table.</div>
-  </div>
+</div><div class="lc-item" data-was="div.task">
+
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-badge" data-was="span.freq">Monthly</span>
+<span class="lc-item-label" data-was="div.task-name">Terminals &amp; hold-down</span>
+<div data-was="div.task-detail">Clean terminals with baking-soda &amp; water paste, rinse, dry, apply dielectric/petroleum grease. Re-torque hold-down clamp (firm — the battery must not move, but not so tight the case distorts). Wipe the case top.</div>
+<div class="lc-note" data-was="div.task-spec">A dirty case top creates a slow surface-leak discharge path.</div>
 </div>
-<div class="task">
-  <span class="task-box"></span>
-  <div class="task-body">
-    <span class="freq">Monthly</span>
-    <div class="task-name">Terminals &amp; hold-down</div>
-    <div class="task-detail">Clean terminals with baking-soda &amp; water paste, rinse, dry, apply dielectric/petroleum grease. Re-torque hold-down clamp (firm — the battery must not move, but not so tight the case distorts). Wipe the case top.</div>
-    <div class="task-spec">A dirty case top creates a slow surface-leak discharge path.</div>
-  </div>
+</div><div class="lc-item" data-was="div.task">
+
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-badge" data-was="span.freq">N/A — sealed</span>
+<span class="lc-item-label" data-was="div.task-name">Electrolyte level</span>
+<div data-was="div.task-detail">The fitted Enertec 650B-BLS is sealed (SMF): there is nothing to top up and the case must never be opened. Instead, glance at the built-in magic-eye indicator (green = charged and healthy). This task applied to the earlier flooded battery only.</div>
 </div>
-<div class="task">
-  <span class="task-box"></span>
-  <div class="task-body">
-    <span class="freq">N/A — sealed</span>
-    <div class="task-name">Electrolyte level</div>
-    <div class="task-detail">The fitted Enertec 650B-BLS is sealed (SMF): there is nothing to top up and the case must never be opened. Instead, glance at the built-in magic-eye indicator (green = charged and healthy). This task applied to the earlier flooded battery only.</div>
-  </div>
+</div><div class="lc-item" data-was="div.task">
+
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-badge" data-was="span.freq">Pre-trip</span>
+<span class="lc-item-label" data-was="div.task-name">Full health check</span>
+<div data-was="div.task-detail">Resting voltage, cranking-voltage test, alternator output, and an annual parasitic-draw test (§3). If the battery is over 4 years old, replace before departure regardless of test result.</div>
+<div class="lc-note" data-was="div.task-spec">Cross-ref R23 Pre-Trip Prep Protocol · R2 Departure Checklist.</div>
 </div>
-<div class="task">
-  <span class="task-box"></span>
-  <div class="task-body">
-    <span class="freq">Pre-trip</span>
-    <div class="task-name">Full health check</div>
-    <div class="task-detail">Resting voltage, cranking-voltage test, alternator output, and an annual parasitic-draw test (§3). If the battery is over 4 years old, replace before departure regardless of test result.</div>
-    <div class="task-spec">Cross-ref R23 Pre-Trip Prep Protocol · R2 Departure Checklist.</div>
-  </div>
-</div>
+</div></div>
+
+
+
+
 
 <!-- S5 ──────────────────────────────────────────────── -->
-<div class="sec-header" id="s5">
-  <span class="sec-num">S5</span>
-  <span class="sec-title">Heat &amp; Vibration — the Two Killers</span>
-  <span class="sec-sub">Mitigation</span>
-</div>
+<h2 class="lc-section" id="s5">
+<span class="lc-section-num">S5</span>
+<span>Heat &amp; Vibration — the Two Killers</span>
+<span class="lc-section-sub">Mitigation</span>
+</h2>
+<div class="lc-cards" data-was="div.grid2">
+<div class="lc-card" data-was="div.data-card"><h3 class="lc-card-title" data-was="h4.">Heat</h3><div class="lc-card-body" data-was="unwrap">
 
-<div class="grid2">
-  <div class="data-card">
-    <h4>Heat</h4>
-    <span class="big">Life halves per +10°C</span>
-    <p>Heat from the turbo raises under-bonnet temperature at the battery. Battery life roughly halves for every 10°C above 25°C case temperature — this is the single biggest factor you control.</p>
-    <p><strong>Fit a reflective heat shield</strong> between battery and engine block (Thermo-Tec or similar, ~R150–R300). Park nose out of direct sun in summer.</p>
-  </div>
-  <div class="data-card">
-    <h4>Vibration</h4>
-    <span class="big">Torque, don't hand-tighten</span>
-    <p>Corrugation shakes plates loose and cracks internal welds. The hold-down must be properly torqued (firm — the battery must not move, but not so tight the case distorts), not finger-tight.</p>
-    <p>Fit rubber matting under the battery if not factory-fitted. Re-check the clamp after every long corrugated section (≥100 km).</p>
-  </div>
-</div>
+<strong data-was="span.big">Life halves per +10°C</strong>
+<p>Heat from the turbo raises under-bonnet temperature at the battery. Battery life roughly halves for every 10°C above 25°C case temperature — this is the single biggest factor you control.</p>
+<p><strong>Fit a reflective heat shield</strong> between battery and engine block (Thermo-Tec or similar, ~R150–R300). Park nose out of direct sun in summer.</p>
+</div></div>
+<div class="lc-card" data-was="div.data-card"><h3 class="lc-card-title" data-was="h4.">Vibration</h3><div class="lc-card-body" data-was="unwrap">
 
-<div class="rule rule-note">
-  <span class="rule-hdr">The cheapest reliability upgrade you can make</span>
+<strong data-was="span.big">Torque, don't hand-tighten</strong>
+<p>Corrugation shakes plates loose and cracks internal welds. The hold-down must be properly torqued (firm — the battery must not move, but not so tight the case distorts), not finger-tight.</p>
+<p>Fit rubber matting under the battery if not factory-fitted. Re-check the clamp after every long corrugated section (≥100 km).</p>
+</div></div>
+</div>
+<div class="lc-alert lc-alert--caution">
+<span class="lc-alert-title rule-hdr">The cheapest reliability upgrade you can make</span>
   A heat shield costs less than a tank of diesel and can add a year or more to crank-battery life on a turbo 1HZ. If only one thing from this section gets done, make it the heat shield.
 </div>
-
 <!-- S6 ──────────────────────────────────────────────── -->
-<div class="sec-header" id="s6">
-  <span class="sec-num">S6</span>
-  <span class="sec-title">Charging Discipline</span>
-  <span class="sec-sub">Drive · Mains · Solar · Maintainer</span>
-</div>
-
-<p class="p">A crank battery wants to live near full charge. Its only charge source as fitted is the <strong>alternator while driving</strong> — the MultiPlus and the solar charge the house bank, not the crank, and no dedicated crank maintainer is installed. The Orion XS draws for the house bank only while the engine is running, so cranking reserve is never given away at rest.</p>
-
-<table class="spec-table">
-  <thead><tr><th>Source</th><th>Use</th><th>Watch for</th></tr></thead>
-  <tbody>
-    <tr><td>Alternator (driving)</td><td>Primary top-up. Needs a proper drive, not a short hop, to recharge after a start — short urban hops undercharge.</td><td>13.8–14.4 V at terminals when running.</td></tr>
-    <tr><td>Mains maintainer</td><td><strong>None fitted.</strong> The MultiPlus shore charging serves the house bank only. If the vehicle stands for long spells, a small standalone lead-acid maintainer on the crank battery is cheap insurance.</td><td>See §7 for the standing routine without one.</td></tr>
-    <tr><td>Hardkorr 200 W solar (via MPPT)</td><td>House bank in camp — keeps camp loads well away from the crank.</td><td>Portable — house-side only, never the crank.</td></tr>
-  </tbody>
-</table>
-
-<div class="rule rule-warn">
-  <span class="rule-hdr">Never sit below 12.4 V</span>
+<h2 class="lc-section" id="s6">
+<span class="lc-section-num">S6</span>
+<span>Charging Discipline</span>
+<span class="lc-section-sub">Drive · Mains · Solar · Maintainer</span>
+</h2>
+<p>A crank battery wants to live near full charge. Its only charge source as fitted is the <strong>alternator while driving</strong> — the MultiPlus and the solar charge the house bank, not the crank, and no dedicated crank maintainer is installed. The Orion XS draws for the house bank only while the engine is running, so cranking reserve is never given away at rest.</p>
+<div class="lc-table-wrap"><table class="lc-table">
+<thead><tr><th>Source</th><th>Use</th><th>Watch for</th></tr></thead>
+<tbody>
+<tr><td>Alternator (driving)</td><td class="lc-long">Primary top-up. Needs a proper drive, not a short hop, to recharge after a start — short urban hops undercharge.</td><td>13.8–14.4 V at terminals when running.</td></tr>
+<tr><td>Mains maintainer</td><td class="lc-long"><strong>None fitted.</strong> The MultiPlus shore charging serves the house bank only. If the vehicle stands for long spells, a small standalone lead-acid maintainer on the crank battery is cheap insurance.</td><td>See §7 for the standing routine without one.</td></tr>
+<tr><td>Hardkorr 200 W solar (via MPPT)</td><td class="lc-long">House bank in camp — keeps camp loads well away from the crank.</td><td>Portable — house-side only, never the crank.</td></tr>
+</tbody>
+</table></div>
+<div class="lc-alert lc-alert--danger">
+<span class="lc-alert-title rule-hdr">Never sit below 12.4 V</span>
   Sulphation — hard crystals on the plates that permanently reduce capacity — begins as soon as a lead-acid battery sits part-discharged. Recharge promptly. A single deep discharge below 10.5 V can permanently damage a lead-acid battery even if voltage later recovers.
 </div>
-
-<div class="rule rule-note">
-  <span class="rule-hdr">What changed at the LiFePO4 install (July 2026)</span>
+<div class="lc-alert lc-alert--caution">
+<span class="lc-alert-title rule-hdr">What changed at the LiFePO4 install (July 2026)</span>
   The old Cyrix relay, 105 Ah lead-acid auxiliary, BM2000 monitor and DEFA mains charger are gone — replaced by the all-Victron LiFePO4 stack (see R7/R26). <strong>The crank battery's role and every check in this guide stay the same.</strong> Three practical consequences: (1) the Orion XS DC-DC draws from the crank/alternator side only while the engine runs — it does not discharge the crank at rest; (2) the BMV-712 monitors the lithium house bank on its main channel and the crank on its Start-battery (aux) input, so the crank now reads on the monitor as well as the multimeter; (3) there is no longer a mains maintainer on the crank — see §7 for the standing routine. The fitted crank battery is a sealed SMF calcium unit: it charges correctly on the vehicle’s normal alternator regime (~14.0–14.4 V), tolerates the calcium chemistry’s slightly higher charge voltage, and must never be given an open-vented equalise/boost charge. Keep any bench charger in its AGM/calcium (sealed) mode, ceiling ~14.7 V — never a flooded high-rate desulphation cycle on a sealed case.
 </div>
-
 <!-- S7 ──────────────────────────────────────────────── -->
-<div class="sec-header" id="s7">
-  <span class="sec-num">S7</span>
-  <span class="sec-title">Care at Home &amp; on Short Trips</span>
-  <span class="sec-sub">Between expeditions</span>
-</div>
-
-<p class="p">The vehicle doubles as a home run-around, so the crank battery spends much of its life on short hops and standing spells — which is, paradoxically, harder on it than a long expedition. Short trips never fully recharge; long stands let it self-discharge and sulphate.</p>
-
-<div class="subsec"><span class="subsec-title">Short school-run / town use</span></div>
-<p class="p">Frequent short drives leave the battery chronically part-charged. Roughly once a fortnight, take one longer run (30+ min at road speed) to bring it back towards a true 100% — with the DEFA charger gone at the LiFePO4 install there is no fitted mains maintainer, so the drive is the recharge. Check resting voltage monthly — if it is drifting down despite regular use, the alternator may not be keeping up on short trips, or a parasitic drain is at work.</p>
-
-<div class="subsec"><span class="subsec-title">Standing &gt; 2 weeks (between trips)</span></div>
-<ol class="steps">
-  <li><strong>Best:</strong> put a small standalone lead-acid maintainer on the crank battery and leave it on float — none is currently fitted (the MultiPlus serves the house bank only), so this means buying one.</li>
-  <li><strong>Without a maintainer:</strong> disconnect the negative terminal to stop all parasitic drain. You lose radio presets and the MMU clock, but the battery holds charge far longer.</li>
-  <li><strong>Either way:</strong> a lead-acid battery left at part charge in the heat is being slowly ruined. Self-discharge runs ~5%/month for flooded, ~3%/month for AGM at 25°C — and much faster when hot.</li>
-  <li><strong>On return:</strong> check resting voltage before the first start. Below 12.2 V means damage has started; recharge fully and watch it over the next few weeks.</li>
+<h2 class="lc-section" id="s7">
+<span class="lc-section-num">S7</span>
+<span>Care at Home &amp; on Short Trips</span>
+<span class="lc-section-sub">Between expeditions</span>
+</h2>
+<p>The vehicle doubles as a home run-around, so the crank battery spends much of its life on short hops and standing spells — which is, paradoxically, harder on it than a long expedition. Short trips never fully recharge; long stands let it self-discharge and sulphate.</p>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Short school-run / town use</span></h3>
+<p>Frequent short drives leave the battery chronically part-charged. Roughly once a fortnight, take one longer run (30+ min at road speed) to bring it back towards a true 100% — with the DEFA charger gone at the LiFePO4 install there is no fitted mains maintainer, so the drive is the recharge. Check resting voltage monthly — if it is drifting down despite regular use, the alternator may not be keeping up on short trips, or a parasitic drain is at work.</p>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Standing &gt; 2 weeks (between trips)</span></h3>
+<ol class="lc-items">
+<li><strong>Best:</strong> put a small standalone lead-acid maintainer on the crank battery and leave it on float — none is currently fitted (the MultiPlus serves the house bank only), so this means buying one.</li>
+<li><strong>Without a maintainer:</strong> disconnect the negative terminal to stop all parasitic drain. You lose radio presets and the MMU clock, but the battery holds charge far longer.</li>
+<li><strong>Either way:</strong> a lead-acid battery left at part charge in the heat is being slowly ruined. Self-discharge runs ~5%/month for flooded, ~3%/month for AGM at 25°C — and much faster when hot.</li>
+<li><strong>On return:</strong> check resting voltage before the first start. Below 12.2 V means damage has started; recharge fully and watch it over the next few weeks.</li>
 </ol>
-
-<div class="rule rule-ok">
-  <span class="rule-hdr">✓ Simple home rule</span>
+<div class="lc-alert lc-alert--ok">
+<span class="lc-alert-title rule-hdr">✓ Simple home rule</span>
   If it's parked more than a fortnight, it's on the charger or the negative is off. That one habit is the difference between a battery that lasts its full life and one that quietly dies in the driveway.
 </div>
-
 <!-- S8 ──────────────────────────────────────────────── -->
-<div class="sec-header" id="s8">
-  <span class="sec-num">S8</span>
-  <span class="sec-title">When the Battery Is in Trouble</span>
-  <span class="sec-sub">Warning signs · Diagnosis</span>
-</div>
-
-<p class="p">Catch a failing crank battery before it strands you. Any one of these warrants a check the same day.</p>
-
-<table class="spec-table">
-  <thead><tr><th>Warning sign</th><th>What it usually means</th></tr></thead>
-  <tbody>
-    <tr><td>Slow / laboured cranking</td><td>Earliest and most reliable warning — low charge or ageing battery</td></tr>
-    <tr><td>Headlights dim noticeably at idle</td><td>Low battery voltage or weak charging</td></tr>
-    <tr><td>Needs the jump pack to start after standing</td><td>Self-discharge too fast, parasitic drain, or capacity loss</td></tr>
-    <tr><td>Swollen / bulging case</td><td>Overcharge or extreme heat — replace, do not trust</td></tr>
-    <tr><td>Persistent terminal corrosion</td><td>Loose connection, overcharge, or venting — clean &amp; investigate</td></tr>
-    <tr><td>Rotten-egg (sulphur) smell</td><td>Overcharging or internal fault — stop, diagnose</td></tr>
-    <tr><td>Hot case after a short drive</td><td>Overcharge or internal short — serious, check at once</td></tr>
-    <tr><td>Resting voltage swinging between checks with nothing changed</td><td>Failing cell or bad connection</td></tr>
-  </tbody>
-</table>
-
-<div class="subsec"><span class="subsec-title">Quick decision tree</span></div>
-<div class="tree">
-  <div class="tree-row"><div class="tree-q">Slow crank, but resting voltage is good (≥12.5 V)?</div><div class="tree-a">Suspect connections (clean/torque terminals) or a starter issue — not the battery's charge. Re-test cranking voltage.</div></div>
-  <div class="tree-row"><div class="tree-q">Resting voltage low, recovers fully after a charge?</div><div class="tree-a">Charge being lost — check for parasitic drain and confirm alternator output. Battery may be fine.</div></div>
-  <div class="tree-row"><div class="tree-q">Resting voltage low, won't hold charge after charging?</div><div class="tree-a">Battery losing capacity — load-test it. If it fails with a healthy charging system, replace.</div></div>
-  <div class="tree-row"><div class="tree-q">Cranking voltage drops below ~9.5 V?</div><div class="tree-a">Weak battery under load — replace soon, even if resting voltage looks acceptable.</div></div>
-  <div class="tree-row"><div class="tree-q">Under 2 years old but failing, charging system healthy?</div><div class="tree-a">Heat fatigue or a warranty fault. Push the warranty claim and fit a heat shield on the replacement.</div></div>
-</div>
-
-<div class="rule rule-info">
-  <span class="rule-hdr">Get numbers, not opinions</span>
+<h2 class="lc-section" id="s8">
+<span class="lc-section-num">S8</span>
+<span>When the Battery Is in Trouble</span>
+<span class="lc-section-sub">Warning signs · Diagnosis</span>
+</h2>
+<p>Catch a failing crank battery before it strands you. Any one of these warrants a check the same day.</p>
+<div class="lc-table-wrap"><table class="lc-table">
+<thead><tr><th>Warning sign</th><th>What it usually means</th></tr></thead>
+<tbody>
+<tr><td>Slow / laboured cranking</td><td class="lc-long">Earliest and most reliable warning — low charge or ageing battery</td></tr>
+<tr><td>Headlights dim noticeably at idle</td><td>Low battery voltage or weak charging</td></tr>
+<tr><td>Needs the jump pack to start after standing</td><td>Self-discharge too fast, parasitic drain, or capacity loss</td></tr>
+<tr><td>Swollen / bulging case</td><td>Overcharge or extreme heat — replace, do not trust</td></tr>
+<tr><td>Persistent terminal corrosion</td><td class="lc-long">Loose connection, overcharge, or venting — clean &amp; investigate</td></tr>
+<tr><td>Rotten-egg (sulphur) smell</td><td>Overcharging or internal fault — stop, diagnose</td></tr>
+<tr><td>Hot case after a short drive</td><td>Overcharge or internal short — serious, check at once</td></tr>
+<tr><td>Resting voltage swinging between checks with nothing changed</td><td>Failing cell or bad connection</td></tr>
+</tbody>
+</table></div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Quick decision tree</span></h3>
+<div class="lc-card"><div class="lc-card-body"><div class="lc-items lc-items--tree">
+<div class="lc-item"><div class="lc-item-body"><span class="lc-item-label">Slow crank, but resting voltage is good (≥12.5 V)?</span> <span>Suspect connections (clean/torque terminals) or a starter issue — not the battery's charge. Re-test cranking voltage.</span></div></div>
+<div class="lc-item"><div class="lc-item-body"><span class="lc-item-label">Resting voltage low, recovers fully after a charge?</span> <span>Charge being lost — check for parasitic drain and confirm alternator output. Battery may be fine.</span></div></div>
+<div class="lc-item"><div class="lc-item-body"><span class="lc-item-label">Resting voltage low, won't hold charge after charging?</span> <span>Battery losing capacity — load-test it. If it fails with a healthy charging system, replace.</span></div></div>
+<div class="lc-item"><div class="lc-item-body"><span class="lc-item-label">Cranking voltage drops below ~9.5 V?</span> <span>Weak battery under load — replace soon, even if resting voltage looks acceptable.</span></div></div>
+<div class="lc-item"><div class="lc-item-body"><span class="lc-item-label">Under 2 years old but failing, charging system healthy?</span> <span>Heat fatigue or a warranty fault. Push the warranty claim and fit a heat shield on the replacement.</span></div></div>
+</div></div></div>
+<div class="lc-alert">
+<span class="lc-alert-title rule-hdr">Get numbers, not opinions</span>
   Before replacing on a "battery's done" verdict, have it load-tested and the charging system checked — a battery condemns only at <strong>&lt;70% of rated CCA with a healthy alternator</strong>. Premature failure with a good charging system points to heat or a warranty fault, not a battery you simply need to keep buying.
 </div>
-
 <!-- S9 ──────────────────────────────────────────────── -->
-<div class="sec-header" id="s9">
-  <span class="sec-num">S9</span>
-  <span class="sec-title">Replacement &amp; Field Emergency</span>
-  <span class="sec-sub">Criteria · Self-rescue</span>
-</div>
+<h2 class="lc-section" id="s9">
+<span class="lc-section-num">S9</span>
+<span>Replacement &amp; Field Emergency</span>
+<span class="lc-section-sub">Criteria · Self-rescue</span>
+</h2>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Replace when any one applies</span></h3>
+<div class="lc-items lc-items--tasks" data-was="unwrap"><div class="lc-item" data-was="div.task"><div class="lc-item-body" data-was="div.task-body"><span class="lc-item-label" data-was="div.task-name">Age over 5 years (flooded) / 7 years (AGM)</span><div data-was="div.task-detail">Replace preventively even if still working — and always before a major expedition if over 4 years.</div></div></div><div class="lc-item" data-was="div.task"><div class="lc-item-body" data-was="div.task-body"><span class="lc-item-label" data-was="div.task-name">Load test below 70% of rated CCA</span><div data-was="div.task-detail">With a confirmed-healthy charging system.</div></div></div><div class="lc-item" data-was="div.task"><div class="lc-item-body" data-was="div.task-body"><span class="lc-item-label" data-was="div.task-name">Cranking voltage drops below ~9.5 V</span><div data-was="div.task-detail">Weak under load regardless of resting voltage.</div></div></div><div class="lc-item" data-was="div.task"><div class="lc-item-body" data-was="div.task-body"><span class="lc-item-label" data-was="div.task-name">Visible swelling, cracking, or persistent heat</span><div data-was="div.task-detail">Physical failure — do not trust it.</div></div></div><div class="lc-item" data-was="div.task"><div class="lc-item-body" data-was="div.task-body"><span class="lc-item-label" data-was="div.task-name">After any deep discharge below 10.5 V</span><div data-was="div.task-detail">Assume permanent capacity loss even if it recovers voltage.</div></div></div></div>
 
-<div class="subsec"><span class="subsec-title">Replace when any one applies</span></div>
-<div class="task"><span class="task-box"></span><div class="task-body"><div class="task-name">Age over 5 years (flooded) / 7 years (AGM)</div><div class="task-detail">Replace preventively even if still working — and always before a major expedition if over 4 years.</div></div></div>
-<div class="task"><span class="task-box"></span><div class="task-body"><div class="task-name">Load test below 70% of rated CCA</div><div class="task-detail">With a confirmed-healthy charging system.</div></div></div>
-<div class="task"><span class="task-box"></span><div class="task-body"><div class="task-name">Cranking voltage drops below ~9.5 V</div><div class="task-detail">Weak under load regardless of resting voltage.</div></div></div>
-<div class="task"><span class="task-box"></span><div class="task-body"><div class="task-name">Visible swelling, cracking, or persistent heat</div><div class="task-detail">Physical failure — do not trust it.</div></div></div>
-<div class="task"><span class="task-box"></span><div class="task-body"><div class="task-name">After any deep discharge below 10.5 V</div><div class="task-detail">Assume permanent capacity loss even if it recovers voltage.</div></div></div>
 
-<div class="subsec"><span class="subsec-title">If the crank battery is flat in the field</span></div>
-<ol class="steps">
-  <li><strong>ARB lithium jump pack</strong> — primary self-rescue. Follow the pack's polarity and connection sequence; let it start the engine, then drive long enough to recharge (30+ min at road speed).</li>
-  <li><strong>HD jumper cables</strong> from another vehicle if no pack — standard sequence, dead battery negative to a chassis earth point, not the battery's own negative post.</li>
-  <li><strong>Do NOT</strong> try to start off the LiFePO4 house battery. There is no paralleling path — the Orion XS DC-DC is one-way (crank &rarr; house) and nothing in the house wiring is rated for cranking current, and the battery's BMS will not tolerate a cranking draw. The jump pack and cables are the only sanctioned methods.</li>
-  <li>Once running, find the root cause (§8) before the next stop — a flat battery in camp is a warning, not a one-off.</li>
+
+
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">If the crank battery is flat in the field</span></h3>
+<ol class="lc-items">
+<li><strong>ARB lithium jump pack</strong> — primary self-rescue. Follow the pack's polarity and connection sequence; let it start the engine, then drive long enough to recharge (30+ min at road speed).</li>
+<li><strong>HD jumper cables</strong> from another vehicle if no pack — standard sequence, dead battery negative to a chassis earth point, not the battery's own negative post.</li>
+<li><strong>Do NOT</strong> try to start off the LiFePO4 house battery. There is no paralleling path — the Orion XS DC-DC is one-way (crank → house) and nothing in the house wiring is rated for cranking current, and the battery's BMS will not tolerate a cranking draw. The jump pack and cables are the only sanctioned methods.</li>
+<li>Once running, find the root cause (§8) before the next stop — a flat battery in camp is a warning, not a one-off.</li>
 </ol>
-
-<div class="rule rule-warn">
-  <span class="rule-hdr">Carry the means to self-rescue</span>
+<div class="lc-alert lc-alert--danger">
+<span class="lc-alert-title rule-hdr">Carry the means to self-rescue</span>
   The ARB jump pack only helps if it is itself charged. Top it up before every trip and check it monthly at home — it is your single-point fallback for a dead crank battery in a remote place.
 </div>
-
-<div class="rule rule-warn">
-  <span class="rule-hdr">Expedition consequence &mdash; no spare alternator is carried</span>
+<div class="lc-alert lc-alert--danger">
+<span class="lc-alert-title rule-hdr">Expedition consequence — no spare alternator is carried</span>
   Owner ruling, 24 July 2026 (RA-4): a complete spare alternator is <strong>not</strong> carried. A 70-Series
   alternator is a commonly available part across the route and the unit is heavy and expensive; the expedition
   posture is therefore <em>detect early, limp to somewhere recoverable, source en route</em>.
-  <br><br>
+  <br/><br/>
   Understand precisely what that means for this battery, because the architecture is unforgiving of it.
   <strong>The alternator is the only charge source the crank battery has.</strong> Solar charges the house bank.
-  Shore power through the MultiPlus charges the house bank. The Orion is one-way, crank&nbsp;&rarr;&nbsp;house.
+  Shore power through the MultiPlus charges the house bank. The Orion is one-way, crank → house.
   Starting off the LiFePO4 is prohibited above and remains prohibited. So if the alternator fails, every charging
   path into the crank battery fails with it, and the ARB jump pack stops being a convenience for a battery that went
-  flat in a driveway &mdash; <strong>it becomes the only thing standing between the crew and an immobile
+  flat in a driveway — <strong>it becomes the only thing standing between the crew and an immobile
   vehicle</strong>, for as long as it takes to reach a replacement alternator.
-  <br><br>
+  <br/><br/>
   Consequences to carry as doctrine, not as a note: treat the pack as expedition-critical kit and keep it at
   charge, not merely charged before departure; confirm and record how the pack itself is recharged in the field
-  (12&nbsp;V socket or mains off the house bank &mdash; that path is what turns solar into starts, and it is the
-  chain the whole ruling now rests on); and treat the &sect;8 alternator checks, including the AC-ripple test for
+  (12 V socket or mains off the house bank — that path is what turns solar into starts, and it is the
+  chain the whole ruling now rests on); and treat the §8 alternator checks, including the AC-ripple test for
   a failing diode pack, as load-bearing rather than routine. A carried spare belt set removes the cheapest and
-  most likely cause of &ldquo;no charging&rdquo; before the alternator is ever suspected.
+  most likely cause of “no charging” before the alternator is ever suspected.
 </div>
-
-</div><!-- end .content -->
-
-<div class="xref-bar">
-  <span class="xref-label">Cross-Reference</span>
-  <a href="LC76_LiFePO4_System_Report.html" class="xref-pill">R7 · LiFePO4 System Report</a>
-  <a href="LC76_Electrical_Wiring_Guide.html" class="xref-pill">R26 · Electrical &amp; Wiring</a>
-  <a href="LC76_Reference_Card.html" class="xref-pill">R1 · Reference Card</a>
-</div>
-
-
+<nav aria-label="Related pages" class="lc-xref xref-bar">
+<span class="lc-xref-label">Cross-Reference</span>
+<a class="xref-pill" href="LC76_LiFePO4_System_Report.html">R7 · LiFePO4 System Report</a>
+<a class="xref-pill" href="LC76_Electrical_Wiring_Guide.html">R26 · Electrical &amp; Wiring</a>
+<a class="xref-pill" href="LC76_Reference_Card.html">R1 · Reference Card</a>
+</nav></main>
+<!-- end .content -->
 
 <script>
-// Active TOC state
-const sections = ['s1','s2','s3','s4','s5','s6','s7','s8','s9'];
-const tocLinks = document.querySelectorAll('.toc-link');
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if(entry.isIntersecting){
-      const idx = sections.indexOf(entry.target.id);
-      tocLinks.forEach((l, i) => l.classList.toggle('active', i === idx));
-    }
-  });
-}, {rootMargin: '-30% 0px -60% 0px'});
-sections.forEach(id => {
-  const el = document.getElementById(id);
-  if(el) observer.observe(el);
-});
-
-// Dynamic scroll margin
-function updateScrollMargins(){
-  const navH = document.querySelector('.sticky-nav-unit').offsetHeight;
-  document.querySelectorAll('.sec-header').forEach(el => {
-    el.style.scrollMarginTop = (navH + 4) + 'px';
-  });
-}
-updateScrollMargins();
-window.addEventListener('resize', updateScrollMargins);
+/* the section menu and its jump offset come from the shared script (LC76_Library.js) */
 
 // Service worker — domain-guarded
 if('serviceWorker' in navigator && location.hostname !== 'www.claudeusercontent.com'){

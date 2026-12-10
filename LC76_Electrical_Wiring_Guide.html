@@ -1,365 +1,153 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="LC76 Library">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0d0e12">
+<meta charset="utf-8"/><script>/* Light or Dark, as chosen on the Index (9 Dec 2026); otherwise the phone decides */try{var t=localStorage.getItem('lc76-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<meta content="width=device-width,initial-scale=1.0,viewport-fit=cover" name="viewport"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="LC76 Library" name="apple-mobile-web-app-title"/>
+<meta content="yes" name="mobile-web-app-capable"/>
+<meta content="#0d0e12" name="theme-color"/>
 <title>LC76 · Electrical &amp; Wiring Guide · R26</title>
-<link rel="manifest" href="manifest-ref.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="manifest-ref.json" rel="manifest"/>
+
+
+
+<link href="LC76_Library.css" rel="stylesheet"/>
 <style>
-:root{
-  --ink:#0d0e12;--paper:#dad2c0;--paper2:#edeae0;--rule:#d4cfc4;
-  --amber:#b86800;--amber2:#e07800;
-  --steeldk:#2a2f3a;--steelmd:#6a7080;--steellt:#a8b0bc;
-  --red-warn:#B91C1C;--green-ok:#059669;
-  --mono:'IBM Plex Mono',monospace;
-  --sans:'Oswald',sans-serif;
-  --display:'Bebas Neue',sans-serif;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;overflow-x:clip;overscroll-behavior-x:none}
-
-/* ── STICKY NAV ── */
-.sticky-nav-unit{position:sticky;top:0;z-index:100;padding-top:env(safe-area-inset-top);background:#7c1010}
-.sticky-nav-unit::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:#7c1010}
-.std-header{background:var(--ink);padding:18px 24px 14px;position:relative;border-bottom:3px solid var(--amber)}
-.std-eyebrow{font-family:var(--mono);font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--steelmd);margin-bottom:6px}
-.std-title{font-family:var(--display);font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:.06em;color:var(--amber2);line-height:1}
-.std-sub{font-family:var(--mono);font-size:.54rem;letter-spacing:.12em;color:rgba(255,200,100,.65);margin-top:5px}
-.std-vehicle{font-family:var(--mono);font-size:.48rem;letter-spacing:.08em;color:var(--steelmd);margin-top:8px}
-.lib-home-btn{position:absolute;top:14px;right:16px;display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--amber2);background:rgba(232,120,0,.15);border:1px solid var(--amber2);border-radius:20px;padding:6px 12px;min-height:32px;white-space:nowrap;transition:background .2s}
-.lib-home-btn:hover{background:rgba(232,120,0,.30)}
-.toc-bar::-webkit-scrollbar{display:none}
-  .toc-bar{background:var(--steeldk);padding:7px 24px;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-bottom:2px solid var(--amber)}
-.toc-label{font-family:var(--mono);font-size:.46rem;letter-spacing:.18em;color:var(--steellt);text-transform:uppercase;margin-right:4px;flex-shrink:0}
-.toc-link{font-family:var(--mono);font-size:.46rem;color:rgba(255,255,255,.45);text-decoration:none;padding:2px 6px;border:1px solid transparent;transition:all .12s;white-space:nowrap;cursor:pointer}
-.toc-link:hover,.toc-link.active{color:var(--amber2);border-color:var(--amber2);background:rgba(232,120,0,.1)}
-
-/* ── CONTENT ── */
-.content{padding:24px 5% 80px;max-width:100%}
-.lead{font-size:.92rem;color:var(--steeldk);line-height:1.7;margin:6px 0 4px}
-.p{font-size:.86rem;color:var(--steeldk);line-height:1.65;margin:10px 0}
-.p strong{color:var(--ink);font-weight:600}
-
-/* ── SECTION HEADERS ── */
-.sec-header{display:flex;align-items:center;gap:12px;padding:10px 5%;background:var(--steeldk);border-left:5px solid var(--amber2);margin:34px 0 0;margin-left:-5%;margin-right:-5%}
-.sec-num{font-family:var(--mono);font-size:.58rem;font-weight:600;color:#fff;background:var(--amber);padding:3px 8px;letter-spacing:.12em;flex-shrink:0}
-.sec-title{font-family:var(--display);font-size:1.7rem;letter-spacing:.10em;color:#fff;line-height:1}
-.sec-sub{font-family:var(--mono);font-size:.44rem;letter-spacing:.10em;color:var(--steellt);margin-left:auto;flex-shrink:0;text-align:right}
-
-/* ── SUBSECTIONS ── */
-.subsec{background:var(--paper2);border-left:3px solid var(--amber);padding:6px 16px 6px 14px;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
-.subsec-title{font-family:var(--display);font-size:1.1rem;letter-spacing:.12em;color:var(--ink)}
-.subsec-tag{font-family:var(--mono);font-size:.44rem;letter-spacing:.12em;color:var(--steelmd);text-transform:uppercase;margin-left:auto}
-
-/* ── RULE BOXES ── */
-.rule{border-left:4px solid;padding:11px 15px;margin:12px 0;font-family:var(--sans);font-size:.86rem;line-height:1.65}
-.rule .rule-hdr{font-weight:700;display:block;margin-bottom:5px;font-family:var(--sans);font-size:.92rem;letter-spacing:.01em}
-.rule strong{font-weight:700;color:inherit}
-.rule u{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
-.rule-warn{background:#fff4f0;border-color:var(--red-warn);color:#5a1010}
-.rule-warn .rule-hdr{color:var(--red-warn)}
-.rule-note{background:#fffbe8;border-color:var(--amber2);color:#4a3000}
-.rule-note .rule-hdr{color:var(--amber)}
-.rule-ok{background:#f0fff8;border-color:var(--green-ok);color:#0a3a20}
-.rule-ok .rule-hdr{color:var(--green-ok)}
-.rule-info{background:var(--paper2);border-color:var(--steelmd);color:var(--steeldk)}
-.rule-info .rule-hdr{color:var(--steelmd)}
-
-/* ── SPEC TABLES ── */
-.spec-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.82rem}
-.spec-table caption{font-family:var(--mono);font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:var(--steelmd);text-align:left;padding-bottom:6px}
-.spec-table th{background:var(--steeldk);color:#fff;font-family:var(--mono);font-size:.44rem;letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;text-align:left}
-.spec-table td{padding:6px 10px;border-bottom:1px solid var(--rule);vertical-align:top;font-family:var(--sans)}
-.spec-table tr:nth-child(even) td{background:var(--paper2)}
-.mono{font-family:var(--mono);font-size:.72rem;color:var(--amber)}
-.v-good{color:var(--green-ok);font-weight:600}
-.v-warn{color:var(--amber);font-weight:600}
-.v-bad{color:var(--red-warn);font-weight:600}
-
-/* ── FILL-IN TABLES ── */
-.fill-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.82rem}
-.fill-table caption{font-family:var(--mono);font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:var(--steelmd);text-align:left;padding-bottom:6px}
-.fill-table th{background:var(--steeldk);color:#fff;font-family:var(--mono);font-size:.44rem;letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;text-align:left}
-.fill-table td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;font-family:var(--sans);font-size:.82rem}
-.fill-table tr:nth-child(even) td{background:var(--paper2)}
-.fill-blank{font-family:var(--mono);font-size:.7rem;color:var(--steelmd);font-style:italic}
-.fill-note{font-size:.75rem;color:var(--steelmd);margin-top:3px}
-
-/* ── FAULT TABLE ── */
-.fault-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.80rem}
-.fault-table th{background:var(--steeldk);color:#fff;font-family:var(--mono);font-size:.44rem;letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;text-align:left}
-.fault-table td{padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top;font-family:var(--sans);line-height:1.5}
-.fault-table tr:nth-child(even) td{background:var(--paper2)}
-.fault-table .sym{font-family:var(--mono);font-size:.68rem;color:var(--red-warn)}
-
-/* ── CHECK LISTS ── */
-.task{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
-.task-box{width:16px;height:16px;min-width:16px;border:2px solid var(--steelmd);border-radius:2px;flex-shrink:0;margin-top:3px}
-.task-body{flex:1}
-.task-name{font-family:var(--sans);font-size:.88rem;font-weight:600;color:var(--ink)}
-.task-detail{font-family:var(--sans);font-size:.8rem;color:var(--steeldk);line-height:1.5;margin-top:2px}
-
-/* ── STEP LIST ── */
-.steps{counter-reset:step;margin:12px 0;padding:0;list-style:none}
-.steps li{counter-increment:step;position:relative;padding:8px 0 8px 38px;border-bottom:1px solid var(--rule);font-size:.84rem;color:var(--steeldk);line-height:1.55}
-.steps li::before{content:counter(step);position:absolute;left:0;top:8px;width:24px;height:24px;background:var(--amber);color:#fff;font-family:var(--mono);font-size:.7rem;font-weight:600;display:flex;align-items:center;justify-content:center;border-radius:50%}
-.steps li strong{color:var(--ink);font-weight:600}
-
-/* ── DECISION TREE ── */
-.tree{margin:14px 0}
-.tree-row{display:flex;gap:0;border:1px solid var(--rule);margin-bottom:-1px;background:var(--paper2)}
-.tree-q{flex:1;padding:9px 12px;font-size:.82rem;color:var(--ink);font-weight:600}
-.tree-a{flex:1.4;padding:9px 12px;font-size:.8rem;color:var(--steeldk);border-left:3px solid var(--amber);background:#fff}
-
-/* ── SVG DIAGRAM ── */
-.diagram-wrap{background:var(--steeldk);border-radius:4px;padding:18px;margin:18px 0;overflow-x:auto}
-.diagram-wrap svg{display:block;max-width:100%;height:auto}
-
-/* ── XREF ── */
-.xref-bar{background:var(--steeldk);padding:9px 5%;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:32px -5% 0}
-.xref-label{font-family:var(--mono);font-size:.46rem;letter-spacing:.16em;color:var(--steellt);text-transform:uppercase;margin-right:6px}
-.xref-pill{font-family:var(--mono);font-size:.46rem;letter-spacing:.08em;color:var(--amber2);background:rgba(232,120,0,.12);border:1px solid rgba(232,120,0,.4);padding:3px 9px;text-decoration:none;white-space:nowrap}
-.xref-pill:hover{background:rgba(232,120,0,.25)}
-
-/* ── FOOTER ── */
-
-/* ── MOBILE ── */
-@media(max-width:600px){
-  .std-header{padding:10px 16px 8px}
-  .std-title{font-size:clamp(1.5rem,6vw,2.2rem)}
-  .std-sub{display:none}
-  .std-vehicle{display:none}
-  .lib-home-btn{top:10px;right:12px;font-size:8px;padding:5px 10px}
-  .toc-bar{padding:5px 12px!important}
-  .toc-bar::-webkit-scrollbar{display:none}
-  .toc-link{font-size:.42rem!important;padding:2px 5px!important}
-  .content{padding:14px 4% 60px}
-  .sec-header{margin-left:-4%;margin-right:-4%;padding:10px 4%;flex-wrap:wrap;gap:6px}
-  .sec-sub{display:none}
-  .subsec{flex-wrap:wrap;gap:4px}
-  .subsec-tag{margin-left:0;max-width:100%;white-space:normal}
-  .xref-bar{margin-left:-4%;margin-right:-4%;padding:9px 4%}
-  .spec-table,.fill-table,.fault-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .tree-row{flex-direction:column}
-  .tree-a{border-left:none;border-top:3px solid var(--amber)}
-  .diagram-wrap{padding:10px}
-  .diagram-wrap svg{min-width:620px}
-  
-  .toc-bar,.spec-table,.fill-table,.fault-table,.diagram-wrap{overscroll-behavior-x:contain}
-}
-
-/* ── PRINT ── */
-@media print{
-  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
-  @page{margin:7mm;size:A4}
-  :root{
-    --ink:#0d0e12;--paper:#ffffff;--paper2:#edeae0;--rule:#d4cfc4;
-    --amber:#b86800;--amber2:#e07800;--steeldk:#2a2f3a;--steelmd:#6a7080;
-    --steellt:#a8b0bc;--red-warn:#B91C1C;--green-ok:#059669;
-  }
-  body{font-size:7.5pt;background:#fff!important}
-  
-  
-  .lib-home-btn,.toc-bar{display:none!important}
-  .sticky-nav-unit{position:static!important}
-  .sticky-nav-unit::before{content:none}
-  .std-header{background:#0d0e12!important;padding:8px 14px 6px!important;border-bottom:2px solid #e07800!important}
-  .std-title{color:#e07800!important;font-size:1.5rem!important}
-  .std-eyebrow,.std-vehicle{color:#9aa0ae!important}
-  .std-sub{color:#e8c864!important}
-  .sec-header{background:#2a2f3a!important;border-left:4px solid #e07800!important;padding:6px 14px!important;page-break-after:avoid;margin-left:0!important;margin-right:0!important}
-  .sec-num{background:#b86800!important;color:#fff!important}
-  .sec-title{color:#fff!important}
-  .sec-sub{color:#a8b0bc!important}
-  .subsec{background:#edeae0!important;page-break-after:avoid}
-  .spec-table,.fill-table,.fault-table{break-inside:auto}
-  .spec-table thead,.fill-table thead,.fault-table thead{display:table-header-group}
-  .spec-table th,.fill-table th,.fault-table th{background:#2a2f3a!important;color:#fff!important}
-  .spec-table tr:nth-child(even) td,.fill-table tr:nth-child(even) td,.fault-table tr:nth-child(even) td{background:#edeae0!important}
-  .rule,.task,.tree-row{break-inside:avoid}
-  .rule-warn{background:#fff4f0!important}
-  .rule-note{background:#fffbe8!important}
-  .rule-ok{background:#f0fff8!important}
-  .rule-info{background:#edeae0!important}
-  .xref-bar{background:#2a2f3a!important;margin-left:0!important;margin-right:0!important}
-  .xref-pill{color:#e07800!important;background:#fff!important}
-  .diagram-wrap{background:#2a2f3a!important}
-  .steps li::before{background:#b86800!important;color:#fff!important}
-}
-</style>
-<link rel="stylesheet" href="LC76_Library.css">
-</head>
-<body>
-
-<div class="sticky-nav-unit">
-
-<div class="std-header">
-  <a href="index.html" class="lib-home-btn">⌂ Index</a>
-  <div class="std-eyebrow">Reference · R26<span class="mh-date">Last updated: 8 December 2026</span></div>
-  <div class="std-title">Electrical &amp; Wiring Guide</div>
-  <div class="std-sub">All-Victron LiFePO4 house system — topology, fault tracing &amp; field fixes</div>
-</div>
-<div class="toc-bar">
-  <span class="toc-label">Sections</span>
-  <a href="javascript:void(0)" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">1. Overview</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">2. Fuse Map</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">3. How It Works</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">4. Charging</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s5').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">5. Fault-Tracing</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s6').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">6. Common Faults</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s7').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">7. Field Fixes</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s8').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">8. Baselines</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s9').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">9. Tools</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s10').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">10. Safety</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s11').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">11. Shore &amp; Earth</a>
-</div>
-</div>
-
-<div class="content">
-
+/* print: A4 with the library's margins (as R1 and R45) */
+@media print{@page{margin:7mm;size:A4 portrait}}
+</style></head>
+<body class="lc-std">
+<div class="sticky-nav-unit lc-sticky"><header class="lc-mh"><a class="lib-home-btn" href="index.html">⌂ Index</a><div class="lc-mh-eyebrow">Reference · R26<span class="mh-date">Last updated: 8 December 2026</span></div><h1 class="lc-mh-title">Electrical &amp; Wiring Guide</h1><p class="lc-mh-sub">All-Victron LiFePO4 house system — topology, fault tracing &amp; field fixes</p></header><nav aria-label="Sections" class="toc-bar lc-menu"><span class="toc-label">Sections</span><a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'});return false;">1. Overview</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'});return false;">2. Fuse Map</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'});return false;">3. How It Works</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'});return false;">4. Charging</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s5').scrollIntoView({behavior:'smooth'});return false;">5. Fault-Tracing</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s6').scrollIntoView({behavior:'smooth'});return false;">6. Common Faults</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s7').scrollIntoView({behavior:'smooth'});return false;">7. Field Fixes</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s8').scrollIntoView({behavior:'smooth'});return false;">8. Baselines</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s9').scrollIntoView({behavior:'smooth'});return false;">9. Tools</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s10').scrollIntoView({behavior:'smooth'});return false;">10. Safety</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s11').scrollIntoView({behavior:'smooth'});return false;">11. Shore &amp; Earth</a>
+</nav></div>
+<main class="lc-content">
 <!-- ═══ SECTION 1: OVERVIEW ═══ -->
-<div id="s1" class="sec-header">
-  <span class="sec-num">§1</span>
-  <span class="sec-title">System Overview &amp; Topology</span>
-  <span class="sec-sub">As fitted · July 2026</span>
-</div>
-
-<p class="lead">The LC76 runs a dual-chemistry battery system: a <strong>LiFePO4 house battery</strong> (Enertec Power+ 210Ah) for accessories, and a separate <strong>lead-acid crank battery</strong> (Enertec 650B-BLS, SMF) for starting. A <strong>Victron Orion XS 12/12-50A non-isolated DC-DC charger</strong> charges the house from the alternator — its output capped to ~30A to protect the 1HZ alternator — while a <strong>SmartSolar MPPT</strong> and a <strong>MultiPlus</strong> add solar and mains/shore charging. The house battery’s internal BMS manages cell protection; a <strong>BMV-712 Smart</strong> battery monitor tracks true state of charge by counting amp-hours.</p>
-
-<div class="subsec"><span class="subsec-title">Installed Components</span></div>
-
-<table class="spec-table">
-  <caption>System inventory — as fitted July 2026</caption>
-  <thead><tr><th>Component</th><th>Spec</th><th>Fitted</th></tr></thead>
-  <tbody><tr><td><strong>Crank battery</strong></td><td class="mono">Enertec 650B-BLS · SMF (sealed calcium) · 12V · 92Ah · 750 CCA (SAE) / 680 EN</td><td>4 Aug 2026 @ 311,263 km</td></tr><tr><td><strong>House battery</strong></td><td class="mono">Enertec Power+ 12.8V 210Ah LiFePO4 · 15BLI-12V210-BLP · 168Ah usable @80% DoD · internal BMS + Bluetooth · IP65 · 20 kg · 105A max discharge</td><td>Jul 2026</td></tr><tr><td><strong>DC-DC charger</strong></td><td class="mono">Victron Orion XS 12/12-50A Non-isolated · output capped ~30A in VictronConnect</td><td>Jul 2026</td></tr><tr><td><strong>Inverter / charger</strong></td><td class="mono">Victron MultiPlus 12/500/20-16 · ~430W cont · 20A charger · 16A transfer</td><td>Jul 2026</td></tr><tr><td><strong>Solar controller</strong></td><td class="mono">Victron SmartSolar MPPT 100/30</td><td>Jul 2026</td></tr><tr><td><strong>Solar panel</strong></td><td class="mono">Hardkorr 200W portable</td><td>Carried over</td></tr><tr><td><strong>Monitor</strong></td><td class="mono">Victron BMV-712 Smart · 500A shunt · round LCD display + VictronConnect · aux input on crank</td><td>Jul 2026</td></tr><tr><td><strong>Load protection</strong></td><td class="mono">Victron Smart BatteryProtect 65A</td><td>Jul 2026</td></tr><tr><td><strong>Distribution</strong></td><td class="mono">Fuse Block Safety Hub 150 + 8-circuit blade + M-series battery switch</td><td>Jul 2026</td></tr><tr><td><strong>Shore power</strong></td><td class="mono">16A EZ-Lock SS inlet + 15 m 16A lead → MultiPlus</td><td>Jul 2026</td></tr><tr><td><strong>Emergency start</strong></td><td class="mono">ARB portable lithium jump pack + HD jumper cables</td><td>—</td></tr></tbody>
-</table>
-
-<div class="subsec"><span class="subsec-title">Topology Diagram</span><span class="subsec-tag">Charging flow</span></div>
-
-<div class="diagram-wrap">
-<svg viewBox="0 0 720 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LC76 all-Victron LiFePO4 electrical topology"><rect x="0" y="0" width="720" height="430" fill="#2a2f3a"/><rect x="24" y="44" width="120" height="52" rx="4" fill="#1c2030" stroke="#6a7080"/><text x="84" y="66" text-anchor="middle" fill="#a8b0bc" font-size="10" letter-spacing="1">ALTERNATOR</text><text x="84" y="81" text-anchor="middle" fill="#6a7080" font-size="8">1HZ · 80A</text><rect x="300" y="44" width="130" height="52" rx="4" fill="#1c2030" stroke="#059669"/><text x="365" y="66" text-anchor="middle" fill="#a8b0bc" font-size="10" letter-spacing="1">SOLAR</text><text x="365" y="81" text-anchor="middle" fill="#059669" font-size="8">Hardkorr 200W</text><rect x="560" y="44" width="140" height="52" rx="4" fill="#1c2030" stroke="#059669"/><text x="630" y="66" text-anchor="middle" fill="#a8b0bc" font-size="10" letter-spacing="1">230V SHORE</text><text x="630" y="81" text-anchor="middle" fill="#059669" font-size="8">16A EZ-Lock inlet</text><rect x="24" y="152" width="120" height="64" rx="4" fill="#1c2030" stroke="#6a7080"/><text x="84" y="174" text-anchor="middle" fill="#a8b0bc" font-size="10" letter-spacing="1">CRANK</text><text x="84" y="189" text-anchor="middle" fill="#6a7080" font-size="8">Enertec 650B-BLS SMF</text><text x="84" y="202" text-anchor="middle" fill="#6a7080" font-size="8">92Ah · 750 CCA</text><rect x="176" y="152" width="132" height="64" rx="4" fill="#1c2030" stroke="#b86800"/><text x="242" y="174" text-anchor="middle" fill="#a8b0bc" font-size="10" letter-spacing="1">ORION DC-DC</text><text x="242" y="189" text-anchor="middle" fill="#6a7080" font-size="8">Smart 12/12-50A</text><text x="242" y="202" text-anchor="middle" fill="#e07800" font-size="8">cap ~30A</text><rect x="336" y="152" width="120" height="64" rx="4" fill="#1c2030" stroke="#b86800"/><text x="396" y="174" text-anchor="middle" fill="#a8b0bc" font-size="10" letter-spacing="1">MPPT</text><text x="396" y="189" text-anchor="middle" fill="#6a7080" font-size="8">SmartSolar</text><text x="396" y="202" text-anchor="middle" fill="#6a7080" font-size="8">100/30</text><rect x="486" y="152" width="132" height="64" rx="4" fill="#1c2030" stroke="#b86800"/><text x="552" y="174" text-anchor="middle" fill="#a8b0bc" font-size="10" letter-spacing="1">MULTIPLUS</text><text x="552" y="189" text-anchor="middle" fill="#6a7080" font-size="8">12/500 · 20A chg</text><text x="552" y="202" text-anchor="middle" fill="#6a7080" font-size="8">inverter/charger</text><rect x="210" y="260" width="300" height="66" rx="5" fill="#1c2030" stroke="#e07800" stroke-width="2"/><text x="360" y="284" text-anchor="middle" fill="#e07800" font-size="12" letter-spacing="1">HOUSE BATTERY</text><text x="360" y="300" text-anchor="middle" fill="#a8b0bc" font-size="9">Enertec Power+ 210Ah LiFePO4 · 168Ah usable</text><text x="360" y="315" text-anchor="middle" fill="#6a7080" font-size="8">internal BMS + Bluetooth · 105A max</text><rect x="222" y="334" width="176" height="20" rx="3" fill="#1c2030" stroke="#6a7080" stroke-dasharray="3,2"/><text x="310" y="348" text-anchor="middle" fill="#6a7080" font-size="8">BMV-712 · 500A shunt on house (−)</text><rect x="558" y="260" width="140" height="44" rx="4" fill="#1c2030" stroke="#6a7080"/><text x="628" y="280" text-anchor="middle" fill="#a8b0bc" font-size="9">230V AC OUT</text><text x="628" y="294" text-anchor="middle" fill="#6a7080" font-size="8">~430W continuous</text><rect x="210" y="368" width="140" height="42" rx="4" fill="#1c2030" stroke="#6a7080"/><text x="280" y="386" text-anchor="middle" fill="#a8b0bc" font-size="9">SAFETY HUB 150</text><text x="280" y="400" text-anchor="middle" fill="#6a7080" font-size="8">+ 8-circuit blade</text><rect x="364" y="368" width="120" height="42" rx="4" fill="#1c2030" stroke="#6a7080"/><text x="424" y="386" text-anchor="middle" fill="#a8b0bc" font-size="9">BATTERY-</text><text x="424" y="400" text-anchor="middle" fill="#6a7080" font-size="8">PROTECT 65A</text><rect x="498" y="368" width="150" height="42" rx="4" fill="#1c2030" stroke="#6a7080"/><text x="573" y="386" text-anchor="middle" fill="#a8b0bc" font-size="9">12V LOADS</text><text x="573" y="400" text-anchor="middle" fill="#6a7080" font-size="8">fridge · lights · USB</text><rect x="24" y="368" width="120" height="42" rx="4" fill="#1c2030" stroke="#B91C1C"/><text x="84" y="386" text-anchor="middle" fill="#a8b0bc" font-size="9">WINCH</text><text x="84" y="400" text-anchor="middle" fill="#B91C1C" font-size="8">crank-direct</text><line x1="84" y1="96" x2="84" y2="150" stroke="#e07800" stroke-width="2"/><polygon points="84,152 80,142 88,142" fill="#e07800"/><line x1="144" y1="184" x2="174" y2="184" stroke="#e07800" stroke-width="2"/><polygon points="176,184 166,180 166,188" fill="#e07800"/><line x1="242" y1="216" x2="300" y2="258" stroke="#e07800" stroke-width="2"/><polygon points="302,260 291,256 297,249" fill="#e07800"/><line x1="365" y1="96" x2="392" y2="150" stroke="#e07800" stroke-width="2"/><polygon points="396,152 386,148 393,142" fill="#e07800"/><line x1="396" y1="216" x2="396" y2="258" stroke="#e07800" stroke-width="2"/><polygon points="396,260 392,250 400,250" fill="#e07800"/><line x1="620" y1="96" x2="560" y2="150" stroke="#e07800" stroke-width="2"/><polygon points="556,152 566,148 560,142" fill="#e07800"/><line x1="486" y1="216" x2="440" y2="258" stroke="#e07800" stroke-width="2"/><polygon points="436,260 447,256 442,249" fill="#e07800"/><line x1="600" y1="216" x2="622" y2="258" stroke="#6a7080" stroke-width="1.5"/><polygon points="626,260 616,257 622,251" fill="#6a7080"/><line x1="320" y1="326" x2="290" y2="366" stroke="#6a7080" stroke-width="1.5"/><polygon points="288,368 298,364 293,358" fill="#6a7080"/><line x1="350" y1="389" x2="362" y2="389" stroke="#6a7080" stroke-width="1.5"/><polygon points="364,389 354,385 354,393" fill="#6a7080"/><line x1="484" y1="389" x2="496" y2="389" stroke="#6a7080" stroke-width="1.5"/><polygon points="498,389 488,385 488,393" fill="#6a7080"/><line x1="84" y1="216" x2="84" y2="366" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="5,3"/><polygon points="84,368 80,358 88,358" fill="#B91C1C"/><text x="250" y="244" fill="#6a7080" font-size="8">DC-DC</text><text x="470" y="244" fill="#6a7080" font-size="8">shore/AC</text><text x="300" y="352" fill="#6a7080" font-size="8">loads</text><text x="360" y="424" text-anchor="middle" fill="#a8b0bc" font-size="8">EARTH: non-isolated common-negative star-earth — crank (−), house (−), all loads to one star point</text></svg>
-</div>
-
-<div class="rule rule-note">
-  <span class="rule-hdr">Winch wiring note</span>
+<h2 class="lc-section" id="s1">
+<span class="lc-section-num">§1</span>
+<span>System Overview &amp; Topology</span>
+<span class="lc-section-sub">As fitted · July 2026</span>
+</h2>
+<p class="lc-lead">The LC76 runs a dual-chemistry battery system: a <strong>LiFePO4 house battery</strong> (Enertec Power+ 210Ah) for accessories, and a separate <strong>lead-acid crank battery</strong> (Enertec 650B-BLS, SMF) for starting. A <strong>Victron Orion XS 12/12-50A non-isolated DC-DC charger</strong> charges the house from the alternator — its output capped to ~30A to protect the 1HZ alternator — while a <strong>SmartSolar MPPT</strong> and a <strong>MultiPlus</strong> add solar and mains/shore charging. The house battery’s internal BMS manages cell protection; a <strong>BMV-712 Smart</strong> battery monitor tracks true state of charge by counting amp-hours.</p>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Installed Components</span></h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>System inventory — as fitted July 2026</caption>
+<thead><tr><th>Component</th><th>Spec</th><th>Fitted</th></tr></thead>
+<tbody><tr><td><strong>Crank battery</strong></td><td class="lc-long">Enertec 650B-BLS · SMF (sealed calcium) · 12V · 92Ah · 750 CCA (SAE) / 680 EN</td><td>4 Aug 2026 @ 311,263 km</td></tr><tr><td><strong>House battery</strong></td><td class="lc-long">Enertec Power+ 12.8V 210Ah LiFePO4 · 15BLI-12V210-BLP · 168Ah usable @80% DoD · internal BMS + Bluetooth · IP65 · 20 kg · 105A max discharge</td><td>Jul 2026</td></tr><tr><td><strong>DC-DC charger</strong></td><td class="lc-long">Victron Orion XS 12/12-50A Non-isolated · output capped ~30A in VictronConnect</td><td>Jul 2026</td></tr><tr><td><strong>Inverter / charger</strong></td><td class="lc-long">Victron MultiPlus 12/500/20-16 · ~430W cont · 20A charger · 16A transfer</td><td>Jul 2026</td></tr><tr><td><strong>Solar controller</strong></td><td>Victron SmartSolar MPPT 100/30</td><td>Jul 2026</td></tr><tr><td><strong>Solar panel</strong></td><td>Hardkorr 200W portable</td><td>Carried over</td></tr><tr><td><strong>Monitor</strong></td><td class="lc-long">Victron BMV-712 Smart · 500A shunt · round LCD display + VictronConnect · aux input on crank</td><td>Jul 2026</td></tr><tr><td><strong>Load protection</strong></td><td>Victron Smart BatteryProtect 65A</td><td>Jul 2026</td></tr><tr><td><strong>Distribution</strong></td><td class="lc-long">Fuse Block Safety Hub 150 + 8-circuit blade + M-series battery switch</td><td>Jul 2026</td></tr><tr><td><strong>Shore power</strong></td><td>16A EZ-Lock SS inlet + 15 m 16A lead → MultiPlus</td><td>Jul 2026</td></tr><tr><td><strong>Emergency start</strong></td><td>ARB portable lithium jump pack + HD jumper cables</td><td>—</td></tr></tbody>
+</table></div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Topology Diagram</span> <span class="lc-badge" data-was="span.subsec-tag">Charging flow</span></h3>
+<figure class="lc-figure lc-figure--wide">
+<svg aria-label="LC76 all-Victron LiFePO4 electrical topology" class="lc-fig" role="img" viewbox="0 0 720 430" xmlns="http://www.w3.org/2000/svg"><rect fill="#2a2f3a" height="430" width="720" x="0" y="0"></rect><rect fill="#1c2030" height="52" rx="4" stroke="#6a7080" width="120" x="24" y="44"></rect><text fill="#a8b0bc" font-size="10" letter-spacing="1" text-anchor="middle" x="84" y="66">ALTERNATOR</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="84" y="81">1HZ · 80A</text><rect fill="#1c2030" height="52" rx="4" stroke="#059669" width="130" x="300" y="44"></rect><text fill="#a8b0bc" font-size="10" letter-spacing="1" text-anchor="middle" x="365" y="66">SOLAR</text><text fill="#059669" font-size="8" text-anchor="middle" x="365" y="81">Hardkorr 200W</text><rect fill="#1c2030" height="52" rx="4" stroke="#059669" width="140" x="560" y="44"></rect><text fill="#a8b0bc" font-size="10" letter-spacing="1" text-anchor="middle" x="630" y="66">230V SHORE</text><text fill="#059669" font-size="8" text-anchor="middle" x="630" y="81">16A EZ-Lock inlet</text><rect fill="#1c2030" height="64" rx="4" stroke="#6a7080" width="120" x="24" y="152"></rect><text fill="#a8b0bc" font-size="10" letter-spacing="1" text-anchor="middle" x="84" y="174">CRANK</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="84" y="189">Enertec 650B-BLS SMF</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="84" y="202">92Ah · 750 CCA</text><rect fill="#1c2030" height="64" rx="4" stroke="#b86800" width="132" x="176" y="152"></rect><text fill="#a8b0bc" font-size="10" letter-spacing="1" text-anchor="middle" x="242" y="174">ORION DC-DC</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="242" y="189">Smart 12/12-50A</text><text fill="#e07800" font-size="8" text-anchor="middle" x="242" y="202">cap ~30A</text><rect fill="#1c2030" height="64" rx="4" stroke="#b86800" width="120" x="336" y="152"></rect><text fill="#a8b0bc" font-size="10" letter-spacing="1" text-anchor="middle" x="396" y="174">MPPT</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="396" y="189">SmartSolar</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="396" y="202">100/30</text><rect fill="#1c2030" height="64" rx="4" stroke="#b86800" width="132" x="486" y="152"></rect><text fill="#a8b0bc" font-size="10" letter-spacing="1" text-anchor="middle" x="552" y="174">MULTIPLUS</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="552" y="189">12/500 · 20A chg</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="552" y="202">inverter/charger</text><rect fill="#1c2030" height="66" rx="5" stroke="#e07800" stroke-width="2" width="300" x="210" y="260"></rect><text fill="#e07800" font-size="12" letter-spacing="1" text-anchor="middle" x="360" y="284">HOUSE BATTERY</text><text fill="#a8b0bc" font-size="9" text-anchor="middle" x="360" y="300">Enertec Power+ 210Ah LiFePO4 · 168Ah usable</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="360" y="315">internal BMS + Bluetooth · 105A max</text><rect fill="#1c2030" height="20" rx="3" stroke="#6a7080" stroke-dasharray="3,2" width="176" x="222" y="334"></rect><text fill="#6a7080" font-size="8" text-anchor="middle" x="310" y="348">BMV-712 · 500A shunt on house (−)</text><rect fill="#1c2030" height="44" rx="4" stroke="#6a7080" width="140" x="558" y="260"></rect><text fill="#a8b0bc" font-size="9" text-anchor="middle" x="628" y="280">230V AC OUT</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="628" y="294">~430W continuous</text><rect fill="#1c2030" height="42" rx="4" stroke="#6a7080" width="140" x="210" y="368"></rect><text fill="#a8b0bc" font-size="9" text-anchor="middle" x="280" y="386">SAFETY HUB 150</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="280" y="400">+ 8-circuit blade</text><rect fill="#1c2030" height="42" rx="4" stroke="#6a7080" width="120" x="364" y="368"></rect><text fill="#a8b0bc" font-size="9" text-anchor="middle" x="424" y="386">BATTERY-</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="424" y="400">PROTECT 65A</text><rect fill="#1c2030" height="42" rx="4" stroke="#6a7080" width="150" x="498" y="368"></rect><text fill="#a8b0bc" font-size="9" text-anchor="middle" x="573" y="386">12V LOADS</text><text fill="#6a7080" font-size="8" text-anchor="middle" x="573" y="400">fridge · lights · USB</text><rect fill="#1c2030" height="42" rx="4" stroke="#B91C1C" width="120" x="24" y="368"></rect><text fill="#a8b0bc" font-size="9" text-anchor="middle" x="84" y="386">WINCH</text><text fill="#B91C1C" font-size="8" text-anchor="middle" x="84" y="400">crank-direct</text><line stroke="#e07800" stroke-width="2" x1="84" x2="84" y1="96" y2="150"></line><polygon fill="#e07800" points="84,152 80,142 88,142"></polygon><line stroke="#e07800" stroke-width="2" x1="144" x2="174" y1="184" y2="184"></line><polygon fill="#e07800" points="176,184 166,180 166,188"></polygon><line stroke="#e07800" stroke-width="2" x1="242" x2="300" y1="216" y2="258"></line><polygon fill="#e07800" points="302,260 291,256 297,249"></polygon><line stroke="#e07800" stroke-width="2" x1="365" x2="392" y1="96" y2="150"></line><polygon fill="#e07800" points="396,152 386,148 393,142"></polygon><line stroke="#e07800" stroke-width="2" x1="396" x2="396" y1="216" y2="258"></line><polygon fill="#e07800" points="396,260 392,250 400,250"></polygon><line stroke="#e07800" stroke-width="2" x1="620" x2="560" y1="96" y2="150"></line><polygon fill="#e07800" points="556,152 566,148 560,142"></polygon><line stroke="#e07800" stroke-width="2" x1="486" x2="440" y1="216" y2="258"></line><polygon fill="#e07800" points="436,260 447,256 442,249"></polygon><line stroke="#6a7080" stroke-width="1.5" x1="600" x2="622" y1="216" y2="258"></line><polygon fill="#6a7080" points="626,260 616,257 622,251"></polygon><line stroke="#6a7080" stroke-width="1.5" x1="320" x2="290" y1="326" y2="366"></line><polygon fill="#6a7080" points="288,368 298,364 293,358"></polygon><line stroke="#6a7080" stroke-width="1.5" x1="350" x2="362" y1="389" y2="389"></line><polygon fill="#6a7080" points="364,389 354,385 354,393"></polygon><line stroke="#6a7080" stroke-width="1.5" x1="484" x2="496" y1="389" y2="389"></line><polygon fill="#6a7080" points="498,389 488,385 488,393"></polygon><line stroke="#B91C1C" stroke-dasharray="5,3" stroke-width="1.5" x1="84" x2="84" y1="216" y2="366"></line><polygon fill="#B91C1C" points="84,368 80,358 88,358"></polygon><text fill="#6a7080" font-size="8" x="250" y="244">DC-DC</text><text fill="#6a7080" font-size="8" x="470" y="244">shore/AC</text><text fill="#6a7080" font-size="8" x="300" y="352">loads</text><text fill="#a8b0bc" font-size="8" text-anchor="middle" x="360" y="424">EARTH: non-isolated common-negative star-earth — crank (−), house (−), all loads to one star point</text></svg>
+</figure>
+<div class="lc-alert lc-alert--caution">
+<span class="lc-alert-title rule-hdr">Winch wiring note</span>
   The T-Max winch draws very high current and is wired to the crank battery through an on/off switch fitted by Manjaro (owner, 18 Nov 2026; Facts §8), bypassing the DC-DC and house battery. Switch it off when the winch is not in use. <strong>Never operate the winch with the engine off for more than brief pulls</strong> — it will flatten the crank battery rapidly. Check the switch and the winch cables at the pre-departure electrical audit.
 </div>
-
 <!-- ═══ SECTION 2: FUSE & CIRCUIT MAP ═══ -->
-<div id="s2" class="sec-header">
-  <span class="sec-num">§2</span>
-  <span class="sec-title">Fuse &amp; Circuit Map</span>
-  <span class="sec-sub">Held in R45 Fuse Finder</span>
-</div>
-
-<div class="rule rule-info">
-  <span class="rule-hdr">The fuse map now lives in R45 Fuse Finder</span>
+<h2 class="lc-section" id="s2">
+<span class="lc-section-num">§2</span>
+<span>Fuse &amp; Circuit Map</span>
+<span class="lc-section-sub">Held in R45 Fuse Finder</span>
+</h2>
+<div class="lc-alert">
+<span class="lc-alert-title rule-hdr">The fuse map now lives in R45 Fuse Finder</span>
   Every fuse box on the vehicle — Toyota's engine-bay blocks, the power outlet box and the cab panel, and the camping system's two Blue Sea hubs and the canopy blade strip — with what each fuse feeds, is held in <a href="LC76_Fuse_Finder.html">R45 Fuse Finder</a> (built 8 Dec 2026 from the owner's photographs and the owner's manual). It starts from "what stopped working?". The checks still to do on the vehicle — first, a main fuse close to each battery on the cables to the hubs — are listed there.
 </div>
-
-<div class="rule rule-info">
-  <span class="rule-hdr">Spare fuse kit</span>
+<div class="lc-alert">
+<span class="lc-alert-title rule-hdr">Spare fuse kit</span>
   The sizes fitted are listed in R45 (Changing a fuse). The kit itself is held in R3 §4 Electrical &amp; Starting Spares, item 4.4.
 </div>
-
 <!-- ═══ SECTION 3: HOW IT WORKS ═══ -->
-<div id="s3" class="sec-header">
-  <span class="sec-num">§3</span>
-  <span class="sec-title">How the Dual-Battery System Works</span>
-  <span class="sec-sub">Orion DC-DC logic · BMV-712 readings</span>
-</div>
-
-<div class="subsec"><span class="subsec-title">DC-DC Charging (Orion XS)</span><span class="subsec-tag">Alternator → house, current-controlled</span></div><p class="p">The Victron Orion XS 12/12-50A is a <strong>DC-DC charger</strong>, not a relay. It takes 12V from the crank battery (charged by the alternator) and delivers a proper multi-stage LiFePO4 charge to the house battery. Unlike the old VSR it does not simply parallel the two batteries — it isolates them for charging purposes and controls the current, so the house always receives a correct charge profile regardless of alternator voltage.</p><table class="spec-table"><caption>Orion DC-DC operating behaviour</caption><thead><tr><th>State</th><th>Trigger</th><th>What happens</th></tr></thead><tbody><tr><td><span class="v-good">CHARGING</span></td><td class="mono">Engine running — input ≥ 14.0V, or ≥ 13.3V for 120 s</td><td>Engine shutdown detection (on by default): the Orion sees the alternator lift the input voltage and charges the house up to the configured limit. Figures are Victron's defaults for the default "smart alternator" setting (13.8V delayed start for a regular alternator) — Orion XS manual §4. This unit's settings: OI-127.</td></tr><tr><td><span class="v-good">CURRENT-CAPPED</span></td><td class="mono">Output limited to ~30A</td><td>Output is capped in VictronConnect to ~30A to protect the 1HZ alternator, even though unit and battery could accept more.</td></tr><tr><td><span class="v-warn">STANDBY</span></td><td class="mono">Input &lt; 13.1V for 1 min (engine off); lock-out below 12.5V</td><td>Orion stops drawing from the crank battery, protecting it from discharge by house loads (Victron defaults: shutdown 13.1V smart / 13.5V regular alternator; input lock-out 12.5V, restart 12.8V).</td></tr><tr><td><span class="v-bad">BMS CUT</span></td><td class="mono">House BMS signals stop</td><td>If the house BMS blocks charging (cell full, or temperature &lt; 0°C) the Orion pauses until conditions clear.</td></tr></tbody></table><div class="rule rule-note"><span class="rule-hdr">Key implication: the crank is protected, the house always charges correctly</span>
+<h2 class="lc-section" id="s3">
+<span class="lc-section-num">§3</span>
+<span>How the Dual-Battery System Works</span>
+<span class="lc-section-sub">Orion DC-DC logic · BMV-712 readings</span>
+</h2>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">DC-DC Charging (Orion XS)</span> <span class="lc-badge" data-was="span.subsec-tag">Alternator → house, current-controlled</span></h3><p>The Victron Orion XS 12/12-50A is a <strong>DC-DC charger</strong>, not a relay. It takes 12V from the crank battery (charged by the alternator) and delivers a proper multi-stage LiFePO4 charge to the house battery. Unlike the old VSR it does not simply parallel the two batteries — it isolates them for charging purposes and controls the current, so the house always receives a correct charge profile regardless of alternator voltage.</p><div class="lc-table-wrap"><table class="lc-table"><caption>Orion DC-DC operating behaviour</caption><thead><tr><th>State</th><th>Trigger</th><th>What happens</th></tr></thead><tbody><tr><td><span class="lc-good">CHARGING</span></td><td>Engine running — input ≥ 14.0V, or ≥ 13.3V for 120 s</td><td class="lc-long">Engine shutdown detection (on by default): the Orion sees the alternator lift the input voltage and charges the house up to the configured limit. Figures are Victron's defaults for the default "smart alternator" setting (13.8V delayed start for a regular alternator) — Orion XS manual §4. This unit's settings: OI-127.</td></tr><tr><td><span class="lc-good">CURRENT-CAPPED</span></td><td>Output limited to ~30A</td><td class="lc-long">Output is capped in VictronConnect to ~30A to protect the 1HZ alternator, even though unit and battery could accept more.</td></tr><tr><td><span class="lc-warn">STANDBY</span></td><td>Input &lt; 13.1V for 1 min (engine off); lock-out below 12.5V</td><td class="lc-long">Orion stops drawing from the crank battery, protecting it from discharge by house loads (Victron defaults: shutdown 13.1V smart / 13.5V regular alternator; input lock-out 12.5V, restart 12.8V).</td></tr><tr><td><span class="lc-bad">BMS CUT</span></td><td>House BMS signals stop</td><td class="lc-long">If the house BMS blocks charging (cell full, or temperature &lt; 0°C) the Orion pauses until conditions clear.</td></tr></tbody></table></div><div class="lc-alert lc-alert--caution"><span class="lc-alert-title rule-hdr">Key implication: the crank is protected, the house always charges correctly</span>
   The Orion charges on <strong>engine-run detection (input voltage), not the ignition switch.</strong> Because it is a true DC-DC charger, the house receives a full LiFePO4 profile even when the alternator only reaches ~14.0V — something the old VSR could never do. The crank battery is never loaded by house accessories.
-</div><div class="subsec"><span class="subsec-title">Reading the BMV-712</span><span class="subsec-tag">Battery monitor — coulomb counting</span></div><p class="p">The Victron BMV-712 Smart is fitted on the house battery negative, with a 500A shunt. It reports on its round LCD display head and via Bluetooth in VictronConnect, and its second voltage input is wired to the crank battery so the crank (Enertec) voltage reads on the same monitor. It measures every amp in and out and reports <strong>true state of charge by counting amp-hours</strong> — this is the primary house-battery reading and your in-field electrical status check.</p><div class="rule rule-warn"><span class="rule-hdr">On LiFePO4, resting voltage does NOT tell you state of charge</span>
+</div><h3 data-was="div.subsec"><span data-was="span.subsec-title">Reading the BMV-712</span> <span class="lc-badge" data-was="span.subsec-tag">Battery monitor — coulomb counting</span></h3><p>The Victron BMV-712 Smart is fitted on the house battery negative, with a 500A shunt. It reports on its round LCD display head and via Bluetooth in VictronConnect, and its second voltage input is wired to the crank battery so the crank (Enertec) voltage reads on the same monitor. It measures every amp in and out and reports <strong>true state of charge by counting amp-hours</strong> — this is the primary house-battery reading and your in-field electrical status check.</p><div class="lc-alert lc-alert--danger"><span class="lc-alert-title rule-hdr">On LiFePO4, resting voltage does NOT tell you state of charge</span>
   A LiFePO4 battery holds almost the same voltage across most of its charge — the discharge curve is nearly flat, and Enertec gives no voltage-to-charge table (its manual read in full, 18 Nov 2026). You <strong>cannot</strong> read SoC from a voltmeter the way you can with lead-acid. Always use the BMV-712’s amp-hour count / SoC %. Voltage is only a coarse sanity check at the extremes.
-</div><table class="spec-table"><caption>House battery (LiFePO4) — BMV-712 interpretation</caption><thead><tr><th>BMV-712 reading</th><th>Meaning</th><th>Action</th></tr></thead><tbody><tr><td><span class="v-good">SoC 100%</span></td><td class="mono">Full / charging</td><td>Fully charged. 210Ah nominal, ~168Ah usable to 80% DoD.</td></tr><tr><td><span class="v-good">SoC 30–90%</span></td><td class="mono">Normal working range</td><td>Flat voltage is normal — trust the SoC %, not the voltage.</td></tr><tr><td><span class="v-warn">SoC 15–20%</span></td><td class="mono">Approaching planned floor</td><td>Recharge soon. Staying above ~20% preserves cycle life.</td></tr><tr><td><span class="v-bad">SoC near 0% / voltage falling fast</span></td><td class="mono">Near-empty — BMS cutoff imminent</td><td>The BMS disconnects at ~9.6V to protect the cells. Reduce load and recharge; do not rely on reaching cutoff.</td></tr></tbody></table><div class="rule rule-info"><span class="rule-hdr">The crank battery still reads by voltage</span>
+</div><div class="lc-table-wrap"><table class="lc-table"><caption>House battery (LiFePO4) — BMV-712 interpretation</caption><thead><tr><th>BMV-712 reading</th><th>Meaning</th><th>Action</th></tr></thead><tbody><tr><td><span class="lc-good">SoC 100%</span></td><td>Full / charging</td><td>Fully charged. 210Ah nominal, ~168Ah usable to 80% DoD.</td></tr><tr><td><span class="lc-good">SoC 30–90%</span></td><td>Normal working range</td><td>Flat voltage is normal — trust the SoC %, not the voltage.</td></tr><tr><td><span class="lc-warn">SoC 15–20%</span></td><td>Approaching planned floor</td><td>Recharge soon. Staying above ~20% preserves cycle life.</td></tr><tr><td><span class="lc-bad">SoC near 0% / voltage falling fast</span></td><td>Near-empty — BMS cutoff imminent</td><td class="lc-long">The BMS disconnects at ~9.6V to protect the cells. Reduce load and recharge; do not rely on reaching cutoff.</td></tr></tbody></table></div><div class="lc-alert"><span class="lc-alert-title rule-hdr">The crank battery still reads by voltage</span>
   The crank battery (Enertec 650B-BLS, SMF) is lead-acid — its resting voltage <em>does</em> indicate SoC (12.6–12.8V healthy). Check it at the terminals or in VictronConnect if monitored. Do not apply lead-acid voltage rules to the LiFePO4 house.
 </div><!-- ═══ SECTION 4: CHARGING PATHS ═══ -->
-<div id="s4" class="sec-header">
-  <span class="sec-num">§4</span>
-  <span class="sec-title">Charging Paths</span>
-  <span class="sec-sub">Alternator/DC-DC · MultiPlus mains · SmartSolar</span>
-</div>
-
-<div class="subsec"><span class="subsec-title">Alternator → DC-DC Charging</span><span class="subsec-tag">Primary source — engine running</span></div><p class="p">On the road the 1HZ alternator charges the crank battery, and the <strong>Orion XS DC-DC</strong> charges the house battery from the crank. The Orion delivers a full multi-stage LiFePO4 profile regardless of alternator voltage, so the house reaches a genuine full charge on a long enough drive — unlike a lead-acid aux on a VSR, which could only bulk-charge.</p><div class="rule rule-warn"><span class="rule-hdr">Orion output capped to ~30A — protect the 1HZ alternator</span>
-  The house battery can accept far more than that, but the 1HZ alternator is not sized to deliver a continuous 50A to the house on top of the vehicle’s own loads. <strong>The Orion output is capped to ~30A in VictronConnect.</strong> Confirm the cap is set before departure and after any firmware reset. At ~30A a deeply drawn 210Ah house takes roughly 4–5.5 hours of driving to refill — verify with the BMV-712, not by voltage.</div><div class="subsec"><span class="subsec-title">MultiPlus — Mains / Shore Charging</span><span class="subsec-tag">Campsite / home use</span></div><p class="p">The Victron MultiPlus 12/500/20-16 is a combined inverter and mains charger. On 230V shore power it charges the house battery (20A charger) with a full LiFePO4 profile and simultaneously passes AC through to the vehicle’s outlets. It replaces both the old mains charger and the inverter. Shore-power hardware and transfer behaviour are detailed in §11.</p><div class="rule rule-info"><span class="rule-hdr">One box does both jobs</span>
-  The MultiPlus charges from mains <em>and</em> inverts to supply 230V from the house battery (~430W continuous). There is no separate mains charger and no separate inverter to fault-find — a single unit, configured in VictronConnect.</div><div class="subsec"><span class="subsec-title">Hardkorr 200W Portable Solar</span><span class="subsec-tag">Supplementary — stationary use</span></div><p class="p">The Hardkorr 200W portable panel feeds the <strong>Victron SmartSolar MPPT 100/30</strong>, which charges the house battery directly with an MPPT LiFePO4 profile. Output is weather and angle dependent — on a clear southern-African day expect roughly 50–80Ah over 6–8 hours of good sun, enough to offset moderate fridge and lighting loads while stationary. Solar runs independently of the engine and the MultiPlus, so it keeps the house topped up in camp.</p><div class="rule rule-info"><span class="rule-hdr">Solar charges the house directly</span>
+<h2 class="lc-section" id="s4">
+<span class="lc-section-num">§4</span>
+<span>Charging Paths</span>
+<span class="lc-section-sub">Alternator/DC-DC · MultiPlus mains · SmartSolar</span>
+</h2>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Alternator → DC-DC Charging</span> <span class="lc-badge" data-was="span.subsec-tag">Primary source — engine running</span></h3><p>On the road the 1HZ alternator charges the crank battery, and the <strong>Orion XS DC-DC</strong> charges the house battery from the crank. The Orion delivers a full multi-stage LiFePO4 profile regardless of alternator voltage, so the house reaches a genuine full charge on a long enough drive — unlike a lead-acid aux on a VSR, which could only bulk-charge.</p><div class="lc-alert lc-alert--danger"><span class="lc-alert-title rule-hdr">Orion output capped to ~30A — protect the 1HZ alternator</span>
+  The house battery can accept far more than that, but the 1HZ alternator is not sized to deliver a continuous 50A to the house on top of the vehicle’s own loads. <strong>The Orion output is capped to ~30A in VictronConnect.</strong> Confirm the cap is set before departure and after any firmware reset. At ~30A a deeply drawn 210Ah house takes roughly 4–5.5 hours of driving to refill — verify with the BMV-712, not by voltage.</div><h3 data-was="div.subsec"><span data-was="span.subsec-title">MultiPlus — Mains / Shore Charging</span> <span class="lc-badge" data-was="span.subsec-tag">Campsite / home use</span></h3><p>The Victron MultiPlus 12/500/20-16 is a combined inverter and mains charger. On 230V shore power it charges the house battery (20A charger) with a full LiFePO4 profile and simultaneously passes AC through to the vehicle’s outlets. It replaces both the old mains charger and the inverter. Shore-power hardware and transfer behaviour are detailed in §11.</p><div class="lc-alert"><span class="lc-alert-title rule-hdr">One box does both jobs</span>
+  The MultiPlus charges from mains <em>and</em> inverts to supply 230V from the house battery (~430W continuous). There is no separate mains charger and no separate inverter to fault-find — a single unit, configured in VictronConnect.</div><h3 data-was="div.subsec"><span data-was="span.subsec-title">Hardkorr 200W Portable Solar</span> <span class="lc-badge" data-was="span.subsec-tag">Supplementary — stationary use</span></h3><p>The Hardkorr 200W portable panel feeds the <strong>Victron SmartSolar MPPT 100/30</strong>, which charges the house battery directly with an MPPT LiFePO4 profile. Output is weather and angle dependent — on a clear southern-African day expect roughly 50–80Ah over 6–8 hours of good sun, enough to offset moderate fridge and lighting loads while stationary. Solar runs independently of the engine and the MultiPlus, so it keeps the house topped up in camp.</p><div class="lc-alert"><span class="lc-alert-title rule-hdr">Solar charges the house directly</span>
   The MPPT connects to the house battery, not the crank — solar energy goes where it is most useful. All three charge sources (alternator/Orion, solar/MPPT, shore/MultiPlus) can run together; each respects the house BMS.</div><!-- ═══ SECTION 5: FAULT-TRACING ═══ -->
-<div id="s5" class="sec-header">
-  <span class="sec-num">§5</span>
-  <span class="sec-title">Fault-Tracing Method</span>
-  <span class="sec-sub">Multimeter-based · systematic isolation</span>
-</div>
-
-<div class="rule rule-warn">
-  <span class="rule-hdr">Know your limits</span>
+<h2 class="lc-section" id="s5">
+<span class="lc-section-num">§5</span>
+<span>Fault-Tracing Method</span>
+<span class="lc-section-sub">Multimeter-based · systematic isolation</span>
+</h2>
+<div class="lc-alert lc-alert--danger">
+<span class="lc-alert-title rule-hdr">Know your limits</span>
   This section covers basic multimeter-based diagnosis. It is not a substitute for a qualified auto-electrician or 12V specialist. If a fault is beyond basic diagnosis, <strong>do not improvise with high-current circuits</strong> — a short on a main battery cable can cause a fire. Diagnose and manage; seek professional repair at the next opportunity.
 </div>
-
-<div class="subsec"><span class="subsec-title">Multimeter Setup</span><span class="subsec-tag">Four essential tests</span></div>
-
-<table class="spec-table">
-  <caption>Multimeter tests — settings and use</caption>
-  <thead><tr><th>Test</th><th>Meter setting</th><th>Probes</th><th>What you're measuring</th></tr></thead>
-  <tbody>
-    <tr><td><strong>DC voltage</strong></td><td class="mono">DC V (20V range)</td><td>Red → +ve · Black → −ve/chassis</td><td>Battery state, charging voltage, presence of supply at a fuse or terminal</td></tr>
-    <tr><td><strong>Continuity</strong></td><td class="mono">Ω / beep mode</td><td>One probe each end of wire/fuse</td><td>Whether a wire or fuse is intact (continuous). Beep = good.</td></tr>
-    <tr><td><strong>Voltage drop</strong></td><td class="mono">DC V (low range)</td><td>Across a terminal, connector, or section of cable</td><td>Resistance in the circuit under load. &gt;0.2V across a connection = poor connection.</td></tr>
-    <tr><td><strong>Parasitic drain</strong></td><td class="mono">DC mA (or A)</td><td>In series: disconnect one battery cable, insert meter between cable end and post</td><td>Current drawn with engine off and everything switched off. &lt;50mA is normal; &gt;100mA sustained = drain fault.</td></tr>
-  </tbody>
-</table>
-
-<div class="subsec"><span class="subsec-title">Systematic Isolation Method</span><span class="subsec-tag">Always start here</span></div>
-
-<ol class="steps">
-  <li><strong>Ask the system first.</strong> VictronConnect (Orion, MPPT, BatteryProtect, BMV-712), the Enertec battery app and the MultiPlus front lights each report their own fault — read them before you pick up the multimeter (codes card, §6).</li>
-  <li><strong>Confirm the symptom precisely.</strong> "Battery flat" is not enough — is it the crank, the aux, or both? What was the last known state? Does the BMV-712 show a voltage and SoC?</li>
-  <li><strong>Measure battery voltages first.</strong> Crank and aux — note readings. This tells you immediately whether you have a battery problem or a wiring/supply problem.</li>
-  <li><strong>Check the obvious first.</strong> Loose terminal, blown fuse, tripped isolator. These cause most field failures. Do not skip to complex diagnosis.</li>
-  <li><strong>Work from the source toward the load.</strong> Battery → fuse → switch → load. Confirm voltage is present at each stage. Where voltage disappears, the fault is between that point and the previous one.</li>
-  <li><strong>Isolate before probing.</strong> For continuity tests, the circuit must be de-energised (battery disconnected). Never test continuity on a live circuit.</li>
-  <li><strong>Document what you find.</strong> Note the voltage readings, which fuses you pulled, and what changed when. This matters if a specialist has to continue the diagnosis later.</li>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Multimeter Setup</span> <span class="lc-badge" data-was="span.subsec-tag">Four essential tests</span></h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Multimeter tests — settings and use</caption>
+<thead><tr><th>Test</th><th>Meter setting</th><th>Probes</th><th>What you're measuring</th></tr></thead>
+<tbody>
+<tr><td><strong>DC voltage</strong></td><td>DC V (20V range)</td><td>Red → +ve · Black → −ve/chassis</td><td class="lc-long">Battery state, charging voltage, presence of supply at a fuse or terminal</td></tr>
+<tr><td><strong>Continuity</strong></td><td>Ω / beep mode</td><td>One probe each end of wire/fuse</td><td>Whether a wire or fuse is intact (continuous). Beep = good.</td></tr>
+<tr><td><strong>Voltage drop</strong></td><td>DC V (low range)</td><td>Across a terminal, connector, or section of cable</td><td class="lc-long">Resistance in the circuit under load. &gt;0.2V across a connection = poor connection.</td></tr>
+<tr><td><strong>Parasitic drain</strong></td><td>DC mA (or A)</td><td class="lc-long">In series: disconnect one battery cable, insert meter between cable end and post</td><td class="lc-long">Current drawn with engine off and everything switched off. &lt;50mA is normal; &gt;100mA sustained = drain fault.</td></tr>
+</tbody>
+</table></div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Systematic Isolation Method</span> <span class="lc-badge" data-was="span.subsec-tag">Always start here</span></h3>
+<ol class="lc-items">
+<li><strong>Ask the system first.</strong> VictronConnect (Orion, MPPT, BatteryProtect, BMV-712), the Enertec battery app and the MultiPlus front lights each report their own fault — read them before you pick up the multimeter (codes card, §6).</li>
+<li><strong>Confirm the symptom precisely.</strong> "Battery flat" is not enough — is it the crank, the aux, or both? What was the last known state? Does the BMV-712 show a voltage and SoC?</li>
+<li><strong>Measure battery voltages first.</strong> Crank and aux — note readings. This tells you immediately whether you have a battery problem or a wiring/supply problem.</li>
+<li><strong>Check the obvious first.</strong> Loose terminal, blown fuse, tripped isolator. These cause most field failures. Do not skip to complex diagnosis.</li>
+<li><strong>Work from the source toward the load.</strong> Battery → fuse → switch → load. Confirm voltage is present at each stage. Where voltage disappears, the fault is between that point and the previous one.</li>
+<li><strong>Isolate before probing.</strong> For continuity tests, the circuit must be de-energised (battery disconnected). Never test continuity on a live circuit.</li>
+<li><strong>Document what you find.</strong> Note the voltage readings, which fuses you pulled, and what changed when. This matters if a specialist has to continue the diagnosis later.</li>
 </ol>
-
 <!-- ═══ SECTION 6: COMMON FAULTS ═══ -->
-<div id="s6" class="sec-header">
-  <span class="sec-num">§6</span>
-  <span class="sec-title">Common Faults &amp; Diagnosis</span>
-  <span class="sec-sub">Symptom → cause → check → fix</span>
-</div>
-
-<table class="fault-table">
-  <thead>
-    <tr>
-      <th style="width:18%">Symptom</th>
-      <th style="width:22%">Likely cause</th>
-      <th style="width:30%">Check</th>
-      <th style="width:30%">Field fix / action</th>
-    </tr>
-  </thead>
-  <tbody><tr><td><span class="fault-sym">House not charging while driving</span></td><td>Orion DC-DC not engaging; input voltage low; blown fuse</td><td>In VictronConnect: is the Orion CHARGING? Is input above the start voltage (§3) with the engine running? Any error code (codes card below)? Check Orion input &amp; output fuses.</td><td>Confirm engine running &amp; input voltage. Reset the Orion; check fuses and terminals. If the Orion is faulty, charge the house via solar/shore until repaired (§7).</td></tr><tr><td><span class="fault-sym">Orion DC-DC not charging (engine running)</span></td><td>Alternator output low; Orion fuse blown; Orion failed</td><td>Measure alternator output at the crank terminals (13.8–14.4V). Check the Orion input/output in VictronConnect.</td><td>If the alternator is good but the Orion is dead, charge the house via solar (MPPT) and shore (MultiPlus). <strong>Do not bridge the crank directly to the LiFePO4 house.</strong></td></tr><tr><td><span class="fault-sym">House has no output (BMS disconnected)</span></td><td>BMS protection tripped — cell over/under-voltage, over-temp, or over-current (&gt;105A)</td><td>Check the BMS/VictronConnect status. Is temperature &lt; 0°C (charge blocked) or a load &gt;105A being drawn?</td><td>Open the Enertec app first — it names the protection (codes card below). Over-current or heat: remove the excess load, let it cool; the BMS reconnects once safe. Low voltage: the battery shuts itself down and wakes only when it detects charging — drive or connect shore power (R5 §13; whether each charger starts into it: OI-127).</td></tr><tr><td><span class="fault-sym">Flat crank — won’t start</span></td><td>Crank deeply discharged; poor terminal contact; crank failed</td><td>BMV-712 (Start-battery screen)/multimeter: crank voltage &lt;12V? Check terminal clamps. Note the LiFePO4 house does not start the engine.</td><td>Jump-start with the ARB pack (§7). Drive to charge the crank. If it will not recover, replace it.</td></tr><tr><td><span class="fault-sym">Parasitic drain — battery flat with no load</span></td><td>Accessory left on; faulty switch/relay; wiring fault</td><td>Everything off, measure current in series (mA). &gt;100mA sustained = drain. Pull fuses one at a time until it drops.</td><td>Isolate the faulty circuit. Note the BatteryProtect 65A sheds house loads at low voltage but does not stop a fault upstream of it.</td></tr><tr><td><span class="fault-sym">Blown fuse (circuit dead)</span></td><td>Overload; short circuit; loose fitting arcing</td><td>Locate the fuse (§2). Inspect for a broken or blackened element.</td><td>Replace with the same rating (never higher). If it blows again there is a short — stop and find the fault.</td></tr><tr><td><span class="fault-sym">Bad earth / intermittent fault</span></td><td>Corroded earth strap; loose chassis connection</td><td>Voltage-drop test across the earth strap under load (&gt;0.2V = high resistance). Check the common-negative star-earth point (§11).</td><td>Clean and tighten earth connections. A temporary extra earth strap can confirm the fault.</td></tr><tr><td><span class="fault-sym">Winch no power</span></td><td>Blown inline fuse; tripped solenoid; poor crank terminal contact</td><td>Check the inline winch fuse (near the battery). Does the solenoid click? Measure voltage at the solenoid input.</td><td>Replace the fuse (correct rating). If the solenoid will not click, check the control-circuit fuse and wiring. The winch runs off the crank through its on/off switch (Facts §8) — check the switch is on.</td></tr><tr><td><span class="fault-sym">MultiPlus low-voltage / overload</span></td><td>House SoC low; AC load exceeds ~430W; BMS current limit</td><td>Check house SoC in VictronConnect/BMV-712. Is the AC load within ~430W continuous?</td><td>Reduce the AC load; recharge the house. Do not exceed the MultiPlus continuous rating or the 105A house ceiling.</td></tr><tr><td><span class="fault-sym">Fridge cutting out</span></td><td>House SoC low; fridge low-voltage protection; blown fridge fuse</td><td>Check house SoC on the BMV-712 (not voltage — LiFePO4 is flat). Check the fridge inline fuse and the BatteryProtect state.</td><td>Recharge the house. If SoC is adequate but the fridge still cuts, check the fridge fuse, terminals, and BatteryProtect threshold.</td></tr><tr><td><span class="fault-sym">Solar not charging house</span></td><td>Panel disconnected; reverse polarity; blown solar fuse; MPPT fault</td><td>Panel in sun and plugged in? Panel open-circuit ~20V+? Check the solar fuse. Is the MPPT charging in VictronConnect?</td><td>Clean/reseat connectors, replace the fuse. If the MPPT shows PV volts but no charge, the house may be full or the BMS is blocking (temp/SoC).</td></tr><tr><td><span class="fault-sym">House won’t charge on a cold morning</span></td><td>Battery below 0°C — the BMS blocks charging (Enertec charge range 0–50°C)</td><td>Battery temperature in the Enertec app. Air temperature below freezing overnight?</td><td>Not a fault. It starts charging on its own once the cells warm (§10). Whether it has Enertec's optional heater is not yet confirmed (Facts §8).</td></tr></tbody>
-</table>
-
-<div class="subsec"><span class="subsec-title">What the Units Tell You</span><span class="subsec-tag">Ask the system before the multimeter</span></div>
-<p class="p">Every unit reports its own fault. Read these first — in VictronConnect and the Enertec app on the phone, or on the units' lights and the BMV-712 display if the phone is dead. Codes from the makers' manuals, read 23 Oct 2026.</p>
-<table class="spec-table"><caption>Codes and lights — what they mean, what to do</caption><thead><tr><th>Unit</th><th>Code / light</th><th>Meaning</th><th>Do</th></tr></thead><tbody>
-<tr><td>House battery (Enertec app)</td><td>Charge or discharge switch OFF; protection shown</td><td>The BMS has cut charging or the output, and says why (over/under-voltage, current, temperature)</td><td>R5 §13. Low voltage needs charging to wake it</td></tr>
-<tr><td>Orion XS</td><td>Absorption + Float lights blink together</td><td>Error mode — the reason shows in VictronConnect</td><td>Read the error in the app; check input voltage, fuses, temperature</td></tr>
-<tr><td>Orion XS</td><td>Bulk light pulses, others off</td><td>Off or waiting (engine not detected)</td><td>Normal with the engine off; if the engine is running, check the input voltage (§3)</td></tr>
+<h2 class="lc-section" id="s6">
+<span class="lc-section-num">§6</span>
+<span>Common Faults &amp; Diagnosis</span>
+<span class="lc-section-sub">Symptom → cause → check → fix</span>
+</h2>
+<div class="lc-table-wrap"><table class="lc-table">
+<thead>
+<tr>
+<th style="width:18%">Symptom</th>
+<th style="width:22%">Likely cause</th>
+<th style="width:30%">Check</th>
+<th style="width:30%">Field fix / action</th>
+</tr>
+</thead>
+<tbody><tr><td><strong data-was="span.fault-sym">House not charging while driving</strong></td><td>Orion DC-DC not engaging; input voltage low; blown fuse</td><td class="lc-long">In VictronConnect: is the Orion CHARGING? Is input above the start voltage (§3) with the engine running? Any error code (codes card below)? Check Orion input &amp; output fuses.</td><td class="lc-long">Confirm engine running &amp; input voltage. Reset the Orion; check fuses and terminals. If the Orion is faulty, charge the house via solar/shore until repaired (§7).</td></tr><tr><td><strong data-was="span.fault-sym">Orion DC-DC not charging (engine running)</strong></td><td>Alternator output low; Orion fuse blown; Orion failed</td><td class="lc-long">Measure alternator output at the crank terminals (13.8–14.4V). Check the Orion input/output in VictronConnect.</td><td class="lc-long">If the alternator is good but the Orion is dead, charge the house via solar (MPPT) and shore (MultiPlus). <strong>Do not bridge the crank directly to the LiFePO4 house.</strong></td></tr><tr><td><strong data-was="span.fault-sym">House has no output (BMS disconnected)</strong></td><td class="lc-long">BMS protection tripped — cell over/under-voltage, over-temp, or over-current (&gt;105A)</td><td class="lc-long">Check the BMS/VictronConnect status. Is temperature &lt; 0°C (charge blocked) or a load &gt;105A being drawn?</td><td class="lc-long">Open the Enertec app first — it names the protection (codes card below). Over-current or heat: remove the excess load, let it cool; the BMS reconnects once safe. Low voltage: the battery shuts itself down and wakes only when it detects charging — drive or connect shore power (R5 §13; whether each charger starts into it: OI-127).</td></tr><tr><td><strong data-was="span.fault-sym">Flat crank — won’t start</strong></td><td>Crank deeply discharged; poor terminal contact; crank failed</td><td class="lc-long">BMV-712 (Start-battery screen)/multimeter: crank voltage &lt;12V? Check terminal clamps. Note the LiFePO4 house does not start the engine.</td><td class="lc-long">Jump-start with the ARB pack (§7). Drive to charge the crank. If it will not recover, replace it.</td></tr><tr><td><strong data-was="span.fault-sym">Parasitic drain — battery flat with no load</strong></td><td>Accessory left on; faulty switch/relay; wiring fault</td><td class="lc-long">Everything off, measure current in series (mA). &gt;100mA sustained = drain. Pull fuses one at a time until it drops.</td><td class="lc-long">Isolate the faulty circuit. Note the BatteryProtect 65A sheds house loads at low voltage but does not stop a fault upstream of it.</td></tr><tr><td><strong data-was="span.fault-sym">Blown fuse (circuit dead)</strong></td><td>Overload; short circuit; loose fitting arcing</td><td class="lc-long">Locate the fuse (§2). Inspect for a broken or blackened element.</td><td class="lc-long">Replace with the same rating (never higher). If it blows again there is a short — stop and find the fault.</td></tr><tr><td><strong data-was="span.fault-sym">Bad earth / intermittent fault</strong></td><td>Corroded earth strap; loose chassis connection</td><td class="lc-long">Voltage-drop test across the earth strap under load (&gt;0.2V = high resistance). Check the common-negative star-earth point (§11).</td><td class="lc-long">Clean and tighten earth connections. A temporary extra earth strap can confirm the fault.</td></tr><tr><td><strong data-was="span.fault-sym">Winch no power</strong></td><td class="lc-long">Blown inline fuse; tripped solenoid; poor crank terminal contact</td><td class="lc-long">Check the inline winch fuse (near the battery). Does the solenoid click? Measure voltage at the solenoid input.</td><td class="lc-long">Replace the fuse (correct rating). If the solenoid will not click, check the control-circuit fuse and wiring. The winch runs off the crank through its on/off switch (Facts §8) — check the switch is on.</td></tr><tr><td><strong data-was="span.fault-sym">MultiPlus low-voltage / overload</strong></td><td>House SoC low; AC load exceeds ~430W; BMS current limit</td><td class="lc-long">Check house SoC in VictronConnect/BMV-712. Is the AC load within ~430W continuous?</td><td class="lc-long">Reduce the AC load; recharge the house. Do not exceed the MultiPlus continuous rating or the 105A house ceiling.</td></tr><tr><td><strong data-was="span.fault-sym">Fridge cutting out</strong></td><td class="lc-long">House SoC low; fridge low-voltage protection; blown fridge fuse</td><td class="lc-long">Check house SoC on the BMV-712 (not voltage — LiFePO4 is flat). Check the fridge inline fuse and the BatteryProtect state.</td><td class="lc-long">Recharge the house. If SoC is adequate but the fridge still cuts, check the fridge fuse, terminals, and BatteryProtect threshold.</td></tr><tr><td><strong data-was="span.fault-sym">Solar not charging house</strong></td><td class="lc-long">Panel disconnected; reverse polarity; blown solar fuse; MPPT fault</td><td class="lc-long">Panel in sun and plugged in? Panel open-circuit ~20V+? Check the solar fuse. Is the MPPT charging in VictronConnect?</td><td class="lc-long">Clean/reseat connectors, replace the fuse. If the MPPT shows PV volts but no charge, the house may be full or the BMS is blocking (temp/SoC).</td></tr><tr><td><strong data-was="span.fault-sym">House won’t charge on a cold morning</strong></td><td class="lc-long">Battery below 0°C — the BMS blocks charging (Enertec charge range 0–50°C)</td><td class="lc-long">Battery temperature in the Enertec app. Air temperature below freezing overnight?</td><td class="lc-long">Not a fault. It starts charging on its own once the cells warm (§10). Whether it has Enertec's optional heater is not yet confirmed (Facts §8).</td></tr></tbody>
+</table></div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">What the Units Tell You</span> <span class="lc-badge" data-was="span.subsec-tag">Ask the system before the multimeter</span></h3>
+<p>Every unit reports its own fault. Read these first — in VictronConnect and the Enertec app on the phone, or on the units' lights and the BMV-712 display if the phone is dead. Codes from the makers' manuals, read 23 Oct 2026.</p>
+<div class="lc-table-wrap"><table class="lc-table"><caption>Codes and lights — what they mean, what to do</caption><thead><tr><th>Unit</th><th>Code / light</th><th>Meaning</th><th>Do</th></tr></thead><tbody>
+<tr><td>House battery (Enertec app)</td><td>Charge or discharge switch OFF; protection shown</td><td class="lc-long">The BMS has cut charging or the output, and says why (over/under-voltage, current, temperature)</td><td>R5 §13. Low voltage needs charging to wake it</td></tr>
+<tr><td>Orion XS</td><td>Absorption + Float lights blink together</td><td>Error mode — the reason shows in VictronConnect</td><td class="lc-long">Read the error in the app; check input voltage, fuses, temperature</td></tr>
+<tr><td>Orion XS</td><td>Bulk light pulses, others off</td><td>Off or waiting (engine not detected)</td><td class="lc-long">Normal with the engine off; if the engine is running, check the input voltage (§3)</td></tr>
 <tr><td>SmartSolar MPPT</td><td>Err 2</td><td>Battery voltage too high</td><td>Clears itself; check other chargers and the battery setting</td></tr>
 <tr><td>SmartSolar MPPT</td><td>Err 17 / 26</td><td>Controller or its terminals too hot</td><td>Clears when cool; shade it, tighten the terminals</td></tr>
 <tr><td>SmartSolar MPPT</td><td>Err 33</td><td>Panel voltage too high</td><td>Clears itself; not expected with one 200W panel</td></tr>
-<tr><td>SmartSolar MPPT</td><td>Err 38 / 39</td><td>Input shut down to protect the battery</td><td>39 clears itself. 38: disconnect panel and battery, wait 3 min, battery back first, then the panel</td></tr>
-<tr><td>SmartSolar MPPT</td><td>Err 67</td><td>BMS connection lost</td><td>Check the BMS link; a stand-alone unit is reset to factory defaults</td></tr>
+<tr><td>SmartSolar MPPT</td><td>Err 38 / 39</td><td>Input shut down to protect the battery</td><td class="lc-long">39 clears itself. 38: disconnect panel and battery, wait 3 min, battery back first, then the panel</td></tr>
+<tr><td>SmartSolar MPPT</td><td>Err 67</td><td>BMS connection lost</td><td class="lc-long">Check the BMS link; a stand-alone unit is reset to factory defaults</td></tr>
 <tr><td>SmartSolar MPPT</td><td>Err 119</td><td>Settings lost — charger stopped</td><td>Restore the settings file (§8) or reconfigure</td></tr>
 <tr><td>Smart BatteryProtect</td><td>P3 then E3</td><td>Low voltage warning, then loads cut after 90 s</td><td>Charge the house; loads come back on their own</td></tr>
 <tr><td>Smart BatteryProtect</td><td>E1</td><td>Short circuit, overload or inrush</td><td>Find the load; a fridge or inverter start can trip it</td></tr>
@@ -370,273 +158,216 @@ body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:
 <tr><td>MultiPlus</td><td>Low-battery light: flashing / steady</td><td>House voltage low: warning / shut down</td><td>Charge the house; check its connections</td></tr>
 <tr><td>MultiPlus</td><td>Low-battery + overload flash together</td><td>Ripple on the DC side</td><td>Check battery cables and connections</td></tr>
 <tr><td>MultiPlus</td><td>Temperature light</td><td>Too hot or load too high</td><td>Ventilate; reduce the load</td></tr>
-</tbody></table>
-<div class="rule rule-note"><span class="rule-hdr">Sources and limits</span>Orion XS 12/12-50A manual §4 (lights); Victron MPPT error-code list; Smart BatteryProtect manual appendix; Victron's general inverter/charger error table (it names no model — confirm against the MultiPlus 12/500 manual); Enertec Power+ user manual pp. 9–12. Orion error codes: Victron's troubleshooting page could not be read (site error, 23 Oct 2026) — read the code text in VictronConnect.</div>
-
-
+</tbody></table></div>
+<div class="lc-alert lc-alert--caution"><span class="lc-alert-title rule-hdr">Sources and limits</span>Orion XS 12/12-50A manual §4 (lights); Victron MPPT error-code list; Smart BatteryProtect manual appendix; Victron's general inverter/charger error table (it names no model — confirm against the MultiPlus 12/500 manual); Enertec Power+ user manual pp. 9–12. Orion error codes: Victron's troubleshooting page could not be read (site error, 23 Oct 2026) — read the code text in VictronConnect.</div>
 <!-- ═══ SECTION 7: FIELD FIXES ═══ -->
-<div id="s7" class="sec-header">
-  <span class="sec-num">§7</span>
-  <span class="sec-title">Field Fixes &amp; Workarounds</span>
-  <span class="sec-sub">Terminal care · DC-DC failure · jump-start · limp options</span>
-</div>
+<h2 class="lc-section" id="s7">
+<span class="lc-section-num">§7</span>
+<span>Field Fixes &amp; Workarounds</span>
+<span class="lc-section-sub">Terminal care · DC-DC failure · jump-start · limp options</span>
+</h2>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Clean and Tighten Terminals</span> <span class="lc-badge" data-was="span.subsec-tag">Most common field fix</span></h3>
+<p>Corroded or loose terminals are the single most common cause of intermittent electrical faults in the field. Vibration on corrugated roads works terminals loose over time. Include a terminal check in every pre-departure inspection.</p>
+<div class="lc-items lc-items--tasks" data-was="unwrap"><div class="lc-item" data-was="div.task">
 
-<div class="subsec"><span class="subsec-title">Clean and Tighten Terminals</span><span class="subsec-tag">Most common field fix</span></div>
-
-<p class="p">Corroded or loose terminals are the single most common cause of intermittent electrical faults in the field. Vibration on corrugated roads works terminals loose over time. Include a terminal check in every pre-departure inspection.</p>
-
-<div class="task">
-  <div class="task-box"></div>
-  <div class="task-body">
-    <div class="task-name">Inspect all battery terminal clamps</div>
-    <div class="task-detail">Check for white/blue powdery corrosion (sulphation). Clean with terminal brush or baking-soda solution. Ensure clamps are tight — cannot rotate by hand. Apply petroleum jelly or terminal grease after cleaning.</div>
-  </div>
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-item-label" data-was="div.task-name">Inspect all battery terminal clamps</span>
+<div data-was="div.task-detail">Check for white/blue powdery corrosion (sulphation). Clean with terminal brush or baking-soda solution. Ensure clamps are tight — cannot rotate by hand. Apply petroleum jelly or terminal grease after cleaning.</div>
 </div>
-<div class="task">
-  <div class="task-box"></div>
-  <div class="task-body">
-    <div class="task-name">Check earth straps</div>
-    <div class="task-detail">Battery negative to chassis, engine block to chassis. Tug-test each strap — should be solid. Clean contact points if corroded.</div>
-  </div>
-</div>
-<div class="task">
-  <div class="task-box"></div>
-  <div class="task-body">
-    <div class="task-name">Re-torque after corrugated sections</div>
-    <div class="task-detail">After 200+ km of corrugated road, re-check all terminal clamps and main earth connections.</div>
-  </div>
-</div>
+</div><div class="lc-item" data-was="div.task">
 
-<div class="subsec"><span class="subsec-title">If the DC-DC (Orion) Fails</span><span class="subsec-tag">Charging workaround — no direct bridging</span></div><p class="p">If the Orion DC-DC fails, the house battery simply stops charging from the alternator. The other two charge paths still work, so this is rarely a stranding fault.</p><div class="rule rule-warn"><span class="rule-hdr">Never bridge the crank directly to the LiFePO4 house</span>
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-item-label" data-was="div.task-name">Check earth straps</span>
+<div data-was="div.task-detail">Battery negative to chassis, engine block to chassis. Tug-test each strap — should be solid. Clean contact points if corroded.</div>
+</div>
+</div><div class="lc-item" data-was="div.task">
+
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-item-label" data-was="div.task-name">Re-torque after corrugated sections</span>
+<div data-was="div.task-detail">After 200+ km of corrugated road, re-check all terminal clamps and main earth connections.</div>
+</div>
+</div></div>
+
+
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">If the DC-DC (Orion) Fails</span> <span class="lc-badge" data-was="span.subsec-tag">Charging workaround — no direct bridging</span></h3><p>If the Orion DC-DC fails, the house battery simply stops charging from the alternator. The other two charge paths still work, so this is rarely a stranding fault.</p><div class="lc-alert lc-alert--danger"><span class="lc-alert-title rule-hdr">Never bridge the crank directly to the LiFePO4 house</span>
   The old lead-acid trick of jumping crank-to-aux does <strong>not</strong> apply here. Directly paralleling the 12V crank to the LiFePO4 house bypasses the DC-DC and the BMS current control — the inrush can trip the BMS, stress the cells, or damage cabling. If the Orion is dead, charge the house through the paths below instead.
-</div><ol class="steps"><li><strong>Use solar.</strong> The SmartSolar MPPT charges the house independently of the Orion — deploy the Hardkorr panel in good sun.</li><li><strong>Use shore/mains.</strong> If a 230V source is available, the MultiPlus charges the house directly.</li><li><strong>Reduce house loads</strong> to stretch capacity until the Orion is repaired or replaced. The crank battery still starts the engine normally.</li><li><strong>Log the fault</strong> and check the Orion’s input/output fuses and VictronConnect status when safe.</li></ol><div class="subsec"><span class="subsec-title">Jump-Starting with the ARB Pack</span><span class="subsec-tag">Flat crank battery</span></div>
-
-<div class="rule rule-warn">
-  <span class="rule-hdr">ARB jump pack — mandatory cable order</span>
+</div><ol class="lc-items"><li><strong>Use solar.</strong> The SmartSolar MPPT charges the house independently of the Orion — deploy the Hardkorr panel in good sun.</li><li><strong>Use shore/mains.</strong> If a 230V source is available, the MultiPlus charges the house directly.</li><li><strong>Reduce house loads</strong> to stretch capacity until the Orion is repaired or replaced. The crank battery still starts the engine normally.</li><li><strong>Log the fault</strong> and check the Orion’s input/output fuses and VictronConnect status when safe.</li></ol><h3 data-was="div.subsec"><span data-was="span.subsec-title">Jump-Starting with the ARB Pack</span> <span class="lc-badge" data-was="span.subsec-tag">Flat crank battery</span></h3>
+<div class="lc-alert lc-alert--danger">
+<span class="lc-alert-title rule-hdr">ARB jump pack — mandatory cable order</span>
   Connect in this order only. Reverse polarity will destroy electronics. Do not connect to a frozen battery.
 </div>
-
-<ol class="steps">
-  <li><strong>Red (positive) → flat crank battery positive terminal.</strong></li>
-  <li><strong>Black (negative) → chassis earth point</strong> — NOT the flat battery negative terminal. Connecting to the battery negative can ignite hydrogen gas near the battery.</li>
-  <li>Switch on the ARB pack and wait 60 seconds.</li>
-  <li><strong>Attempt engine start.</strong> If no start after 2–3 attempts, wait 2 minutes before retrying (pack needs to recover).</li>
-  <li>Once running, <strong>disconnect black (negative) first, then red (positive).</strong></li>
-  <li>Drive for at least 30–60 minutes to charge the crank battery before switching off.</li>
+<ol class="lc-items">
+<li><strong>Red (positive) → flat crank battery positive terminal.</strong></li>
+<li><strong>Black (negative) → chassis earth point</strong> — NOT the flat battery negative terminal. Connecting to the battery negative can ignite hydrogen gas near the battery.</li>
+<li>Switch on the ARB pack and wait 60 seconds.</li>
+<li><strong>Attempt engine start.</strong> If no start after 2–3 attempts, wait 2 minutes before retrying (pack needs to recover).</li>
+<li>Once running, <strong>disconnect black (negative) first, then red (positive).</strong></li>
+<li>Drive for at least 30–60 minutes to charge the crank battery before switching off.</li>
 </ol>
-
-<div class="subsec"><span class="subsec-title">Limp Options</span><span class="subsec-tag">When a full fix is not possible</span></div>
-
-<table class="spec-table">
-  <thead><tr><th>Scenario</th><th>Limp option</th></tr></thead>
-  <tbody><tr><td>Orion DC-DC failed — house won’t charge from alternator</td><td>Charge the house via solar (MPPT) and/or shore (MultiPlus); reduce loads. Do not bridge crank to house.</td></tr><tr><td>House battery / BMS shut down</td><td>Run on the crank only for starting; shed all house loads. Over-current or heat: let it recover. Low voltage: it needs charging to wake (R5 §13). Reach a town if the battery is damaged.</td></tr><tr><td>Parasitic drain causing flat crank</td><td>Isolate the drain by pulling fuses selectively; leave the offending fuse out. Uncomfortable but keeps the vehicle mobile.</td></tr><tr><td>Blown MultiPlus / inverter fuse</td><td>Replace with the correct-rating spare. If it blows again, the MultiPlus or its wiring has a fault — stop using AC.</td></tr></tbody>
-</table>
-
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Limp Options</span> <span class="lc-badge" data-was="span.subsec-tag">When a full fix is not possible</span></h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<thead><tr><th>Scenario</th><th>Limp option</th></tr></thead>
+<tbody><tr><td>Orion DC-DC failed — house won’t charge from alternator</td><td class="lc-long">Charge the house via solar (MPPT) and/or shore (MultiPlus); reduce loads. Do not bridge crank to house.</td></tr><tr><td>House battery / BMS shut down</td><td class="lc-long">Run on the crank only for starting; shed all house loads. Over-current or heat: let it recover. Low voltage: it needs charging to wake (R5 §13). Reach a town if the battery is damaged.</td></tr><tr><td>Parasitic drain causing flat crank</td><td class="lc-long">Isolate the drain by pulling fuses selectively; leave the offending fuse out. Uncomfortable but keeps the vehicle mobile.</td></tr><tr><td>Blown MultiPlus / inverter fuse</td><td class="lc-long">Replace with the correct-rating spare. If it blows again, the MultiPlus or its wiring has a fault — stop using AC.</td></tr></tbody>
+</table></div>
 <!-- ═══ SECTION 8: BASELINES ═══ -->
-<div id="s8" class="sec-header">
-  <span class="sec-num">§8</span>
-  <span class="sec-title">Baselines to Record</span>
-  <span class="sec-sub">Capture before 2028 departure</span>
+<h2 class="lc-section" id="s8">
+<span class="lc-section-num">§8</span>
+<span>Baselines to Record</span>
+<span class="lc-section-sub">Capture before 2028 departure</span>
+</h2>
+<p>Accurate baseline readings make field diagnosis fast. Without a known-good reference, you cannot tell whether a reading is normal for your specific vehicle or indicates a fault. Record all baselines below before departure.</p>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Resting Voltages</span> <span class="lc-badge" data-was="span.subsec-tag">Measure after 2h+ rest, no load, no charge</span></h3>
+<div class="lc-table-wrap"><table class="lc-table lc-table--dense">
+<caption>Battery resting voltages — record once baselines are stable</caption>
+<thead><tr><th>Battery</th><th>Expected range</th><th>Your baseline (100% SoC)</th><th>Date recorded</th><th>Notes</th></tr></thead>
+<tbody><tr><td>Crank — Enertec 650B-BLS (SMF lead-acid)</td><td>12.6–12.8V</td><td class="lc-blank">[ V ]</td><td class="lc-blank">[ date ]</td><td>Voltage = SoC (lead-acid)</td></tr><tr><td>House — Enertec 210Ah (LiFePO4)</td><td>SoC 100% via BMV-712</td><td class="lc-blank">[ SoC % / V ]</td><td class="lc-blank">[ date ]</td><td>Record SoC %, not voltage — flat curve</td></tr><tr><td>House voltage (fully charged, at rest)</td><td>read off the BMV-712</td><td class="lc-blank">[ V ]</td><td class="lc-blank">[ date ]</td><td>Record it as this vehicle's own baseline</td></tr></tbody>
+</table></div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Charging Voltages</span> <span class="lc-badge" data-was="span.subsec-tag">Engine running at 2000 RPM</span></h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Charging voltages — engine running, 2000 RPM, 10 min after start</caption>
+<thead><tr><th>Measurement point</th><th>Expected range</th><th>Your baseline</th><th>Date</th></tr></thead>
+<tbody><tr><td>Crank battery terminals (alternator output)</td><td>13.8–14.4V</td><td class="lc-blank">[ V ]</td><td class="lc-blank">[ date ]</td></tr><tr><td>House battery terminals (Orion DC-DC output)</td><td>14.2–14.4V absorption</td><td class="lc-blank">[ V ]</td><td class="lc-blank">[ date ]</td></tr><tr><td>Orion output current (VictronConnect)</td><td>≤ ~30A (capped)</td><td class="lc-blank">[ A ]</td><td class="lc-blank">[ date ]</td></tr></tbody>
+</table></div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Device Settings — Record and Back Up</span> <span class="lc-badge" data-was="span.subsec-tag">So a reset or a replacement goes back exactly</span></h3>
+<p>VictronConnect can save each device's settings to a file and load them back (VictronConnect manual §7). Save one file per device on <strong>both phones</strong>, and write the key values here — read off the units, never assumed (OI-127).</p>
+<div class="lc-table-wrap"><table class="lc-table"><caption>Settings as fitted — record from VictronConnect</caption><thead><tr><th>Device</th><th>Setting</th><th>Value</th><th>Date</th></tr></thead><tbody>
+<tr><td>Orion XS</td><td class="lc-long">On/off mode (engine detection or remote wire); alternator type</td><td class="lc-blank">[ ]</td><td class="lc-blank">[ date ]</td></tr>
+<tr><td>Orion XS</td><td>Start / delayed start / shutdown voltages</td><td class="lc-blank">[ V ]</td><td class="lc-blank">[ date ]</td></tr>
+<tr><td>Orion XS</td><td>Output and input current limits</td><td class="lc-blank">[ A ]</td><td class="lc-blank">[ date ]</td></tr>
+<tr><td>Orion XS</td><td>Battery preset</td><td class="lc-blank">[ ]</td><td class="lc-blank">[ date ]</td></tr>
+<tr><td>SmartSolar MPPT</td><td>Battery preset; absorption / float voltages</td><td class="lc-blank">[ V ]</td><td class="lc-blank">[ date ]</td></tr>
+<tr><td>Smart BatteryProtect</td><td>Programme; disconnect / reconnect voltages</td><td class="lc-blank">[ V ]</td><td class="lc-blank">[ date ]</td></tr>
+<tr><td>BMV-712</td><td>Capacity; low-SoC alarm</td><td class="lc-blank">[ Ah / % ]</td><td class="lc-blank">[ date ]</td></tr>
+<tr><td>All</td><td>Settings files saved on both phones</td><td class="lc-blank">[ yes / no ]</td><td class="lc-blank">[ date ]</td></tr>
+</tbody></table></div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Pre-Departure Completion Checklist</span> <span class="lc-badge" data-was="span.subsec-tag">Must be done before 2028 departure</span></h3>
+<div class="lc-items lc-items--tasks" data-was="unwrap"><div class="lc-item" data-was="div.task">
+
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-item-label" data-was="div.task-name">Complete the fuse &amp; circuit map (§2)</span>
+<div data-was="div.task-detail">Every circuit rated, located, and recorded. Spare fuse kit assembled.</div>
 </div>
+</div><div class="lc-item" data-was="div.task">
 
-<p class="p">Accurate baseline readings make field diagnosis fast. Without a known-good reference, you cannot tell whether a reading is normal for your specific vehicle or indicates a fault. Record all baselines below before departure.</p>
-
-<div class="subsec"><span class="subsec-title">Resting Voltages</span><span class="subsec-tag">Measure after 2h+ rest, no load, no charge</span></div>
-
-<table class="fill-table">
-  <caption>Battery resting voltages — record once baselines are stable</caption>
-  <thead><tr><th>Battery</th><th>Expected range</th><th>Your baseline (100% SoC)</th><th>Date recorded</th><th>Notes</th></tr></thead>
-  <tbody><tr><td>Crank — Enertec 650B-BLS (SMF lead-acid)</td><td class="mono">12.6–12.8V</td><td class="fill-blank">[ V ]</td><td class="fill-blank">[ date ]</td><td>Voltage = SoC (lead-acid)</td></tr><tr><td>House — Enertec 210Ah (LiFePO4)</td><td class="mono">SoC 100% via BMV-712</td><td class="fill-blank">[ SoC % / V ]</td><td class="fill-blank">[ date ]</td><td>Record SoC %, not voltage — flat curve</td></tr><tr><td>House voltage (fully charged, at rest)</td><td class="mono">read off the BMV-712</td><td class="fill-blank">[ V ]</td><td class="fill-blank">[ date ]</td><td>Record it as this vehicle's own baseline</td></tr></tbody>
-</table>
-
-<div class="subsec"><span class="subsec-title">Charging Voltages</span><span class="subsec-tag">Engine running at 2000 RPM</span></div>
-
-<table class="fill-table">
-  <caption>Charging voltages — engine running, 2000 RPM, 10 min after start</caption>
-  <thead><tr><th>Measurement point</th><th>Expected range</th><th>Your baseline</th><th>Date</th></tr></thead>
-  <tbody><tr><td>Crank battery terminals (alternator output)</td><td class="mono">13.8–14.4V</td><td class="fill-blank">[ V ]</td><td class="fill-blank">[ date ]</td></tr><tr><td>House battery terminals (Orion DC-DC output)</td><td class="mono">14.2–14.4V absorption</td><td class="fill-blank">[ V ]</td><td class="fill-blank">[ date ]</td></tr><tr><td>Orion output current (VictronConnect)</td><td class="mono">≤ ~30A (capped)</td><td class="fill-blank">[ A ]</td><td class="fill-blank">[ date ]</td></tr></tbody>
-</table>
-
-<div class="subsec"><span class="subsec-title">Device Settings — Record and Back Up</span><span class="subsec-tag">So a reset or a replacement goes back exactly</span></div>
-<p class="p">VictronConnect can save each device's settings to a file and load them back (VictronConnect manual §7). Save one file per device on <strong>both phones</strong>, and write the key values here — read off the units, never assumed (OI-127).</p>
-<table class="spec-table"><caption>Settings as fitted — record from VictronConnect</caption><thead><tr><th>Device</th><th>Setting</th><th>Value</th><th>Date</th></tr></thead><tbody>
-<tr><td>Orion XS</td><td>On/off mode (engine detection or remote wire); alternator type</td><td class="fill-blank">[ ]</td><td class="fill-blank">[ date ]</td></tr>
-<tr><td>Orion XS</td><td>Start / delayed start / shutdown voltages</td><td class="fill-blank">[ V ]</td><td class="fill-blank">[ date ]</td></tr>
-<tr><td>Orion XS</td><td>Output and input current limits</td><td class="fill-blank">[ A ]</td><td class="fill-blank">[ date ]</td></tr>
-<tr><td>Orion XS</td><td>Battery preset</td><td class="fill-blank">[ ]</td><td class="fill-blank">[ date ]</td></tr>
-<tr><td>SmartSolar MPPT</td><td>Battery preset; absorption / float voltages</td><td class="fill-blank">[ V ]</td><td class="fill-blank">[ date ]</td></tr>
-<tr><td>Smart BatteryProtect</td><td>Programme; disconnect / reconnect voltages</td><td class="fill-blank">[ V ]</td><td class="fill-blank">[ date ]</td></tr>
-<tr><td>BMV-712</td><td>Capacity; low-SoC alarm</td><td class="fill-blank">[ Ah / % ]</td><td class="fill-blank">[ date ]</td></tr>
-<tr><td>All</td><td>Settings files saved on both phones</td><td class="fill-blank">[ yes / no ]</td><td class="fill-blank">[ date ]</td></tr>
-</tbody></table>
-
-<div class="subsec"><span class="subsec-title">Pre-Departure Completion Checklist</span><span class="subsec-tag">Must be done before 2028 departure</span></div>
-
-<div class="task">
-  <div class="task-box"></div>
-  <div class="task-body">
-    <div class="task-name">Complete the fuse &amp; circuit map (§2)</div>
-    <div class="task-detail">Every circuit rated, located, and recorded. Spare fuse kit assembled.</div>
-  </div>
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-item-label" data-was="div.task-name">Record all baseline voltages (this section)</span>
+<div data-was="div.task-detail">Resting SoC, charging voltages, and Orion output current all documented.</div>
 </div>
-<div class="task">
-  <div class="task-box"></div>
-  <div class="task-body">
-    <div class="task-name">Record all baseline voltages (this section)</div>
-    <div class="task-detail">Resting SoC, charging voltages, and Orion output current all documented.</div>
-  </div>
+</div><div class="lc-item" data-was="div.task">
+
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-item-label" data-was="div.task-name">Confirm the Orion DC-DC output cap (~30A)</span>
+<div data-was="div.task-detail">In VictronConnect, confirm the Orion output current limit is set to ~30A to protect the 1HZ alternator. Confirm the BMV-712 is configured for a 210Ah battery.</div>
 </div>
-<div class="task">
-  <div class="task-box"></div>
-  <div class="task-body">
-    <div class="task-name">Confirm the Orion DC-DC output cap (~30A)</div>
-    <div class="task-detail">In VictronConnect, confirm the Orion output current limit is set to ~30A to protect the 1HZ alternator. Confirm the BMV-712 is configured for a 210Ah battery.</div>
-  </div>
+</div><div class="lc-item" data-was="div.task">
+
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-item-label" data-was="div.task-name">Verify SmartSolar MPPT settings &amp; wiring</span>
+<div data-was="div.task-detail">Confirm the MPPT is set to the LiFePO4 profile and is charging the house battery.</div>
 </div>
-<div class="task">
-  <div class="task-box"></div>
-  <div class="task-body">
-    <div class="task-name">Verify SmartSolar MPPT settings &amp; wiring</div>
-    <div class="task-detail">Confirm the MPPT is set to the LiFePO4 profile and is charging the house battery.</div>
-  </div>
+</div><div class="lc-item" data-was="div.task">
+
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-item-label" data-was="div.task-name">Conduct a parasitic drain test</span>
+<div data-was="div.task-detail">With everything off and batteries at rest — measure drain on each battery. Record the result. &lt;50mA per battery is acceptable.</div>
 </div>
-<div class="task">
-  <div class="task-box"></div>
-  <div class="task-body">
-    <div class="task-name">Conduct a parasitic drain test</div>
-    <div class="task-detail">With everything off and batteries at rest — measure drain on each battery. Record the result. &lt;50mA per battery is acceptable.</div>
-  </div>
+</div><div class="lc-item" data-was="div.task">
+
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-item-label" data-was="div.task-name">ARB jump pack — confirm charged and functional</span>
+<div data-was="div.task-detail">Charge to 100% and test-start the vehicle at least once before departure.</div>
 </div>
-<div class="task">
-  <div class="task-box"></div>
-  <div class="task-body">
-    <div class="task-name">ARB jump pack — confirm charged and functional</div>
-    <div class="task-detail">Charge to 100% and test-start the vehicle at least once before departure.</div>
-  </div>
-</div>
+</div></div>
+
+
+
+
 
 <!-- ═══ SECTION 9: TOOLS & SPARES ═══ -->
-<div id="s9" class="sec-header">
-  <span class="sec-num">§9</span>
-  <span class="sec-title">Tools &amp; Spares</span>
-  <span class="sec-sub">Minimum electrical kit for field diagnosis</span>
-</div>
-
-<p class="p">The following kit supports all fault-tracing and basic field repairs described in this guide. Cross-ref R3 §4 (Electrical &amp; Starting Spares) for the full spares inventory.</p>
-
-<table class="spec-table">
-  <thead><tr><th>Item</th><th>Use</th><th>Notes</th></tr></thead>
-  <tbody>
-    <tr><td><strong>Digital multimeter</strong></td><td>Voltage, continuity, current draw</td><td>A quality auto-ranging unit. Keep spare battery (9V) in the pouch.</td></tr>
-    <tr><td><strong>Test light (12V)</strong></td><td>Fast circuit live/dead check</td><td>Faster than a multimeter for basic fuse checks.</td></tr>
-    <tr><td><strong>Spare fuses — full set</strong></td><td>Replace blown fuses</td><td>Sizes fitted: R45 Fuse Finder. The kit: R3 §4 item 4.4.</td></tr>
-    <tr><td><strong>Spare relay (12V)</strong></td><td>Replace failed relay</td><td>Carry one matching the most common relay type in your accessory circuits.</td></tr>
-    <tr><td><strong>Terminal cleaning brush</strong></td><td>Clean battery and earth terminals</td><td>Post/clamp style wire brush. Small, lightweight.</td></tr>
-    <tr><td><strong>Terminal grease / petroleum jelly</strong></td><td>Protect cleaned terminals from corrosion</td><td>Small tube or sachet.</td></tr>
-    <tr><td><strong>Crimping tool + assorted crimp terminals</strong></td><td>Repair broken wires, replace terminals</td><td>Ratchet crimper preferred. Assorted male/female spade + ring terminals.</td></tr>
-    <tr><td><strong>Spare cable — 2.5mm² and 6mm²</strong></td><td>Repair or bypass short sections</td><td>3–5m of each. Enough for a bridge or bypass, not a rewire.</td></tr>
-    <tr><td><strong>Electrical tape + self-amalgamating tape</strong></td><td>Insulate repairs</td><td>Both types — self-amalgamating is waterproof and superior in the field.</td></tr>
-    <tr><td><strong>ARB lithium jump pack</strong></td><td>Emergency engine start</td><td>Keep charged (top up monthly). See §7 for jump-start procedure.</td></tr>
-    <tr><td><strong>Heavy-gauge jumper cables (HD)</strong></td><td>Battery-to-battery jump or manual bridge</td><td>3m minimum. Rated 400A+.</td></tr>
-  </tbody>
-</table>
-
+<h2 class="lc-section" id="s9">
+<span class="lc-section-num">§9</span>
+<span>Tools &amp; Spares</span>
+<span class="lc-section-sub">Minimum electrical kit for field diagnosis</span>
+</h2>
+<p>The following kit supports all fault-tracing and basic field repairs described in this guide. Cross-ref R3 §4 (Electrical &amp; Starting Spares) for the full spares inventory.</p>
+<div class="lc-table-wrap"><table class="lc-table">
+<thead><tr><th>Item</th><th>Use</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>Digital multimeter</strong></td><td>Voltage, continuity, current draw</td><td class="lc-long">A quality auto-ranging unit. Keep spare battery (9V) in the pouch.</td></tr>
+<tr><td><strong>Test light (12V)</strong></td><td>Fast circuit live/dead check</td><td>Faster than a multimeter for basic fuse checks.</td></tr>
+<tr><td><strong>Spare fuses — full set</strong></td><td>Replace blown fuses</td><td>Sizes fitted: R45 Fuse Finder. The kit: R3 §4 item 4.4.</td></tr>
+<tr><td><strong>Spare relay (12V)</strong></td><td>Replace failed relay</td><td class="lc-long">Carry one matching the most common relay type in your accessory circuits.</td></tr>
+<tr><td><strong>Terminal cleaning brush</strong></td><td>Clean battery and earth terminals</td><td>Post/clamp style wire brush. Small, lightweight.</td></tr>
+<tr><td><strong>Terminal grease / petroleum jelly</strong></td><td>Protect cleaned terminals from corrosion</td><td>Small tube or sachet.</td></tr>
+<tr><td><strong>Crimping tool + assorted crimp terminals</strong></td><td>Repair broken wires, replace terminals</td><td class="lc-long">Ratchet crimper preferred. Assorted male/female spade + ring terminals.</td></tr>
+<tr><td><strong>Spare cable — 2.5mm² and 6mm²</strong></td><td>Repair or bypass short sections</td><td>3–5m of each. Enough for a bridge or bypass, not a rewire.</td></tr>
+<tr><td><strong>Electrical tape + self-amalgamating tape</strong></td><td>Insulate repairs</td><td class="lc-long">Both types — self-amalgamating is waterproof and superior in the field.</td></tr>
+<tr><td><strong>ARB lithium jump pack</strong></td><td>Emergency engine start</td><td class="lc-long">Keep charged (top up monthly). See §7 for jump-start procedure.</td></tr>
+<tr><td><strong>Heavy-gauge jumper cables (HD)</strong></td><td>Battery-to-battery jump or manual bridge</td><td>3m minimum. Rated 400A+.</td></tr>
+</tbody>
+</table></div>
 <!-- ═══ SECTION 10: SAFETY ═══ -->
-<div id="s10" class="sec-header">
-  <span class="sec-num">§10</span>
-  <span class="sec-title">Safety</span>
-  <span class="sec-sub">Disconnect order · arc risk · LiFePO4 &amp; lead-acid</span>
-</div>
-
-<div class="rule rule-warn">
-  <span class="rule-hdr">Battery disconnect order — always follow this sequence</span>
-  <strong>Disconnecting:</strong> negative (black, −) first, then positive (red, +).<br>
-  <strong>Reconnecting:</strong> positive (red, +) first, then negative (black, −).<br><br>
+<h2 class="lc-section" id="s10">
+<span class="lc-section-num">§10</span>
+<span>Safety</span>
+<span class="lc-section-sub">Disconnect order · arc risk · LiFePO4 &amp; lead-acid</span>
+</h2>
+<div class="lc-alert lc-alert--danger">
+<span class="lc-alert-title rule-hdr">Battery disconnect order — always follow this sequence</span>
+<strong>Disconnecting:</strong> negative (black, −) first, then positive (red, +).<br/>
+<strong>Reconnecting:</strong> positive (red, +) first, then negative (black, −).<br/><br/>
   Reversing this sequence risks a short circuit: if the positive terminal is disconnected first and the spanner bridges to the chassis while the negative is still connected, the short occurs through the spanner. Disconnecting negative first eliminates this risk.
 </div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Short-Circuit and Arc Risk</span></h3>
+<p>A 12V battery — lead-acid or LiFePO4 — can deliver very high current into a short circuit, enough to instantly vaporise a spanner, ignite fuel or insulation, and cause a severe burn. The risk is low in a well-maintained system but becomes real during any wiring work.</p>
+<div class="lc-items lc-items--tasks" data-was="unwrap"><div class="lc-item" data-was="div.task">
 
-<div class="subsec"><span class="subsec-title">Short-Circuit and Arc Risk</span></div>
-
-<p class="p">A 12V battery — lead-acid or LiFePO4 — can deliver very high current into a short circuit, enough to instantly vaporise a spanner, ignite fuel or insulation, and cause a severe burn. The risk is low in a well-maintained system but becomes real during any wiring work.</p>
-
-<div class="task">
-  <div class="task-box"></div>
-  <div class="task-body">
-    <div class="task-name">Remove rings, watches and metal jewellery before working near batteries</div>
-    <div class="task-detail">Metal jewellery bridging battery terminals causes immediate severe burns.</div>
-  </div>
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-item-label" data-was="div.task-name">Remove rings, watches and metal jewellery before working near batteries</span>
+<div data-was="div.task-detail">Metal jewellery bridging battery terminals causes immediate severe burns.</div>
 </div>
-<div class="task">
-  <div class="task-box"></div>
-  <div class="task-body">
-    <div class="task-name">Insulate all tools before working in the battery bay</div>
-    <div class="task-detail">Wrap spanner handles in electrical tape or use insulated tools.</div>
-  </div>
-</div>
-<div class="task">
-  <div class="task-box"></div>
-  <div class="task-body">
-    <div class="task-name">Never lay tools across the battery terminals</div>
-    <div class="task-detail">Keep spanners and screwdrivers away from the battery top while working on adjacent components.</div>
-  </div>
-</div>
+</div><div class="lc-item" data-was="div.task">
 
-<div class="subsec"><span class="subsec-title">Sealed Lead-Acid (SMF) — Crank Battery</span><span class="subsec-tag">Enertec 650B-BLS</span></div>
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-item-label" data-was="div.task-name">Insulate all tools before working in the battery bay</span>
+<div data-was="div.task-detail">Wrap spanner handles in electrical tape or use insulated tools.</div>
+</div>
+</div><div class="lc-item" data-was="div.task">
 
-<div class="rule rule-warn">
-  <span class="rule-hdr">Hydrogen gas and acid — sealed lead-acid</span>
+<div class="lc-item-body" data-was="div.task-body">
+<span class="lc-item-label" data-was="div.task-name">Never lay tools across the battery terminals</span>
+<div data-was="div.task-detail">Keep spanners and screwdrivers away from the battery top while working on adjacent components.</div>
+</div>
+</div></div>
+
+
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Sealed Lead-Acid (SMF) — Crank Battery</span> <span class="lc-badge" data-was="span.subsec-tag">Enertec 650B-BLS</span></h3>
+<div class="lc-alert lc-alert--danger">
+<span class="lc-alert-title rule-hdr">Hydrogen gas and acid — sealed lead-acid</span>
   The Enertec 650B-BLS crank battery is a sealed maintenance-free (SMF) calcium lead-acid unit. It does not gas under normal charging and cannot spill if tipped, but it is still lead-acid: under a fault or heavy overcharge it can vent flammable hydrogen through its safety valve, and it holds acid.
-  <ul style="margin-top:8px;padding-left:18px">
-    <li style="margin-bottom:4px">Do not charge in an enclosed space without ventilation.</li>
-    <li style="margin-bottom:4px">Do not connect or disconnect the battery (or jump leads) immediately after a heavy charge or when the case is warm — under overcharge a sealed battery can still vent hydrogen, and a spark can ignite it.</li>
-    <li style="margin-bottom:4px">If electrolyte contacts skin or eyes: flush immediately with large quantities of water for 15 minutes. Seek medical attention for eye exposure.</li>
-    <li>The sealed case will not spill acid if briefly tipped, but keep it upright and secure — a cracked case from vibration or impact can leak.</li>
-  </ul>
+  <ul>
+<li>Do not charge in an enclosed space without ventilation.</li>
+<li>Do not connect or disconnect the battery (or jump leads) immediately after a heavy charge or when the case is warm — under overcharge a sealed battery can still vent hydrogen, and a spark can ignite it.</li>
+<li>If electrolyte contacts skin or eyes: flush immediately with large quantities of water for 15 minutes. Seek medical attention for eye exposure.</li>
+<li>The sealed case will not spill acid if briefly tipped, but keep it upright and secure — a cracked case from vibration or impact can leak.</li>
+</ul>
 </div>
-
-<div class="subsec"><span class="subsec-title">LiFePO4 — House Battery</span><span class="subsec-tag">Enertec Power+ 210Ah</span></div><div class="rule rule-warn"><span class="rule-hdr">LiFePO4 hazards differ from lead-acid</span>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">LiFePO4 — House Battery</span> <span class="lc-badge" data-was="span.subsec-tag">Enertec Power+ 210Ah</span></h3><div class="lc-alert lc-alert--danger"><span class="lc-alert-title rule-hdr">LiFePO4 hazards differ from lead-acid</span>
   The Enertec Power+ house battery is LiFePO4 with an internal BMS. It does not gas hydrogen in normal use and needs no ventilation for charging, but it has its own rules:
-  <ul style="margin-top:8px;padding-left:18px"><li style="margin-bottom:4px">The BMS blocks charging below 0°C automatically — this is intrinsic cell protection, so there is nothing to force and no cutoff to set: a cold battery simply refuses charge until its cells warm, then resumes on its own. Whether this battery has Enertec's optional low-temperature heater is not yet confirmed (Facts §8), so plan for a delayed recharge on sub-zero mornings.</li><li style="margin-bottom:4px">Respect the 105A continuous discharge ceiling; sustained overload trips the BMS and, if abused, stresses the cells.</li><li style="margin-bottom:4px">Do not use a battery that is swollen, pierced, or physically damaged — a damaged cell can vent. Isolate and replace it.</li><li style="margin-bottom:4px">It can deliver very high fault current — the short-circuit and jewellery precautions above apply equally.</li><li>Keep terminals clean and torqued; the case is IP65 but connections still corrode.</li></ul></div>
-
+  <ul><li>The BMS blocks charging below 0°C automatically — this is intrinsic cell protection, so there is nothing to force and no cutoff to set: a cold battery simply refuses charge until its cells warm, then resumes on its own. Whether this battery has Enertec's optional low-temperature heater is not yet confirmed (Facts §8), so plan for a delayed recharge on sub-zero mornings.</li><li>Respect the 105A continuous discharge ceiling; sustained overload trips the BMS and, if abused, stresses the cells.</li><li>Do not use a battery that is swollen, pierced, or physically damaged — a damaged cell can vent. Isolate and replace it.</li><li>It can deliver very high fault current — the short-circuit and jewellery precautions above apply equally.</li><li>Keep terminals clean and torqued; the case is IP65 but connections still corrode.</li></ul></div>
 <!-- ═══ SECTION 11: SUPERSESSION ═══ -->
-<div id="s11" class="sec-header"><span class="sec-num">§11</span><span class="sec-title">Shore Power, AC &amp; Earthing</span><span class="sec-sub">MultiPlus mains · EZ-Lock inlet · common-negative earth</span></div><div class="subsec"><span class="subsec-title">Shore Power &amp; AC</span><span class="subsec-tag">MultiPlus 12/500 · 16A EZ-Lock inlet</span></div><p class="p">Mains power enters through a <strong>16A EZ-Lock stainless inlet</strong> via a <strong>15 m 16A lead</strong> to the <strong>Victron MultiPlus 12/500/20-16</strong>. The MultiPlus does two jobs: it charges the house battery (20A charger, full LiFePO4 profile) and it inverts from the house to supply 230V to the vehicle’s AC outlets (~430W continuous).</p><div class="rule rule-note"><span class="rule-hdr">Transfer behaviour — pass-through when on shore</span>
+<h2 class="lc-section" id="s11"><span class="lc-section-num">§11</span><span>Shore Power, AC &amp; Earthing</span><span class="lc-section-sub">MultiPlus mains · EZ-Lock inlet · common-negative earth</span></h2><h3 data-was="div.subsec"><span data-was="span.subsec-title">Shore Power &amp; AC</span> <span class="lc-badge" data-was="span.subsec-tag">MultiPlus 12/500 · 16A EZ-Lock inlet</span></h3><p>Mains power enters through a <strong>16A EZ-Lock stainless inlet</strong> via a <strong>15 m 16A lead</strong> to the <strong>Victron MultiPlus 12/500/20-16</strong>. The MultiPlus does two jobs: it charges the house battery (20A charger, full LiFePO4 profile) and it inverts from the house to supply 230V to the vehicle’s AC outlets (~430W continuous).</p><div class="lc-alert lc-alert--caution"><span class="lc-alert-title rule-hdr">Transfer behaviour — pass-through when on shore</span>
   When shore power is connected the MultiPlus passes AC straight through to the AC loads <em>and</em> charges the house at the same time (up to a 16A transfer limit). When shore power is removed it seamlessly inverts from the house battery to keep the AC outlets live — UPS-style. Keep continuous AC draw within ~430W; brief peaks are tolerated but sustained overload will fault the unit.
-</div><div class="rule rule-info"><span class="rule-hdr">Before connecting shore power</span>
+</div><div class="lc-alert"><span class="lc-alert-title rule-hdr">Before connecting shore power</span>
   Check the lead and inlet for damage, confirm the site supply is 230V, and seat the EZ-Lock inlet fully. Set the MultiPlus input current limit in VictronConnect to match the campsite breaker.
-</div><div class="subsec"><span class="subsec-title">Earthing</span><span class="subsec-tag">Non-isolated common-negative star-earth</span></div><p class="p">The system uses a <strong>non-isolated, common-negative star-earth</strong>: a single earth reference. The crank negative, the house negative, and all load returns meet at one common star point tied to the chassis. Because the Orion DC-DC is the non-isolated type, it shares battery negative between input and output — input and output grounds are common by design.</p><div class="rule rule-warn"><span class="rule-hdr">One earth reference — avoid earth loops</span>
+</div><h3 data-was="div.subsec"><span data-was="span.subsec-title">Earthing</span> <span class="lc-badge" data-was="span.subsec-tag">Non-isolated common-negative star-earth</span></h3><p>The system uses a <strong>non-isolated, common-negative star-earth</strong>: a single earth reference. The crank negative, the house negative, and all load returns meet at one common star point tied to the chassis. Because the Orion DC-DC is the non-isolated type, it shares battery negative between input and output — input and output grounds are common by design.</p><div class="lc-alert lc-alert--danger"><span class="lc-alert-title rule-hdr">One earth reference — avoid earth loops</span>
   Do not create a second, separate earth path or a long parallel negative run that bypasses the star point — multiple earth references cause circulating currents, false BMV-712 readings, and noise. The BMV-712 500A shunt sits in the house negative at the star point and must see <strong>all</strong> house current, so nothing may earth downstream of it.
-</div><div class="rule rule-info"><span class="rule-hdr">Companion documents</span>
+</div><div class="lc-alert"><span class="lc-alert-title rule-hdr">Companion documents</span>
   This guide covers system wiring, topology, and fault tracing. Battery care lives elsewhere:
-  <ul style="margin-top:8px;padding-left:18px"><li style="margin-bottom:4px"><strong>R5 — Battery Training Guide:</strong> dual-battery theory, charging chemistry, LiFePO4 background.</li><li style="margin-bottom:4px"><strong>R7 — LiFePO4 System Report:</strong> house-battery system detail, longevity &amp; care.</li><li><strong>R32 — Crank Battery Care:</strong> Enertec 650B-BLS care schedule, SoC monitoring, trouble signs.</li></ul></div><div class="xref-bar"><span class="xref-label">Cross-Reference</span><a href="LC76_Spares_Tools.html" class="xref-pill">R3 · Spares &amp; Tools</a><a href="LC76_Battery_Training_Guide.html" class="xref-pill">R5 · Battery Training</a><a href="LC76_LiFePO4_System_Report.html" class="xref-pill">R7 · LiFePO4 System Report</a><a href="LC76_Emergency_Procedures_Guide.html" class="xref-pill">R10 · Emergency Procedures</a><a href="LC76_Upgrade_Assessment.html" class="xref-pill">R31 · Upgrade Assessment</a><a href="LC76_Crank_Battery_Care.html" class="xref-pill">R32 · Crank Battery Care</a><a href="LC76_LiFePO4_Calculator.html" class="xref-pill">LiFePO4 Calculator</a></div>
-
-</div><!-- /content -->
-
+  <ul><li><strong>R5 — Battery Training Guide:</strong> dual-battery theory, charging chemistry, LiFePO4 background.</li><li><strong>R7 — LiFePO4 System Report:</strong> house-battery system detail, longevity &amp; care.</li><li><strong>R32 — Crank Battery Care:</strong> Enertec 650B-BLS care schedule, SoC monitoring, trouble signs.</li></ul></div><nav aria-label="Related pages" class="lc-xref xref-bar"><span class="lc-xref-label">Cross-Reference</span><a class="xref-pill" href="LC76_Spares_Tools.html">R3 · Spares &amp; Tools</a><a class="xref-pill" href="LC76_Battery_Training_Guide.html">R5 · Battery Training</a><a class="xref-pill" href="LC76_LiFePO4_System_Report.html">R7 · LiFePO4 System Report</a><a class="xref-pill" href="LC76_Emergency_Procedures_Guide.html">R10 · Emergency Procedures</a><a class="xref-pill" href="LC76_Upgrade_Assessment.html">R31 · Upgrade Assessment</a><a class="xref-pill" href="LC76_Crank_Battery_Care.html">R32 · Crank Battery Care</a><a class="xref-pill" href="LC76_LiFePO4_Calculator.html">LiFePO4 Calculator</a></nav>
+</main><!-- /content -->
 <script>
-// Active TOC state
-const sections = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11'];
-const tocLinks = document.querySelectorAll('.toc-link');
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if(entry.isIntersecting){
-      const idx = sections.indexOf(entry.target.id);
-      tocLinks.forEach((l, i) => l.classList.toggle('active', i === idx));
-    }
-  });
-}, {rootMargin: '-30% 0px -60% 0px'});
-sections.forEach(id => {
-  const el = document.getElementById(id);
-  if(el) observer.observe(el);
-});
-
-// Dynamic scroll margin
-function updateScrollMargins(){
-  const navH = document.querySelector('.sticky-nav-unit').offsetHeight;
-  document.querySelectorAll('.sec-header').forEach(el => {
-    el.style.scrollMarginTop = (navH + 4) + 'px';
-  });
-}
-updateScrollMargins();
-window.addEventListener('resize', updateScrollMargins);
+/* the section menu and its jump offset come from the shared script (LC76_Library.js) */
 
 // Service worker — domain-guarded
 if('serviceWorker' in navigator && location.hostname !== 'www.claudeusercontent.com'){

@@ -1,353 +1,178 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="LC76 Library">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0d0e12">
+<meta charset="utf-8"/><script>/* Light or Dark, as chosen on the Index (9 Dec 2026); otherwise the phone decides */try{var t=localStorage.getItem('lc76-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<meta content="width=device-width,initial-scale=1.0,viewport-fit=cover" name="viewport"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="LC76 Library" name="apple-mobile-web-app-title"/>
+<meta content="yes" name="mobile-web-app-capable"/>
+<meta content="#0d0e12" name="theme-color"/>
 <title>LC76 · LiFePO4 House System — As Fitted · R7</title>
-<link rel="manifest" href="manifest-ref.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="manifest-ref.json" rel="manifest"/>
+
+
+
+<link href="LC76_Library.css" rel="stylesheet"/>
 <style>
-:root{
-  --ink:#0d0e12;--paper:#dad2c0;--paper2:#edeae0;--rule:#d4cfc4;
-  --amber:#b86800;--amber2:#e07800;
-  --steeldk:#2a2f3a;--steelmd:#6a7080;--steellt:#a8b0bc;
-  --red-warn:#B91C1C;--green-ok:#059669;
-  --mono:'IBM Plex Mono',monospace;
-  --sans:'Oswald',sans-serif;
-  --display:'Bebas Neue',sans-serif;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;overflow-x:clip;overscroll-behavior-x:none}
-
-/* ── STICKY NAV ── */
-.sticky-nav-unit{position:sticky;top:0;z-index:100;padding-top:env(safe-area-inset-top);background:var(--ink)}
-.sticky-nav-unit::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--ink)}
-.std-header{background:var(--ink);padding:18px 24px 14px;position:relative;border-bottom:3px solid var(--amber)}
-.std-eyebrow{font-family:var(--mono);font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--steelmd);margin-bottom:6px}
-.std-title{font-family:var(--display);font-size:clamp(1.9rem,5vw,2.8rem);letter-spacing:.06em;color:var(--amber2);line-height:1}
-.std-sub{font-family:var(--mono);font-size:.54rem;letter-spacing:.12em;color:rgba(255,200,100,.65);margin-top:5px}
-.std-vehicle{font-family:var(--mono);font-size:.48rem;letter-spacing:.08em;color:var(--steelmd);margin-top:8px}
-.lib-home-btn{position:absolute;top:14px;right:16px;display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--amber2);background:rgba(232,120,0,.15);border:1px solid var(--amber2);border-radius:20px;padding:6px 12px;min-height:32px;white-space:nowrap;transition:background .2s}
-.lib-home-btn:hover{background:rgba(232,120,0,.30)}
-.toc-bar::-webkit-scrollbar{display:none}
-  .toc-bar{background:var(--steeldk);padding:7px 24px;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-bottom:2px solid var(--amber)}
-.toc-label{font-family:var(--mono);font-size:.46rem;letter-spacing:.18em;color:var(--steellt);text-transform:uppercase;margin-right:4px;flex-shrink:0}
-.toc-link{font-family:var(--mono);font-size:.46rem;color:rgba(255,255,255,.45);text-decoration:none;padding:2px 6px;border:1px solid transparent;transition:all .12s;white-space:nowrap;cursor:pointer}
-.toc-link:hover,.toc-link.active{color:var(--amber2);border-color:var(--amber2);background:rgba(232,120,0,.1)}
-
-/* ── CONTENT ── */
-.content{padding:24px 5% 80px;max-width:100%}
-.lead{font-size:.92rem;color:var(--steeldk);line-height:1.7;margin:6px 0 4px}
-.p{font-size:.86rem;color:var(--steeldk);line-height:1.65;margin:10px 0}
-.p strong{color:var(--ink);font-weight:600}
-
-/* ── SECTION HEADERS ── */
-.sec-header{display:flex;align-items:center;gap:12px;padding:10px 5%;background:var(--steeldk);border-left:5px solid var(--amber2);margin:34px 0 0;margin-left:-5%;margin-right:-5%}
-.sec-header:first-child{margin-top:0}
-.sec-num{font-family:var(--mono);font-size:.58rem;font-weight:600;color:#fff;background:var(--amber);padding:3px 8px;letter-spacing:.12em;flex-shrink:0}
-.sec-title{font-family:var(--display);font-size:1.7rem;letter-spacing:.10em;color:#fff;line-height:1}
-.sec-sub{font-family:var(--mono);font-size:.44rem;letter-spacing:.10em;color:var(--steellt);margin-left:auto;flex-shrink:0;text-align:right}
-
-/* ── SUBSECTIONS ── */
-.subsec{background:var(--paper2);border-left:3px solid var(--amber);padding:6px 16px 6px 14px;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
-.subsec-title{font-family:var(--display);font-size:1.1rem;letter-spacing:.12em;color:var(--ink)}
-.subsec-tag{font-family:var(--mono);font-size:.44rem;letter-spacing:.12em;color:var(--steelmd);text-transform:uppercase;margin-left:auto}
-
-/* ── RULE BOXES ── */
-.rule{border-left:4px solid;padding:11px 15px;margin:12px 0;font-family:var(--sans);font-size:.86rem;line-height:1.65}
-.rule .rule-hdr{font-weight:700;display:block;margin-bottom:5px;font-family:var(--sans);font-size:.92rem;letter-spacing:.01em}
-.rule strong{font-weight:700;color:inherit}
-.rule u{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
-.rule-warn{background:#fff4f0;border-color:var(--red-warn);color:#5a1010}
-.rule-warn .rule-hdr{color:var(--red-warn)}
-.rule-note{background:#fffbe8;border-color:var(--amber2);color:#4a3000}
-.rule-note .rule-hdr{color:var(--amber)}
-.rule-ok{background:#f0fff8;border-color:var(--green-ok);color:#0a3a20}
-.rule-ok .rule-hdr{color:var(--green-ok)}
-.rule-info{background:var(--paper2);border-color:var(--steelmd);color:var(--steeldk)}
-.rule-info .rule-hdr{color:var(--steelmd)}
-
-/* ── SPEC TABLES ── */
-.spec-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.82rem}
-.spec-table caption{font-family:var(--mono);font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:var(--steelmd);text-align:left;padding-bottom:6px}
-.spec-table th{background:var(--steeldk);color:#fff;font-family:var(--mono);font-size:.44rem;letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;text-align:left}
-.spec-table td{padding:6px 10px;border-bottom:1px solid var(--rule);vertical-align:top;font-family:var(--sans)}
-.spec-table tr:nth-child(even) td{background:var(--paper2)}
-.mono{font-family:var(--mono);font-size:.72rem;color:var(--amber)}
-.v-good{color:var(--green-ok);font-weight:600}
-.v-warn{color:var(--amber);font-weight:600}
-.v-bad{color:var(--red-warn);font-weight:600}
-
-/* ── DIAGRAM ── */
-.diagram-wrap{background:var(--steeldk);border-radius:4px;padding:18px;margin:18px 0;overflow-x:auto;overscroll-behavior-x:contain}
-.diagram-wrap pre{font-family:var(--mono);font-size:.7rem;color:var(--steellt);line-height:1.9;white-space:pre-wrap;word-break:break-word}
-.diagram-wrap strong{color:var(--amber2);font-weight:600}
-
-/* ── XREF ── */
-.xref-bar{background:var(--steeldk);padding:9px 5%;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:32px -5% 0}
-.xref-label{font-family:var(--mono);font-size:.46rem;letter-spacing:.16em;color:var(--steellt);text-transform:uppercase;margin-right:6px}
-.xref-pill{font-family:var(--mono);font-size:.46rem;letter-spacing:.08em;color:var(--amber2);background:rgba(232,120,0,.12);border:1px solid rgba(232,120,0,.4);padding:3px 9px;text-decoration:none;white-space:nowrap}
-.xref-pill:hover{background:rgba(232,120,0,.25)}
-
-/* ── MOBILE ── */
-@media(max-width:600px){
-  .std-header{padding:10px 16px 8px}
-  .std-title{font-size:clamp(1.5rem,6vw,2.2rem)}
-  .std-sub{display:none}
-  .std-vehicle{display:none}
-  .lib-home-btn{top:10px;right:12px;font-size:8px;padding:5px 10px}
-  .toc-bar{padding:5px 12px!important}
-  .toc-bar::-webkit-scrollbar{display:none}
-  .toc-link{font-size:.42rem!important;padding:2px 5px!important}
-  .content{padding:14px 4% 60px}
-  .sec-header{margin-left:-4%;margin-right:-4%;padding:10px 4%;flex-wrap:wrap;gap:6px}
-  .sec-sub{display:none}
-  .subsec{flex-wrap:wrap;gap:4px}
-  .subsec-tag{margin-left:0;max-width:100%;white-space:normal}
-  .xref-bar{margin-left:-4%;margin-right:-4%;padding:9px 4%}
-  .spec-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .diagram-wrap pre{min-width:500px}
-
-  .toc-bar,.spec-table,.diagram-wrap{overscroll-behavior-x:contain}
-}
-
-/* ── PRINT ── */
-@media print{
-  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
-  @page{margin:7mm;size:A4}
-  :root{
-    --ink:#0d0e12;--paper:#ffffff;--paper2:#edeae0;--rule:#d4cfc4;
-    --amber:#b86800;--amber2:#e07800;--steeldk:#2a2f3a;--steelmd:#6a7080;
-    --steellt:#a8b0bc;--red-warn:#B91C1C;--green-ok:#059669;
-  }
-  body{font-size:7.5pt;background:#fff!important}
-
-  .lib-home-btn,.toc-bar{display:none!important}
-  .sticky-nav-unit{position:static!important}
-  .sticky-nav-unit::before{content:none}
-  .std-header{background:#0d0e12!important;padding:8px 14px 6px!important;border-bottom:2px solid #e07800!important}
-  .std-title{color:#e07800!important;font-size:1.5rem!important}
-  .std-eyebrow,.std-vehicle{color:#9aa0ae!important}
-  .std-sub{color:#e8c864!important}
-  .sec-header{background:#2a2f3a!important;border-left:4px solid #e07800!important;padding:6px 14px!important;page-break-after:avoid;margin-left:0!important;margin-right:0!important}
-  .sec-num{background:#b86800!important;color:#fff!important}
-  .sec-title{color:#fff!important}
-  .sec-sub{color:#a8b0bc!important}
-  .subsec{background:#edeae0!important;page-break-after:avoid}
-  .spec-table{break-inside:auto}
-  .spec-table thead{display:table-header-group}
-  .spec-table th{background:#2a2f3a!important;color:#fff!important}
-  .spec-table tr:nth-child(even) td{background:#edeae0!important}
-  .rule{break-inside:avoid}
-  .rule-warn{background:#fff4f0!important}
-  .rule-note{background:#fffbe8!important}
-  .rule-ok{background:#f0fff8!important}
-  .rule-info{background:#edeae0!important}
-  .xref-bar{background:#2a2f3a!important;margin-left:0!important;margin-right:0!important}
-  .xref-pill{color:#e07800!important;background:#fff!important}
-  .diagram-wrap{background:#2a2f3a!important}
-}
-</style>
-<link rel="stylesheet" href="LC76_Library.css">
-</head>
-<body>
-
-<div class="sticky-nav-unit">
-
-<div class="std-header">
-  <a href="index.html" class="lib-home-btn">⌂ Index</a>
-  <div class="std-eyebrow">Reference · R7<span class="mh-date">Last updated: 18 November 2026</span></div>
-  <div class="std-title">LiFePO4 House System — As Fitted</div>
-  <div class="std-sub">Daily load, charge profile &amp; system topology — as installed</div>
-</div>
-<div class="toc-bar">
-  <span class="toc-label">Sections</span>
-  <a href="javascript:void(0)" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">1. System Overview</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">2. Components</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">3. Longevity &amp; Care</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">4. System Summary</a>
-</div>
-</div>
-
-<div class="content">
-
+/* print: A4 with the library's margins (as R1 and R45) */
+@media print{@page{margin:7mm;size:A4 portrait}}
+</style></head>
+<body class="lc-std">
+<div class="sticky-nav-unit lc-sticky"><header class="lc-mh"><a class="lib-home-btn" href="index.html">⌂ Index</a><div class="lc-mh-eyebrow">Reference · R7<span class="mh-date">Last updated: 18 November 2026</span></div><h1 class="lc-mh-title">LiFePO4 House System — As Fitted</h1><p class="lc-mh-sub">Daily load, charge profile &amp; system topology — as installed</p></header><nav aria-label="Sections" class="toc-bar lc-menu"><span class="toc-label">Sections</span><a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s1').scrollIntoView({behavior:'smooth'});return false;">1. System Overview</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s2').scrollIntoView({behavior:'smooth'});return false;">2. Components</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s3').scrollIntoView({behavior:'smooth'});return false;">3. Longevity &amp; Care</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s4').scrollIntoView({behavior:'smooth'});return false;">4. System Summary</a>
+</nav></div>
+<main class="lc-content">
 <!-- ═══ SECTION 1: SYSTEM OVERVIEW ═══ -->
-<div id="s1" class="sec-header">
-  <span class="sec-num">§1</span>
-  <span class="sec-title">System Overview &amp; Layout</span>
-  <span class="sec-sub">As fitted · July 2026</span>
-</div>
-
-<p class="lead">This is the electrical system <strong>as installed</strong> (Manjaro Industries, quote LC76SW004). It is <strong>dual-chemistry</strong>: an Enertec Power+ LiFePO4 house battery for accessories, kept entirely separate from the vehicle's Enertec 650B-BLS (SMF) lead-acid crank battery. All charging and control electronics are Victron, monitored in VictronConnect; the house battery is monitored in its own Bluetooth BMS app (Bms Blue Tooth).</p>
-
-<div class="subsec"><span class="subsec-title">Core Parameters</span></div>
-
-<table class="spec-table">
-  <caption>Key operating figures — as fitted</caption>
-  <thead><tr><th>Parameter</th><th>Value</th><th>Notes</th></tr></thead>
-  <tbody>
-    <tr><td>Daily draw</td><td class="mono">65.3 Ah/day</td><td>Fridge dominant at 45 Ah/day (38°C). All accessories included; no Starlink carried.</td></tr>
-    <tr><td>Wild-camp autonomy</td><td class="mono">~2.25 days</td><td>No input, to the 30% alarm (~2.6 days to the 20% floor). Daily drive tops up via the DC-DC.</td></tr>
-    <tr><td>House capacity</td><td class="mono">210 Ah</td><td>Enertec Power+ LiFePO4. 168 Ah usable at 80% DoD. Internal BMS.</td></tr>
-    <tr><td>Solar yield</td><td class="mono">~56 Ah/day</td><td>Hardkorr 200 W portable blanket, clear day (LiFePO4 Calculator).</td></tr>
-  </tbody>
-</table>
-
-<div class="rule rule-warn">
-  <span class="rule-hdr">⚠ 105 A discharge ceiling — the hard load budget</span>
+<h2 class="lc-section" id="s1">
+<span class="lc-section-num">§1</span>
+<span>System Overview &amp; Layout</span>
+<span class="lc-section-sub">As fitted · July 2026</span>
+</h2>
+<p class="lc-lead">This is the electrical system <strong>as installed</strong> (Manjaro Industries, quote LC76SW004). It is <strong>dual-chemistry</strong>: an Enertec Power+ LiFePO4 house battery for accessories, kept entirely separate from the vehicle's Enertec 650B-BLS (SMF) lead-acid crank battery. All charging and control electronics are Victron, monitored in VictronConnect; the house battery is monitored in its own Bluetooth BMS app (Bms Blue Tooth).</p>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Core Parameters</span></h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Key operating figures — as fitted</caption>
+<thead><tr><th>Parameter</th><th>Value</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Daily draw</td><td>65.3 Ah/day</td><td class="lc-long">Fridge dominant at 45 Ah/day (38°C). All accessories included; no Starlink carried.</td></tr>
+<tr><td>Wild-camp autonomy</td><td>~2.25 days</td><td class="lc-long">No input, to the 30% alarm (~2.6 days to the 20% floor). Daily drive tops up via the DC-DC.</td></tr>
+<tr><td>House capacity</td><td>210 Ah</td><td class="lc-long">Enertec Power+ LiFePO4. 168 Ah usable at 80% DoD. Internal BMS.</td></tr>
+<tr><td>Solar yield</td><td>~56 Ah/day</td><td class="lc-long">Hardkorr 200 W portable blanket, clear day (LiFePO4 Calculator).</td></tr>
+</tbody>
+</table></div>
+<div class="lc-alert lc-alert--danger">
+<span class="lc-alert-title rule-hdr">⚠ 105 A discharge ceiling — the hard load budget</span>
   The Enertec BMS limits continuous discharge to <strong>105 A</strong>. That is the total continuous 12 V load budget. The MultiPlus at full inverter draw pulls ≈ 40 A DC, leaving ~65 A for all DC loads at once. Size high-draw kit against this ceiling — the BMS will disconnect if it is exceeded.
 </div>
-
-<div class="rule rule-info">
-  <span class="rule-hdr">Earthing — non-isolated, common negative</span>
+<div class="lc-alert">
+<span class="lc-alert-title rule-hdr">Earthing — non-isolated, common negative</span>
   The Orion DC-DC is a <strong>non-isolated</strong> unit: input and output share the battery negative. The system therefore uses a single clean <strong>common-negative star-earth</strong> — no galvanic isolation, one earth reference for the house electronics and the BMV-712. The DC-DC output is capped to <strong>~30 A</strong> in VictronConnect to protect the 1HZ alternator.
 </div>
-
-<div class="subsec"><span class="subsec-title">The System Layers</span></div>
-
-<table class="spec-table">
-  <caption>Component layers — as fitted</caption>
-  <thead><tr><th>Layer</th><th>Function</th><th>Component</th><th>Notes</th></tr></thead>
-  <tbody>
-    <tr><td>House battery</td><td>Energy storage</td><td>Enertec Power+ 12.8V 210Ah LiFePO4</td><td>Part 15BLI-12V210-BLP. Internal BMS + Bluetooth. IP65. 20 kg. 105 A max continuous.</td></tr>
-    <tr><td>Crank battery</td><td>Engine start</td><td>Enertec 650B-BLS (SMF)</td><td>Crank battery, replaced 4 Aug 2026. Dual-chemistry — kept electrically separate from the house bank.</td></tr>
-    <tr><td>DC-DC</td><td>Alternator charging</td><td>Victron Orion XS 12/12-50A Non-isolated</td><td>Capped ~30 A to protect the alternator. LiFePO4 profile. Common-negative.</td></tr>
-    <tr><td>Solar MPPT</td><td>Solar charging</td><td>Victron SmartSolar MPPT 100/30</td><td>100 V / 30 A. Hardkorr 200 W portable blanket.</td></tr>
-    <tr><td>Inverter/charger</td><td>230 V mains + AC out</td><td>Victron MultiPlus 12/500/20-16</td><td>~430 W continuous · 20 A charger · 16 A transfer. Shore charging + small AC loads.</td></tr>
-    <tr><td>Monitor</td><td>SoC tracking</td><td>Victron BMV-712 Smart (500A shunt)</td><td>Round LCD display + VictronConnect; aux input on crank — read in VictronConnect over Bluetooth. V, A, SoC%, consumed Ah.</td></tr>
-    <tr><td>Load protection</td><td>Low-voltage disconnect</td><td>Victron Smart BatteryProtect 65A</td><td>Disconnects loads at low SoC to protect the house battery.</td></tr>
-    <tr><td>Distribution</td><td>Fused outputs</td><td>Fuse Block Safety Hub 150 + 8-circuit blade</td><td>Main fusing + M-series battery switch for isolation.</td></tr>
-  </tbody>
-</table>
-
-
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">The System Layers</span></h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Component layers — as fitted</caption>
+<thead><tr><th>Layer</th><th>Function</th><th>Component</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>House battery</td><td>Energy storage</td><td>Enertec Power+ 12.8V 210Ah LiFePO4</td><td class="lc-long">Part 15BLI-12V210-BLP. Internal BMS + Bluetooth. IP65. 20 kg. 105 A max continuous.</td></tr>
+<tr><td>Crank battery</td><td>Engine start</td><td>Enertec 650B-BLS (SMF)</td><td class="lc-long">Crank battery, replaced 4 Aug 2026. Dual-chemistry — kept electrically separate from the house bank.</td></tr>
+<tr><td>DC-DC</td><td>Alternator charging</td><td>Victron Orion XS 12/12-50A Non-isolated</td><td class="lc-long">Capped ~30 A to protect the alternator. LiFePO4 profile. Common-negative.</td></tr>
+<tr><td>Solar MPPT</td><td>Solar charging</td><td>Victron SmartSolar MPPT 100/30</td><td>100 V / 30 A. Hardkorr 200 W portable blanket.</td></tr>
+<tr><td>Inverter/charger</td><td>230 V mains + AC out</td><td>Victron MultiPlus 12/500/20-16</td><td class="lc-long">~430 W continuous · 20 A charger · 16 A transfer. Shore charging + small AC loads.</td></tr>
+<tr><td>Monitor</td><td>SoC tracking</td><td>Victron BMV-712 Smart (500A shunt)</td><td class="lc-long">Round LCD display + VictronConnect; aux input on crank — read in VictronConnect over Bluetooth. V, A, SoC%, consumed Ah.</td></tr>
+<tr><td>Load protection</td><td>Low-voltage disconnect</td><td>Victron Smart BatteryProtect 65A</td><td>Disconnects loads at low SoC to protect the house battery.</td></tr>
+<tr><td>Distribution</td><td>Fused outputs</td><td>Fuse Block Safety Hub 150 + 8-circuit blade</td><td>Main fusing + M-series battery switch for isolation.</td></tr>
+</tbody>
+</table></div>
 <!-- ═══ SECTION 2: COMPONENTS ═══ -->
-<div id="s2" class="sec-header">
-  <span class="sec-num">§2</span>
-  <span class="sec-title">Fitted Components</span>
-  <span class="sec-sub">Dual-chemistry · Enertec LFP + Victron</span>
-</div>
-
-<p class="lead">Enertec Power+ house battery with Victron charging and control electronics. VictronConnect monitors the electronics; the battery's internal BMS is monitored via its own Bluetooth app (Bms Blue Tooth).</p>
-
-<div class="subsec"><span class="subsec-title">House Battery</span></div>
-
-<table class="spec-table">
-  <caption>Enertec Power+ 12.8V 210Ah LiFePO4 — House Battery</caption>
-  <thead><tr><th>Spec</th><th>Value</th></tr></thead>
-  <tbody>
-    <tr><td>Part number</td><td class="mono">15BLI-12V210-BLP</td></tr>
-    <tr><td>Rated capacity</td><td><strong>210 Ah / ~2,690 Wh</strong></td></tr>
-    <tr><td>Usable (80% DoD)</td><td class="v-good">168 Ah</td></tr>
-    <tr><td>Daily DoD at 65.3 Ah/day</td><td class="v-good">~31% — moderate zone</td></tr>
-    <tr><td>Max continuous discharge</td><td class="v-warn">105 A — hard BMS ceiling</td></tr>
-    <tr><td>BMS</td><td>Internal + Bluetooth · low-temp charge cutoff</td></tr>
-    <tr><td>Enclosure</td><td>IP65 · 345 × 180 × 245 mm · 20 kg · M8 terminals</td></tr>
-  </tbody>
-</table>
-
-<table class="spec-table">
-  <caption>Enertec 650B-BLS — Crank Battery (SMF, fitted 4 Aug 2026)</caption>
-  <thead><tr><th>Spec</th><th>Value</th></tr></thead>
-  <tbody>
-    <tr><td>Role</td><td>Cranking only — kept separate from house bank</td></tr>
-    <tr><td>Charged by</td><td class="v-good">Alternator direct</td></tr>
-    <tr><td>Feeds</td><td>Orion DC-DC input → house charging</td></tr>
-    <tr><td>Care</td><td>See R32 — Crank Battery Care</td></tr>
-  </tbody>
-</table>
-
-<div class="subsec"><span class="subsec-title">Charging, Conversion &amp; Monitoring</span></div>
-
-<table class="spec-table">
-  <caption>Orion XS 12/12-50A Non-isolated — DC-DC Charger</caption>
-  <thead><tr><th>Spec</th><th>Value</th></tr></thead>
-  <tbody>
-    <tr><td>Output</td><td><strong>50 A rated — capped ~30 A</strong></td></tr>
-    <tr><td>Cap reason</td><td class="v-warn">Protects the 1HZ alternator (set in VictronConnect)</td></tr>
-    <tr><td>Charge profile</td><td class="v-good">Multi-stage · LiFePO4 preset</td></tr>
-    <tr><td>Earthing</td><td>Non-isolated — common negative</td></tr>
-  </tbody>
-</table>
-
-<table class="spec-table">
-  <caption>Commissioning Charge Profile — All Charge Sources (Orion · MultiPlus · SmartSolar)</caption>
-  <thead><tr><th>Setting</th><th>Value</th><th>Source of truth</th></tr></thead>
-  <tbody>
-    <tr><td>Absorption</td><td><strong>14.2–14.4 V</strong> (never above the 14.4 V cut-off)</td><td>Enertec Power+ manual</td></tr>
-    <tr><td>Float</td><td><strong>13.5 V</strong></td><td>Victron LiFePO4 preset</td></tr>
-    <tr><td>Charge cut-off (BMS)</td><td>14.4 V</td><td>Enertec manual</td></tr>
-    <tr><td>Discharge cut-off (BMS)</td><td>9.6 V</td><td>Enertec manual</td></tr>
-    <tr><td>Temperature compensation</td><td class="v-warn"><strong>OFF</strong> — lead-acid setting, wrong for LiFePO4</td><td>Victron preset</td></tr>
-    <tr><td>Equalisation</td><td class="v-warn"><strong>OFF</strong> — never equalise LiFePO4</td><td>Victron preset</td></tr>
-    <tr><td>Low-temperature charge cutoff</td><td>Handled by the battery BMS</td><td>Enertec BMS</td></tr>
-  </tbody>
-</table>
-<p class="p" style="font-size:12.5px"><strong>Why this table exists:</strong> these are the settings to verify in VictronConnect after any firmware update, factory reset, or device replacement — and the settings a workshop must be given if anyone else touches the system. Temp-comp and equalisation are the two that do real damage if a lead-acid default creeps back in. Full authoritative block: Facts §8.</p>
-
-<table class="spec-table">
-  <caption>SmartSolar MPPT 100/30 — Solar Controller</caption>
-  <thead><tr><th>Spec</th><th>Value</th></tr></thead>
-  <tbody>
-    <tr><td>Panel</td><td>Hardkorr 200 W portable blanket</td></tr>
-    <tr><td>Max PV</td><td>100 V / 440 W (12 V system)</td></tr>
-    <tr><td>Yield</td><td class="v-good">~56 Ah/day on a clear day (LiFePO4 Calculator)</td></tr>
-    <tr><td>Efficiency</td><td class="v-good">Up to 98% · partial-shade tracking</td></tr>
-  </tbody>
-</table>
-
-<table class="spec-table">
-  <caption>MultiPlus 12/500/20-16 — Inverter/Charger (230 V)</caption>
-  <thead><tr><th>Spec</th><th>Value</th></tr></thead>
-  <tbody>
-    <tr><td>Inverter</td><td>~430 W continuous (500 VA)</td></tr>
-    <tr><td>Charger</td><td class="v-good">20 A · shore/mains charging</td></tr>
-    <tr><td>Transfer</td><td>16 A pass-through when on shore power</td></tr>
-    <tr><td>Replaces</td><td>Prior inverter + separate shore charger</td></tr>
-  </tbody>
-</table>
-
-<table class="spec-table">
-  <caption>BMV-712 Smart (500A shunt) — Battery Monitor</caption>
-  <thead><tr><th>Spec</th><th>Value</th></tr></thead>
-  <tbody>
-    <tr><td>Display</td><td>Round LCD display on the panel, plus VictronConnect (Bluetooth)</td></tr>
-    <tr><td>Reads</td><td class="v-good">SoC%, V, A, consumed Ah, time-to-go</td></tr>
-    <tr><td>Shunt</td><td>500 A / 50 mV precision · on battery negative</td></tr>
-  </tbody>
-</table>
-
-<table class="spec-table">
-  <caption>Smart BatteryProtect 65A — Load Disconnect</caption>
-  <thead><tr><th>Spec</th><th>Value</th></tr></thead>
-  <tbody>
-    <tr><td>Function</td><td class="v-good">Sheds loads at low SoC — protects the battery</td></tr>
-    <tr><td>Rating</td><td>65 A · programmable thresholds</td></tr>
-    <tr><td>Config</td><td>Bluetooth (VictronConnect)</td></tr>
-  </tbody>
-</table>
-
-<table class="spec-table">
-  <caption>Safety Hub 150 + 8-circuit blade — Distribution</caption>
-  <thead><tr><th>Spec</th><th>Value</th></tr></thead>
-  <tbody>
-    <tr><td>Main protection</td><td>Fuse Block Safety Hub 150</td></tr>
-    <tr><td>Outputs</td><td>8-circuit blade fuse block</td></tr>
-    <tr><td>Isolation</td><td>M-series battery switch</td></tr>
-    <tr><td>Shore inlet</td><td>16 A EZ-Lock SS + 15 m lead → MultiPlus</td></tr>
-  </tbody>
-</table>
-
-<div class="subsec"><span class="subsec-title">System Wiring Flow</span></div>
-
-<div class="diagram-wrap"><pre>
+<h2 class="lc-section" id="s2">
+<span class="lc-section-num">§2</span>
+<span>Fitted Components</span>
+<span class="lc-section-sub">Dual-chemistry · Enertec LFP + Victron</span>
+</h2>
+<p class="lc-lead">Enertec Power+ house battery with Victron charging and control electronics. VictronConnect monitors the electronics; the battery's internal BMS is monitored via its own Bluetooth app (Bms Blue Tooth).</p>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">House Battery</span></h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Enertec Power+ 12.8V 210Ah LiFePO4 — House Battery</caption>
+<thead><tr><th>Spec</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Part number</td><td>15BLI-12V210-BLP</td></tr>
+<tr><td>Rated capacity</td><td><strong>210 Ah / ~2,690 Wh</strong></td></tr>
+<tr><td>Usable (80% DoD)</td><td class="lc-good">168 Ah</td></tr>
+<tr><td>Daily DoD at 65.3 Ah/day</td><td class="lc-good">~31% — moderate zone</td></tr>
+<tr><td>Max continuous discharge</td><td class="lc-warn">105 A — hard BMS ceiling</td></tr>
+<tr><td>BMS</td><td>Internal + Bluetooth · low-temp charge cutoff</td></tr>
+<tr><td>Enclosure</td><td>IP65 · 345 × 180 × 245 mm · 20 kg · M8 terminals</td></tr>
+</tbody>
+</table></div>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Enertec 650B-BLS — Crank Battery (SMF, fitted 4 Aug 2026)</caption>
+<thead><tr><th>Spec</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Role</td><td>Cranking only — kept separate from house bank</td></tr>
+<tr><td>Charged by</td><td class="lc-good">Alternator direct</td></tr>
+<tr><td>Feeds</td><td>Orion DC-DC input → house charging</td></tr>
+<tr><td>Care</td><td>See R32 — Crank Battery Care</td></tr>
+</tbody>
+</table></div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Charging, Conversion &amp; Monitoring</span></h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Orion XS 12/12-50A Non-isolated — DC-DC Charger</caption>
+<thead><tr><th>Spec</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Output</td><td><strong>50 A rated — capped ~30 A</strong></td></tr>
+<tr><td>Cap reason</td><td class="lc-warn">Protects the 1HZ alternator (set in VictronConnect)</td></tr>
+<tr><td>Charge profile</td><td class="lc-good">Multi-stage · LiFePO4 preset</td></tr>
+<tr><td>Earthing</td><td>Non-isolated — common negative</td></tr>
+</tbody>
+</table></div>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Commissioning Charge Profile — All Charge Sources (Orion · MultiPlus · SmartSolar)</caption>
+<thead><tr><th>Setting</th><th>Value</th><th>Source of truth</th></tr></thead>
+<tbody>
+<tr><td>Absorption</td><td><strong>14.2–14.4 V</strong> (never above the 14.4 V cut-off)</td><td>Enertec Power+ manual</td></tr>
+<tr><td>Float</td><td><strong>13.5 V</strong></td><td>Victron LiFePO4 preset</td></tr>
+<tr><td>Charge cut-off (BMS)</td><td>14.4 V</td><td>Enertec manual</td></tr>
+<tr><td>Discharge cut-off (BMS)</td><td>9.6 V</td><td>Enertec manual</td></tr>
+<tr><td>Temperature compensation</td><td class="lc-warn"><strong>OFF</strong> — lead-acid setting, wrong for LiFePO4</td><td>Victron preset</td></tr>
+<tr><td>Equalisation</td><td class="lc-warn"><strong>OFF</strong> — never equalise LiFePO4</td><td>Victron preset</td></tr>
+<tr><td>Low-temperature charge cutoff</td><td>Handled by the battery BMS</td><td>Enertec BMS</td></tr>
+</tbody>
+</table></div>
+<p><strong>Why this table exists:</strong> these are the settings to verify in VictronConnect after any firmware update, factory reset, or device replacement — and the settings a workshop must be given if anyone else touches the system. Temp-comp and equalisation are the two that do real damage if a lead-acid default creeps back in. Full authoritative block: Facts §8.</p>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>SmartSolar MPPT 100/30 — Solar Controller</caption>
+<thead><tr><th>Spec</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Panel</td><td>Hardkorr 200 W portable blanket</td></tr>
+<tr><td>Max PV</td><td>100 V / 440 W (12 V system)</td></tr>
+<tr><td>Yield</td><td class="lc-good">~56 Ah/day on a clear day (LiFePO4 Calculator)</td></tr>
+<tr><td>Efficiency</td><td class="lc-good">Up to 98% · partial-shade tracking</td></tr>
+</tbody>
+</table></div>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>MultiPlus 12/500/20-16 — Inverter/Charger (230 V)</caption>
+<thead><tr><th>Spec</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Inverter</td><td>~430 W continuous (500 VA)</td></tr>
+<tr><td>Charger</td><td class="lc-good">20 A · shore/mains charging</td></tr>
+<tr><td>Transfer</td><td>16 A pass-through when on shore power</td></tr>
+<tr><td>Replaces</td><td>Prior inverter + separate shore charger</td></tr>
+</tbody>
+</table></div>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>BMV-712 Smart (500A shunt) — Battery Monitor</caption>
+<thead><tr><th>Spec</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Display</td><td class="lc-long">Round LCD display on the panel, plus VictronConnect (Bluetooth)</td></tr>
+<tr><td>Reads</td><td class="lc-good">SoC%, V, A, consumed Ah, time-to-go</td></tr>
+<tr><td>Shunt</td><td>500 A / 50 mV precision · on battery negative</td></tr>
+</tbody>
+</table></div>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Smart BatteryProtect 65A — Load Disconnect</caption>
+<thead><tr><th>Spec</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Function</td><td class="lc-good">Sheds loads at low SoC — protects the battery</td></tr>
+<tr><td>Rating</td><td>65 A · programmable thresholds</td></tr>
+<tr><td>Config</td><td>Bluetooth (VictronConnect)</td></tr>
+</tbody>
+</table></div>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Safety Hub 150 + 8-circuit blade — Distribution</caption>
+<thead><tr><th>Spec</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Main protection</td><td>Fuse Block Safety Hub 150</td></tr>
+<tr><td>Outputs</td><td>8-circuit blade fuse block</td></tr>
+<tr><td>Isolation</td><td>M-series battery switch</td></tr>
+<tr><td>Shore inlet</td><td>16 A EZ-Lock SS + 15 m lead → MultiPlus</td></tr>
+</tbody>
+</table></div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">System Wiring Flow</span></h3>
+<figure class="lc-figure lc-figure--wide"><pre>
 <strong>As Installed · LC76 SW 1HZ</strong>
 
 [ HARDKORR 200W BLANKET ] ──solar lead──► <strong>SmartSolar MPPT 100/30</strong> ──► [ ENERTEC 210Ah LiFePO4 ]
@@ -359,106 +184,87 @@ body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:
 [ ENERTEC 210Ah ] ──Safety Hub 150──► <strong>8-circuit blade + BatteryProtect 65A</strong> ──► Loads
 
 ── BMV-712 500A shunt on negative · display + VictronConnect monitors DC-DC / MPPT / MultiPlus / shunt / BatteryProtect · Bms Blue Tooth app monitors the battery ──
-</pre></div>
-
-
+</pre></figure>
 <!-- ═══ SECTION 3: LONGEVITY & CARE ═══ -->
-<div id="s3" class="sec-header">
-  <span class="sec-num">§3</span>
-  <span class="sec-title">Battery Longevity &amp; Care</span>
-  <span class="sec-sub">LiFePO4 behaviour · 210 Ah fitted</span>
-</div>
-
-<p class="lead">LiFePO4 (LFP) chemistry is tolerant of Southern African heat and cycles happily to 80% depth of discharge day after day, with no memory effect and no need to sit at 100%. At ~65.3 Ah/day this system runs about <strong>31% daily DoD</strong> — a moderate, low-stress zone. The notes below are absolute LFP behaviour for the fitted 210 Ah battery.</p>
-
-<div class="subsec"><span class="subsec-title">Cycle Life &amp; the Use-Pattern Reality</span></div>
-
-<p class="p">Enertec rates the Power+ at <strong>&gt;3,000 cycles at 80% DoD</strong> (0.5C, 25°C); because this system runs at only ~31% daily DoD, real cycle life runs higher still. Under Southern African heat a conservative field expectation is around <strong>2,400 cycles → ~6–7 years</strong> at full-time daily cycling (modelled below). But cycle ageing only accumulates when you actually cycle the battery — so for realistic use, calendar ageing (~15–20 years) is the limit, and the battery outlasts the vehicle.</p>
-
-<table class="spec-table">
-  <caption>Cycle life by use pattern — 210 Ah at 65.3 Ah/day</caption>
-  <thead><tr><th>Use pattern</th><th>Cycles/yr</th><th>Practical life</th><th>Limiting factor</th></tr></thead>
-  <tbody>
-    <tr><td>Full-time expedition (daily camping)</td><td>365</td><td><strong>~6–7 years</strong></td><td>Cycle ageing — as modelled below</td></tr>
-    <tr><td>Regular overlander (~3 nights/week)</td><td>180</td><td><strong>~14 years</strong></td><td>Calendar ageing (~15–20 yr) hits first</td></tr>
-    <tr><td>Monthly tripper (1 week/month)</td><td>85</td><td>Outlasts the vehicle</td><td>Calendar ageing — cycle life irrelevant</td></tr>
-    <tr><td>Weekend use only</td><td>40</td><td>Outlasts the vehicle</td><td>Calendar ageing entirely</td></tr>
-  </tbody>
-</table>
-
-<div class="subsec"><span class="subsec-title">Capacity Degradation — Full-time Model (210 Ah, 65.3 Ah/day)</span></div>
-
-<table class="spec-table">
-  <caption>Capacity degradation model — full-time daily cycling</caption>
-  <thead><tr><th>Milestone</th><th>Field cycles</th><th>Capacity</th><th>Usable Ah</th><th>Daily DoD of usable</th><th>Status</th></tr></thead>
-  <tbody>
-    <tr><td>New</td><td>0</td><td>100%</td><td class="mono">168 Ah</td><td>39%</td><td class="v-good">EXCELLENT</td></tr>
-    <tr><td>Year 1</td><td>~365</td><td>~96%</td><td class="mono">161 Ah</td><td>41%</td><td class="v-good">EXCELLENT</td></tr>
-    <tr><td>Year 2</td><td>~730</td><td>~92%</td><td class="mono">155 Ah</td><td>42%</td><td class="v-good">GOOD</td></tr>
-    <tr><td>Year 3</td><td>~1,095</td><td>~89%</td><td class="mono">149 Ah</td><td>44%</td><td class="v-good">GOOD</td></tr>
-    <tr><td>Year 5</td><td>~1,825</td><td>~84%</td><td class="mono">141 Ah</td><td>46%</td><td class="v-warn">WATCH</td></tr>
-    <tr><td>EOL (80%)</td><td>~2,400</td><td>80%</td><td class="mono">134 Ah</td><td>49%</td><td>~Year 6.5–7 full-time</td></tr>
-  </tbody>
-</table>
-<p style="font-size:12.5px;line-height:1.55;margin:10px 0 0;color:#6a7080"><strong>Basis note.</strong> This fade curve was modelled at the earlier, higher daily-draw assumption. At the corrected 65.3 Ah/day the battery cycles shallower, so these figures are <em>conservative</em> — real-world capacity retention should meet or exceed them. The curve is not re-derived here: a replacement would require Enertec DoD-vs-cycle-life data, and an invented curve would read as authority it has not earned.</p>
-<p class="p" style="font-size:.78rem;color:var(--steelmd);">This models full-time daily cycling. At any realistic intermittent pattern the battery reaches calendar end-of-life long before this cycle limit.</p>
-
-<div class="rule rule-info">
-  <span class="rule-hdr">Depth of discharge</span>
+<h2 class="lc-section" id="s3">
+<span class="lc-section-num">§3</span>
+<span>Battery Longevity &amp; Care</span>
+<span class="lc-section-sub">LiFePO4 behaviour · 210 Ah fitted</span>
+</h2>
+<p class="lc-lead">LiFePO4 (LFP) chemistry is tolerant of Southern African heat and cycles happily to 80% depth of discharge day after day, with no memory effect and no need to sit at 100%. At ~65.3 Ah/day this system runs about <strong>31% daily DoD</strong> — a moderate, low-stress zone. The notes below are absolute LFP behaviour for the fitted 210 Ah battery.</p>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Cycle Life &amp; the Use-Pattern Reality</span></h3>
+<p>Enertec rates the Power+ at <strong>&gt;3,000 cycles at 80% DoD</strong> (0.5C, 25°C); because this system runs at only ~31% daily DoD, real cycle life runs higher still. Under Southern African heat a conservative field expectation is around <strong>2,400 cycles → ~6–7 years</strong> at full-time daily cycling (modelled below). But cycle ageing only accumulates when you actually cycle the battery — so for realistic use, calendar ageing (~15–20 years) is the limit, and the battery outlasts the vehicle.</p>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>Cycle life by use pattern — 210 Ah at 65.3 Ah/day</caption>
+<thead><tr><th>Use pattern</th><th>Cycles/yr</th><th>Practical life</th><th>Limiting factor</th></tr></thead>
+<tbody>
+<tr><td>Full-time expedition (daily camping)</td><td>365</td><td><strong>~6–7 years</strong></td><td>Cycle ageing — as modelled below</td></tr>
+<tr><td>Regular overlander (~3 nights/week)</td><td>180</td><td><strong>~14 years</strong></td><td>Calendar ageing (~15–20 yr) hits first</td></tr>
+<tr><td>Monthly tripper (1 week/month)</td><td>85</td><td>Outlasts the vehicle</td><td>Calendar ageing — cycle life irrelevant</td></tr>
+<tr><td>Weekend use only</td><td>40</td><td>Outlasts the vehicle</td><td>Calendar ageing entirely</td></tr>
+</tbody>
+</table></div>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Capacity Degradation — Full-time Model (210 Ah, 65.3 Ah/day)</span></h3>
+<div class="lc-table-wrap"><table class="lc-table lc-table--dense">
+<caption>Capacity degradation model — full-time daily cycling</caption>
+<thead><tr><th>Milestone</th><th>Field cycles</th><th>Capacity</th><th>Usable Ah</th><th>Daily DoD of usable</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td>New</td><td>0</td><td>100%</td><td>168 Ah</td><td>39%</td><td class="lc-good">EXCELLENT</td></tr>
+<tr><td>Year 1</td><td>~365</td><td>~96%</td><td>161 Ah</td><td>41%</td><td class="lc-good">EXCELLENT</td></tr>
+<tr><td>Year 2</td><td>~730</td><td>~92%</td><td>155 Ah</td><td>42%</td><td class="lc-good">GOOD</td></tr>
+<tr><td>Year 3</td><td>~1,095</td><td>~89%</td><td>149 Ah</td><td>44%</td><td class="lc-good">GOOD</td></tr>
+<tr><td>Year 5</td><td>~1,825</td><td>~84%</td><td>141 Ah</td><td>46%</td><td class="lc-warn">WATCH</td></tr>
+<tr><td>EOL (80%)</td><td>~2,400</td><td>80%</td><td>134 Ah</td><td>49%</td><td>~Year 6.5–7 full-time</td></tr>
+</tbody>
+</table></div>
+<p><strong>Basis note.</strong> This fade curve was modelled at the earlier, higher daily-draw assumption. At the corrected 65.3 Ah/day the battery cycles shallower, so these figures are <em>conservative</em> — real-world capacity retention should meet or exceed them. The curve is not re-derived here: a replacement would require Enertec DoD-vs-cycle-life data, and an invented curve would read as authority it has not earned.</p>
+<p>This models full-time daily cycling. At any realistic intermittent pattern the battery reaches calendar end-of-life long before this cycle limit.</p>
+<div class="lc-alert">
+<span class="lc-alert-title rule-hdr">Depth of discharge</span>
   LFP cycles comfortably to <strong>80% DoD</strong> daily; occasional deeper draws are fine. There is <strong>no memory effect</strong> and no benefit to routinely charging to 100% and holding — partial-state cycling is healthy. Let the BMV-712 SoC guide you, not lead-acid habits.
 </div>
-
-<div class="rule rule-warn">
-  <span class="rule-hdr">Temperature</span>
+<div class="lc-alert lc-alert--danger">
+<span class="lc-alert-title rule-hdr">Temperature</span>
   Discharge is unaffected across the operating heat range. <strong>Charging below ~0°C is blocked by the internal BMS</strong> to protect the cells — the BMS handles this automatically, no user action needed. Heat accelerates ageing modestly (already baked into the SA de-rate). Keep the battery out of direct sun and reasonably ventilated.
 </div>
-
-<div class="rule rule-ok">
-  <span class="rule-hdr">Long-term storage</span>
+<div class="lc-alert lc-alert--ok">
+<span class="lc-alert-title rule-hdr">Long-term storage</span>
   Between trips, store the house battery at roughly <strong>50–60% SoC</strong> in a cool, dry place — this maximises calendar life. Avoid leaving it long-term at full charge or near-empty. Check SoC every few months and top up toward the 50–60% band if it has drifted low.
 </div>
-
-
 <!-- ═══ SECTION 4: SYSTEM SUMMARY ═══ -->
-<div id="s4" class="sec-header">
-  <span class="sec-num">§4</span>
-  <span class="sec-title">System Summary</span>
-  <span class="sec-sub">As fitted · Manjaro Industries</span>
-</div>
-
-<p class="lead">As installed by Manjaro Industries (quote LC76SW004). Dual-chemistry: Enertec Power+ 210 Ah LiFePO4 house bank with Victron charging and control electronics, alongside the Enertec 650B-BLS (SMF) lead-acid crank battery.</p>
-
-<div class="subsec"><span class="subsec-title">Key Operating Figures</span></div>
-
-<table class="spec-table">
-  <caption>System summary — key figures</caption>
-  <thead><tr><th>Parameter</th><th>Value</th><th>Notes</th></tr></thead>
-  <tbody>
-    <tr><td>House capacity</td><td class="mono">210 Ah</td><td>168 Ah usable at 80% DoD. Internal BMS + Bluetooth.</td></tr>
-    <tr><td>Daily DoD</td><td class="mono">~31%</td><td>At 65.3 Ah/day — moderate, low-stress zone.</td></tr>
-    <tr><td>Wild-camp autonomy</td><td class="mono">~2.25 days</td><td>No input, to the 30% alarm (~2.6 days to the 20% floor).</td></tr>
-    <tr><td>Load ceiling</td><td class="mono">105 A</td><td>Hard BMS discharge limit — total continuous 12 V budget.</td></tr>
-    <tr><td>AC output</td><td class="mono">~430 W</td><td>MultiPlus 12/500 continuous. Shore charging at 20 A.</td></tr>
-    <tr><td>Solar yield</td><td class="mono">~56 Ah/day</td><td>Hardkorr 200 W → SmartSolar MPPT 100/30.</td></tr>
-    <tr><td>Alternator charge</td><td class="mono">~30 A</td><td>DC-DC cap in VictronConnect — protects the 1HZ alternator.</td></tr>
-    <tr><td>Monitoring</td><td class="mono">2 apps</td><td>VictronConnect (electronics) + BMS app (battery).</td></tr>
-  </tbody>
-</table>
-
-<div class="rule rule-note">
-  <span class="rule-hdr">Related documents</span>
+<h2 class="lc-section" id="s4">
+<span class="lc-section-num">§4</span>
+<span>System Summary</span>
+<span class="lc-section-sub">As fitted · Manjaro Industries</span>
+</h2>
+<p class="lc-lead">As installed by Manjaro Industries (quote LC76SW004). Dual-chemistry: Enertec Power+ 210 Ah LiFePO4 house bank with Victron charging and control electronics, alongside the Enertec 650B-BLS (SMF) lead-acid crank battery.</p>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Key Operating Figures</span></h3>
+<div class="lc-table-wrap"><table class="lc-table">
+<caption>System summary — key figures</caption>
+<thead><tr><th>Parameter</th><th>Value</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>House capacity</td><td>210 Ah</td><td>168 Ah usable at 80% DoD. Internal BMS + Bluetooth.</td></tr>
+<tr><td>Daily DoD</td><td>~31%</td><td>At 65.3 Ah/day — moderate, low-stress zone.</td></tr>
+<tr><td>Wild-camp autonomy</td><td>~2.25 days</td><td>No input, to the 30% alarm (~2.6 days to the 20% floor).</td></tr>
+<tr><td>Load ceiling</td><td>105 A</td><td>Hard BMS discharge limit — total continuous 12 V budget.</td></tr>
+<tr><td>AC output</td><td>~430 W</td><td>MultiPlus 12/500 continuous. Shore charging at 20 A.</td></tr>
+<tr><td>Solar yield</td><td>~56 Ah/day</td><td>Hardkorr 200 W → SmartSolar MPPT 100/30.</td></tr>
+<tr><td>Alternator charge</td><td>~30 A</td><td>DC-DC cap in VictronConnect — protects the 1HZ alternator.</td></tr>
+<tr><td>Monitoring</td><td>2 apps</td><td>VictronConnect (electronics) + BMS app (battery).</td></tr>
+</tbody>
+</table></div>
+<div class="lc-alert lc-alert--caution">
+<span class="lc-alert-title rule-hdr">Related documents</span>
   Wiring, earthing, fusing and fault-tracing: <strong>R26 Electrical &amp; Wiring Guide</strong>. Battery training and charge behaviour: <strong>R5 Battery &amp; Electrical Training</strong>. Crank-battery care: <strong>R32</strong>. Power-budget planning: <strong>LiFePO4 Calculator</strong>.
 </div>
-
-<div class="xref-bar">
-  <span class="xref-label">Related</span>
-  <a href="LC76_Electrical_Wiring_Guide.html" class="xref-pill">R26 Electrical &amp; Wiring</a>
-  <a href="LC76_Battery_Training_Guide.html" class="xref-pill">R5 Battery Training</a>
-  <a href="LC76_Crank_Battery_Care.html" class="xref-pill">R32 Crank Battery Care</a>
-  <a href="LC76_LiFePO4_Calculator.html" class="xref-pill">LiFePO4 Calculator</a>
-</div>
-
-</div>
+<nav aria-label="Related pages" class="lc-xref xref-bar">
+<span class="lc-xref-label">Related</span>
+<a class="xref-pill" href="LC76_Electrical_Wiring_Guide.html">R26 Electrical &amp; Wiring</a>
+<a class="xref-pill" href="LC76_Battery_Training_Guide.html">R5 Battery Training</a>
+<a class="xref-pill" href="LC76_Crank_Battery_Care.html">R32 Crank Battery Care</a>
+<a class="xref-pill" href="LC76_LiFePO4_Calculator.html">LiFePO4 Calculator</a>
+</nav>
+</main>
 <script>
 if('serviceWorker' in navigator && location.hostname !== 'www.claudeusercontent.com'){
   window.addEventListener('load',function(){
