@@ -59,7 +59,9 @@ card. Words added inside the menu's links or the Index button are not
 compared. Text moved on screen by a position offset (two values drawn in
 each other's place) and case changed by CSS text-transform are not seen.
 Hidden-text rules are thresholds (10% opacity, 6 px, 1.5:1): text just
-above them counts as seen. Text written by
+above them counts as seen. Text in a table inside a box that scrolls
+sideways counts as seen though it is off to the right (owner ruling,
+10 Dec 2026). Text written by
 a script more than 400 ms after the page opens is not seen. ::before and
 ::after text is not compared. A change of value colour (lc-warn, lc-good)
 is not a word change and is for the reviewer.
@@ -116,7 +118,11 @@ SEEN_JS = r"""() => {
     if (!ok(p)) continue;
     const range = document.createRange(); range.selectNodeContents(t);
     const r = range.getBoundingClientRect(), top = r.top + window.scrollY;
-    if (r.width < 1 || r.height < 1 || r.right <= 0 || r.left >= W || top + r.height <= 0 || top >= H) continue;
+    const swipe = (r.right <= 0 || r.left >= W) && p.closest('table') && (() => {   // owner, 10 Dec 2026: a table you can swipe sideways keeps its words on the page
+      for (let a = p.closest('table').parentElement; a && a !== document.body; a = a.parentElement) {
+        const ox = getComputedStyle(a).overflowX; if ((ox === 'auto' || ox === 'scroll') && a.scrollWidth > a.clientWidth) return true; }
+      return false; })();
+    if (r.width < 1 || r.height < 1 || ((r.right <= 0 || r.left >= W) && !swipe) || top + r.height <= 0 || top >= H) continue;
     let text = t.textContent;
     if (p.closest('.mh-date')) text = text.replace(DATE, ' ');
     out.push(text);

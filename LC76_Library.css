@@ -520,12 +520,44 @@ body.lc-std table.lc-ledger th[data-sort][data-dir="desc"]::after{content:' ↓'
 .v1-leg-item{display:inline-flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);color:var(--lc-text-2)}
 .v1-leg-num{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#B91C1C;color:#fff;font-size:11px;font-weight:600;flex:0 0 auto}
 table.lc-table.lc-table--wide{min-width:660px}   /* a register wider than the phone keeps its width and scrolls sideways in its box (R8) */
+/* the ledgers on the phone: one record per block (owner, 10 Dec 2026) — date, km and cost on top, the item, its category and dealer, then the notes; printed, the full table */
+@media screen and (max-width:600px){
+  table.lc-ledger:is(.lc-ledger--stack,.lc-ledger--build),table.lc-ledger:is(.lc-ledger--stack,.lc-ledger--build) :is(thead,tbody){display:block}
+  table.lc-ledger:is(.lc-ledger--stack,.lc-ledger--build) thead tr{display:flex;flex-wrap:wrap;gap:0 10px;padding:6px 8px;background:var(--lc-card-head)}
+  table.lc-ledger:is(.lc-ledger--stack,.lc-ledger--build) thead th{display:inline;padding:0!important;border:0;background:none}
+  table.lc-ledger:is(.lc-ledger--stack,.lc-ledger--build) tbody tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:8px;border-bottom:1px solid var(--lc-rule)}
+  table.lc-ledger:is(.lc-ledger--stack,.lc-ledger--build) tbody td{display:block;padding:0!important;border:0!important;text-align:left;white-space:normal}
+  table.lc-ledger:is(.lc-ledger--stack,.lc-ledger--build) tbody td[colspan]{flex:1 1 100%}
+  table.lc-ledger.lc-ledger--stack tbody td:nth-child(1){order:1}
+  table.lc-ledger.lc-ledger--stack tbody td:nth-child(2){order:2}
+  table.lc-ledger.lc-ledger--stack tbody td:nth-child(6){order:3;margin-left:auto;white-space:nowrap}
+  table.lc-ledger.lc-ledger--stack tbody td:nth-child(3){order:4;flex:1 1 100%;font-weight:600}
+  table.lc-ledger.lc-ledger--stack tbody td:nth-child(4){order:5}
+  table.lc-ledger.lc-ledger--stack tbody td:nth-child(5){order:6}
+  table.lc-ledger.lc-ledger--stack tbody td:nth-child(7){order:7;flex:1 1 100%;color:var(--lc-text-2)}
+  table.lc-ledger.lc-ledger--stack tbody td:nth-child(4)::before{content:'Category '}
+  table.lc-ledger.lc-ledger--stack tbody td:nth-child(5)::before{content:'Dealer '}
+  table.lc-ledger.lc-ledger--build tbody td:nth-child(1){order:1;flex:1 1 60%;font-weight:600}
+  table.lc-ledger.lc-ledger--build tbody td:nth-child(8){order:2;margin-left:auto;white-space:nowrap}
+  table.lc-ledger.lc-ledger--build tbody td:nth-child(n+2):nth-child(-n+7){order:3}
+  table.lc-ledger.lc-ledger--build tbody td:nth-child(9){order:4;flex:1 1 100%;color:var(--lc-text-2)}
+  table.lc-ledger.lc-ledger--build tbody td:nth-child(2)::before{content:'Category '}
+  table.lc-ledger.lc-ledger--build tbody td:nth-child(3)::before{content:'Supplier '}
+  table.lc-ledger.lc-ledger--build tbody td:nth-child(5)::before{content:'Fitment '}
+  table.lc-ledger.lc-ledger--build tbody td:nth-child(6)::before{content:'Status '}
+  table.lc-ledger.lc-ledger--build tbody td:nth-child(7)::before{content:'Basis '}
+  table.lc-ledger:is(.lc-ledger--stack,.lc-ledger--build) tbody td::before{font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-label);font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--lc-text-2)}
+  table.lc-ledger.lc-ledger--build tbody td:nth-child(4)::before{content:'Date '}
+  table.lc-ledger:is(.lc-ledger--stack,.lc-ledger--build) tbody td:empty{display:none}   /* an empty cell shows no label */
+  table.lc-ledger:is(.lc-ledger--stack,.lc-ledger--build) tbody tr.basev{background:var(--lc-card-head)}
+  table.lc-ledger:is(.lc-ledger--stack,.lc-ledger--build) tbody tr.basev td{background:none}
+}
 @media print{table.lc-table.lc-table--wide{min-width:0}}
 body.lc-std table.lc-ledger td:is(.dt,.km,.cost){font-family:'IBM Plex Mono',monospace;white-space:nowrap}
 body.lc-std table.lc-ledger td.cost{text-align:right}
 body.lc-std table.lc-ledger td.km{text-align:right}   /* figures right-aligned */
-table.lc-table--wide td:first-child{white-space:nowrap}
-table.lc-table--wide :is(td,th):nth-child(2){text-align:right}
+table.lc-table--register td:first-child{white-space:nowrap}
+table.lc-table--register :is(td,th):nth-child(2){text-align:right}   /* R8 major works: the odometer right-aligned */
 @media print{.lc-filters{display:none!important}table.lc-ledger{width:100%!important;table-layout:fixed}table.lc-ledger td{overflow-wrap:anywhere}}   /* filters are for the screen; a wide register fits the page */
 body.lc-std table.lc-ledger tr.child td{color:var(--lc-text-2)}   /* a zero-cost line inside the invoice above: dimmed */
 body.lc-std table.lc-ledger tr.basev td{font-weight:600;background:var(--lc-card-head)}
