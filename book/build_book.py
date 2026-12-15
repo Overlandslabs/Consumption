@@ -274,7 +274,7 @@ def list_html(node, ch):
     for li in node.find_all('li', recursive=False):
         t = li_html(li, ch)
         sub = re.match(r'^(?:<em>|<strong>)?\s*[—–]\s', t)   # the library marks a sub-item with a typed dash
-        if 'uppercase' in (li.get('style') or '') and not li.find(True):   # a group label inside the list (R11 open questions)
+        if ('uppercase' in (li.get('style') or '') or 'lc-checklist-group' in (li.get('class') or [])) and not li.find(True):   # a group label inside the list (R11 open questions; the phone standard names it)
             items.append(f'<li class="gh">{t}</li>'); continue
         items.append(f'<li class="sub">{t}</li>' if sub else f'<li>{t}</li>')
     return '<ul>' + ''.join(items) + '</ul>'
@@ -1267,9 +1267,12 @@ def convert(ch):
         tg_, _, cl_ = w_.partition('.'); e.name = tg_
         if cl_: e['class'] = cl_.split()
         elif e.get('class') is not None: del e['class']
-    for n_ in body.find_all('div', class_='section-num'):   # batch 5: the 'Section 3' label sat before its heading
+    for n_ in body.find_all('div', class_=['section-num', 'sec-label']):   # batch 5: the 'Section 3' label sat before its heading (R12, R11)
         h_ = n_.find_parent('h2')
         if h_ is not None: h_.insert_before(n_.extract())
+    for s_ in body.find_all(class_='cascade-sys'):   # R41: the cascade's path sat in its header
+        h_ = s_.find_previous_sibling(class_='cascade-hdr')
+        if h_ is not None and s_.find_parent(class_='cascade-hdr') is None: h_.append(s_.extract())
     for c_ in body.find_all(class_='comp-code'):   # R4: the spec line sat in the header
         h_ = c_.find_previous_sibling(class_='comp-header')
         if h_ is not None: h_.append(c_.extract())
