@@ -119,7 +119,7 @@ SEEN_JS = r"""() => {
     const range = document.createRange(); range.selectNodeContents(t);
     const r = range.getBoundingClientRect(), top = r.top + window.scrollY;
     const swipe = (r.right <= 0 || r.left >= W) && p.closest('table') && (() => {   // owner, 10 Dec 2026: a table you can swipe sideways keeps its words on the page
-      for (let a = p.closest('table').parentElement; a && a !== document.body; a = a.parentElement) {
+      for (let a = p.closest('table'); a && a !== document.body; a = a.parentElement) {   // the table itself may be the box that scrolls (Pre-Trip Prep)
         const ox = getComputedStyle(a).overflowX; if ((ox === 'auto' || ox === 'scroll') && a.scrollWidth > a.clientWidth) return true; }
       return false; })();
     if (r.width < 1 || r.height < 1 || ((r.right <= 0 || r.left >= W) && !swipe) || top + r.height <= 0 || top >= H) continue;
