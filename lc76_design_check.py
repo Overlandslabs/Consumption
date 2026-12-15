@@ -159,6 +159,7 @@ JS = r"""() => {
       const own = (e.textContent || '').trim().length, all = (e.parentElement.textContent || '').trim().length;
       if (all - own >= 10) continue;
     }
+    if (e.classList.contains('lc-fnref')) continue;   // a footnote number is part of the running text (S12.2; batch 6)
     if (e.parentElement && [...cands].some(p => p !== e && p.contains(e))) continue;   // counted at its outer target
     if (e.tagName === 'LABEL' && e.control) {   // a field's label above its own box (DG S12.4): the box is the target
       const b = e.control.getBoundingClientRect();
