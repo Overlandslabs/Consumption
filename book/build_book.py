@@ -1324,6 +1324,12 @@ def convert(ch):
         for s in fl.find_all('span'):
             k_ = s.get('class') or []
             s['class'] = ['sc-arrow'] if 'lc-flow-arrow' in k_ else ['sc-stop'] if 'lc-flow-step--danger' in k_ else ['sc-key']
+    for h in body.find_all('h2', class_='lc-section'):   # batch 6 (the histories): a title and its era read as the old section head, the era under it
+        era = h.find(class_='sec-era')
+        if era is not None and h.find(class_=['lc-section-num', 'lc-section-sub']) is None:
+            h.name = 'div'; h['class'] = ['sec-header']
+            t_ = next((x for x in h.find_all('span', recursive=False) if x is not era and not x.get('class')), None)
+            if t_ is not None: t_['class'] = ['sec-title']
     for h in body.find_all('h2', class_='lc-section'):   # batch 3: a heading written '1 — Title' in one piece reads as the old section head
         if h.find(class_=['lc-section-num', 'lc-section-sub']) is None and re.match(r'^\d+\s+—\s', h.get_text(' ', strip=True)):
             h.name = 'div'; h['class'] = ['section-head']
