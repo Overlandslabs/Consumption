@@ -17,12 +17,14 @@ WHAT IT COMPARES, for each route country with a profile:
      that reads nothing has found nothing.
   B. COMESA YELLOW CARD — R39 §2 names the route countries where the card is valid
      ('For this route it covers A, B, ... and Z'). Each profile's Vehicle Documents
-     section (section 03) that mentions the Yellow Card must say the same: valid for
+     section (section 03) that mentions the Yellow Card, read near each mention, and
+     the Yellow Card column of R29 §6's route table must say the same: valid for
      those countries, not valid for the others.
 
 HONEST LIMIT. It reads words, not the world: if every page says the same wrong thing,
 it passes. It checks agreement, so the sources on the owning pages still matter.
-Lesotho and Eswatini (R15 only, no profile) are not compared.
+Lesotho and Eswatini (R15 only, no profile) are not compared. The carnet, R15's
+insurance rows and fees are not compared; they are worded too freely to read reliably.
 
 USAGE  python3 lc76_entry_check.py      exit 1 on any disagreement
 Governance tool — NOT precached, no CACHE bump.
@@ -51,10 +53,16 @@ FREE = [r'\bvisa-free\b', r'\bvisa free\b', r'\bno visa\b', r'\bneed no visa\b',
         r'\bdo not need a visa\b', r'\beTA[- ]exempt\b', r'\bexempt\b']
 
 
+NEGATED = r'\b(?:not|no longer|never)\s+(?:be\s+)?(?:visa[- ]free|visa[- ]exempt|exempt|eTA[- ]exempt)\b'
+
+
 def classify(s):
-    """'free', 'required', or None. Required wins only if no free wording at all;
-    a page that says both is reported as 'mixed'."""
-    req = any(re.search(p, s, re.I if p != r'\bNOT visa-free\b' else 0) for p in REQUIRED)
+    """'free', 'required', or None. A page that says both is reported as 'mixed'.
+    'not exempt', 'no longer visa-free' and the like count as required, and are
+    taken out before the free wording is looked for."""
+    neg = re.search(NEGATED, s, re.I)
+    s = re.sub(NEGATED, ' ', s, flags=re.I)
+    req = bool(neg) or any(re.search(p, s, re.I if p != r'\bNOT visa-free\b' else 0) for p in REQUIRED)
     free = any(re.search(p, s, re.I) for p in FREE)
     if req and free:
         return 'mixed'
@@ -110,19 +118,44 @@ def yellow_card_list(r39):
     return {c.strip() for c in re.split(r',| and ', m.group(1)) if c.strip()}
 
 
-NOT_VALID = [r'\bnot valid\b', r'\bnot recognised\b', r'\bnot on COMESA', r'\bnot a COMESA Yellow Card territory\b']
+NOT_VALID = [r'\bnot valid\b', r'\bnot recognised\b', r'\bnot recognized\b', r'(?<!if )(?<!If )\bnot accepted\b',
+             r'\bnot on COMESA', r'\bnot a COMESA Yellow Card territory\b', r'\bno longer (?:valid|accepted)\b']
 VALID = [r'\bvalid\b', r'\bcovers\b', r'\brecognises\b', r'\baccepted\b', r'\bWe use the COMESA Yellow Card\b']
+WINDOW = 150   # characters either side of each mention of the Yellow Card
 
 
 def yc_claim(page):
+    """Read only the words near each mention of the Yellow Card in §03, so a stray
+    'valid' or 'not valid' elsewhere in the section does not decide it. A page whose
+    mentions say both is 'mixed' and fails."""
     s = text(section(page, 3))
-    if 'Yellow Card' not in s and 'yellow card' not in s:
+    spots = [m.start() for m in re.finditer(r'yellow card', s, re.I)]
+    if not spots:
         return None
-    if any(re.search(p, s, re.I) for p in NOT_VALID):
-        return 'not valid'
-    if any(re.search(p, s, re.I) for p in VALID):
-        return 'valid'
-    return 'unclear'
+    says_not = says_valid = False
+    for i in spots:
+        w = s[max(0, i - WINDOW): i + WINDOW]
+        nots = [p for p in NOT_VALID if re.search(p, w, re.I)]
+        if nots:
+            says_not = True
+            w = re.sub('|'.join(nots), ' ', w, flags=re.I)   # 'not valid' is not 'valid'
+        if any(re.search(p, w, re.I) for p in VALID):
+            says_valid = True
+    if says_not and says_valid:
+        return 'mixed'
+    return 'not valid' if says_not else 'valid' if says_valid else 'unclear'
+
+
+R29 = 'LC76_Insurance_Medevac.html'
+
+
+def r29_table(page):
+    """R29 §6 'Third-Party Requirements on the Route': country -> 'valid'/'not valid'."""
+    out = {}
+    for m in re.finditer(r'<td><strong>([^<]+)</strong></td>\s*<td[^>]*data-label="Yellow Card"[^>]*>(.*?)</td>', page, re.S):
+        v = text(m.group(2)).lower()
+        out[m.group(1).strip()] = 'not valid' if v.startswith('not') else 'valid' if v.startswith('valid') else v
+    return out
 
 
 def main():
@@ -152,15 +185,19 @@ def main():
         fails += 1
     else:
         print(f'  R39 §2 says valid in: {", ".join(sorted(covered))}')
+        r29 = r29_table(read(R29))
         for country, fname in profiles().items():
-            claim = yc_claim(read(fname))
-            if claim is None:
-                print(f'  ----  {country:<11} no Yellow Card line in §03')
-                continue
             want = 'valid' if country in covered else 'not valid'
-            ok = claim == want
-            fails += not ok
-            print(f'  {"PASS" if ok else "FAIL"}  {country:<11} page says {claim}; R39 says {want}')
+            claim = yc_claim(read(fname))
+            r29v = r29.get(country)
+            bad = []
+            if claim is not None and claim != want:
+                bad.append(f'profile says {claim}')
+            if r29v is not None and r29v not in ('-', '—') and r29v != want:
+                bad.append(f'R29 says {r29v}')
+            fails += bool(bad)
+            print(f'  {"FAIL" if bad else "PASS"}  {country:<11} R39={want}  profile={claim or "no line"}  '
+                  f'R29={r29v or "no row"}' + (f'   <- {"; ".join(bad)}' if bad else ''))
     print(f'\nENTRY CHECK: {"FAIL — " + str(fails) + " disagreement(s)" if fails else "PASS"}')
     return 1 if fails else 0
 
