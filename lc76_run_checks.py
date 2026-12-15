@@ -19,6 +19,10 @@ WHAT IT RUNS, in this order:
   7. Dashboard         lc76_dashboard_build.py    dashboard = the register
   7b. Places list      lc76_places_check.py       R44 master well formed, linked,
                                                  precached (added 2 Dec 2026)
+  7c. Entry rules     lc76_entry_check.py        visa status for SA passports
+                                                 agrees across R15, each profile
+                                                 and the index; the Yellow Card
+                                                 matches R39 §2 (added 15 Dec 2026)
   8. Screen margins    lc76_margin_check.py       nothing runs to the edge
   8b. Design          lc76_design_check.py       the phone standard: text size,
                                                  tap targets, faces, contrast —
@@ -33,7 +37,7 @@ WHAT IT RUNS, in this order:
                                                  the printed edition was built (27 Nov 2026)
 Each check's own output is printed in full, then one summary table.
 
-Exit code 1 if any of checks 1–8 (with 7b, 8b and 8c) fails, or cannot run. A check that cannot
+Exit code 1 if any of checks 1–8 (with 7b, 7c, 8b and 8c) fails, or cannot run. A check that cannot
 run is a FAIL, not a skip: a probe that reads nothing has found nothing.
 
 ONE STANDING EXCLUSION. The stale-terms check is run without
@@ -74,6 +78,7 @@ def checks(fast):
         ('Page structure', ['lc76_structure_check.py'], True),
         ('Dashboard', ['lc76_dashboard_build.py', '--check'], True),
         ('Places list', ['lc76_places_check.py'], True),
+        ('Entry rules', ['lc76_entry_check.py'], True),
     ]
     if not fast:
         out.append(('Screen margins', ['lc76_margin_check.py'], True))
