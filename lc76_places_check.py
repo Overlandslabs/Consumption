@@ -41,7 +41,7 @@ MAPS_COORD = re.compile(r'@|![34]d-?\d|-?\d{1,3}\.\d+\s*(,|%2C|\+|%20|\s)\s*-?\d
 PRIVATE_KINDS = ('rock art', 'cultural')
 COORD = re.compile(r'^(lat|latitude|lon|lng|long|longitude|gps|coord|coords|coordinates)$', re.I)
 PRECACHE = ['./LC76_Places.html', './LC76_Places.json', './manifest-places.json']
-LINK = 'class="places-link"'
+LINK = re.compile(r'class="[^"]*(?<![\w-])places-link(?![\w-])[^"]*"')   # the line may carry other classes too (the phone standard, batch 6)
 
 
 def slug(s):
@@ -140,7 +140,7 @@ def main():
     for pg in pages:
         with open(pg, encoding='utf-8') as f:
             t = f.read()
-        n = t.count(LINK)
+        n = len(LINK.findall(t))
         if n != 1:
             errs.append(f'{os.path.basename(pg)}: {n} Places link lines (expected 1)')
         elif 'LC76_Places.html#' not in t:

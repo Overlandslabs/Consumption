@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <!-- ════════════════════════════════════════════════════════════
   LC76 PROFILE TEMPLATE  (built from the current profile pattern)
   Carries: toc-bar nav (mobile single-row scroll), scrollIntoView,
@@ -7,550 +8,278 @@
   fill every [PLACEHOLDER] and TEMPLATE note, populate the map data arrays,
   set the section subtitles. NEVER publish GPS for sensitive sites.
   ════════════════════════════════════════════════════════════ -->
-
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="LC76 Library">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0d0e12">
-<title>[COUNTRY] Overland Profile &middot; LC76</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<meta charset="utf-8"/><script>/* Light or Dark, as chosen on the Index (9 Dec 2026); otherwise the phone decides */try{var t=localStorage.getItem('lc76-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<meta content="width=device-width,initial-scale=1.0,viewport-fit=cover" name="viewport"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="LC76 Library" name="apple-mobile-web-app-title"/>
+<meta content="yes" name="mobile-web-app-capable"/>
+<meta content="#0d0e12" name="theme-color"/>
+<title>[COUNTRY] Overland Profile · LC76</title>
+
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<link href="LC76_Library.css" rel="stylesheet"/>
 <style>
-:root{
-  --ink:#0d0e12;--paper:#dad2c0;--paper2:#edeae0;--rule:#d4cfc4;
-  --amber:#b86800;--amber2:#e07800;
-  --steeldk:#2a2f3a;--steelmd:#6a7080;--steellt:#a8b0bc;
-  --red-warn:#B91C1C;--green-ok:#059669;
-  --mono:'IBM Plex Mono',monospace;
-  --sans:'Oswald',sans-serif;
-  --display:'Bebas Neue',sans-serif;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{overflow-x:hidden}
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
-.sticky-nav-unit{position:sticky;top:0;z-index:100;background:var(--ink);padding-top:env(safe-area-inset-top)}
-.std-header{background:var(--ink);padding:18px 24px 14px;position:relative;border-bottom:3px solid var(--amber);}
-.std-eyebrow{font-family:var(--mono);font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--steelmd);margin-bottom:8px;display:flex;align-items:center;gap:10px;}
-.masthead-flag{display:inline-flex;width:44px;height:28px;border:2px solid rgba(255,255,255,.30);overflow:hidden;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.4);}
-.flag-third-h{width:100%;height:33.33%}
-.std-title{font-family:var(--display);font-size:clamp(2.1rem,6vw,3.4rem);letter-spacing:.06em;color:var(--amber2);line-height:1;}
-.std-local{font-family:var(--mono);font-size:.62rem;letter-spacing:.10em;color:rgba(255,200,100,.65);margin-top:7px;font-style:italic;}
-.std-sub{font-family:var(--sans);font-size:.92rem;font-style:italic;color:rgba(232,213,163,.85);margin-top:8px;line-height:1.4;}
-.std-vehicle{font-family:var(--mono);font-size:.50rem;letter-spacing:.08em;color:var(--steelmd);margin-top:10px;line-height:1.55;}
-.lib-home-btn{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--amber2);background:rgba(232,120,0,.15);border:1px solid var(--amber2);border-radius:20px;padding:6px 12px;min-height:32px;white-space:nowrap;position:absolute;top:50%;right:16px;transform:translateY(-50%);transition:background .2s;}
-.lib-home-btn:hover,.lib-home-btn:active{background:rgba(232,120,0,.30);}
-.alert-strip{background:#fff4f0;padding:14px 5%;display:flex;flex-direction:column;gap:10px;border-left:5px solid var(--red-warn);}
-.alert-strip .alert-main{font-family:var(--display);font-size:1.5rem;letter-spacing:.04em;line-height:1.1;color:#7a1010;}
-.alert-strip .alert-main .warn-icon{font-size:1.1rem;margin-right:6px;color:var(--red-warn);}
-.alert-pills{display:flex;flex-wrap:wrap;gap:8px;}
-.alert-strip .pill{background:#fff;padding:5px 12px;font-family:var(--sans);font-size:.84rem;font-weight:400;line-height:1.4;color:#5a1010;border-left:3px solid var(--red-warn);border:1px solid #fecaca;}
-.alert-strip .pill.warn{background:#fee2e2;color:#7a1010;border-color:#fca5a5;font-weight:600;}
-.alert-strip .pill strong{font-weight:600;color:#7a1010;}
-.toc-bar{background:var(--steeldk);padding:7px 24px;display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-bottom:2px solid var(--amber);}
-  .toc-bar::-webkit-scrollbar{display:none}
-.toc-label{font-family:var(--mono);font-size:.48rem;letter-spacing:.18em;color:var(--steellt);text-transform:uppercase;margin-right:4px;flex-shrink:0}
-.toc-link{font-family:var(--mono);font-size:.48rem;color:rgba(255,255,255,.55);text-decoration:none;padding:2px 6px;border:1px solid transparent;transition:all .12s;white-space:nowrap;cursor:pointer;}
-.toc-link:hover{color:var(--amber2);border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06)}
-.toc-link.active{color:var(--amber2);border-color:var(--amber2);background:rgba(232,120,0,.1)}
-.updated-banner{background:var(--ink);color:var(--steellt);font-family:var(--mono);font-size:.54rem;letter-spacing:.08em;padding:8px 5%;display:flex;flex-wrap:wrap;align-items:center;gap:14px;border-bottom:1px solid var(--steeldk);}
-.updated-banner strong{color:var(--amber2);font-weight:600}
-.content{padding:20px 5% 80px;max-width:100%}
-.sec-header{display:flex;align-items:center;gap:12px;padding:10px 5%;background:var(--steeldk);border-left:5px solid var(--amber2);margin:28px 0 0;}
-.sec-num{font-family:var(--mono);font-size:.58rem;font-weight:600;color:#fff;background:var(--amber);padding:3px 8px;letter-spacing:.12em;flex-shrink:0;}
-.sec-title{font-family:var(--display);font-size:1.7rem;letter-spacing:.10em;color:#fff;line-height:1;}
-.sec-sub{font-family:var(--mono);font-size:.46rem;letter-spacing:.10em;color:var(--steellt);margin-left:auto;flex-shrink:0;}
-.subsec{background:var(--paper2);border-left:3px solid var(--amber);padding:6px 16px 6px 14px;margin:20px 0 10px;display:flex;align-items:center;gap:10px;}
-.subsec-title{font-family:var(--display);font-size:1.1rem;letter-spacing:.12em;color:var(--ink);}
-.subsec-tag{font-family:var(--mono);font-size:.44rem;letter-spacing:.12em;color:var(--steelmd);text-transform:uppercase;margin-left:auto;}
-.prose{font-family:var(--sans);font-size:.92rem;line-height:1.65;color:var(--ink);margin:8px 0 12px;}
-.prose strong{font-weight:600;color:var(--ink)}
-.prose em{color:var(--amber);font-style:italic}
-.data-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0;}
-.data-card{background:var(--paper2);border:1px solid var(--rule);border-left:3px solid var(--amber);padding:11px 14px;}
-.data-card.warn{border-left-color:var(--red-warn);background:#fff4f0}
-.data-card.note{border-left-color:var(--amber2);background:#fffbe8}
-.data-card.ok{border-left-color:var(--green-ok);background:#f0fff8}
-.data-card.dark{border-left-color:var(--amber2);background:var(--ink);color:var(--steellt)}
-.data-card-label{font-family:var(--mono);font-size:.46rem;letter-spacing:.14em;text-transform:uppercase;color:var(--steelmd);margin-bottom:5px;}
-.data-card.warn .data-card-label{color:var(--red-warn)}
-.data-card.note .data-card-label{color:var(--amber)}
-.data-card.ok .data-card-label{color:var(--green-ok)}
-.data-card.dark .data-card-label{color:var(--amber2)}
-.data-card-value{font-family:var(--display);font-size:1.5rem;letter-spacing:.04em;color:var(--ink);line-height:1;margin-bottom:3px;}
-.data-card.warn .data-card-value{color:#7a1010}
-.data-card.ok .data-card-value{color:#0a3a20}
-.data-card.dark .data-card-value{color:#fff}
-.data-card-sub{font-family:var(--sans);font-size:.78rem;color:var(--steelmd);line-height:1.5;}
-.data-card.dark .data-card-sub{color:var(--steellt)}
-.alert{border-left:4px solid;padding:10px 14px;margin:12px 0;font-family:var(--sans);font-size:.84rem;line-height:1.55;}
-.alert strong{font-weight:600;display:block;margin-bottom:3px;font-family:var(--mono);font-size:.54rem;letter-spacing:.10em;text-transform:uppercase}
-.alert-warn{background:#fff4f0;border-color:#B91C1C;color:#5a1010}
-.alert-warn strong{color:#B91C1C}
-.alert-note{background:#fffbe8;border-color:var(--amber2);color:#4a3000}
-.alert-note strong{color:var(--amber)}
-.alert-ok{background:#f0fff8;border-color:var(--green-ok);color:#0a3a20}
-.alert-ok strong{color:var(--green-ok)}
-.alert-info{background:var(--paper2);border-color:var(--steelmd);color:var(--steeldk)}
-.alert-info strong{color:var(--steelmd)}
-.spec-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.82rem}
-.spec-table th{background:var(--steeldk);color:#fff;font-family:var(--mono);font-size:.46rem;letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;text-align:left;}
-.spec-table td{padding:6px 10px;border-bottom:1px solid var(--rule);vertical-align:top;font-family:var(--sans)}
-.spec-table tr:nth-child(even) td{background:var(--paper2)}
-.spec-table .mono{font-family:var(--mono);font-size:.72rem;color:var(--amber)}
-.spec-table .warn{color:var(--red-warn);font-weight:600}
-.spec-table .ok{color:var(--green-ok);font-weight:600}
-.spec-table .num{font-family:var(--mono);font-size:.78rem;text-align:right;white-space:nowrap}
-.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
-.route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0;}
-.route-card{background:var(--paper2);border:1px solid var(--rule);border-left:4px solid var(--amber2);padding:12px 16px;}
-.route-card.secondary{border-left-color:var(--steelmd)}
-.route-badge{font-family:var(--mono);font-size:.44rem;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--amber);padding:2px 8px;display:inline-block;margin-bottom:6px;}
-.route-card.secondary .route-badge{background:var(--steelmd)}
-.route-card h3{font-family:var(--display);font-size:1.25rem;letter-spacing:.06em;color:var(--ink);line-height:1.05;margin-bottom:8px;}
-.route-card ul{list-style:none;padding:0}
-.route-card li{font-family:var(--sans);font-size:.82rem;line-height:1.55;padding:4px 0;border-bottom:1px solid var(--rule);}
-.route-card li:last-child{border-bottom:none}
-.route-card li::before{content:"▸ ";color:var(--amber2);font-weight:600}
-.route-card li strong{font-weight:600;color:var(--ink)}
-.scenario{background:var(--paper2);border:1px solid var(--rule);border-top:3px solid var(--amber2);padding:12px 16px;margin:12px 0;}
-.scenario h4{font-family:var(--display);font-size:1.2rem;letter-spacing:.06em;color:var(--ink);margin-bottom:4px;line-height:1.05;}
-.scenario .scenario-meta{font-family:var(--mono);font-size:.50rem;letter-spacing:.10em;color:var(--steelmd);text-transform:uppercase;margin-bottom:8px;}
-.scenario p{font-family:var(--sans);font-size:.84rem;line-height:1.6;margin-bottom:6px;}
-.scenario ul{list-style:none;padding:0;margin-top:6px}
-.scenario li{font-family:var(--sans);font-size:.82rem;line-height:1.55;padding:3px 0;}
-.scenario li::before{content:"→ ";color:var(--amber2);font-weight:600}
-.verdict{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);margin:14px 0;}
-.verdict-col{padding:11px 14px;background:var(--paper2)}
-.verdict-col:first-child{border-right:1px solid var(--rule)}
-.verdict-col h4{font-family:var(--mono);font-size:.50rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px;}
-.verdict-col.pros h4{color:var(--green-ok)}
-.verdict-col.cons h4{color:var(--red-warn)}
-.verdict-col ul{list-style:none;padding:0}
-.verdict-col li{font-family:var(--sans);font-size:.82rem;line-height:1.55;padding:3px 0}
-.verdict-col.pros li::before{content:"+ ";color:var(--green-ok);font-weight:700}
-.verdict-col.cons li::before{content:"− ";color:var(--red-warn);font-weight:700}
-.fuel-band{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;margin:12px 0;border:1px solid var(--rule);}
-.fuel-cell{padding:11px 14px;background:var(--paper2);border-right:1px solid var(--rule);}
-.fuel-cell:last-child{border-right:none}
-.fuel-cell-label{font-family:var(--mono);font-size:.46rem;letter-spacing:.14em;text-transform:uppercase;color:var(--steelmd);margin-bottom:4px;}
-.fuel-cell-value{font-family:var(--display);font-size:1.4rem;letter-spacing:.04em;color:var(--amber);line-height:1;}
-.fuel-cell-sub{font-family:var(--mono);font-size:.62rem;color:var(--steelmd);margin-top:3px;}
-.data-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0;}
-.xref-bar{background:var(--steeldk);padding:8px 14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:18px 0 4px;}
-.xref-label{font-family:var(--mono);font-size:.46rem;letter-spacing:.18em;color:var(--steellt);text-transform:uppercase;flex-shrink:0;margin-right:4px}
-.xref-pill{font-family:var(--mono);font-size:.46rem;letter-spacing:.10em;color:var(--amber2);background:rgba(232,120,0,.12);border:1px solid rgba(232,120,0,.4);padding:2px 8px;text-decoration:none;white-space:nowrap;}
-.map-tabs{display:flex;border-bottom:0;margin:12px 0 0}
-.map-tab{font-family:var(--mono);font-size:.50rem;letter-spacing:.12em;text-transform:uppercase;background:var(--steeldk);color:var(--steellt);border:1px solid var(--ink);border-bottom:none;padding:9px 12px;cursor:pointer;flex:1;transition:all .12s;}
-.map-tab.active,.map-tab:hover{background:var(--amber);color:#fff;border-color:var(--amber)}
-#country-map{height:480px;border:1px solid var(--rule);background:var(--paper2);}
-.map-attrib{font-family:var(--mono);font-size:.48rem;letter-spacing:.06em;color:var(--steelmd);margin-top:6px;line-height:1.5;}
-.changelog-entry{display:grid;grid-template-columns:90px 70px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:start;}
-.cl-date{font-family:var(--mono);font-size:.62rem;color:var(--steelmd);letter-spacing:.04em;line-height:1.4;}
-.cl-tag{font-family:var(--mono);font-size:.46rem;letter-spacing:.14em;text-transform:uppercase;padding:2px 7px;display:inline-block;font-weight:600;}
-.cl-tag.new{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
-.cl-tag.update{background:#dbeafe;color:#1e40af;border:1px solid #bfdbfe}
-.cl-tag.warn{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
-.cl-note{font-family:var(--sans);font-size:.84rem;line-height:1.55;color:var(--ink)}
-.cl-note strong{font-weight:600}
-#export-bar{background:var(--steeldk);padding:11px 5%;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:0;font-family:var(--mono);font-size:.54rem;letter-spacing:.10em;color:var(--steellt);text-transform:uppercase;border-top:2px solid var(--amber);}
-.export-btn-inline{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.54rem;letter-spacing:.10em;text-transform:uppercase;color:var(--amber2);background:rgba(232,120,0,.10);border:1px solid var(--amber2);padding:6px 12px;cursor:pointer;}
-.export-btn-inline:hover{background:rgba(232,120,0,.25)}
-.doc-footer{background:var(--ink);color:var(--steellt);font-family:var(--mono);font-size:.48rem;letter-spacing:.08em;padding:14px 5%;line-height:1.7;display:flex;flex-direction:column;gap:3px;}
-.doc-footer strong{color:var(--amber2);font-weight:600}
-@media(max-width:600px){
-  .std-header{padding:14px 16px 12px}
-  .std-title{font-size:clamp(1.7rem,7vw,2.6rem)}
-  .toc-bar{padding:5px 12px!important}
-  .toc-link{font-size:.44rem!important;padding:2px 5px!important;white-space:nowrap!important}
-  .alert-strip{padding:12px 16px!important;gap:8px!important;}
-  .updated-banner{padding:7px 16px;font-size:.50rem}
-  .sec-header{padding:8px 16px;margin:18px 0 0}
-  .sec-title{font-size:1.4rem}
-  .content{padding:14px 4% 60px}
-  .data-grid,.route-grid,.data-cards{grid-template-columns:1fr}
-  .verdict{grid-template-columns:1fr}
-  .verdict-col:first-child{border-right:none;border-bottom:1px solid var(--rule)}
-  .fuel-band{grid-template-columns:repeat(2,1fr)}
-  .fuel-cell{border-right:none;border-bottom:1px solid var(--rule)}
-  .spec-table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
-  #country-map{height:340px}
-  .changelog-entry{grid-template-columns:1fr;gap:4px}
-  #export-bar{padding:10px 16px}
-}
-@media print{
-  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
-  @page{margin:7mm;size:A4}
-  :root{--ink:#0d0e12;--paper:#dad2c0;--paper2:#edeae0;--amber:#b86800;--amber2:#e07800;--steeldk:#2a2f3a;--steelmd:#6a7080;--red-warn:#B91C1C;--green-ok:#059669}
-  html,body{overflow:visible!important}
-  body{font-size:7.5pt;background:#dad2c0}
-  .sticky-nav-unit{position:static!important}
-  .std-header{background:#0d0e12!important;padding:6px 10px!important;border-bottom:2px solid #e07800!important}
-  .std-title{color:#e07800!important;font-size:1.6rem!important}
-  .toc-bar{display:none!important}
-  .alert-strip{break-inside:avoid}
-  .sec-header{background:#2a2f3a!important;margin:8px 0 0!important;padding:5px 10px!important;break-after:avoid}
-  .sec-num{background:#b86800!important}
-  .content{padding:0 8px 10px!important}
-  .data-card,.route-card,.alert{break-inside:avoid}
-  .scenario{break-inside:auto}
-  .scenario h4,.scenario .scenario-meta{break-after:avoid}
-  .scenario .spec-table{break-inside:auto}
-  .scenario .spec-table thead{display:table-header-group}
-  .data-card.dark{background:#0d0e12!important}
-  .data-card.dark .data-card-value{color:#fff!important}
-  .spec-table th{background:#2a2f3a!important;color:#fff!important}
-  .spec-table tr:nth-child(even) td{background:#edeae0!important}
-  #country-map{display:none!important}
-  .map-tabs{display:none!important}
-  .map-attrib{display:none!important}
-  #export-bar{display:none!important}
-  .doc-footer{background:#0d0e12!important;padding:6px 10px!important}
-}
-</style>
-<link rel="stylesheet" href="LC76_Library.css">
-</head>
-<body>
-
+/* print: A4 with the library's margins (as R1 and R45) */
+@media print{@page{margin:7mm;size:A4 portrait}}
+</style></head>
+<body class="lc-std">
 <!-- ══ STICKY NAV UNIT ════════════════════════════════════ -->
-<div class="sticky-nav-unit">
-
-<header class="std-header">
-  <a href="index.html" class="lib-home-btn" title="Library Index">⌂ Index</a>
-  <div class="std-eyebrow">
-    <!-- [COUNTRY] flag: green / yellow / black / yellow / blue diagonal from bottom-left to top-right — simplified as horizontal bands -->
-    <span class="masthead-flag"><svg viewBox="0 0 44 28" style="width:44px;height:28px;display:block"><rect width="44" height="28" fill="#6a7080"/></svg><!-- TODO: [COUNTRY] flag SVG --></span>
-    <span style="margin-left:auto;white-space:nowrap">Country Profile · [NNN]<span class="mh-date">Last updated: [D Month YYYY]</span></span>
-  </div>
-  <h1 class="std-title">[Country Name]</h1>
-  <div class="std-local">[Official long-form name]</div>
-  <div class="std-sub">[One-line positioning subtitle]</div>
-</header>
-
-<nav class="toc-bar">
-  <span class="toc-label">Sections</span>
-  <a href="javascript:void(0)" onclick="document.getElementById('alerts').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">! Alerts</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s01').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">01. Entry</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s02').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">02. Borders</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s03').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">03. Vehicle</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s04').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">04. Season</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s05').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">05. Fuel</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s06').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">06. Parts</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s07').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">07. Roads</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s08').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">08. Security</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s09').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">09. Health</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s10').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">10. Camp Safety</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s11').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">11. Comms</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s12').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">12. Money</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s13').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">13. Parks &amp; Camping</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s14').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">14. [Key Region A]</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s15').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">15. [Key Region B]</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s16').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">16. Maps</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s17').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">17. [Route Option A]</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s18').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">18. [Route Option B]</a>
-  <a href="javascript:void(0)" onclick="document.getElementById('s19').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">19. Phrases</a>
-</nav>
-
-</div><!-- end sticky-nav-unit -->
-
-<div class="updated-banner">
-  <span>🗓 <strong>Last updated:</strong> 01 May 2026</span>
-  <span>· USD 1 ≈ TZS 2,620 · ZAR 1 ≈ TZS 144</span>
-  <span>· <a href="javascript:void(0)" onclick="document.getElementById('changelog').scrollIntoView({behavior:'smooth'});return false;">View changelog ↓</a></span>
+<div class="sticky-nav-unit lc-sticky"><header class="lc-mh"><a class="lib-home-btn" href="index.html" title="Library Index">⌂ Index</a><div class="lc-mh-eyebrow">
+<!-- [COUNTRY] flag: green / yellow / black / yellow / blue diagonal from bottom-left to top-right — simplified as horizontal bands -->
+<span class="masthead-flag"><svg style="width:44px;height:28px;display:block" viewbox="0 0 44 28"><rect fill="#6a7080" height="28" width="44"></rect></svg><!-- TODO: [COUNTRY] flag SVG --></span>
+<span style="margin-left:auto;white-space:nowrap">Country Profile · [NNN]<span class="mh-date">Last updated: [D Month YYYY]</span></span>
+</div><h1 class="lc-mh-title">[Country Name]</h1><p class="lc-mh-local">[Official long-form name]</p><p class="lc-mh-sub">[One-line positioning subtitle]</p></header><nav aria-label="Sections" class="toc-bar lc-menu"><span class="toc-label">Sections</span><a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('alerts').scrollIntoView({behavior:'smooth'});return false;">! Alerts</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s01').scrollIntoView({behavior:'smooth'});return false;">01. Entry</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s02').scrollIntoView({behavior:'smooth'});return false;">02. Borders</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s03').scrollIntoView({behavior:'smooth'});return false;">03. Vehicle</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s04').scrollIntoView({behavior:'smooth'});return false;">04. Season</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s05').scrollIntoView({behavior:'smooth'});return false;">05. Fuel</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s06').scrollIntoView({behavior:'smooth'});return false;">06. Parts</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s07').scrollIntoView({behavior:'smooth'});return false;">07. Roads</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s08').scrollIntoView({behavior:'smooth'});return false;">08. Security</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s09').scrollIntoView({behavior:'smooth'});return false;">09. Health</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s10').scrollIntoView({behavior:'smooth'});return false;">10. Camp Safety</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s11').scrollIntoView({behavior:'smooth'});return false;">11. Comms</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s12').scrollIntoView({behavior:'smooth'});return false;">12. Money</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s13').scrollIntoView({behavior:'smooth'});return false;">13. Parks &amp; Camping</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s14').scrollIntoView({behavior:'smooth'});return false;">14. [Key Region A]</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s15').scrollIntoView({behavior:'smooth'});return false;">15. [Key Region B]</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s16').scrollIntoView({behavior:'smooth'});return false;">16. Maps</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s17').scrollIntoView({behavior:'smooth'});return false;">17. [Route Option A]</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s18').scrollIntoView({behavior:'smooth'});return false;">18. [Route Option B]</a>
+<a class="toc-link" href="javascript:void(0)" onclick="document.getElementById('s19').scrollIntoView({behavior:'smooth'});return false;">19. Phrases</a>
+</nav></div><main class="lc-content"><div class="lc-updated">
+<span>🗓 <strong>Last updated:</strong> 01 May 2026</span>
+<span>· USD 1 ≈ TZS 2,620 · ZAR 1 ≈ TZS 144</span>
+<span>· <a class="lc-goto" href="javascript:void(0)" onclick="document.getElementById('changelog').scrollIntoView({behavior:'smooth'});return false;">View changelog ↓</a></span>
 </div>
-
-<main class="content">
-<div class="sec-header" id="alerts" style="background:#fff4f0;border-left-color:var(--red-warn);">
-  <span class="sec-num" style="background:var(--red-warn);color:#fff;">!</span>
-  <span class="sec-title" style="color:#7a1010;">Critical Field Notices — [COUNTRY]</span>
-  <span class="sec-sub" style="color:#B91C1C;">Read Before Entering</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s01">
-  <span class="sec-num">01</span>
-  <span class="sec-title">Entry &amp; Visas</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note">
-  <strong>Data verified: [DATE] &middot; prices, fees and posture indicative only.</strong>
-  Evidence grades follow the R35 &sect;8 convention (V / M / S). This section carries perishable
+<h2 class="lc-section" id="alerts">
+<span class="lc-section-num">!</span>
+<span>Critical Field Notices — [COUNTRY]</span>
+<span class="lc-section-sub lc-bad">Read Before Entering</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s01">
+<span class="lc-section-num">01</span>
+<span>Entry &amp; Visas</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">
+<strong>Data verified: [DATE] · prices, fees and posture indicative only.</strong>
+  Evidence grades follow the R35 §8 convention (V / M / S). This section carries perishable
   data and is re-verified at the EX-10 T-6 pre-departure refresh.
 </div>
-
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s02">
-  <span class="sec-num">02</span>
-  <span class="sec-title">Border Crossings</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note">
-  <strong>Data verified: [DATE] &middot; prices, fees and posture indicative only.</strong>
-  Evidence grades follow the R35 &sect;8 convention (V / M / S). This section carries perishable
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s02">
+<span class="lc-section-num">02</span>
+<span>Border Crossings</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">
+<strong>Data verified: [DATE] · prices, fees and posture indicative only.</strong>
+  Evidence grades follow the R35 §8 convention (V / M / S). This section carries perishable
   data and is re-verified at the EX-10 T-6 pre-departure refresh.
 </div>
-
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s03">
-  <span class="sec-num">03</span>
-  <span class="sec-title">Vehicle Documents</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note">
-  <strong>Data verified: [DATE] &middot; prices, fees and posture indicative only.</strong>
-  Evidence grades follow the R35 &sect;8 convention (V / M / S). This section carries perishable
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s03">
+<span class="lc-section-num">03</span>
+<span>Vehicle Documents</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">
+<strong>Data verified: [DATE] · prices, fees and posture indicative only.</strong>
+  Evidence grades follow the R35 §8 convention (V / M / S). This section carries perishable
   data and is re-verified at the EX-10 T-6 pre-departure refresh.
 </div>
-
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s04">
-  <span class="sec-num">04</span>
-  <span class="sec-title">Best Season &amp; Timing</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s05">
-  <span class="sec-num">05</span>
-  <span class="sec-title">Fuel</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s04">
+<span class="lc-section-num">04</span>
+<span>Best Season &amp; Timing</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s05">
+<span class="lc-section-num">05</span>
+<span>Fuel</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
 <!-- ══ 06 PARTS & SERVICEABILITY ═══════════════════════════ -->
-<div class="sec-header" id="s06">
-  <span class="sec-num">06</span>
-  <span class="sec-title">Parts &amp; Serviceability</span>
-  <span class="sec-sub">1HZ &middot; tyres &middot; Victron &middot; fuel quality</span>
-</div>
-
-<div class="alert alert-note">
-  <strong>Data verified: [DATE] &middot; prices, dealer names and stock claims indicative only.</strong>
-  Evidence grades follow the R35 &sect;8 convention &mdash; <strong>[V]</strong> verified, <strong>[M]</strong> multiple
+<h2 class="lc-section" id="s06">
+<span class="lc-section-num">06</span>
+<span>Parts &amp; Serviceability</span>
+<span class="lc-section-sub">1HZ · tyres · Victron · fuel quality</span>
+</h2>
+<div class="lc-alert lc-alert--caution">
+<strong>Data verified: [DATE] · prices, dealer names and stock claims indicative only.</strong>
+  Evidence grades follow the R35 §8 convention — <strong>[V]</strong> verified, <strong>[M]</strong> multiple
   consistent reports, <strong>[S]</strong> single/unverified. Perishable detail is re-verified at the EX-10 T-6 refresh;
   the structural posture below is durable. <em>This marker is mandatory at the head of every perishable section (OI-37).</em>
 </div>
-
-<p class="prose">Expedition-readiness view: what can be sourced or serviced in-country, and what must be carried or deferred to South Africa. Feeds the R3 consumables ledger (EX-8). Open with a one-sentence verdict for [COUNTRY].</p>
-
-<div class="subsec"><span class="subsec-title">1HZ / Toyota parts &amp; workshops</span><span class="subsec-tag">[network shape]</span></div>
-<p class="prose">Where Toyota is represented; where the genuinely useful independent workshops are; what the 70-Series culture is like. State the durable point explicitly: routine consumables versus 1HZ <em>injection</em> parts, which are not a shelf item anywhere north of South Africa. Reference the Jun 2026 VE-pump and injector overhaul as an asset to protect (R24 fuel discipline), not a system to test.</p>
-
-<div class="table-scroll">
-<table class="spec-table">
-  <thead><tr><th>Item</th><th>In [COUNTRY]?</th><th>Posture</th></tr></thead>
-  <tbody>
-    <tr><td>Engine oil, common filters (oil/air/fuel)</td><td class="ok">[  ]</td><td>[  ]</td></tr>
-    <tr><td>Belts, hoses, general wear items</td><td class="ok">[  ]</td><td>Carry the critical belt set regardless &mdash; interference engine.</td></tr>
-    <tr><td>1HZ injection parts (VE pump, injectors, nozzles)</td><td class="warn">[  ]</td><td>[  ]</td></tr>
-    <tr><td>Suspension (OME-spec), diff &amp; clutch parts</td><td class="warn">[  ]</td><td>[  ]</td></tr>
-    <tr><td>Diesel / turbo specialist workshop</td><td class="warn">[  ]</td><td>[  ]</td></tr>
-  </tbody>
+<p>Expedition-readiness view: what can be sourced or serviced in-country, and what must be carried or deferred to South Africa. Feeds the R3 consumables ledger (EX-8). Open with a one-sentence verdict for [COUNTRY].</p>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">1HZ / Toyota parts &amp; workshops</span> <span class="lc-badge" data-was="span.subsec-tag">[network shape]</span></h3>
+<p>Where Toyota is represented; where the genuinely useful independent workshops are; what the 70-Series culture is like. State the durable point explicitly: routine consumables versus 1HZ <em>injection</em> parts, which are not a shelf item anywhere north of South Africa. Reference the Jun 2026 VE-pump and injector overhaul as an asset to protect (R24 fuel discipline), not a system to test.</p>
+<div class="lc-table-wrap">
+<table class="lc-table">
+<thead><tr><th>Item</th><th>In [COUNTRY]?</th><th>Posture</th></tr></thead>
+<tbody>
+<tr><td>Engine oil, common filters (oil/air/fuel)</td><td class="lc-good">[  ]</td><td>[  ]</td></tr>
+<tr><td>Belts, hoses, general wear items</td><td class="lc-good">[  ]</td><td class="lc-long">Carry the critical belt set regardless — interference engine.</td></tr>
+<tr><td>1HZ injection parts (VE pump, injectors, nozzles)</td><td class="lc-bad">[  ]</td><td>[  ]</td></tr>
+<tr><td>Suspension (OME-spec), diff &amp; clutch parts</td><td class="lc-bad">[  ]</td><td>[  ]</td></tr>
+<tr><td>Diesel / turbo specialist workshop</td><td class="lc-bad">[  ]</td><td>[  ]</td></tr>
+</tbody>
 </table>
 </div>
-
-<div class="subsec"><span class="subsec-title">Tyres &mdash; 265/75R16 BFG KO3, fitted</span><span class="subsec-tag">buy in RSA</span></div>
-<p class="prose">Fitment and repair availability; brand-matched all-terrains almost never available on demand. Standing posture: enter on good rubber bought in South Africa, carry a sound full-size spare, plug kit and compressor; the 265/75R16 BFG KO3 set (RA-9) was fitted at home on 17 Sep 2026 (&ge;5,000 km proving). Name the <em>country-specific</em> tyre hazard &mdash; sharp rock, thorn, sand, corrugation &mdash; because that is what changes the carried kit.</p>
-
-<div class="subsec"><span class="subsec-title">Victron / LiFePO4 support</span><span class="subsec-tag">[availability]</span></div>
-<p class="prose">Whether an off-grid solar trade exists and stocks Victron; note that solar installers know the components but not the vehicle fitment. Standing posture: carry spare fuses and a VE.Direct cable, know the R26 and R7 fault trees, carry the commissioning charge profile (R7) so a workshop is handed the right settings &mdash; temperature compensation and equalisation stay OFF.</p>
-
-<div class="subsec"><span class="subsec-title">Fuel quality</span><span class="subsec-tag">see also &sect;07 Fuel</span></div>
-<p class="prose">Lead with the durable fact: the 1HZ is indifferent to sulphur grade &mdash; indirect injection, mechanically governed, no DPF, no common-rail tolerances. The real risks are water and particulate contamination and low pump turnover. State the country-specific concern, then the discipline: pre-filter and water separator, drain schedule, spare filters, log every fill for the R3 ledger and the R23 &sect;7 review. Doctrine owned by R24.</p>
-
-<div class="alert alert-info">
-  <strong>Serviceability verdict &mdash; [COUNTRY].</strong> Green for [  ]; amber for [  ]; red for [  ]. Net posture in one sentence.
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Tyres — 265/75R16 BFG KO3, fitted</span> <span class="lc-badge" data-was="span.subsec-tag">buy in RSA</span></h3>
+<p>Fitment and repair availability; brand-matched all-terrains almost never available on demand. Standing posture: enter on good rubber bought in South Africa, carry a sound full-size spare, plug kit and compressor; the 265/75R16 BFG KO3 set (RA-9) was fitted at home on 17 Sep 2026 (≥5,000 km proving). Name the <em>country-specific</em> tyre hazard — sharp rock, thorn, sand, corrugation — because that is what changes the carried kit.</p>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Victron / LiFePO4 support</span> <span class="lc-badge" data-was="span.subsec-tag">[availability]</span></h3>
+<p>Whether an off-grid solar trade exists and stocks Victron; note that solar installers know the components but not the vehicle fitment. Standing posture: carry spare fuses and a VE.Direct cable, know the R26 and R7 fault trees, carry the commissioning charge profile (R7) so a workshop is handed the right settings — temperature compensation and equalisation stay OFF.</p>
+<h3 data-was="div.subsec"><span data-was="span.subsec-title">Fuel quality</span> <span class="lc-badge" data-was="span.subsec-tag">see also §07 Fuel</span></h3>
+<p>Lead with the durable fact: the 1HZ is indifferent to sulphur grade — indirect injection, mechanically governed, no DPF, no common-rail tolerances. The real risks are water and particulate contamination and low pump turnover. State the country-specific concern, then the discipline: pre-filter and water separator, drain schedule, spare filters, log every fill for the R3 ledger and the R23 §7 review. Doctrine owned by R24.</p>
+<div class="lc-alert">
+<strong>Serviceability verdict — [COUNTRY].</strong> Green for [  ]; amber for [  ]; red for [  ]. Net posture in one sentence.
 </div>
-
-<div class="xref-bar">
-  <span class="xref-label">See also</span>
-  <a href="LC76_Spares_Tools.html" class="xref-pill">R3 &middot; Spares &amp; Tools</a>
-  <a href="LC76_Electrical_Wiring_Guide.html" class="xref-pill">R26 &middot; Electrical</a>
-  <a href="LC76_LiFePO4_System_Report.html" class="xref-pill">R7 &middot; LiFePO4</a>
-  <a href="LC76_Tyre_Management_Guide.html" class="xref-pill">R14 &middot; Tyres</a>
-  <a href="LC76_Wheel_Tyre_Field_Procedures.html" class="xref-pill">R40 &middot; Wheel &amp; Tyre</a>
-  <a href="LC76_Fuel_System_Guide.html" class="xref-pill">R24 &middot; Fuel System</a>
-</div>
-
-<div class="sec-header" id="s07">
-  <span class="sec-num">07</span>
-  <span class="sec-title">Roads</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s08">
-  <span class="sec-num">08</span>
-  <span class="sec-title">Security</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note">
-  <strong>Data verified: [DATE] &middot; prices, fees and posture indicative only.</strong>
-  Evidence grades follow the R35 &sect;8 convention (V / M / S). This section carries perishable
+<nav aria-label="Related pages" class="lc-xref xref-bar">
+<span class="lc-xref-label">See also</span>
+<a class="xref-pill" href="LC76_Spares_Tools.html">R3 · Spares &amp; Tools</a>
+<a class="xref-pill" href="LC76_Electrical_Wiring_Guide.html">R26 · Electrical</a>
+<a class="xref-pill" href="LC76_LiFePO4_System_Report.html">R7 · LiFePO4</a>
+<a class="xref-pill" href="LC76_Tyre_Management_Guide.html">R14 · Tyres</a>
+<a class="xref-pill" href="LC76_Wheel_Tyre_Field_Procedures.html">R40 · Wheel &amp; Tyre</a>
+<a class="xref-pill" href="LC76_Fuel_System_Guide.html">R24 · Fuel System</a>
+</nav>
+<h2 class="lc-section" id="s07">
+<span class="lc-section-num">07</span>
+<span>Roads</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s08">
+<span class="lc-section-num">08</span>
+<span>Security</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">
+<strong>Data verified: [DATE] · prices, fees and posture indicative only.</strong>
+  Evidence grades follow the R35 §8 convention (V / M / S). This section carries perishable
   data and is re-verified at the EX-10 T-6 pre-departure refresh.
 </div>
-
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s09">
-  <span class="sec-num">09</span>
-  <span class="sec-title">Health</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s10">
-  <span class="sec-num">10</span>
-  <span class="sec-title">Camp Safety &amp; Wildlife</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s11">
-  <span class="sec-num">11</span>
-  <span class="sec-title">Communications</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s12">
-  <span class="sec-num">12</span>
-  <span class="sec-title">Money &amp; Currency</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note">
-  <strong>Data verified: [DATE] &middot; prices, fees and posture indicative only.</strong>
-  Evidence grades follow the R35 &sect;8 convention (V / M / S). This section carries perishable
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s09">
+<span class="lc-section-num">09</span>
+<span>Health</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s10">
+<span class="lc-section-num">10</span>
+<span>Camp Safety &amp; Wildlife</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s11">
+<span class="lc-section-num">11</span>
+<span>Communications</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s12">
+<span class="lc-section-num">12</span>
+<span>Money &amp; Currency</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">
+<strong>Data verified: [DATE] · prices, fees and posture indicative only.</strong>
+  Evidence grades follow the R35 §8 convention (V / M / S). This section carries perishable
   data and is re-verified at the EX-10 T-6 pre-departure refresh.
 </div>
-
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s13">
-  <span class="sec-num">13</span>
-  <span class="sec-title">National Parks &amp; Camping</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note">
-  <strong>Data verified: [DATE] &middot; prices, fees and posture indicative only.</strong>
-  Evidence grades follow the R35 &sect;8 convention (V / M / S). This section carries perishable
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s13">
+<span class="lc-section-num">13</span>
+<span>National Parks &amp; Camping</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">
+<strong>Data verified: [DATE] · prices, fees and posture indicative only.</strong>
+  Evidence grades follow the R35 §8 convention (V / M / S). This section carries perishable
   data and is re-verified at the EX-10 T-6 pre-departure refresh.
 </div>
-
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s14">
-  <span class="sec-num">14</span>
-  <span class="sec-title">[Key Region A] — Highlights</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s15">
-  <span class="sec-num">15</span>
-  <span class="sec-title">[Key Region B] — Highlights</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s16">
-  <span class="sec-num">16</span>
-  <span class="sec-title">[COUNTRY] — Interactive Maps</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s17">
-  <span class="sec-num">17</span>
-  <span class="sec-title">[Key Region A] Route Guide</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s18">
-  <span class="sec-num">18</span>
-  <span class="sec-title">Southern Circuit Route Guide</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-<div class="sec-header" id="s19">
-  <span class="sec-num">19</span>
-  <span class="sec-title">Essential Phrases</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="alert alert-note" style="margin:14px 0">TEMPLATE &mdash; replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
-
-</main><!-- end content -->
-
-<!-- ── CHANGELOG ──────────────────────────────────────────── -->
-<div class="sec-header" id="changelog">
-  <span class="sec-num">LOG</span>
-  <span class="sec-title">Changelog</span>
-  <span class="sec-sub">[subtitle]</span>
-</div>
-
-<div class="content" style="padding-top:12px;padding-bottom:40px;">
-<p class="prose">All material changes to this profile are recorded here. Add new entries at the top with date, tag, and brief note.</p>
-
-<div style="margin-top:14px;">
-  <div class="changelog-entry">
-    <div class="cl-date">2026-05-01</div>
-    <div><span class="cl-tag new">New</span></div>
-    <div class="cl-note"><strong>Document created.</strong> Full [COUNTRY] country profile compiled — 18 sections covering entry/visa, borders, vehicle documents, seasonal timing, fuel, roads, security, health, camp safety, communications, money, parks/camping, northern and southern highlights (with human history, flora/vegetation, conservation sections), interactive map, northern and southern GPX route guides, and Swahili phrases. Wildebeest migration monthly position table included. Park fees based on TANAPA 2025/26 rates — verify before travel.</div>
-  </div>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s14">
+<span class="lc-section-num">14</span>
+<span>[Key Region A] — Highlights</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s15">
+<span class="lc-section-num">15</span>
+<span>[Key Region B] — Highlights</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s16">
+<span class="lc-section-num">16</span>
+<span>[COUNTRY] — Interactive Maps</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s17">
+<span class="lc-section-num">17</span>
+<span>[Key Region A] Route Guide</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s18">
+<span class="lc-section-num">18</span>
+<span>Southern Circuit Route Guide</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="s19">
+<span class="lc-section-num">19</span>
+<span>Essential Phrases</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<div class="lc-alert lc-alert--caution">TEMPLATE — replace with this section's content. Component patterns available: <code>data-grid</code>/<code>data-card</code>, <code>table-scroll</code>/<code>spec-table</code>, <code>callout</code>, <code>alert alert-note</code>/<code>alert-warn</code>. Do NOT publish GPS for sensitive sites (rock art, villages, rhino, boma).</div>
+<h2 class="lc-section" id="changelog">
+<span class="lc-section-num">LOG</span>
+<span>Changelog</span>
+<span class="lc-section-sub">[subtitle]</span>
+</h2>
+<p>All material changes to this profile are recorded here. Add new entries at the top with date, tag, and brief note.</p>
+<div>
+<div class="lc-log">
+<div class="lc-log-date">2026-05-01</div>
+<div><span class="lc-badge lc-badge--ok">New</span></div>
+<div class="lc-log-note"><strong>Document created.</strong> Full [COUNTRY] country profile compiled — 18 sections covering entry/visa, borders, vehicle documents, seasonal timing, fuel, roads, security, health, camp safety, communications, money, parks/camping, northern and southern highlights (with human history, flora/vegetation, conservation sections), interactive map, northern and southern GPX route guides, and Swahili phrases. Wildebeest migration monthly position table included. Park fees based on TANAPA 2025/26 rates — verify before travel.</div>
 </div>
 </div>
-
-<!-- ── EXPORT BAR ──────────────────────────────────────────── -->
 <div id="export-bar">
   Export:
-  <button class="export-btn-inline" onclick="window.print()">⎙ Print / Save PDF</button>
-  <button class="export-btn-inline" id="copy-btn" onclick="navigator.clipboard.writeText(document.body.innerText).then(()=>{this.textContent='✓ Copied';setTimeout(()=>this.textContent='⧉ Copy text',2000})">⧉ Copy text</button>
-</div>
+  <button class="lc-print-btn" onclick="window.print()">⎙ Print / Save PDF</button>
+<button class="lc-print-btn" id="copy-btn" onclick="navigator.clipboard.writeText(document.body.innerText).then(()=&gt;{this.textContent='✓ Copied';setTimeout(()=&gt;this.textContent='⧉ Copy text',2000})">⧉ Copy text</button>
+</div><div class="lc-note lc-doc-foot">
+<div><strong>[COUNTRY] Overland Profile · 006</strong> · LC76 Overland Reference Library</div>
+<div>Vehicle: LC76 SW 1HZ · HZJ76R · SA-plated · RHD</div>
+<div>Compiled: 01 May 2026 · Sources: TANAPA 2025/26, [COUNTRY] Immigration, iOverlander Apr 2026</div>
+<div>Verify all fees, visa requirements, and park conditions before travel — changes frequently</div>
+<div><strong>overlandslabs.github.io/Consumption</strong></div>
+</div></main><!-- end sticky-nav-unit -->
+
+<!-- end content -->
+<!-- ── CHANGELOG ──────────────────────────────────────────── -->
+
+
+<!-- ── EXPORT BAR ──────────────────────────────────────────── -->
 
 <!-- ── FOOTER ─────────────────────────────────────────────── -->
-<div class="doc-footer">
-  <div><strong>[COUNTRY] Overland Profile · 006</strong> · LC76 Overland Reference Library</div>
-  <div>Vehicle: LC76 SW 1HZ · HZJ76R · SA-plated · RHD</div>
-  <div>Compiled: 01 May 2026 · Sources: TANAPA 2025/26, [COUNTRY] Immigration, iOverlander Apr 2026</div>
-  <div>Verify all fees, visa requirements, and park conditions before travel — changes frequently</div>
-  <div><strong>overlandslabs.github.io/Consumption</strong></div>
-</div>
 
 <script>
 var map, currentView = 'overview';

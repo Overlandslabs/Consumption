@@ -89,7 +89,7 @@ SEEN_JS = r"""() => {
   // the date 'Last updated: D Month YYYY' in .mh-date.
   const DATE = /Last updated:?\s*\d{1,2}\s+[A-Z][a-z]+\s+\d{4}/;
   const W = document.documentElement.scrollWidth, H = document.documentElement.scrollHeight;
-  const menu = document.querySelector('.toc-bar') || document.querySelector('.sticky-wrap nav.toc');   // owner, 9 Dec 2026: an old page's menu written as nav.toc (R20) is the same section menu
+  const menu = document.querySelector('.toc-bar') || document.querySelector(':is(.sticky-wrap,#sticky-nav) nav.toc');   // owner, 9 Dec 2026: an old page's menu written as nav.toc (R20) is the same section menu
   const skip = el => (menu && menu.contains(el)) ||
                      (el.closest('a.lib-home-btn[href$="index.html"]'));
   const rgba = s => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null;
