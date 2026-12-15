@@ -1419,14 +1419,26 @@ def convert(ch):
             if sib.name == 'h2': break
             nodes.append(sib)
         return nodes
+    def strip_nodes(h):   # batch 5 (R29): on the phone standard the id sits on the section heading, not on a wrapper round the section
+        nodes = [h]
+        for sib in h.find_next_siblings():
+            if sib.name == 'h2' or set(sib.get('class') or []) & {'section-head', 'sec-header'}: break
+            nodes.append(sib)
+        return nodes
     if ch.get('section'):   # one section of a page: its own heading goes, the chapter opener carries the title
         main = body.find(id=ch['section'])
+        if main is not None and 'section-head' in (main.get('class') or []):
+            w_ = soup.new_tag('div'); w_['id'] = main['id']; del main['id']; main.insert_before(w_)
+            for x in strip_nodes(main): w_.append(x.extract())
+            main = w_
         for x in main.find_all(class_='section-head', limit=1): x.decompose()
         lib = page_title(ch['file'])
         ch['sec_of'] = lib
     for d in ch['drop']:
         e = main.find(id=d)
-        if e is not None and e.name != 'h2': e.decompose()
+        if e is not None and 'section-head' in (e.get('class') or []):
+            for x in strip_nodes(e): x.decompose()
+        elif e is not None and e.name != 'h2': e.decompose()
     for h3 in main.find_all('h3'):   # a library h3 that names the untitled card under it is the module heading (field fixes)
         nx = h3.find_next_sibling()
         if nx is not None and nx.name == 'div' and 'card' in (nx.get('class') or []) and not nx.find(class_='card-title'):
