@@ -167,7 +167,7 @@
     // on a short screen only the menu stays pinned, so a jump stops below the menu alone
     // a masthead taller than a quarter of the screen (a large iPhone Text Size) scrolls
     // away too, and only the menu stays pinned, as on a short screen (9 Dec 2026)
-    var tall=m>window.innerHeight*0.25;
+    var tall=u.offsetHeight>window.innerHeight*0.25;   // the whole pinned bar, masthead and menu, keeps under a quarter (S12; batch 6)
     root.classList.toggle('lc-mh-scroll',tall);
     var short=tall||(window.matchMedia&&window.matchMedia('(max-height:500px)').matches);
     root.style.setProperty('--lc-sticky-h',((short?u.offsetHeight-m:u.offsetHeight)+6)+'px');
