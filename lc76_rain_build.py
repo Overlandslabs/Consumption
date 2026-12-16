@@ -165,6 +165,11 @@ def load():
                 errs.append(f'{where}: enso zone must be one of {ZONES}')
             if not a.get('station_page', '').startswith('https://'):
                 errs.append(f'{where}: no source page for the rainfall')
+            pos = a.get('position') or {}
+            if not (isinstance(pos.get('lat'), (int, float)) and isinstance(pos.get('lon'), (int, float)) and pos.get('source')):
+                errs.append(f'{where}: position needs lat, lon and source')
+            if bool(a.get('mm_source')) != bool(a.get('mm_source_why')):
+                errs.append(f'{where}: mm_source and mm_source_why go together')
             if a.get('note') and not a.get('note_source'):
                 errs.append(f'{where}: a note without its source')
             for f in ('cyclone',):
