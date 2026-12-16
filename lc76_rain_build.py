@@ -14,7 +14,8 @@ LC76_Rain_Season_Card.html between marker comments
 (<!-- gen:NAME --> ... <!-- /gen:NAME -->):
   legend    the key: what each colour means (the rule's words)
   outlook   'This year' — the perishable outlook lines, with the date checked
-  glance    the seasonal calendar grid: every area by month, by country
+  glance    the seasonal calendar grid: every area by month, five levels, mm in
+            each cell, the wettest month framed (owner, 16 Dec 2026)
   printnotes  the area notes, shown on paper only (the detail cards are not printed)
   south     the Southern Africa country cards (months in words, notes)
   east      the East Africa country cards
@@ -71,6 +72,34 @@ def classify(mm):
     return out
 
 
+LEVELS = [(150, 'vwet', 'very wet, 150 mm or more'), (100, 'wet', 'wet, 100–149 mm'),
+          (50, 'some', 'some rain, 50–99 mm'), (25, 'light', 'light rain, 25–49 mm'), (0, 'dry', 'dry, under 25 mm')]
+LEVEL_FILL = {'vwet': '#7a1414', 'wet': '#B91C1C', 'some': '#a84d00', 'light': '#3f7615', 'dry': '#036a4c'}
+
+
+def level(v):
+    for lo, key, words in LEVELS:
+        if v >= lo:
+            return key, words
+
+
+def chart(a):
+    """Twelve bars of average rainfall, mm above each, month letter under (a rough drawing, DG S12.4)."""
+    mm = a['mm']; top = max(max(mm), 1); h = 80; w = 26; x0 = 18
+    parts = [f'<svg class="lc-fig" viewBox="0 0 360 132" role="img" aria-label="Average rainfall, mm: '
+             + e('; '.join(f'{MONTH_FULL[i]} {v}' for i, v in enumerate(mm))) + '" xmlns="http://www.w3.org/2000/svg">',
+             f'<line x1="12" y1="{16 + h}" x2="348" y2="{16 + h}" stroke="#6a7080" stroke-width="1"/>']
+    for i, v in enumerate(mm):
+        bh = round(h * v / top); x = x0 + i * 27; y = 16 + h - bh
+        parts.append(f'<rect x="{x}" y="{y}" width="{w - 4}" height="{bh}" fill="{LEVEL_FILL[level(v)[0]]}"/>')
+        parts.append(f'<text x="{x + (w - 4) / 2}" y="{y - 3}" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-size="12" '
+                     f'font-weight="{600 if v == top else 400}" fill="#0d0e12">{v}</text>')
+        parts.append(f'<text x="{x + (w - 4) / 2}" y="{16 + h + 16}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="#4b5160">{MON[i][0]}</text>')
+    parts.append('</svg>')
+    return ('<figure class="lc-figure">' + ''.join(parts)
+            + f'<p class="lc-note">Average rainfall, mm a month; the wettest month in bold. Source: <a href="{e(a["station_page"])}">{e(a["station"])} rainfall page</a></p></figure>')
+
+
 def ranges(months):
     """[1,2,3,11,12] -> 'Nov–Mar' (wrapping the year end)."""
     if not months:
@@ -93,21 +122,15 @@ def ranges(months):
     return ', '.join(txt)
 
 
-def band(kinds, label):
-    words = '; '.join(f'{MONTH_FULL[i]} {KIND[k][1].lower()}' for i, k in enumerate(kinds))
-    segs = ''.join(f'<div class="lc-band-seg lc-band-seg--{KIND[k][0]}">{MON[i][0]}</div>'
-                   for i, k in enumerate(kinds))
-    return (f'<div class="lc-band rs-months" role="img" aria-label="{e(label)}: {e(words)}">'
-            f'{segs}</div>')
-
-
 def area_rows(a, kinds):
     rows = []
     for k in ('wet', 'showers', 'dry'):
         ms = [i + 1 for i, x in enumerate(kinds) if x == k]
         rows.append((KIND[k][1], ranges(ms) or 'none', None))
-    wettest = a['mm'].index(max(a['mm']))
-    rows.append(('Wettest month', f"{MONTH_FULL[wettest]}, about {a['mm'][wettest]} mm", None))
+    top = max(a['mm'])
+    peaks = [MONTH_FULL[i] for i, v in enumerate(a['mm']) if v == top]
+    rows.append(('Wettest month' if len(peaks) == 1 else 'Wettest months', f"{' and '.join(peaks)}, about {top} mm", None))
+    rows.append(('Year', f"about {sum(a['mm'])} mm", None))
     if a.get('cyclone'):
         rows.append(('Cyclone season', ranges(a['cyclone']), 'Météo-France La Réunion — see Cyclones and snow'))
     if a.get('note'):
@@ -162,15 +185,15 @@ def build(d, places):
     g = {}
     # legend
     lg = ['<div class="lc-card"><h3 class="lc-card-title">What the colours mean</h3><div class="lc-card-body">']
-    for k, rk in (('wet', 'avoid'), ('showers', 'care'), ('dry', 'go')):
-        lg.append(row(KIND[k][1], d['rule'][rk]))
+    for lo, key, words in LEVELS:
+        lg.append(f'<div class="lc-row"><span class="lc-row-label"><span class="lc-cal-c lc-cal-c--{key} rs-swatch" aria-hidden="true"></span>{e(words.split(",")[0].capitalize())}</span>'
+                  f'<span class="lc-row-value">{e(words.split(", ")[1])}</span></div>')
+    lg.append(row('Framed', 'the area\'s wettest month (all of them, where two are equal)'))
+    lg.append(row('In each area\'s detail', 'the same months in three groups: wet — main rains (100 mm or more), some rain (50–99), little rain (under 50)', d['rule']['avoid']))
     lg.append(row('Rain is not roads', d['rule']['why']))
     rs = d['rain_source']
     lg.append(row('Rain figures', rs['name'], f"{rs['what']}. Read {rs['read']}. {rs['confidence']}"))
     lg.append('</div></div>')
-    lg.append('<div class="lc-legend"><span><i style="background:#036a4c;width:14px;height:14px"></i>Little rain</span>'
-              '<span><i style="background:#a84d00;width:14px;height:14px"></i>Some rain</span>'
-              '<span><i style="background:#B91C1C;width:14px;height:14px"></i>Wet — main rains</span></div>')
     g['legend'] = '\n'.join(lg)
     # outlook
     o = d['outlook']
@@ -181,7 +204,6 @@ def build(d, places):
     ol.append('</div></div>')
     g['outlook'] = '\n'.join(ol)
     # glance — the seasonal calendar grid (owner, 16 Dec 2026: 'Grid as the main view')
-    MARK = {'wet': '●', 'showers': '○', 'dry': ''}
     letters = ('<div class="lc-cal-months" aria-hidden="true"><span></span>'
                + ''.join(f'<span>{m[0]}</span>' for m in MON) + '</div>')
     gl = ['<div class="lc-cal">']
@@ -191,12 +213,13 @@ def build(d, places):
                   f'<a class="lc-goto" href="#c-{cid}" aria-label="{e(c["country"])} details">details</a></div>')
         gl.append(letters)
         for a in c['areas']:
-            k = classify(a['mm'])
-            words = '; '.join(f'{MONTH_FULL[i]} {KIND[x][1].lower()}' for i, x in enumerate(k))
+            top = max(a['mm'])
+            words = '; '.join(f'{MONTH_FULL[i]} {v} mm, {level(v)[1].split(",")[0]}' + (' (wettest)' if v == top else '')
+                              for i, v in enumerate(a['mm']))
+            cells = ''.join(f'<span class="lc-cal-c lc-cal-c--{level(v)[0]}{" lc-cal-c--peak" if v == top else ""}" aria-hidden="true">{v}</span>'
+                            for i, v in enumerate(a['mm']))
             gl.append(f'<div class="lc-cal-row" role="img" aria-label="{e(a["name"])}: {e(words)}">'
-                      f'<span class="lc-cal-name" aria-hidden="true">{e(a["name"])}</span>'
-                      + ''.join(f'<span class="lc-cal-c lc-cal-c--{KIND[x][0]}" aria-hidden="true">{MARK[x]}</span>' for x in k)
-                      + '</div>')
+                      f'<span class="lc-cal-name" aria-hidden="true">{e(a["name"])}</span>{cells}</div>')
     gl.append('</div>')
     g['glance'] = '\n'.join(gl)
     # country cards
@@ -218,7 +241,7 @@ def build(d, places):
                 line = f'Main rains: {wet}' if wet else (f'No main rains; some rain {some}' if some else 'Little rain all year')
                 out.append(f'<details class="lc-card"><summary class="lc-card-title"><span class="lc-summary-text">{e(a["name"])}'
                            f'<span class="lc-sub">{e(line)}</span></span><span class="lc-summary-end"><span aria-hidden="true">▼</span></span></summary>'
-                           f'<div class="lc-card-body"><p class="lc-note">{e(st)} · <a href="{e(a["station_page"])}">rainfall page</a></p>{band(k, a["name"])}')
+                           f'<div class="lc-card-body"><p class="lc-note">{e(st)}</p>{chart(a)}')
                 for lab, val, sub in area_rows(a, k):
                     out.append(row(lab, val, sub))
                 z = d['enso_zones'][a['enso']]
