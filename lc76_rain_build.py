@@ -89,12 +89,11 @@ def chart(a):
     parts = [f'<svg class="lc-fig" viewBox="0 0 360 132" role="img" aria-label="Average rainfall, mm: '
              + e('; '.join(f'{MONTH_FULL[i]} {v}' for i, v in enumerate(mm))) + '" xmlns="http://www.w3.org/2000/svg">',
              f'<line x1="12" y1="{16 + h}" x2="348" y2="{16 + h}" stroke="#6a7080" stroke-width="1"/>']
-    peak = mm.index(max(mm))
     for i, v in enumerate(mm):
         bh = round(h * v / top); x = x0 + i * 27; y = 16 + h - bh
         parts.append(f'<rect x="{x}" y="{y}" width="{w - 4}" height="{bh}" fill="{LEVEL_FILL[level(v)[0]]}"/>')
         parts.append(f'<text x="{x + (w - 4) / 2}" y="{y - 3}" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-size="12" '
-                     f'font-weight="{600 if i == peak else 400}" fill="#0d0e12">{v}</text>')
+                     f'font-weight="{600 if v == top else 400}" fill="#0d0e12">{v}</text>')
         parts.append(f'<text x="{x + (w - 4) / 2}" y="{16 + h + 16}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="#4b5160">{MON[i][0]}</text>')
     parts.append('</svg>')
     return ('<figure class="lc-figure">' + ''.join(parts)
@@ -123,21 +122,14 @@ def ranges(months):
     return ', '.join(txt)
 
 
-def band(kinds, label):
-    words = '; '.join(f'{MONTH_FULL[i]} {KIND[k][1].lower()}' for i, k in enumerate(kinds))
-    segs = ''.join(f'<div class="lc-band-seg lc-band-seg--{KIND[k][0]}">{MON[i][0]}</div>'
-                   for i, k in enumerate(kinds))
-    return (f'<div class="lc-band rs-months" role="img" aria-label="{e(label)}: {e(words)}">'
-            f'{segs}</div>')
-
-
 def area_rows(a, kinds):
     rows = []
     for k in ('wet', 'showers', 'dry'):
         ms = [i + 1 for i, x in enumerate(kinds) if x == k]
         rows.append((KIND[k][1], ranges(ms) or 'none', None))
-    wettest = a['mm'].index(max(a['mm']))
-    rows.append(('Wettest month', f"{MONTH_FULL[wettest]}, about {a['mm'][wettest]} mm", None))
+    top = max(a['mm'])
+    peaks = [MONTH_FULL[i] for i, v in enumerate(a['mm']) if v == top]
+    rows.append(('Wettest month' if len(peaks) == 1 else 'Wettest months', f"{' and '.join(peaks)}, about {top} mm", None))
     rows.append(('Year', f"about {sum(a['mm'])} mm", None))
     if a.get('cyclone'):
         rows.append(('Cyclone season', ranges(a['cyclone']), 'Météo-France La Réunion — see Cyclones and snow'))
@@ -193,15 +185,15 @@ def build(d, places):
     g = {}
     # legend
     lg = ['<div class="lc-card"><h3 class="lc-card-title">What the colours mean</h3><div class="lc-card-body">']
-    for k, rk in (('wet', 'avoid'), ('showers', 'care'), ('dry', 'go')):
-        lg.append(row(KIND[k][1], d['rule'][rk]))
+    for lo, key, words in LEVELS:
+        lg.append(f'<div class="lc-row"><span class="lc-row-label"><span class="lc-cal-c lc-cal-c--{key} rs-swatch" aria-hidden="true"></span>{e(words.split(",")[0].capitalize())}</span>'
+                  f'<span class="lc-row-value">{e(words.split(", ")[1])}</span></div>')
+    lg.append(row('Framed', 'the area\'s wettest month (all of them, where two are equal)'))
+    lg.append(row('In each area\'s detail', 'the same months in three groups: wet — main rains (100 mm or more), some rain (50–99), little rain (under 50)', d['rule']['avoid']))
     lg.append(row('Rain is not roads', d['rule']['why']))
     rs = d['rain_source']
     lg.append(row('Rain figures', rs['name'], f"{rs['what']}. Read {rs['read']}. {rs['confidence']}"))
     lg.append('</div></div>')
-    lg.append('<div class="lc-legend"><span><i style="background:#036a4c;width:14px;height:14px"></i>Little rain</span>'
-              '<span><i style="background:#a84d00;width:14px;height:14px"></i>Some rain</span>'
-              '<span><i style="background:#B91C1C;width:14px;height:14px"></i>Wet — main rains</span></div>')
     g['legend'] = '\n'.join(lg)
     # outlook
     o = d['outlook']
@@ -221,10 +213,10 @@ def build(d, places):
                   f'<a class="lc-goto" href="#c-{cid}" aria-label="{e(c["country"])} details">details</a></div>')
         gl.append(letters)
         for a in c['areas']:
-            peak = a['mm'].index(max(a['mm']))
-            words = '; '.join(f'{MONTH_FULL[i]} {v} mm, {level(v)[1].split(",")[0]}' + (' (wettest)' if i == peak else '')
+            top = max(a['mm'])
+            words = '; '.join(f'{MONTH_FULL[i]} {v} mm, {level(v)[1].split(",")[0]}' + (' (wettest)' if v == top else '')
                               for i, v in enumerate(a['mm']))
-            cells = ''.join(f'<span class="lc-cal-c lc-cal-c--{level(v)[0]}{" lc-cal-c--peak" if i == peak else ""}" aria-hidden="true">{v}</span>'
+            cells = ''.join(f'<span class="lc-cal-c lc-cal-c--{level(v)[0]}{" lc-cal-c--peak" if v == top else ""}" aria-hidden="true">{v}</span>'
                             for i, v in enumerate(a['mm']))
             gl.append(f'<div class="lc-cal-row" role="img" aria-label="{e(a["name"])}: {e(words)}">'
                       f'<span class="lc-cal-name" aria-hidden="true">{e(a["name"])}</span>{cells}</div>')
