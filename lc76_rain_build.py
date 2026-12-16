@@ -97,7 +97,8 @@ def chart(a):
         parts.append(f'<text x="{x + (w - 4) / 2}" y="{16 + h + 16}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="#4b5160">{MON[i][0]}</text>')
     parts.append('</svg>')
     return ('<figure class="lc-figure">' + ''.join(parts)
-            + f'<p class="lc-note">Average rainfall, mm a month; the wettest month in bold. Source: <a href="{e(a["station_page"])}">{e(a["station"])} rainfall page</a></p></figure>')
+            + (f'<p class="lc-note">Average rainfall, mm a month; the wettest month in bold. Source: <a href="{e(a["station_page"])}">{e(a["mm_source"])}</a>. {e(a["mm_source_why"])}.</p></figure>' if a.get('mm_source') else
+               f'<p class="lc-note">Average rainfall, mm a month, 1991–2020; the wettest month in bold. Source: CHIRPS v2.0 (Climate Hazards Center, UC Santa Barbara), averaged over about 28 × 28 km around {e(a["position"]["lat"])}, {e(a["position"]["lon"])}, through the <a href="{e(a["station_page"])}">IRI Data Library</a></p></figure>'))
 
 
 def ranges(months):
@@ -164,6 +165,11 @@ def load():
                 errs.append(f'{where}: enso zone must be one of {ZONES}')
             if not a.get('station_page', '').startswith('https://'):
                 errs.append(f'{where}: no source page for the rainfall')
+            pos = a.get('position') or {}
+            if not (isinstance(pos.get('lat'), (int, float)) and isinstance(pos.get('lon'), (int, float)) and pos.get('source')):
+                errs.append(f'{where}: position needs lat, lon and source')
+            if bool(a.get('mm_source')) != bool(a.get('mm_source_why')):
+                errs.append(f'{where}: mm_source and mm_source_why go together')
             if a.get('note') and not a.get('note_source'):
                 errs.append(f'{where}: a note without its source')
             for f in ('cyclone',):
@@ -233,7 +239,7 @@ def build(d, places):
             out.append('<div class="lc-cards">')
             for a in c['areas']:
                 k = classify(a['mm'])
-                st = f"Station: {a['station']}"
+                st = f"Rain figures for: {a['station']}"
                 if a.get('station_note'):
                     st += f" — {a['station_note']}"
                 wet = ranges([i + 1 for i, x in enumerate(k) if x == 'wet'])
