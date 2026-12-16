@@ -14,7 +14,8 @@ LC76_Rain_Season_Card.html between marker comments
 (<!-- gen:NAME --> ... <!-- /gen:NAME -->):
   legend    the key: what each colour means (the rule's words)
   outlook   'This year' — the perishable outlook lines, with the date checked
-  glance    every area's twelve-month strip, by country
+  glance    the seasonal calendar grid: every area by month, by country
+  printnotes  the area notes, shown on paper only (the detail cards are not printed)
   south     the Southern Africa country cards (months in words, notes)
   east      the East Africa country cards
   enso      one card per El Niño/La Niña zone, naming its areas
@@ -93,7 +94,7 @@ def ranges(months):
 
 
 def band(kinds, label):
-    words = '; '.join(f'{MONTH_FULL[i]} {k}' for i, k in enumerate(kinds))
+    words = '; '.join(f'{MONTH_FULL[i]} {KIND[k][1].lower()}' for i, k in enumerate(kinds))
     segs = ''.join(f'<div class="lc-band-seg lc-band-seg--{KIND[k][0]}">{MON[i][0]}</div>'
                    for i, k in enumerate(kinds))
     return (f'<div class="lc-band rs-months" role="img" aria-label="{e(label)}: {e(words)}">'
@@ -179,19 +180,28 @@ def build(d, places):
         ol.append(row(label, text, 'Source: ' + src))
     ol.append('</div></div>')
     g['outlook'] = '\n'.join(ol)
-    # glance
-    gl = ['<div class="rs-glance">']
+    # glance — the seasonal calendar grid (owner, 16 Dec 2026: 'Grid as the main view')
+    MARK = {'wet': '●', 'showers': '○', 'dry': ''}
+    letters = ('<div class="lc-cal-months" aria-hidden="true"><span></span>'
+               + ''.join(f'<span>{m[0]}</span>' for m in MON) + '</div>')
+    gl = ['<div class="lc-cal">']
     for c in d['countries']:
         cid = slug(c['country'])
-        gl.append(f'<h3>{e(c["country"])} <a class="lc-goto" href="#c-{cid}">details</a></h3>')
+        gl.append(f'<div class="lc-cal-group"><span>{e(c["country"])}</span>'
+                  f'<a class="lc-goto" href="#c-{cid}" aria-label="{e(c["country"])} details">details</a></div>')
+        gl.append(letters)
         for a in c['areas']:
             k = classify(a['mm'])
-            gl.append(f'<div class="rs-area"><span class="rs-area-name">{e(a["name"])}</span>{band(k, a["name"])}</div>')
+            words = '; '.join(f'{MONTH_FULL[i]} {KIND[x][1].lower()}' for i, x in enumerate(k))
+            gl.append(f'<div class="lc-cal-row" role="img" aria-label="{e(a["name"])}: {e(words)}">'
+                      f'<span class="lc-cal-name" aria-hidden="true">{e(a["name"])}</span>'
+                      + ''.join(f'<span class="lc-cal-c lc-cal-c--{KIND[x][0]}" aria-hidden="true">{MARK[x]}</span>' for x in k)
+                      + '</div>')
     gl.append('</div>')
     g['glance'] = '\n'.join(gl)
     # country cards
     for part in ('south', 'east'):
-        out = []
+        out = ['<div class="rs-detail">']
         for c in d['countries']:
             if (c['country'] in EAST) != (part == 'east'):
                 continue
@@ -203,16 +213,33 @@ def build(d, places):
                 st = f"Station: {a['station']}"
                 if a.get('station_note'):
                     st += f" — {a['station_note']}"
-                out.append(f'<div class="lc-card"><h3 class="lc-card-title">{e(a["name"])}</h3>'
-                           f'<p class="lc-card-sub">{e(st)} · <a href="{e(a["station_page"])}">rainfall page</a></p>'
-                           f'<div class="lc-card-body">{band(k, a["name"])}')
+                wet = ranges([i + 1 for i, x in enumerate(k) if x == 'wet'])
+                some = ranges([i + 1 for i, x in enumerate(k) if x == 'showers'])
+                line = f'Main rains: {wet}' if wet else (f'No main rains; some rain {some}' if some else 'Little rain all year')
+                out.append(f'<details class="lc-card"><summary class="lc-card-title"><span class="lc-summary-text">{e(a["name"])}'
+                           f'<span class="lc-sub">{e(line)}</span></span><span class="lc-summary-end"><span aria-hidden="true">▼</span></span></summary>'
+                           f'<div class="lc-card-body"><p class="lc-note">{e(st)} · <a href="{e(a["station_page"])}">rainfall page</a></p>{band(k, a["name"])}')
                 for lab, val, sub in area_rows(a, k):
                     out.append(row(lab, val, sub))
                 z = d['enso_zones'][a['enso']]
                 out.append(row('El Niño / La Niña', z['name'], 'See El Niño and La Niña'))
-                out.append('</div></div>')
+                out.append('</div></details>')
             out.append('</div>')
+        out.append('</div>')
         g[part] = '\n'.join(out)
+    # area notes for paper (owner, 16 Dec 2026: print 'Grid and notes only')
+    pn = ['<div class="lc-print-only rs-print-notes"><div class="lc-card"><h3 class="lc-card-title">Area notes — tracks, parks, cyclones</h3><div class="lc-card-body">']
+    for c in d['countries']:
+        for a in c['areas']:
+            bits = []
+            if a.get('note'):
+                bits.append(a['note'])
+            if a.get('cyclone'):
+                bits.append('Cyclone season ' + ranges(a['cyclone']))
+            if bits:
+                pn.append(row(f"{c['country']} — {a['name']}", '. '.join(bits), ('Source: ' + a['note_source']) if a.get('note') else None))
+    pn.append('</div></div></div>')
+    g['printnotes'] = '\n'.join(pn)
     # enso zones
     en = ['<div class="lc-cards">']
     for zk in ZONES:
