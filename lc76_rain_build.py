@@ -190,7 +190,6 @@ def build(d, places):
                   f'<span class="lc-row-value">{e(words.split(", ")[1])}</span></div>')
     lg.append(row('Framed', 'the area\'s wettest month (all of them, where two are equal)'))
     lg.append(row('In each area\'s detail', 'the same months in three groups: wet — main rains (100 mm or more), some rain (50–99), little rain (under 50)', d['rule']['avoid']))
-    lg.append(row('Rain is not roads', d['rule']['why']))
     rs = d['rain_source']
     lg.append(row('Rain figures', rs['name'], f"{rs['what']}. Read {rs['read']}. {rs['confidence']}"))
     lg.append('</div></div>')
@@ -209,8 +208,7 @@ def build(d, places):
     gl = ['<div class="lc-cal">']
     for c in d['countries']:
         cid = slug(c['country'])
-        gl.append(f'<div class="lc-cal-group"><span>{e(c["country"])}</span>'
-                  f'<a class="lc-goto" href="#c-{cid}" aria-label="{e(c["country"])} details">details</a></div>')
+        gl.append(f'<div class="lc-card rs-cal-card"><h3 class="lc-card-title">{e(c["country"])}</h3><div class="lc-card-body">')
         gl.append(letters)
         for a in c['areas']:
             top = max(a['mm'])
@@ -220,6 +218,8 @@ def build(d, places):
                             for i, v in enumerate(a['mm']))
             gl.append(f'<div class="lc-cal-row" role="img" aria-label="{e(a["name"])}: {e(words)}">'
                       f'<span class="lc-cal-name" aria-hidden="true">{e(a["name"])}</span>{cells}</div>')
+        gl.append(f'<a class="lc-goto" href="#c-{cid}" aria-label="{e(c["country"])} details">{e(c["country"])} details</a>')
+        gl.append('</div></div>')
     gl.append('</div>')
     g['glance'] = '\n'.join(gl)
     # country cards
