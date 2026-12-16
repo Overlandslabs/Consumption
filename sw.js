@@ -24,7 +24,7 @@
 // but any tiles fetched successfully while online are cached opportunistically
 // for later offline reuse via the same runtime fetch handler.
 
-const CACHE = 'lc76-library-v40';
+const CACHE = 'lc76-library-v41';
 
 const CDN_HOSTS = [
   'cdnjs.cloudflare.com',
@@ -136,6 +136,8 @@ const PRECACHE = [
   './Malawi_Overland_Profile_2026-07.html',
   './Zimbabwe_Overland_Profile_2026-07.html',
   './Kenya_Overland_Profile_2026-07.html',
+  './Uganda_Overland_Profile_2026-12.html',
+  './Rwanda_Overland_Profile_2026-12.html',
   './Zambia_Overland_Profile_2026-04.html',
   // ── Cross-origin map assets (Leaflet lib + default-view tile grids) ──
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
