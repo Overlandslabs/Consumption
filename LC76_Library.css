@@ -50,7 +50,7 @@
   table.lc-scroll{display:block;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 }
 /*    Long-text columns that a phone would squeeze keep a readable width
-      (cells marked lc-col-long / -wide / -mid by LC76_Library.js); the
+      (cells marked lc-col-long / -wide / -mid / -short by LC76_Library.js); the
       table then scrolls sideways. Screen only — print keeps the page's
       own layout. */
 @media screen and (max-width:767px){
@@ -58,6 +58,9 @@
   table td.lc-col-long,table th.lc-col-long{min-width:280px}
   table td.lc-col-wide,table th.lc-col-wide{min-width:200px}
   table td.lc-col-mid,table th.lc-col-mid{min-width:116px}
+  table td.lc-col-short,table th.lc-col-short{min-width:84px}
+  table.lc-table--lead :is(th,td):nth-last-child(2){min-width:78px}   /* a stop limit stays on one line (R21) */
+  .lc-table-wrap.lc-more{box-shadow:inset -3px 0 0 var(--lc-accent),inset -16px 0 12px -10px rgba(0,0,0,.4)}   /* more columns to the right: an amber edge, light or dark (23 Dec 2026) */
 }
 
 /* 4. Print (colour PDF) — cards that sit side by side on screen print
@@ -328,12 +331,12 @@ table.lc-table th{font-family:'IBM Plex Mono',monospace;font-size:var(--lc-t-lab
 table.lc-table td{vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--lc-line)}
 table.lc-table tr:last-child td{border-bottom:0}
 table.lc-table td.lc-num,table.lc-table th.lc-num{text-align:right;white-space:nowrap}
-@media screen and (max-width:600px){   /* on a phone the table fits the screen: snug cells, and a long word may break */
+@media screen and (max-width:600px){   /* on a phone: snug cells, and a long word may break; a table whose columns would be squeezed keeps readable columns and scrolls sideways (section 3; owner, 23 Dec 2026) */
   table.lc-table :is(th,td){padding:7px 6px}
   table.lc-table td{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}   /* words wrap whole; the phone hyphenates where it can */
   table.lc-table td.lc-long{overflow-wrap:anywhere}   
-  table.lc-table--dense :is(th,td){padding:7px 2px}   /* five columns or more: tighter cells so the table fits */
-  table.lc-table--dense th{letter-spacing:0}   /* only a cell of long text gives way inside a word, so the table fits the screen */
+  table.lc-table--dense :is(th,td){padding:7px 2px}   /* five columns or more: tighter cells, so more of the table shows */
+  table.lc-table--dense th{letter-spacing:0}   /* only a cell of long text gives way inside a word */
   table.lc-table th{letter-spacing:.02em}
 }
 table.lc-table caption{caption-side:top;text-align:left;font-size:var(--lc-t-small);color:var(--lc-text-2);padding:6px 10px}
