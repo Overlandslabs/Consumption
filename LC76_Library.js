@@ -54,17 +54,32 @@
    140 px, that table's columns are marked once by the length of their
    longest cell — lc-col-long (120+ characters), lc-col-wide (60+) or
    lc-col-mid (28+) — so they keep a readable width and the table scrolls
-   instead of squeezing them to a few words a line (13 Oct 2026). */
+   instead of squeezing them to a few words a line (13 Oct 2026). Since
+   23 Dec 2026 (owner) this holds for the phone-standard tables (lc-table)
+   too; there a shorter cell that runs to five or more lines also counts, and
+   columns of 12-27 characters keep a small minimum (lc-col-short). Tables
+   that stack on the phone are left alone. A box with more to the right
+   carries an amber edge on that side (lc-more). */
 (function(){
   var pending=false;
+  function lineCount(cell){                                   // lines of text a reader sees in a cell
+    var r=document.createRange(), ys=[], b, i, m; r.selectNodeContents(cell); b=r.getClientRects();
+    for(i=0;i<b.length;i++){ if(b[i].width<1) continue; m=(b[i].top+b[i].bottom)/2;
+      if(!ys.some(function(y){return Math.abs(y-m)<6;})) ys.push(m); }
+    return ys.length;
+  }
+  function more(e){                                           // more columns off the right edge of this box?
+    if(e&&e.classList&&e.classList.contains('lc-table-wrap')) e.classList.toggle('lc-more',e.scrollWidth-e.clientWidth-e.scrollLeft>4);
+  }
   function widen(t){
     if(t.getAttribute('data-lc-cols')||window.innerWidth>767||!t.offsetWidth) return;
-    var rows=t.rows, mx=[], w=[], c, r, k, cell, tight=false;
+    var rows=t.rows, mx=[], w=[], c, r, k, cell, tight=false, std=t.classList.contains('lc-table');
     for(r=0;r<rows.length;r++){ c=0;
       for(k=0;k<rows[r].cells.length;k++){ cell=rows[r].cells[k];
         if((cell.colSpan||1)===1){
           var L=cell.textContent.replace(/\s+/g,' ').trim().length, cw=cell.getBoundingClientRect().width;
-          if(!(mx[c]>=L)) mx[c]=L; if(cw&&!(w[c]<=cw)) w[c]=cw; }
+          if(!(mx[c]>=L)) mx[c]=L; if(cw&&!(w[c]<=cw)) w[c]=cw;
+          if(std&&!tight&&L>=12&&cw&&cw<120){ var n=lineCount(cell); if(n>=5&&L/n<=16) tight=true; } }
         c+=cell.colSpan||1; } }
     for(c=0;c<mx.length;c++) if(mx[c]>=60&&w[c]<140) tight=true;
     t.setAttribute('data-lc-cols',tight?'1':'0'); if(!tight) return;
@@ -73,14 +88,18 @@
         if((cell.colSpan||1)===1){
           if(mx[c]>=120) cell.classList.add('lc-col-long');
           else if(mx[c]>=60) cell.classList.add('lc-col-wide');
-          else if(mx[c]>=28) cell.classList.add('lc-col-mid'); }
+          else if(mx[c]>=28) cell.classList.add('lc-col-mid');
+          else if(std&&mx[c]>=12) cell.classList.add('lc-col-short'); }
         c+=cell.colSpan||1; } }
     t.classList.add('lc-cols');
   }
   function check(){
     pending=false;
     [].forEach.call(document.querySelectorAll('table'),function(t){
-      if(t.classList.contains('lc-table')) return;   // a phone-standard table wraps to the screen, and scrolls in its own wrap only if it cannot fit (DG S12.4)
+      if(t.classList.contains('lc-table')){           // a phone-standard table scrolls in its own wrap (DG S12.4)
+        if(!/lc-table--stack|lc-ledger--/.test(t.className)) widen(t);
+        more(t.parentElement); return;
+      }
       widen(t);
       t.classList.remove('lc-scroll');
       var box=t.parentElement; if(!box||!t.offsetWidth) return;
@@ -90,6 +109,7 @@
   function soon(){ if(!pending){ pending=true; setTimeout(check,60); } }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',check); else check();
   window.addEventListener('load',soon); window.addEventListener('resize',soon);
+  document.addEventListener('scroll',function(e){ more(e.target); },true);
   document.addEventListener('click',soon,true); document.addEventListener('toggle',soon,true);
   // the columns are measured again once the library's fonts arrive (9 Dec 2026): a
   // first visit, before the fonts are stored, then lays out like every later one
@@ -98,7 +118,7 @@
   function remeasure(){
     [].forEach.call(document.querySelectorAll('table[data-lc-cols]'),function(t){
       t.removeAttribute('data-lc-cols'); t.classList.remove('lc-cols');
-      [].forEach.call(t.querySelectorAll('.lc-col-long,.lc-col-wide,.lc-col-mid'),function(c){ c.classList.remove('lc-col-long','lc-col-wide','lc-col-mid'); });
+      [].forEach.call(t.querySelectorAll('.lc-col-long,.lc-col-wide,.lc-col-mid,.lc-col-short'),function(c){ c.classList.remove('lc-col-long','lc-col-wide','lc-col-mid','lc-col-short'); });
     });
     check();
   }
