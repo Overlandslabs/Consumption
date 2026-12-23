@@ -109,6 +109,7 @@
       widen(t);
       t.classList.remove('lc-scroll');
       var box=t.parentElement; if(!box||!t.offsetWidth) return;
+      if(/auto|scroll/.test(getComputedStyle(box).overflowX)) return;   // its box already scrolls: a second scroller inside it hid the last column (calculators, 23 Dec 2026)
       if(t.scrollWidth>box.clientWidth+1||t.offsetWidth>box.clientWidth+1) t.classList.add('lc-scroll');
     });
   }
