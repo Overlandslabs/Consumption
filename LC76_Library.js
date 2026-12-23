@@ -71,26 +71,32 @@
   function more(e){                                           // more columns off the right edge of this box?
     if(e&&e.classList&&e.classList.contains('lc-table-wrap')) e.classList.toggle('lc-more',e.scrollWidth-e.clientWidth-e.scrollLeft>4);
   }
+  function eachCell(t,fn){                                    // every single-column cell with its true column (colspan and rowspan counted)
+    var held=[], r, k, c, x, y, cell, cs, rs;
+    for(r=0;r<t.rows.length;r++){ c=0;
+      for(k=0;k<t.rows[r].cells.length;k++){ cell=t.rows[r].cells[k]; cs=cell.colSpan||1; rs=cell.rowSpan||1;
+        while(held[r]&&held[r][c]) c++;
+        if(cs===1) fn(cell,c);
+        for(y=1;y<rs;y++){ held[r+y]=held[r+y]||[]; for(x=0;x<cs;x++) held[r+y][c+x]=true; }
+        c+=cs; } }
+  }
   function widen(t){
     if(t.getAttribute('data-lc-cols')||window.innerWidth>767||!t.offsetWidth) return;
-    var rows=t.rows, mx=[], w=[], c, r, k, cell, tight=false, std=t.classList.contains('lc-table');
-    for(r=0;r<rows.length;r++){ c=0;
-      for(k=0;k<rows[r].cells.length;k++){ cell=rows[r].cells[k];
-        if((cell.colSpan||1)===1){
-          var L=cell.textContent.replace(/\s+/g,' ').trim().length, cw=cell.getBoundingClientRect().width;
-          if(!(mx[c]>=L)) mx[c]=L; if(cw&&!(w[c]<=cw)) w[c]=cw;
-          if(std&&!tight&&L>=12&&cw&&cw<120){ var n=lineCount(cell); if(n>=5&&L/n<=16) tight=true; } }
-        c+=cell.colSpan||1; } }
+    var mx=[], w=[], c, tight=false, std=t.classList.contains('lc-table'), lead=t.classList.contains('lc-table--lead');
+    eachCell(t,function(cell,c){
+      var L=cell.textContent.replace(/\s+/g,' ').trim().length, cw=cell.getBoundingClientRect().width;
+      if(!(mx[c]>=L)) mx[c]=L; if(cw&&!(w[c]<=cw)) w[c]=cw;
+      if(std&&!tight&&L>=12&&cw&&cw<120){ var n=lineCount(cell); if(n>=5&&L/n<=16) tight=true; }
+    });
     for(c=0;c<mx.length;c++) if(mx[c]>=60&&w[c]<140) tight=true;
     t.setAttribute('data-lc-cols',tight?'1':'0'); if(!tight) return;
-    for(r=0;r<rows.length;r++){ c=0;
-      for(k=0;k<rows[r].cells.length;k++){ cell=rows[r].cells[k];
-        if((cell.colSpan||1)===1){
-          if(mx[c]>=120) cell.classList.add('lc-col-long');
-          else if(mx[c]>=60) cell.classList.add('lc-col-wide');
-          else if(mx[c]>=28) cell.classList.add('lc-col-mid');
-          else if(std&&mx[c]>=12) cell.classList.add('lc-col-short'); }
-        c+=cell.colSpan||1; } }
+    eachCell(t,function(cell,c){
+      if(lead&&c<mx.length-1) return;                         // lc-table--lead: the figures stay on screen, only the last column widens
+      if(mx[c]>=120) cell.classList.add('lc-col-long');
+      else if(mx[c]>=60) cell.classList.add('lc-col-wide');
+      else if(mx[c]>=28) cell.classList.add('lc-col-mid');
+      else if(std&&mx[c]>=12) cell.classList.add('lc-col-short');
+    });
     t.classList.add('lc-cols');
   }
   function check(){
