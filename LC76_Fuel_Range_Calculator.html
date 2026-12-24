@@ -331,8 +331,8 @@
       <div class="slabel">Load &mdash; current payload</div>
       <div class="sval" id="v-load">350 kg</div>
     </div>
-    <input type="range" min="0" max="3000" step="10" value="350" id="sl-load" oninput="updateSliderFill(this);upd()" style="width:100%">
-    <div class="snote" id="sn-load">Economy penalty applies above your recording load. Slider max tracks your GVM payload setting.</div>
+    <input type="range" min="0" max="1000" step="10" value="350" id="sl-load" oninput="updateSliderFill(this);upd()" style="width:100%">
+    <div class="snote" id="sn-load">Economy penalty applies above your recording load. Our weighed full trim is about 963 kg on this scale, over the legal limit; the warning uses your GVM payload setting.</div>
   </div>
 
   <div class="sblock">
@@ -509,8 +509,7 @@ function onCfgChange(){
   updateSliderFill(fs);
   // Load slider max
   var ls=document.getElementById('sl-load');
-  ls.max=c.pay;
-  if(parseFloat(ls.value)>c.pay)ls.value=c.pay;
+  ls.max=Math.max(1000,c.pay);   // the slider reaches the weighed full trim (about 963 kg, Facts §1), past the legal payload
   updateSliderFill(ls);
   // Altitude note
   document.getElementById('sn-alt').textContent='~'+(c.asp*100).toFixed(1)+'% penalty per 1,000m for your selected engine type.';
@@ -548,7 +547,7 @@ var TR=[
 ];
 
 // ── Penalty functions ──
-function lp(kg){var c=getCfg();return kg<=c.recLoad?0:(kg-c.recLoad)/c.pay*0.12;}
+function lp(kg){var c=getCfg();return kg<=c.recLoad?0:(kg-c.recLoad)/683*0.12;}   // 683 kg = as-built payload (Facts §1), fixed, so changing the payload limit does not change the fuel sum
 function bf(bar){var c=getCfg();var d=bar-c.recBar;return d>=0?-d*0.044:Math.abs(d)*0.116;}
 function af(alt){return (alt/1000)*(parseFloat(document.getElementById('cfg-asp').value)||0.035);}
 function tf(temp){return Math.max(0,(temp-25)*0.002);}
@@ -596,7 +595,7 @@ function setPreset(kmL){
   document.getElementById('inp-base').style.borderColor='var(--border)';
   upd();
 }
-function gTemp(){return parseFloat(document.getElementById('sl-temp').value)||25;}
+function gTemp(){var v=parseFloat(document.getElementById('sl-temp').value);return isNaN(v)?25:v;}
 function gAC(){return document.getElementById('cb-ac').checked;}
 function cc(m,kg,bar){
   var alt=parseFloat(document.getElementById('sl-alt').value)||0;
@@ -682,7 +681,8 @@ function upd(){
 
   // Warnings
   var wb=document.getElementById('warn-box'),wt=document.getElementById('warn-txt');
-  if(kg>c.pay*0.84){wb.style.display='flex';wt.innerHTML='<strong>Payload '+kg+' kg</strong> \u2014 approaching GVM payload limit ('+c.pay+' kg). Reduce load before technical terrain if possible.';}
+  if(kg>c.pay){wb.style.display='flex';wt.innerHTML='<strong>Payload '+kg+' kg</strong> \u2014 over the GVM payload limit ('+c.pay+' kg) by '+Math.round(kg-c.pay)+' kg. Shed load before you leave.';}
+  else if(kg>c.pay*0.84){wb.style.display='flex';wt.innerHTML='<strong>Payload '+kg+' kg</strong> \u2014 approaching GVM payload limit ('+c.pay+' kg). Reduce load before technical terrain if possible.';}
   else if(bar<1.65&&AM<1.10){wb.style.display='flex';wt.innerHTML='<strong>Tyre pressure '+bar.toFixed(1)+' bar</strong> on hard terrain adds rolling resistance without traction benefit. Recommend 2.2\u20132.8 bar for gravel and tarmac.';}
   else if(fuel<30){wb.style.display='flex';wt.innerHTML='<strong>Only '+fuel+'L on board.</strong> Plan your next fill stop.';}
   else wb.style.display='none';

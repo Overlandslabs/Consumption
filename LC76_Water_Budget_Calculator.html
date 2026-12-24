@@ -269,7 +269,7 @@
     <button class="tbtn" onclick="loadPreset('remote');selPre(this)">
       <div class="tm">Water-scarce</div>
       <div class="tn">Remote / Arid</div>
-      <div class="tdesc">Desert or semi-arid conditions, strict rationing</div>
+      <div class="tdesc">Desert heat: full drinking water, everything else rationed</div>
     </button>
     <button class="tbtn" onclick="loadPreset('basecamp');selPre(this)">
       <div class="tm">Relaxed</div>
@@ -404,7 +404,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>Drinking</td><td class="td-r">2.0 L</td><td class="td-r">3.0 L</td><td class="td-r">4.0 L</td><td>Increase in heat (38°C+). Physical exertion: +1&ndash;2 L. Minimum 2 L strictly for hydration.</td></tr>
+        <tr><td>Drinking</td><td class="td-r">5.0 L</td><td class="td-r">5&ndash;8 L</td><td class="td-r">8.0 L</td><td>Hot conditions, from the <a href="LC76_Water_Management_Guide.html">Water Management Guide</a>. Higher end at 40°C+ or for recovery work.</td></tr>
         <tr><td>Cooking (meals + coffee/tea)</td><td class="td-r">0.5 L</td><td class="td-r">1.0 L</td><td class="td-r">2.0 L</td><td>Rehydrated/boiled meals ~0.5 L. Fresh cooking or pasta: 1.5&ndash;2 L. Coffee/tea adds ~0.4 L/person/day.</td></tr>
         <tr><td>Dishes &amp; utensils</td><td class="td-r">0.3 L</td><td class="td-r">0.5 L</td><td class="td-r">1.0 L</td><td>Scout method: scrape + rinse. Basin wash: 1 L total for 2. Minimal rinse: ~0.3 L.</td></tr>
         <tr><td>Personal hygiene (face, hands)</td><td class="td-r">0.2 L</td><td class="td-r">0.5 L</td><td class="td-r">1.0 L</td><td>Hand wash before meals critical for hygiene. Face wash &amp; basic hygiene. No wet wipes counted here.</td></tr>
@@ -426,15 +426,14 @@
 <script>
 /* ═══════════════════════════════════════════════════
    PRESETS — typical overland water consumption
-   Source: overlanding best practice, WHO guidelines
-   Hot condition minimum: 2L drinking/person/day
-   Overland reference: ~6–8 L/person/day
+   Drinking: Water Management Guide (R12), 5–8 L per person a day in heat
+   (owner, 24 Dec 2026). Other uses: overlanding practice.
 ═══════════════════════════════════════════════════ */
 var acts=[], actId=0;
 
 var PRESETS = {
   overland: [
-    {name:'Drinking',               lpp:3.0, ppOverride:0, note:'Increase in heat — 4+ L in 38°C+'},
+    {name:'Drinking',               lpp:5.0, ppOverride:0, note:'5–8 L in heat; higher end at 40°C+ or recovery work'},
     {name:'Cooking (meals + tea)',  lpp:1.0, ppOverride:0, note:'Boiled/rehydrated + coffee/tea allowance'},
     {name:'Dishes & utensils',      lpp:0.0, ppOverride:1, note:'~0.5 L shared per meal — shared total, not per person', lTotal:0.5},
     {name:'Personal hygiene',       lpp:0.5, ppOverride:0, note:'Face, hands, teeth'},
@@ -442,13 +441,13 @@ var PRESETS = {
     {name:'Laundry',                lpp:0.0, ppOverride:1, note:'~0.5 L shared every other day', lTotal:0.25},
   ],
   remote: [
-    {name:'Drinking',               lpp:3.5, ppOverride:0, note:'Desert/heat minimum — do not reduce'},
+    {name:'Drinking',               lpp:8.0, ppOverride:0, note:'High end of 5–8 L, for desert heat; 5 L is the least'},
     {name:'Cooking (minimal)',      lpp:0.5, ppOverride:0, note:'Rehydrated meals + one hot drink each'},
     {name:'Dishes (minimal)',       lpp:0.0, ppOverride:1, note:'Wipe + minimal rinse only', lTotal:0.3},
     {name:'Personal hygiene (minimum)',lpp:0.2, ppOverride:0, note:'Hands before meals — wet cloth only'},
   ],
   basecamp: [
-    {name:'Drinking',               lpp:3.0, ppOverride:0, note:'Relaxed setting — refill often'},
+    {name:'Drinking',               lpp:5.0, ppOverride:0, note:'Low end of 5–8 L; more in heat'},
     {name:'Cooking',                lpp:1.5, ppOverride:0, note:'Fresh cooking, full meal preparation'},
     {name:'Dishes',                 lpp:0.0, ppOverride:1, note:'~1 L shared per wash-up', lTotal:1.0},
     {name:'Personal hygiene',       lpp:0.75, ppOverride:0, note:'Full morning routine'},
@@ -626,12 +625,15 @@ function buildVerdict(daily,auto,avail,gap,resupply,pax){
   } else if(auto>=3){
     box.className='call am'; icon.innerHTML='&#9888;';
     txt.innerHTML='<strong>Adequate &mdash; '+autoStr+' days autonomy.</strong> '+ppStr+' L/person/day. '+(gap>0?'You need '+gap.toFixed(1)+' L more to cover a '+resupply+'-day interval. Consider additional containers or a shorter resupply cycle.':'Your supply covers '+resupply+' days, but headroom is limited. Monitor use carefully and prioritise drinking water.');
+  } else if(auto>=2){
+    box.className='call am'; icon.innerHTML='&#9888;';
+    txt.innerHTML='<strong>Watch &mdash; '+autoStr+' days to reserve.</strong> '+ppStr+' L/person/day. Identify your next resupply and cut non-essential washing first; keep drinking at 5 L/person/day or more in heat.'+(gap>0?' You need '+gap.toFixed(1)+' L more to cover a '+resupply+'-day interval.':'');
   } else if(auto>=1){
     box.className='call am'; icon.innerHTML='&#9888;';
-    txt.innerHTML='<strong>Conserve now &mdash; '+autoStr+' days to reserve.</strong> Drinking and cooking only. Cut body wash and laundry. Identify next resupply urgently. At '+ppStr+' L/person/day — reduce to '+( (avail/3/pax).toFixed(1) )+' L/person/day to stretch 3 days.';
+    txt.innerHTML='<strong>Conserve now &mdash; '+autoStr+' days to reserve.</strong> Drinking and cooking only. Cut body wash and laundry. Identify next resupply urgently: at '+ppStr+' L/person/day this lasts '+autoStr+' days. Do not save water by drinking less than 5 L/person/day in heat; cut everything else first.';
   } else {
     box.className='call'; icon.innerHTML='&#9888;';
-    txt.innerHTML='<strong>Critical &mdash; at or below reserve threshold.</strong> Drinking water only (2 L/person/day minimum). Stop and resupply immediately. Do not travel further from a water source without securing supply. Treat surface water if available.';
+    txt.innerHTML='<strong>Critical &mdash; less than a day above the reserve.</strong> Drinking water only; follow the rationing table in the Water Management Guide. Stop and resupply immediately. Do not travel further from a water source without securing supply. Treat surface water if available.';
   }
 }
 

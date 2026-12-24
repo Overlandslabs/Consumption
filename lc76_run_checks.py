@@ -11,7 +11,9 @@ it delivers. Same command, same answer, whoever runs it.
 
 WHAT IT RUNS, in this order:
   1. Fact store        LC76_Fact_Validator.py     the store is well formed
-  2. Fact copies       lc76_fact_gate.py          every tagged copy = the store
+  2. Fact copies       lc76_fact_gate.py          every tagged copy = the store,
+                                                 the readable lines of the Facts
+                                                 file itself included (24 Dec 2026)
   3. Stale terms       lc76_currency_gate.py      no retired term on a page
   4. Open items        LC76_OIR_Validator.py      register schema; next-free
   5. Laden pressures   lc76_laden_check.py        calculator copy = R14
@@ -26,6 +28,10 @@ WHAT IT RUNS, in this order:
   7d. Rain card       lc76_rain_build.py --check R46 page = its data file; data
                                                  well formed, sourced, precached
                                                  (added 16 Dec 2026)
+  7e. Books           lc76_sums_check.py --books the pages' money and record
+                                                 totals = the service workbook;
+                                                 date and odometer order
+                                                 (added 24 Dec 2026)
   8. Screen margins    lc76_margin_check.py       nothing runs to the edge
   8b. Design          lc76_design_check.py       the phone standard: text size,
                                                  tap targets, faces, contrast —
@@ -35,12 +41,15 @@ WHAT IT RUNS, in this order:
                       --changed                  keeps every word and figure
                                                  a reader sees, in order
                                                  (added 3 Dec 2026, DG S12.6)
+  8d. Calculators     lc76_sums_check.py --calc  five calculators = separate sums,
+                                                 zero and extreme entries included
+                                                 (added 24 Dec 2026)
   9. Negative claims   lc76_basis_scan.py         REPORT ONLY — never blocks
  10. Printed book      book/lc76_book_check.py    REPORT ONLY — lists chapters changed since
                                                  the printed edition was built (27 Nov 2026)
 Each check's own output is printed in full, then one summary table.
 
-Exit code 1 if any of checks 1–8 (with 7b, 7c, 7d, 8b and 8c) fails, or cannot run. A check that cannot
+Exit code 1 if any of checks 1–8 (with 7b to 7e and 8b to 8d) fails, or cannot run. A check that cannot
 run is a FAIL, not a skip: a probe that reads nothing has found nothing.
 
 ONE STANDING EXCLUSION. The stale-terms check is run without
@@ -51,8 +60,8 @@ HEAD 9946fba, 16 Nov 2026). Run lc76_currency_gate.py on its own to see them.
 HONEST LIMIT. These checks catch SHAPE and DRIFT, not TRUTH: an invented
 figure in a well-formed sentence passes them all. The TOC index contract,
 the colour-PDF print check and reading a changed page by eye are still done
-in session. --fast leaves out the margin, design and words checks (the
-three that need a browser) and says so in the summary.
+in session. --fast leaves out the margin, design, words and calculator checks
+(the four that need a browser) and says so in the summary.
 
 USAGE
   python3 lc76_run_checks.py          every check
@@ -73,7 +82,7 @@ def checks(fast):
     html = pages()
     out = [
         ('Fact store', ['LC76_Fact_Validator.py', 'LC76_Facts.txt'], True),
-        ('Fact copies', ['lc76_fact_gate.py', 'LC76_Facts.txt'] + html, True),
+        ('Fact copies', ['lc76_fact_gate.py', 'LC76_Facts.txt', 'LC76_Facts.txt'] + html, True),
         ('Stale terms', ['lc76_currency_gate.py'] + [h for h in html if h != SNAPSHOT], True),
         ('Open items', ['LC76_OIR_Validator.py', 'LC76_Open_Items_Register.txt',
                         'LC76_Project_Instructions.txt'], True),
@@ -83,11 +92,13 @@ def checks(fast):
         ('Places list', ['lc76_places_check.py'], True),
         ('Entry rules', ['lc76_entry_check.py'], True),
         ('Rain card', ['lc76_rain_build.py', '--check'], True),
+        ('Books', ['lc76_sums_check.py', '--books'], True),
     ]
     if not fast:
         out.append(('Screen margins', ['lc76_margin_check.py'], True))
         out.append(('Design', ['lc76_design_check.py'], True))
         out.append(('Words kept', ['lc76_text_integrity.py', '--changed'], True))
+        out.append(('Calculators', ['lc76_sums_check.py', '--calc'], True))
     out.append(('Negative claims', ['lc76_basis_scan.py'], False))
     out.append(('Printed book', ['book/lc76_book_check.py'], False))
     return out
@@ -118,7 +129,7 @@ def main(argv):
     for name, verdict, code in rows:
         print(f'  {verdict:<7} {name}' + (f'  (exit {code})' if verdict == 'FAIL' else ''))
     if fast:
-        print('  NOT RUN Screen margins, Design, Words kept  (--fast)')
+        print('  NOT RUN Screen margins, Design, Words kept, Calculators  (--fast)')
     print(f'\nRUN CHECKS: {"FAIL" if failed else "PASS"}'
           + (f' — {failed} check(s) failed' if failed else '')
           + (' — browser checks not run' if fast else ''))
