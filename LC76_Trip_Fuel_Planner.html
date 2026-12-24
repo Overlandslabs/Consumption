@@ -581,6 +581,8 @@ function escHtml(s){
 
 // ── Main recalculation ─────────────────────────────────────────
 function recalc(){
+  var kgNow=gLoad();   // 683 kg = as-built payload, Facts §1
+  document.getElementById('v-load-val').textContent=kgNow+' kg'+(kgNow>683?' — '+Math.round(kgNow-683)+' kg over the legal payload (683 kg)':'');
   if(legs.length===0){
     renderSummary([],0,0);
     renderProfile([],0);
@@ -616,7 +618,7 @@ function recalc(){
     }
 
     var usable=fuel-reserve;
-    var legOk=usable>=used;
+    var legOk=l.actual!==null ? fuelAfter>=reserve : usable>=used;   // a real gauge reading beats the estimate
     var deficit=legOk?0:(used-usable);
 
     cumKm+=l.dist;
@@ -668,7 +670,7 @@ function recalc(){
       barEl.className='td-num'+(r.fuelAfter<reserve?' bad':r.fuelAfter<reserve*2.5?' amber':' good');
     }
     // Row status
-    tr.className='leg-row '+(r.added>0?'fill':r.ok?(r.fuelAfter<reserve*2?'warn':'ok'):'crit');
+    tr.className='leg-row '+(!r.ok?'crit':r.added>0?'fill':(r.fuelAfter<reserve*2?'warn':'ok'));
     var actBtn=document.getElementById('actbtn-'+r.id);
     if(actBtn){
       if(leg&&leg.actual!==null){
@@ -704,6 +706,7 @@ function renderSummary(results, totalDist, totalUsed, ok, shortfall){
   var avgCons=totalDist>0?(totalUsed/totalDist*100):0;
 
   // Verdict
+  var capNote=gStartFuel()>maxFuel?' Start fuel counted as '+maxFuel+' L, all the tank and cans hold.':'';
   vb.style.display='flex';
   var vi=document.getElementById('verdict-icon');
   var vt=document.getElementById('verdict-text');
@@ -714,8 +717,10 @@ function renderSummary(results, totalDist, totalUsed, ok, shortfall){
   } else {
     vb.className='verdict bad';
     vi.innerHTML='&#9888;';
-    vt.innerHTML='<strong>Fuel shortfall on '+critLegs.length+' leg'+(critLegs.length>1?'s':'')+'.</strong> Extra fuel needed to keep the '+reserve+' L reserve: '+shortfall.toFixed(1)+' L. Increase fuel at previous fill stops or add jerry cans. Critical legs: '+critLegs.map(function(r){return escHtml(r.name)}).join(', ')+'.';
+    vt.innerHTML='<strong>Fuel shortfall on '+critLegs.length+' leg'+(critLegs.length>1?'s':'')+'.</strong> Extra fuel needed to keep the '+reserve+' L reserve: '+shortfall.toFixed(1)+' L. '+(results.some(function(r){return r.used+reserve>maxFuel;})?'One leg needs more than the tank and cans hold: find fuel on the way or do not attempt it.':'Increase fuel at previous fill stops or add jerry cans.')+' Critical legs: '+critLegs.map(function(r){return escHtml(r.name)}).join(', ')+'.';
   }
+
+  vt.innerHTML+=capNote;
 
   sg.innerHTML=
     '<div class="sc '+(ok?'ok':'bad')+'"><div class="sc-label">Route viable</div><div class="sc-val">'+(ok?'Yes':'No')+'</div><div class="sc-sub">'+(ok?critLegs.length+' issues':critLegs.length+' critical leg'+(critLegs.length>1?'s':''))+'</div></div>'+

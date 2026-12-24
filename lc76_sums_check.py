@@ -11,11 +11,13 @@ total with the pages. Both held errors on 23 Dec 2026.
            the two ledgers together with the sheet; and lists any row whose date
            and odometer run in different directions, other than the known ones.
   --calc   opens five calculators in a browser, enters fixed pseudo-random,
-           zero and extreme values, and compares the answers with sums written
-           separately here (not copied from the pages). The tyre calculator is
+           zero and extreme values, and compares the answers with arithmetic
+           written separately here. The tyre calculator's laden pressures are
            covered by lc76_laden_check.py.
 
-LIMIT. It proves the arithmetic and the agreement, not that an input is true.
+LIMIT. It proves the arithmetic and the agreement, not the model: the terrain,
+load and altitude rates, the 12.8 V, the 88% charging margin and the Angola price
+line are the pages' own assumptions, repeated here so that a change to one shows.
 Exit 1 on any difference. Governance tool — NOT precached, no CACHE bump."""
 import datetime, functools, http.server, os, random, re, sys, threading, zipfile
 import xml.etree.ElementTree as ET
@@ -89,6 +91,7 @@ def books():
     cmp('Service History, cost of ownership', money(H, r'Total cost of ownership.*?R ' + M), total + base + build)
     cmp('Service History, chart total', money(H, r'AGG=\{"total":(\d+)'), total, 0.51)
     cmp('Service History, chart records', money(H, r'"records":(\d+)'), count)
+    cmp('Service History, heading', money(H, r'dashboard — (\d+) records'), count)
     cmp('Service History, record card', money(H, r'>(\d+)</span><span class="lc-row-label">Service Records'), count)
     y = re.search(r'"yearly":(\[\[.*?\]\])', read(H))
     cmp('Service History, years add up', sum(int(a) + int(b) for a, b in re.findall(r'\[\d{4},(\d+),(\d+)\]', y[1])), total, 12)
@@ -136,10 +139,12 @@ def battery(pg):
         for name, got, want, tol in (('usable', g[0], c * (1 - lo / 100) * keep, .51),
                 ('available', g[1], max(0, c * (soc - lo) / 100 * keep), .51), ('solar', g[2], solar, .06),
                 ('driving', g[3], drive, .06), ('net', g[4], net, .06),
-                ('end of day', g[5], min(100, max(lo, soc + net / c * 100)), .51)):
+                ('end of day', g[5], min(100, max(0, soc + net / c * 100)), .51)):
             cmp(f'Battery {name} {v}', num(got), want, tol)
         m = re.search(r'(?:solar by ~|add ~)(\d+)W', g[6])
-        if net < 0 and m:
+        if net < -.05 and not m:
+            bad.append(f'Battery: no solar advice for a deficit {v}')
+        elif net < -.05:
             need = -net * 12.8 / (sun * eff / 100)
             cmp(f'Battery solar advice {v}', float(m[1]), need + 2.5, 2.6)
 
@@ -162,6 +167,7 @@ def water(pg):
 
 
 def rng(pg):
+    pg.evaluate(SET, {'cfg-pay': 900})   # the payload limit must not change the sums
     for i in range(150):
         kg, bar, l, alt, t = v = pick(0, 1000, 10), pick(1.1, 4, .1), pick(10, 185, 5), pick(0, 5000, 100), pick(-10, 55, 1)
         if i == 0:
@@ -174,7 +180,7 @@ def rng(pg):
         for name, got, w, tol in (('km/L', g[0], want, .0051), ('range', g[1], want * l, .51), ('temperature shown', g[2], t, 0),
                                   ('load shown', g[3], kg, 0)):
             cmp(f'Range {name} {v}', num(got), w, tol)
-        if kg > 683 and 'over the GVM' not in g[4]:
+        if kg > 900 and 'over the GVM' not in g[4]:
             bad.append(f'Range: {kg} kg gives no over-limit warning')
 
 
@@ -182,20 +188,25 @@ def trip(pg):
     T = {'hwy': (1, 2.8), 'gravel': (1.12, 2), 'corr': (1.25, 1.6), 'sand': (1.55, 1.2), 'rocky': (1.45, 1.6), 'tech': (1.8, 1.6)}
     for i in range(120):
         can, keep, start, kg, alt = v = pick(0, 120, 5), pick(0, 60, 5), pick(0, 185, 5), pick(0, 1000, 10), pick(0, 3500, 100)
-        legs = [(random.randint(1, 60) * 10, random.choice(list(T)), random.choice([0, 0, 40, 100])) for _ in range(random.randint(1, 5))]
+        legs = [(random.randint(1, 60) * 10, random.choice(list(T)), random.choice([0, 0, 40, 100]),
+                 random.choice([None] * 6 + [0, 20, 60, 145])) for _ in range(random.randint(1, 5))]
         pg.evaluate(SET, dict(zip(('v-jerry', 'v-reserve', 't-startfuel', 'v-load', 'v-alt'), v)))
-        pg.evaluate("L=>{legs=L.map((x,i)=>({id:i+1,from:'A'+i,to:'B'+i,dist:x[0],terr:x[1],added:x[2],actual:null}));legId=9;renderLegs();recalc()}", legs)
+        pg.evaluate("L=>{legs=L.map((x,i)=>({id:i+1,from:'A'+i,to:'B'+i,dist:x[0],terr:x[1],added:x[2],actual:x[3]}));legId=9;renderLegs();recalc()}", legs)
         g = pg.evaluate("n=>[...Array(n)].map((_,i)=>['used','left','bar'].map(k=>document.getElementById(k+'-'+(i+1)).textContent))", len(legs))
         text = pg.evaluate("document.getElementById('verdict-text').textContent")
+        gauge = [x[3] for x in legs]
         cap = 145 + can
         real = paper = min(start, cap)   # paper: the same trip with the missing litres carried
-        extra = 0
-        for k, (km, ter, add) in enumerate(legs):
+        extra, short = 0, False
+        for k, (km, ter, add, _) in enumerate(legs):
             m, bar = T[ter]
             d = bar - 2.6
             lost = max(0, kg - 350) / 683 * .12 + (-.044 * d if d >= 0 else -.116 * d) + alt * .000035
             used = round(km * m / (7.05 * max(.1, 1 - lost)), 1)
             real, paper = min(real + add, cap) - used, min(paper + add, cap) - used
+            if gauge[k] is not None:      # a real reading replaces both
+                real = paper = gauge[k]
+            short = short or real < keep
             if paper < keep:
                 extra += keep - paper
                 paper = keep
@@ -204,6 +215,8 @@ def trip(pg):
             cmp(f'Trip gauge {v} {legs} leg {k+1}', num(g[k][2]), max(0, min(100, real / 145 * 100)), 1)
         m = re.search(r'reserve: ([\d.]+) L', text)
         cmp(f'Trip extra fuel {v} {legs}', float(m[1]) if m else 0, extra, .6)
+        if (extra == 0 or extra > .6) and ('viable' in text) == short:
+            bad.append(f'Trip verdict {v} {legs}: "{text[:60]}"')
         if 'undefined' in text or 'undefined' in pg.evaluate("document.querySelector('main,body').innerText"):
             bad.append('Trip planner shows the word "undefined"')
 

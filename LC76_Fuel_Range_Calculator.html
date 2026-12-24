@@ -332,7 +332,7 @@
       <div class="sval" id="v-load">350 kg</div>
     </div>
     <input type="range" min="0" max="1000" step="10" value="350" id="sl-load" oninput="updateSliderFill(this);upd()" style="width:100%">
-    <div class="snote" id="sn-load">Economy penalty applies above your recording load. Our weighed full trim is about 963 kg on this scale, over the legal limit; the warning uses your GVM payload setting.</div>
+    <div class="snote" id="sn-load">Economy penalty applies above your recording load. Our full trim is about 963 kg on this scale (3,280 kg weighed, less the estimated 2,317 kg empty), over the legal limit; the warning uses your GVM payload setting.</div>
   </div>
 
   <div class="sblock">
@@ -681,11 +681,13 @@ function upd(){
 
   // Warnings
   var wb=document.getElementById('warn-box'),wt=document.getElementById('warn-txt');
-  if(kg>c.pay){wb.style.display='flex';wt.innerHTML='<strong>Payload '+kg+' kg</strong> \u2014 over the GVM payload limit ('+c.pay+' kg) by '+Math.round(kg-c.pay)+' kg. Shed load before you leave.';}
-  else if(kg>c.pay*0.84){wb.style.display='flex';wt.innerHTML='<strong>Payload '+kg+' kg</strong> \u2014 approaching GVM payload limit ('+c.pay+' kg). Reduce load before technical terrain if possible.';}
-  else if(bar<1.65&&AM<1.10){wb.style.display='flex';wt.innerHTML='<strong>Tyre pressure '+bar.toFixed(1)+' bar</strong> on hard terrain adds rolling resistance without traction benefit. Recommend 2.2\u20132.8 bar for gravel and tarmac.';}
-  else if(fuel<30){wb.style.display='flex';wt.innerHTML='<strong>Only '+fuel+'L on board.</strong> Plan your next fill stop.';}
-  else wb.style.display='none';
+  var warns=[];   // every warning that applies is shown, not only the first
+  if(kg>c.pay){warns.push('<strong>Payload '+kg+' kg</strong> \u2014 over the GVM payload limit ('+c.pay+' kg) by '+Math.round(kg-c.pay)+' kg. Shed load before you leave.');}
+  else if(kg>c.pay*0.84){warns.push('<strong>Payload '+kg+' kg</strong> \u2014 approaching GVM payload limit ('+c.pay+' kg). Reduce load before technical terrain if possible.');}
+  if(bar<1.65&&AM<1.10){warns.push('<strong>Tyre pressure '+bar.toFixed(1)+' bar</strong> on hard terrain adds rolling resistance without traction benefit. Recommend 2.2\u20132.8 bar for gravel and tarmac.');}
+  if(fuel<30){warns.push('<strong>Only '+fuel+'L on board.</strong> Plan your next fill stop.');}
+  wt.innerHTML=warns.join('<br>');
+  wb.style.display=warns.length?'flex':'none';
 
   // Tip
   var tip=document.getElementById('tip-txt');

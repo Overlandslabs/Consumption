@@ -670,7 +670,7 @@ function upd(){
   var solAh  = (solW*psh*peff)/12.8;  // 12.8 V LiFePO4 nominal (TA-010)
   var totalLoad = rows.reduce(function(s,r){return s+r.amps*r.hrs;},0);
   var net    = altAh+solAh-totalLoad;
-  var socEnd = Math.min(1, Math.max(minSoc, soc+net/cap));
+  var socEnd = Math.min(1, Math.max(0, soc+net/cap));   // may fall below the minimum, and then says so
   var auto   = totalLoad>0 ? avail/totalLoad : 999;
 
   [].forEach.call(document.querySelectorAll('.u-floor'),function(e){e.textContent=Math.round(minSoc*100)+'%';});
@@ -711,7 +711,7 @@ function upd(){
   var sb = document.getElementById('soc-bar');
   sb.style.width = socPct.toFixed(1)+'%';
   sb.style.background = socPct>=60?'#1A4731':socPct>=30?'var(--ochre)':'var(--red-warn)';
-  document.getElementById('soc-end-lbl').textContent = Math.round(socPct)+'% end of day ('+Math.round(socEnd*cap)+' Ah)';
+  document.getElementById('soc-end-lbl').textContent = Math.round(socPct)+'% end of day ('+Math.round(socEnd*cap)+' Ah)'+(socEnd<minSoc-0.001?' — below your minimum':'');
 
   // Verdict
   buildVerdict(net,auto,socEnd,minSoc,totalLoad,psh*peff/12.8);   // last: Ah a day from each solar watt
