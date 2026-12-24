@@ -17,7 +17,8 @@ _T = {}
 def page_title(f):
     if f not in _T:
         s = BeautifulSoup(open(os.path.join(repo, f), encoding='utf-8'), 'lxml')
-        t = s.find(class_=['std-title', 'mh-title'])
+        t = s.find(class_=['std-title', 'mh-title', 'lc-mh-title'])
+        if t is not None and t.get('data-was') == 'use-title': t = None   # same rule as the build
         _T[f] = t.get_text(' ', strip=True) if t else (s.title.get_text(strip=True) if s.title else f)
     return _T[f]
 def toks(t):
@@ -48,10 +49,17 @@ def source(ch):
     for c in s.find_all(string=lambda x: isinstance(x, Comment)): c.extract()
     for t in s.find_all(['script', 'style', 'nav', 'button', 'noscript']): t.decompose()
     bar = s.find(class_='status-bar'); bartxt = bar.get_text(' ') if bar else ''
-    sb = s.find(class_=['std-sub', 'mh-sub']); subtxt = sb.get_text(' ') if sb else ''   # the chapter subtitle prints under the title
+    sb = s.find(class_=['std-sub', 'mh-sub', 'lc-mh-sub']); subtxt = sb.get_text(' ') if sb else ''   # the chapter subtitle prints under the title
     main = s.find('main') or s.find(class_=['content', 'main']) or s.body   # same rule as the build
     if sec:   # one section only
         main = s.find(id=sec); bartxt = ''
+        if main.name == 'h2':   # phone standard: the id sits on the section heading; the section runs to the next h2
+            w = s.new_tag('div'); main.insert_before(w); nodes = []
+            for sib in main.find_next_siblings():
+                if sib.name == 'h2': break
+                nodes.append(sib)
+            for x in nodes: w.append(x.extract())
+            main = w
         for x in main.find_all(class_='section-head', limit=1): x.decompose()
         for x in main.find_all(class_='section-intro'):
             if 'Controlled Duplication' in x.get_text() or 'owning document' in x.get_text(): x.decompose()
@@ -78,7 +86,7 @@ def source(ch):
         f = st.find('strong')
         if f and re.fullmatch(r'\s*\d+[.)]\s*', f.get_text()): f.decompose()
     for x in main.find_all(class_=['step-num', 'flow-num', 'proto-num', 'cause-num', 'step-stop', 'fix-num']): x.decompose()
-    keys = [[li.get('value') for li in ol.find_all('li', recursive=False)] for ol in main.find_all('ol', class_='rig-key')]
+    keys = [[li.get('value') for li in ol.find_all('li', recursive=False)] for ol in main.find_all('ol', class_=['rig-key', 'lc-fig-key'])]
     # a library code is printed as its page title (R43 -> 'IsatPhone 2 Operating Guide'): count the title's numbers
     titles = ' '.join(page_title(RFILE[r]) for r in re.findall(r'(?<!Rimula )\b(R\d{1,2})\b(?![,.]\d)', main.get_text(' ')) if r in RFILE)
     aria = ' '.join(sv.get('aria-label', '') for sv in main.find_all('svg'))   # figure captions come from here

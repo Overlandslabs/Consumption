@@ -21,6 +21,7 @@ text; where the book and the library disagree, the library wins.
 |---|---|
 | `volume-2.txt` | The book map: chapter order, titles, edge-tab colours, flags |
 | `introduction.html` | The introduction (the owners' own text) |
+| `cover.jpg` | The cover photograph (the owners' own; personal details on the wheel cover retouched out) |
 | `build_book.py` | Converts every library page into the one book template and lays out the pages |
 | `template.css` | The book template (the only styles used; no library page CSS is carried) |
 | `reconcile.py` | Checks every number in the PDF against the library page it came from — STOPs must be 0 |
@@ -42,6 +43,6 @@ python3 wordcheck.py .. volume-2.txt out              # only the known, by-desig
 python3 lc76_book_check.py --record "<edition name>" <library commit> <pages>
 ```
 
-A full build is about ten layout passes of six to seven minutes. Every page is looked at
+A full build is about thirteen layout passes of six to ten minutes (set `BOOK_PASSES=14`; it stops by itself when nothing moves). Every page is looked at
 before the edition is released. Then the PDF goes up as a new release and `edition.txt`
 is committed through a pull request like any other change.
