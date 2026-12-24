@@ -70,9 +70,9 @@ def money(page, rx):
     return float(m[1].replace(',', '')) if m else None
 
 
-# Rows the workbook records out of step, all seen on 24 Dec 2026 and left as they
-# are rounded readings next to exact ones (owner, 24 Dec 2026: the sheet is right): (date, km).
-KNOWN = {('2023-04-28', 221000), ('2023-11-14', 245370),
+# Rows a little out of step with their neighbours, read on 24 Dec 2026 as rounded
+# odometer entries and left as they are (date, km).
+KNOWN = {('2023-11-14', 245370),
          ('2024-11-12', 263000), ('2024-11-14', 263500), ('2026-03-05', 296000)}
 
 
