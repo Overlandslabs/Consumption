@@ -71,8 +71,8 @@ def money(page, rx):
 
 
 # Rows the workbook records out of step, all seen on 24 Dec 2026 and left as they
-# are until an invoice settles them: (date, km).
-KNOWN = {('2023-04-28', 221000), ('2023-08-18', 224406), ('2023-11-14', 245370),
+# are rounded readings next to exact ones (owner, 24 Dec 2026: the sheet is right): (date, km).
+KNOWN = {('2023-04-28', 221000), ('2023-11-14', 245370),
          ('2024-11-12', 263000), ('2024-11-14', 263500), ('2026-03-05', 296000)}
 
 
