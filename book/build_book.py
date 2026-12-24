@@ -178,7 +178,7 @@ PEOPLE = re.compile(r'\b(kill|death|die|dies|died|fatal|injur|hurt|burn|person|p
 def notice(node, ch, kind):
     for hdr in node.find_all(class_='rule-hdr'):
         hdr.name = 'strong'; hdr.attrs = {}
-        if hdr.next_sibling is not None and not str(hdr.next_sibling).startswith((' ', '\n')): hdr.append(' ')
+        if hdr.next_sibling is not None: hdr.append(' ')   # always: a line break between title and text is dropped later
     txt = node.get_text(' ', strip=True)
     word = None
     m = re.match(r'^\W*(DANGER|WARNING|CAUTION|NOTICE|NOTE)\b\s*[:—–-]?', txt, re.I)
@@ -393,6 +393,25 @@ def blocks(node, ch, alert=False):
         if psub and psub.lower() != re.sub(r'<[^>]+>', '', title).strip().lower():   # never the heading's own words again
             res.append((f'<p class="h2sub">{psub}</p>', 'wide'))
         return res
+    if name == 'h3' and node.get('data-alert'): return [(f'<h3 class="alert">{squash(inline(node, ch))}</h3>', 'head')]
+    if node.get('data-bk'):   # Draft 3 highlights: a block the page dressing below has marked
+        bk = node['data-bk']
+        if bk == 'tip': return [(f'<p class="carry tip">{squash(inline(node, ch))}</p>', 'body')]
+        if bk.startswith('box'): return [(f'<div class="aside {bk[4:]}">' + ''.join(b[0] for b in children_blocks(node, ch)) + '</div>', 'body')]
+        if bk == 'fuses':
+            rows = []
+            for li in node.find_all('li', recursive=False):
+                nm, labs, sb = li.find(class_='lc-item-num'), li.find_all(class_='lc-item-label'), li.find(class_='lc-sub')
+                assert len(labs) <= 2, ('fuse row with a third label', li.get_text(' ', strip=True)[:80])
+                cells = ([nm] if nm is not None and nm.get_text(strip=True) else []) + labs[:2]
+                cells = [(f'<strong>{squash(inline(c, ch))}</strong>' if c is nm else squash(inline(c, ch))) if c is not None else '' for c in cells]
+                while len(cells) < 2: cells.append('')
+                cells.append(squash(inline(sb, ch)) if sb is not None else '')
+                rows.append('<tr>' + ''.join(f'<td>{c}</td>' for c in cells) + '</tr>')
+            return [('<table class="fuses">' + ''.join(rows) + '</table>', 'wide')]
+    if name == 'h3' and 'sub-head' in cls and node.find(class_='subhead-tag'):   # a heading with its small tag beside it
+        tg_ = node.find(class_='subhead-tag'); tg_.extract()
+        return [(f'<h3>{squash(inline(node, ch))} <span class="h3tag">{squash(inline(tg_, ch))}</span></h3>', 'head')]
     if name == 'h3' and cls & {'how-h', 'sub-head', 'fixhead'}:   # fixhead: a library h3 naming the untitled card under it   # R4 section 0, R21 section 1: numbered sub-sections ('0.2', '1.6')
         return [(f'<h3>{squash(inline(node, ch))}</h3>', 'head')]
     if name in ('h3', 'h4', 'h5'):
@@ -758,15 +777,16 @@ def blocks(node, ch, alert=False):
             res.append((f'<p><strong>{squash(inline(lb, ch)) if lb else ""}</strong> {squash(inline(tx, ch)) if tx else ""}</p>', 'body'))
         return res
     if 'check-list' in cls:   # a numbered inspection checklist
-        res = []
-        for k in node.children:
-            if not isinstance(k, Tag): continue
-            if k.name in ('h3', 'h4', 'h5'): res.append((f'<h4>{squash(inline(k, ch))}</h4>', 'head'))
-        items = []
-        for it in node.find_all(class_='check-item'):
+        res, items = [], []
+        def flush_items():
+            if items: res.append(('<ul class="check">' + ''.join(items) + '</ul>', 'body')); items.clear()
+        for it in node.find_all(['h3', 'h4', 'h5', 'li', 'div']):   # each group heading stays with its own items (Draft 3)
+            if it.name in ('h3', 'h4', 'h5'):
+                flush_items(); res.append((f'<h4>{squash(inline(it, ch))}</h4>', 'head')); continue
+            if 'check-item' not in (it.get('class') or []): continue
             n_ = it.find(class_='check-num'); tx = it.find(class_='check-text')
             items.append(f'<li><span class="box"></span><span class="cnum">{text_of(n_.get_text(strip=True), ch) if n_ else ""}</span>{squash(inline(tx, ch)) if tx else ""}</li>')
-        return res + [('<ul class="check">' + ''.join(items) + '</ul>', 'body')]
+        flush_items(); return res
     if 'comp-card' in cls:   # a component card: name and status tag as the module heading, then its body
         hd = node.find(class_='comp-card-head'); tag = hd.find(class_='comp-tag') if hd else None
         if tag is not None: tag.extract()
@@ -938,13 +958,15 @@ def blocks(node, ch, alert=False):
                 lvl_ = 'stop' if 'lc-badge--danger' in bc_ else 'caution' if 'lc-badge--caution' in bc_ else 'ok' if 'lc-badge--ok' in bc_ else None
                 t_ = text_of(bg_.get_text(' ', strip=True), ch); bg_.extract()
                 tags_ += f' <span class="fbadge {lvl_}">{t_}</span>' if lvl_ else f' <span class="h3tag">{t_}</span>'
-            res.append((f'<h3{" class=" + chr(34) + "alert" + chr(34) if a else ""}>{squash(inline(title, ch))}{tags_}</h3>', 'head'))
+            lvl = node.get('data-lvl')
+            if lvl: res.append((f'<h4{" class=" + chr(34) + "fault" + chr(34) if lvl == "fault" else ""}>{squash(inline(title, ch))}{tags_}</h4>', 'head'))
+            else: res.append((f'<h3{" class=" + chr(34) + "alert" + chr(34) if a else ""}>{squash(inline(title, ch))}{tags_}</h3>', 'head'))
         if why:
             res.append((f'<p class="why">{squash(inline(why, ch))}</p>', 'head'))
         bodyn = node.find(class_='card-body')
         if bodyn is None:
             bodyn = node; [x.extract() for x in node.find_all(class_='card-header')]
-        res += labelled(children_blocks(bodyn, ch)) if not title else children_blocks(bodyn, ch)
+        res += labelled(children_blocks(bodyn, ch), ch) if not title else children_blocks(bodyn, ch)
         return res
     if name in ('div', 'section', 'main', 'article', 'span', 'header') and (not cls or cls & WRAPPERS or name in ('section', 'main', 'article')):
         return children_blocks(node, ch)
@@ -953,7 +975,7 @@ def blocks(node, ch, alert=False):
 
 LAB = re.compile(r'^<p><strong>(.+?)</strong>\s*(.*)</p>$', re.S)
 STEPLAB = re.compile(r'^Step\s+(\d+)\s*[—–:-]\s*(.*)$', re.S)
-def labelled(bl):
+def labelled(bl, ch=None):
     """(owner, 26 Nov 2026: field fixes 'dumped in text') a card of paragraphs led by a bold label is set for reading:
     'Step N — …' paragraphs become numbered steps, 'Carry:' a tinted kit line, any other 'Label:' a small label on its
     own line above its text. Words are not changed."""
@@ -974,6 +996,11 @@ def labelled(bl):
             res.append((h, k)); continue
         name = lab.rstrip(':').strip(); rest = rest.lstrip(':').strip()
         cls = 'carry' if name.lower() in ('carry', 'tools', 'spares') else 'lab'
+        if ch and ch['r'] == 'R13':   # (owner, 24 Dec 2026: field fixes 'bland, minimal highlights') labels stand out by what they are:
+            # orange = what you notice, red = act now, green = what to carry, chapter colour = what to do
+            low = re.sub(r'<[^>]+>', '', name).lower()
+            cls = 'carry kit' if cls == 'carry' else 'lab hl ' + ('sign' if low in ('symptom', 'cause', 'when to use', 'all gears grinding', 'one specific gear grinds (usually 2nd)', 'lever feels loose/sloppy', 'if you hear clicking on full-lock turns') else
+                  'now' if low in ('immediate action', 'if oil level drops quickly', 'after water crossings', 'key') else 'do')
         res.append((f'<p class="{cls}"><span class="fl">{name}</span>{rest}</p>', k))
     flush()
     return res
@@ -1245,6 +1272,103 @@ def family(hexc):
     mix = lambda w, o=(255, 255, 255): '#%02x%02x%02x' % tuple(round(c * w + oc * (1 - w)) for c, oc in zip((r, g, b), o))
     return f'--ch: {hexc}; --ch-dk: {mix(.62, (10, 10, 14))}; --ch-md: {mix(.24)}; --ch-lt: {mix(.13)}; --ch-xl: {mix(.06)}'
 
+GROUP_H3 = {'R18', 'R21', 'R22', 'R24', 'R25', 'R34', 'R35', 'R36', 'R40'}
+# (owner, 24 Dec 2026) sentences the library already has, printed in bold so the page can be scanned; words are not changed
+EMPH = {
+ 'R13': ['Do not force the lever.', 'Stop the wheels first', 'you’ll introduce more air|you\'ll introduce more air',
+         'match revs, slot gears firmly', 'Shifting to 2H also releases the locks', 'monitor the level daily',
+         'Milky/grey = water contamination.', 'this is dangerous at speed', 'engage 4H with both hubs on LOCK, and drive gently',
+         'Drive in 2H (rear-wheel drive only).', 'Top up with GL-4 75W-90 only.', 'Free the hubs and drive in 2H on the rear axle',
+         'Every shift must happen with the drivetrain unloaded', 'Double-declutch into that gear:', 'Keep the road clear ahead.',
+         'Reduce speed and avoid off-road stress on that axle.', 'check it every day'],
+ 'R21': ['lose oil pressure and the bearing dies within seconds', 'They keep oil in only as long as it drains away freely',
+         'Anything that slows the drain lets oil back up', "The snorkel and filter are the turbo's only protection.",
+         'wastes drive energy and lowers boost', 'the radiator, fan clutch, thermostat and oil cooler work harder',
+         'At walking pace in low range, and when standing still, little air reaches it',
+         'Stop engine. Do not continue.', 'almost certainly coolant. Stop engine.', 'stop and investigate immediately', 'Check air filter first.', 'stop and arrange transport', 'Full inspection required before continuing expedition.']}
+TIPS = {'R21': ['That last one is why the cool-down rule', 'Ours, at the large pipe, was a joint', 'it lets boost escape',
+                'That is how the free-flow system lowers EGT', 'That is why low-range climbing and idling']}
+def dress(body, ch, soup):
+    """Highlights for the sections the owner named: Turbo 1.6 and 6, Drivetrain 12; and the Fuse Finder's rows."""
+    r_ = ch['r']
+    if r_ == 'R21':
+        for t in body.find_all('h3', class_='lc-card-title'):
+            title = t.get_text(' ', strip=True); card = t.parent; cb = card.find(class_='lc-card-body')
+            in16 = '1.6 Where the turbo plugs' in card.parent.find_previous_sibling('h3').get_text() if card.parent.find_previous_sibling('h3') else False
+            in6 = title in ('Black Smoke', 'White / Grey Smoke', 'Blue Smoke', 'Smoke Combinations')
+            if not (in16 or in6): continue
+            card['data-lvl'] = 'fault'; card['data-done'] = '1'
+            if in16:
+                for p_ in list(cb.find_all('p')):
+                    h_ = p_.decode_contents()
+                    m_ = re.match(r'^(Three consequences:) \(1\) (.*?); \(2\) (.*?); \(3\) (.*?\.) (That last one .*)$', h_, re.S)
+                    if m_:
+                        new = BeautifulSoup(f'<div><p>{m_[1]}</p><ol><li>{m_[2]}</li><li>{m_[3]}</li><li>{m_[4]}</li></ol><p data-bk="tip">{m_[5]}</p></div>', 'lxml').div
+                        p_.replace_with(new); new.unwrap(); continue
+                    for q in TIPS['R21'][1:]:
+                        i_ = h_.find(q)
+                        if i_ < 0: continue
+                        if q == 'it lets boost escape': i_ = h_.rfind('A leak <em>after</em>')
+                        assert i_ >= 0
+                        a_, b_ = h_[:i_].rstrip(), h_[i_:]
+                        new = BeautifulSoup(f'<div><p>{a_}</p><p data-bk="tip">{b_}</p></div>', 'lxml').div
+                        p_.replace_with(new); new.unwrap(); break
+            else:
+                for p_ in list(cb.find_all('p', recursive=False)):
+                    st, em = p_.find('strong'), p_.find('em')
+                    lab = st.get_text(strip=True) if st is not None else ''
+                    nx = p_.find_next_sibling()
+                    if lab.startswith('When') and nx is not None and nx.name == 'ul':
+                        w = soup.new_tag('div'); w['data-bk'] = 'box ' + ('r-low' if 'normal' in lab else 'r-high'); p_.insert_before(w)
+                        w.append(p_.extract()); w.append(nx.extract())
+                    elif em is not None and em.get_text(strip=True) == 'Driver action:':
+                        em.name = 'strong'; w = soup.new_tag('div'); w['data-bk'] = 'box r-med'; p_.insert_before(w); w.append(p_.extract())
+                    elif title == 'Smoke Combinations':
+                        w = soup.new_tag('div'); w['data-bk'] = 'box r-high' if 'White' in lab or 'Blue' in lab else 'box r-med' if lab else 'box'
+                        p_.insert_before(w); w.append(p_.extract())
+    if r_ == 'R13':
+        s12 = body.find(id='s12')
+        for x in s12.find_next_siblings():
+            if x.name == 'h2': break
+            if 'lc-card--danger' in (x.get('class') or []):   # the library's red cards: a red heading
+                h_ = x.find_previous_sibling('h3'); h_['data-alert'] = '1'
+    if r_ in EMPH:
+        for q in EMPH[r_]:
+            hits = []
+            for alt in q.split('|'):
+                for t in body.find_all(string=lambda x: alt in x):
+                    if t.find_parent(['strong', 'b', 'h2', 'h3', 'nav', 'script']) is None and not isinstance(t, Comment): hits.append((t, alt))
+            assert hits, (r_, q)
+            t, alt = hits[-1]   # sections 6 and 12 come last on their pages; 1.6 phrases occur once
+            a_, b_ = str(t).split(alt, 1)
+            st = soup.new_tag('b'); st.string = alt
+            t.replace_with(st); st.insert_before(a_); st.insert_after(b_)
+    if r_ == 'R45':
+        for ul in list(body.find_all('ul', class_='lc-items')):
+            al = ul.find_parent(class_='lc-alert'); lis = ul.find_all('li', recursive=False)
+            nums = [(x.find(class_='lc-item-num').get_text(strip=True) if x.find(class_='lc-item-num') else '') for x in lis]
+            if al is not None:   # a warning box: its key word in bold leads each line
+                tt = al.find(class_='lc-alert-title')
+                m_ = re.match(r'^(Danger|Caution)\s*—\s*(.*)$', tt.get_text(' ', strip=True))
+                tt.replace_with(BeautifulSoup(f'<p>{m_[1]} — <strong>{m_[2][0].upper() + m_[2][1:]}</strong></p>', 'lxml').p)
+                for li in lis:
+                    n_, l_, s_ = li.find(class_='lc-item-num'), li.find(class_='lc-item-label'), li.find(class_='lc-sub')
+                    ul.insert_before(BeautifulSoup(f'<p><strong>{n_.decode_contents()}:</strong> <b>{l_.decode_contents()}.</b>' + (f' {s_.decode_contents()}.' if s_ else '') + '</p>', 'lxml').p)
+                ul.decompose()
+            elif any(n_.isdigit() for n_ in nums):   # the steps; an unnumbered last line is not a step
+                for li, n_ in list(zip(lis, nums)):
+                    l_, s_ = li.find(class_='lc-item-label'), li.find(class_='lc-sub')
+                    if n_:
+                        if s_ is not None: l_.append('.')
+                        continue
+                    ul.insert_after(BeautifulSoup(f'<div data-bk="box r-med"><p>{l_.decode_contents()}. {s_.decode_contents() if s_ else ""}</p></div>', 'lxml').div); li.decompose()
+            elif not any(nums) and lis[0].find(class_='lc-item-num') is not None:   # still to check: a line to tick
+                new = soup.new_tag('ul'); new['class'] = ['lc-checklist']
+                for li in lis:
+                    l_, s_ = li.find(class_='lc-item-label'), li.find(class_='lc-sub')
+                    new.append(BeautifulSoup(f'<li>{l_.decode_contents()}{"" if l_.get_text().rstrip().endswith("?") else "."}{" " + s_.decode_contents() if s_ else ""}</li>', 'lxml').li)
+                ul.replace_with(new)
+            else: ul['data-bk'] = 'fuses'; ul['class'] = ['fuse-rows']
 def convert(ch):
     n = ch['n']
     path = os.path.join(HERE, 'introduction.html') if ch['r'] == 'INTRO' else os.path.join(repo, ch['file'])
@@ -1255,6 +1379,31 @@ def convert(ch):
         if t.name == 'style' and t.find_parent('svg') is not None: continue   # a drawing's own colours stay with it (R11 layouts)
         t.decompose()
     sub = soup.find(class_=['std-sub', 'mh-sub', 'lc-mh-sub'])
+    dress(body, ch, soup)
+    if ch['r'] in GROUP_H3:   # phone standard (Draft 3, 24 Dec 2026): the group headings, small cards and question trees of these pages
+        for h_ in body.find_all('h3'):   # a plain h3 on these pages is the old sub-heading / group title: it leads the cards under it
+            if h_.get('class') or h_.get('data-was'): continue
+            h_['class'] = ['sub-head']
+            for b_ in h_.find_all('span', class_='lc-badge'): b_['class'] = ['subhead-tag']
+        for g_ in body.find_all(class_='lc-cards'):
+            for c_ in g_.find_all(class_='lc-card', recursive=False):
+                t_ = c_.find(class_='lc-card-title', recursive=False)
+                if t_ is None: continue
+                bd_ = t_.find(class_='lc-badge')
+                if c_.get('data-done'): continue
+                if ch['r'] == 'R40':   # the old side boxes
+                    c_['class'] = ['callout']; t_.name = 'h4'; del t_['class']
+                    b_ = c_.find(class_='lc-card-body')
+                    if b_ is not None: b_.unwrap()
+                elif bd_ is None: c_['data-lvl'] = 'plain'
+                elif {'lc-badge--danger', 'lc-badge--caution', 'lc-badge--ok'} & set(bd_.get('class') or []): c_['data-lvl'] = 'fault'
+    if ch['r'] in ('R32', 'R40'):
+        for w_ in body.find_all(class_='lc-items--tree'):   # question and answer rows
+            for it_ in w_.find_all(class_='lc-item', recursive=False):
+                q_ = it_.find(class_='lc-item-label'); a_ = q_.find_next_sibling('span') if q_ is not None else None
+                if a_ is None: continue
+                it_['class'] = ['tree-row']; q_['class'] = ['tree-q']; a_['class'] = ['tree-a']
+            w_['class'] = ['tree']
     for e in list(body.find_all(attrs={'data-was': True})):   # batch 3 (R4, R20, R27): a block keeps its old name in data-was, so the book prints it as before
         if e.parent is None: continue
         w_ = e['data-was']; del e['data-was']
@@ -1560,44 +1709,11 @@ def cover_svg():
     cols = [c for _, _, c in PLAN if _ != 'PART'] or [c['colour'] for c in chs_only]
     W, Hh = 210, 297
     g = []
-    # contour field
-    for d in contour_paths(W, Hh, [(170, 60), (30, 250), (190, 255)], 14, 3, 7.5):
-        g.append(f'<path d="{d}" fill="none" stroke="#f5a524" stroke-opacity=".13" stroke-width=".35"/>')
-    # retro sun of chapter colours
-    cx, cy, r = 110, 168, 60
-    g.append(f'<defs><clipPath id="sun"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath></defs><g clip-path="url(#sun)">')
-    sun = ['#f8c33a', '#f5a524', '#ef7d16', '#e2581a', '#d9361e', '#c81d4a', '#a21caf', '#7c3aed', '#4f46e5']
-    y, i = cy - r, 0
-    while y < cy + r and i < 40:
-        band = 13 - i * 1.25 if i < 8 else 3.5
-        gap = 0 if i < 3 else min(1.2 + (i - 3) * 1.0, 4.5)
-        g.append(f'<rect x="{cx - r}" y="{y:.1f}" width="{2 * r}" height="{max(band, 2.5):.1f}" fill="{sun[min(i, len(sun) - 1)]}"/>')
-        y += max(band, 2.5) + gap; i += 1
-    g.append('</g>')
-    # mountains
-    g.append('<path d="M0,204 L20,188 L36,196 L58,172 L76,190 L94,180 L118,198 L142,168 L160,186 L178,178 L196,192 L210,186 L210,222 L0,222 Z" fill="#232733"/>')
-    g.append('<path d="M0,212 L28,200 L50,207 L72,195 L98,210 L128,202 L154,211 L182,198 L210,206 L210,224 L0,224 Z" fill="#1b1e27"/>')
-    # ground and tracks
-    g.append('<rect x="0" y="222" width="210" height="75" fill="#15171d"/>')
-    for x0, x1 in ((-30, 92), (240, 132)):
-        g.append(f'<path d="M{x0},297 L{x1},222" stroke="#f5a524" stroke-opacity=".35" stroke-width="1.2" fill="none"/>')
-    for d in contour_paths(W, Hh, [(105, 310)], 10, 11, 9):
-        g.append(f'<path d="{d}" fill="none" stroke="#f5a524" stroke-opacity=".10" stroke-width=".35"/>')
-    # the truck: a generic long-wheelbase station wagon, side view (no badge, no logo), standing on the horizon
-    ink = '#0b0c10'
-    body = ('M0,-13 L0,-47 L57,-47 L64,-34 L89,-32.5 L92,-31 L92,-17 L97,-17 L97,-11 L91,-11 '
-            'A13,13 0 0 0 65,-11 L33,-11 A13,13 0 0 0 7,-11 L0,-11 Z '
-            'M4,-44 L19,-44 L19,-35 L4,-35 Z M22,-44 L37,-44 L37,-35 L22,-35 Z M40,-44 L55.5,-44 L61,-35 L40,-35 Z')
-    t = [f'<path d="{body}" fill="{ink}" fill-rule="evenodd"/>',
-         f'<rect x="1" y="-52" width="56" height="2.4" fill="{ink}"/>']
-    t += [f'<rect x="{x}" y="-50" width="1.8" height="3.4" fill="{ink}"/>' for x in (3, 18, 33, 48)]
-    t += [f'<rect x="{x}" y="-59.5" width="7.2" height="7.5" rx=".9" fill="{ink}"/>' for x in (4, 12.6, 21.2)]
-    t += [f'<rect x="31" y="-56.5" width="23" height="4.5" rx="1.2" fill="{ink}"/>',
-          f'<path d="M62.5,-35 L62.5,-53 L67.5,-54.5" stroke="{ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
-          f'<path d="M92,-30 L99,-30 L99,-13" stroke="{ink}" stroke-width="2.4" fill="none"/>',
-          f'<circle cx="-2" cy="-29" r="9" fill="{ink}"/><circle cx="-2" cy="-29" r="3.2" fill="none" stroke="#f5a524" stroke-opacity=".7" stroke-width=".8"/>']
-    t += [f'<circle cx="{x}" cy="-11" r="11" fill="{ink}"/><circle cx="{x}" cy="-11" r="4.6" fill="none" stroke="#f5a524" stroke-width="1.1"/>' for x in (20, 78)]
-    g.append('<g transform="translate(58,222)">' + ''.join(t) + '</g>')
+    # contour field over the dark sky; the photograph itself is cover.jpg (owner's own, 24 Dec 2026; the full name and
+    # social handles on the wheel cover are retouched out, because the PDF is public)
+    for d in contour_paths(W, Hh, [(185, 20), (30, 5)], 12, 3, 7.5):
+        g.append(f'<path d="{d}" fill="none" stroke="#f5a524" stroke-opacity=".16" stroke-width=".35" clip-path="url(#top)"/>')
+    g.insert(0, '<defs><clipPath id="top"><rect x="0" y="0" width="210" height="84"/></clipPath></defs>')
     # every chapter's colour along the foot
     n = len(cols); bw = W / n
     for k, col in enumerate(cols):
@@ -1608,6 +1724,7 @@ open(os.path.join(out, 'contours.svg'), 'w').write(contours_svg())
 open(os.path.join(out, 'cover.svg'), 'w').write(cover_svg())
 css = (open(os.path.join(HERE, 'template.css'), encoding='utf-8').read().replace('FONTS', fonts)
        .replace('url(CONTOURS)', 'url(file://' + os.path.abspath(os.path.join(out, 'contours.svg')) + ')')
+       .replace('url(PHOTO)', 'url(file://' + os.path.abspath(os.path.join(HERE, 'cover.jpg')) + ')')
        .replace('url(COVER)', 'url(file://' + os.path.abspath(os.path.join(out, 'cover.svg')) + ')') + edge)
 if PLAN:   # contents of the whole planned book, every chapter in its colour; chapters in this build carry page numbers
     built = {(c['r'] if not c.get('section') else c['r'] + '#' + c['section']): c for c in chs_only}

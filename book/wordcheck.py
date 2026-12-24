@@ -20,6 +20,13 @@ for line in open(bookmap):
     main = s.body.find('main') or s.body.find(class_=['content', 'main']) or s.body
     if '#' in c[0]:
         main = main.find(id=c[0].split('#')[1])
+        if main.name == 'h2':   # phone standard: the id sits on the section heading; the section runs to the next h2
+            w = s.new_tag('div'); main.insert_before(w); nodes = []
+            for sib in main.find_next_siblings():
+                if sib.name == 'h2': break
+                nodes.append(sib)
+            for x in nodes: w.append(x.extract())
+            main = w
         hd = main.find(class_='section-head')
         if hd: hd.decompose()
     drops = [x.split(':', 1)[1] for x in c[3:] if x.startswith('drop:')]
