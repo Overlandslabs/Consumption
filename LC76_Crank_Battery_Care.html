@@ -33,7 +33,7 @@
 <p class="lc-lead">The crank (starting) battery has one job: deliver a high-current burst to turn the 1HZ over. On this vehicle it is electrically separate from the auxiliary/house battery, fully separate from the LiFePO4 house battery — no relay joins them, and the Orion XS DC-DC draws from the crank side only when it sees charging voltage: the engine running, or the DEFA charger (§7). The 1HZ runs 22.4:1 compression, so cold-cranking current peaks high — a tired crank battery shows up as a slow, laboured start long before it leaves you stranded. This document covers how to look after it, what to check and when, how to read it with the multimeter you carry, and how to tell when it is in trouble.</p>
 <div class="lc-alert lc-alert--caution">
 <span class="lc-alert-title rule-hdr">⚠ Read this first — current system status</span>
-  This guide describes the <strong>dual-chemistry system as fitted (July 2026)</strong>: a lead-acid crank battery plus an Enertec Power+ 210 Ah LiFePO4 house battery on the all-Victron stack (installed by Manjaro Industries, quote LC76SW004 — see R7 and R26). The two batteries are never paralleled: the Victron Orion XS 12/12-50A Non-isolated DC-DC (capped ~30 A) charges the house bank from the crank/alternator side while the engine runs — or while the DEFA charger is on the crank battery, so switch the Orion off then (§7) — and nothing feeds back the other way. The crank battery's job, and every check in this guide, is unchanged by the upgrade.
+  This guide describes the <strong>dual-chemistry system as fitted (July 2026)</strong>: a lead-acid crank battery plus an Enertec Power+ 210 Ah LiFePO4 house battery on the all-Victron stack (installed by Manjaro Industries, quote LC76SW004 — see R7 and R26). The two batteries are never paralleled: the Victron Orion XS 12/12-50A Non-isolated DC-DC (capped ~30 A) charges the house bank from the crank/alternator side while the engine runs — or while the DEFA charger is on the crank battery, so switch the Orion off first (§7) — and nothing feeds back the other way. The crank battery's job, and every check in this guide, is unchanged by the upgrade.
 </div>
 <!-- S1 ──────────────────────────────────────────────── -->
 <h2 class="lc-section" id="s1">
@@ -41,14 +41,14 @@
 <span>The System &amp; the Crank Battery's Job</span>
 <span class="lc-section-sub">Architecture · Role</span>
 </h2>
-<p>The electrical system is a <strong>dual-chemistry setup with the batteries kept apart</strong>. The crank battery sits under the bonnet and does nothing but start the engine and run the vehicle's own systems. The LiFePO4 house battery runs camp loads — fridge, lights, charging, the inverter. The only link between them is the one-way Orion XS DC-DC, which draws from the crank side while the engine runs and stops when it does — so the fridge cannot flatten the crank battery. (Charging with the DEFA is the exception: Orion off first, §7.)</p>
+<p>The electrical system is a <strong>dual-chemistry setup with the batteries kept apart</strong>. The crank battery sits under the bonnet and does nothing but start the engine and run the vehicle's own systems. The LiFePO4 house battery runs camp loads — fridge, lights, charging, the inverter. The only link between them is the one-way Orion XS DC-DC, which draws from the crank side while the engine runs and stops soon after — so the fridge cannot flatten the crank battery. (Charging with the DEFA is the exception: Orion off first, §7.)</p>
 <div class="lc-table-wrap"><table class="lc-table">
 <caption>Current electrical system — as fitted July 2026 (per R7/R26)</caption>
 <thead><tr><th>Component</th><th>Fitment</th><th>Role</th></tr></thead>
 <tbody>
 <tr><td><strong>Crank battery</strong></td><td class="lc-long">Enertec 650B-BLS Premium Plus Silver · SMF (sealed, calcium/maintenance-free) · 12 V · 92 Ah · 750 CCA (SAE) / 680 EN</td><td>Engine starting + vehicle systems only</td></tr>
 <tr><td><strong>House battery</strong></td><td class="lc-long">Enertec Power+ 12.8 V 210 Ah LiFePO4 · internal BMS + Bluetooth</td><td>Fridge, camp lights, inverter, accessory loads</td></tr>
-<tr><td><strong>DC–DC charger</strong></td><td>Victron Orion XS 12/12-50A Non-isolated · capped ~30 A</td><td class="lc-long">One-way charge, crank/alternator side → house bank, whenever it sees charging voltage (engine running — or the DEFA, so switch it off then: §7)</td></tr>
+<tr><td><strong>DC–DC charger</strong></td><td>Victron Orion XS 12/12-50A Non-isolated · capped ~30 A</td><td class="lc-long">One-way charge, crank/alternator side → house bank, whenever it sees charging voltage (engine running — or the DEFA, so switch it off first: §7)</td></tr>
 <tr><td><strong>Monitor</strong></td><td class="lc-long">Victron BMV-712 Smart (house bank + crank via aux input) · multimeter (crank cross-check) · Madman gauge (crank voltage while driving; no alarm set, none wanted — owner, 9 Dec 2026)</td><td class="lc-long">BMV-712 reads the LiFePO4 house on its main channel and the crank on its Start-battery (aux) screen; the multimeter is the rested-reading cross-check</td></tr>
 <tr><td><strong>Mains charging</strong></td><td>Victron MultiPlus 12/500/20-16 via 16 A shore inlet</td><td class="lc-long">Charges the <em>house</em> bank only</td></tr>
 <tr><td><strong>Crank mains charger</strong></td><td>DEFA SmartCharge 6A · portable, carried — not wired in</td><td class="lc-long">Charges and maintains the <em>crank</em> battery from any 230 V socket — how to use it: §7</td></tr>
@@ -289,7 +289,7 @@
 <p>Frequent short drives leave the battery chronically part-charged. Roughly once a fortnight, take one longer run (30+ min at road speed) to bring it back towards a true 100%, or put it on the DEFA overnight (steps below). Check resting voltage monthly — if it is drifting down despite regular use, the alternator may not be keeping up on short trips, or a parasitic drain is at work.</p>
 <h3 data-was="div.subsec"><span data-was="span.subsec-title">Standing &gt; 2 weeks (between trips)</span></h3>
 <ol class="lc-items">
-<li><strong>Best:</strong> put the DEFA SmartCharge on the crank battery and leave it on. It charges, holds, goes to sleep ten days after full, and wakes by itself after a week or if the battery drops below 12.6 V.</li>
+<li><strong>Best:</strong> switch the Orion XS off, put the DEFA SmartCharge on the crank battery (steps below) and leave it on. It charges, holds, goes to sleep ten days after full, and wakes by itself after a week or if the battery drops below 12.6 V.</li>
 <li><strong>No 230 V where it stands:</strong> disconnect the negative terminal to stop all parasitic drain. You lose radio presets and the MMU clock, but the battery holds charge far longer.</li>
 <li><strong>Either way:</strong> a lead-acid battery left at part charge in the heat is being slowly ruined. Self-discharge runs ~5%/month for flooded, ~3%/month for AGM at 25°C — and much faster when hot.</li>
 <li><strong>On return:</strong> check resting voltage before the first start. Below 12.2 V means damage has started; recharge fully and watch it over the next few weeks.</li>
@@ -306,7 +306,7 @@
 <div class="lc-note">Do not hold ON for 5 seconds: that starts the 13.6 V power-supply mode, not charging. Source: our charger’s box (owner photograph, 26 Dec 2026) and DEFA’s SmartCharge manual (defa.com, file 706032), pp. 7–12. The clamp order off and the no-start line are ordinary good practice.</div>
 <div class="lc-alert lc-alert--ok">
 <span class="lc-alert-title rule-hdr">✓ Simple home rule</span>
-  If it's parked more than a fortnight, it's on the DEFA or the negative is off. That one habit is the difference between a battery that lasts its full life and one that quietly dies in the driveway.
+  If it's parked more than a fortnight, it's on the DEFA (Orion off) or the negative is off. That one habit is the difference between a battery that lasts its full life and one that quietly dies in the driveway.
 </div>
 <!-- S8 ──────────────────────────────────────────────── -->
 <h2 class="lc-section" id="s8">
