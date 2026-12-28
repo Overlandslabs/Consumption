@@ -48,10 +48,10 @@ input[type=range]{width:100%;height:44px;accent-color:#e07800;margin:0}
 .yr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;margin-bottom:2px}.yr i{font-style:normal;color:#fff;text-align:center;font-size:13px;line-height:1.15;padding-block:3px}.yr .in{box-shadow:inset 0 0 0 2px #ffb347}
 .ac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ac button{padding:0 4px;font-size:14px}.ac button[aria-pressed=true]{background:#0d0e12;color:#fff}
 #leave{min-width:76px}summary{min-height:44px;line-height:44px;cursor:pointer}
-.gr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;line-height:1.2;margin-block:5px}.gr select{padding:0 4px;flex:none;max-width:62%}
+.gr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;line-height:1.2;margin-block:5px}.gr select{min-width:90px;padding:0 4px;flex:none;max-width:62%}
 .tl{display:grid;grid-template-rows:44px 44px;grid-auto-flow:column;grid-auto-columns:max-content;gap:4px;overflow-x:auto;padding-bottom:4px}
 body.lc-calc .tl button{color:#fff;border:0;min-height:0;font-size:14px;line-height:1.15;padding:3px 8px;text-align:start;white-space:nowrap}.tl small{display:block;font-size:13px}.tl .now{box-shadow:inset 0 0 0 3px #ffb347}
-.fx{display:flex;align-items:center;gap:8px;min-height:44px}.fx input{width:22px;height:22px;accent-color:#e07800}
+.fx{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px}.fx input{width:22px;height:22px;accent-color:#e07800}
 .ac button[aria-pressed=true]{background:var(--clay);color:#fff}
 /* the calendar is one touch surface, like a map: its blocks are 26px high so the whole year and the controls fit one
    phone screen. The arrows beside the stay's name (44px) reach every block, by finger, keyboard or VoiceOver */
@@ -59,7 +59,10 @@ body.lc-calc .tl button{color:#fff;border:0;min-height:0;font-size:14px;line-hei
 .bar{height:26px}.bar b{height:26px;line-height:22px}
 .note a{color:#8f3a18}body.lc-calc .note p a{display:inline!important;min-height:0!important}.note h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:22px;margin:14px 0 4px;color:var(--bark)}
 .sv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-bottom:8px}.nm{width:100%}textarea.nm{min-height:70px;padding:6px 10px}
-.msg{min-height:20px}.po{display:none}#end{height:380px}
+.msg{min-height:20px}.po{display:none}#end{height:360px}
+#panel{max-height:72vh;overflow-y:auto}#panel>.w{position:relative}#full{position:absolute;right:4%;bottom:auto;margin-top:0;font-size:13px}details[open]{padding-top:0}summary{padding-right:130px}
+#panel.lo :is(.sl,#swap,#moreb){display:none}#panel.lo #full{position:static;width:100%}
+@media(max-height:700px){.tl{grid-template-rows:44px}#panel .sl{margin:0}.gr{margin-block:2px}}
 @media print{@page{size:A4 portrait;margin:10mm}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.np,#panel,#end{display:none!important}.po{display:block}.po li{list-style:none;break-inside:avoid}.bar .on{box-shadow:none}.m{break-inside:avoid}}
 </style>
 <link rel="stylesheet" href="LC76_Library.css">
@@ -75,7 +78,7 @@ body.lc-calc .tl button{color:#fff;border:0;min-height:0;font-size:14px;line-hei
 <div class="res" aria-live="polite" id="plan"><b id="big">–</b><div><p id="say"></p><p class="d" id="cmp"></p></div></div>
 <div id="cal" aria-hidden="true"></div><div class="tot" id="tot" aria-hidden="true"></div><div class="key" id="key"></div>
 <ul class="warn" id="warn"></ul><ul class="po" id="plist"></ul>
-<div class="ctl np"><label for="leave">Leave home</label><button id="wkm" type="button" aria-label="Leave a week earlier">− week</button><select id="leave"></select><button id="wkp" type="button" aria-label="Leave a week later">+ week</button><span id="lday"></span></div>
+<div class="ctl np"><span>Leave home</span><button id="wkm" type="button" aria-label="Leave a week earlier">− week</button><select id="leave" aria-label="Month we leave home"></select><button id="wkp" type="button" aria-label="Leave a week later">+ week</button><span id="lday"></span></div>
 <section class="note np" id="saved"><h2>Keep and share plans</h2>
 <div class="sv"><input class="nm" id="nm" type="text" maxlength="40" placeholder="Name this plan" aria-label="Plan name"><button id="save" type="button">Save</button><button id="del" type="button">Delete</button></div>
 <textarea class="nm" id="paste" aria-label="Paste a plan here" placeholder="Paste a plan here"></textarea>
@@ -94,7 +97,8 @@ body.lc-calc .tl button{color:#fff;border:0;min-height:0;font-size:14px;line-hei
 <div id="swap"><div class="ac" id="scope"><button id="sm"></button><button id="sw">Whole stay</button><button id="tr">Trade with…</button></div>
 <div class="gr"><span id="ask"></span><select id="grp" aria-label="Which countries to show"></select></div>
 <div class="tl" id="tl" role="group" aria-label="Areas for these dates, driest first"></div></div>
-<details id="moreb"><summary>More: rain all year, add, remove</summary><div class="yr" id="yr"></div>
+<button id="full" type="button" aria-expanded="true">See the whole year</button>
+<details id="moreb"><summary>More: rain, add, remove</summary><div class="yr" id="yr"></div>
 <div class="ac"><button id="tar">Near tar</button><button id="addb">Add a stay after</button><button id="rm">Remove</button></div>
 <label class="fx"><input type="checkbox" id="push"> Move all later dates when I slide</label></details></div></div>
 <script>{
@@ -102,12 +106,12 @@ fetch('LC76_Rain_Seasons.json').then(r=>r.json()).then(R=>{
 /* short names for the blocks; an area not named here shows its rain station */
 const SH={"Seronera": "Serengeti", "Mara lodges": "Masai Mara", "Lodwar": "Turkana", "Mombasa": "Kenya coast", "Nairobi": "Nairobi, Rift", "Samburu": "Samburu", "Amboseli": "Amboseli, Tsavo", "Kampala": "Jinja, Kampala", "Kisoro": "South-west Uganda", "Kigali": "Rwanda", "Kigoma": "Lake Tanganyika", "Mbeya": "Southern highlands", "Karonga": "North Malawi", "Monkey Bay": "South Lake Malawi", "Lilongwe": "Lilongwe", "Mfuwe": "Luangwa", "Nyamepi (Mana Pools)": "Mana Pools", "Skukuza": "Kruger, Lowveld", "Kasama": "Northern Zambia", "Mtwara, Tanzania": "Far north Mozambique", "Mtwara": "South coast", "Dar es Salaam": "Dar, north coast"};
 const A=R.countries.flatMap(c=>c.areas.map(a=>({k:a.station,n:a.name,s:SH[a.station]||a.station,c:c.country,mm:a.mm,a:a.position.lat,o:a.position.lon}))),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const KEY=['Dry','Light','Some rain','Wet','Very wet'],by=Object.fromEntries(A.map(a=>[a.k,a])),$=i=>document.getElementById(i),DAY=864e5,TAR={Kampala:1,Kigali:1,Nairobi:1};
+const KEY=['Dry','Light','Some rain','Wet','Very wet'],by=Object.assign(Object.create(null),Object.fromEntries(A.map(a=>[a.k,a]))),$=i=>document.getElementById(i),DAY=864e5,TAR={Kampala:1,Kigali:1,Nairobi:1};
 const GR={'East Africa':['Kenya','Uganda','Rwanda','Tanzania'],'Malawi, Zambia, Zimbabwe':['Malawi','Zambia','Zimbabwe'],'Southern Africa':['South Africa','Lesotho','Eswatini','Namibia','Botswana','Mozambique','Angola']};let grp='East Africa',trade=null;
 const lv=x=>x<25?0:x<50?1:x<100?2:x<150?3:4,E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const S=(...r)=>r.map(([k,d,t])=>({k,d,t:t?1:0})),EX='Example',KEYS='lc76-season-calendar',NY=new Date().getFullYear()+1;
 const D0=Date.UTC(NY,5,1)/DAY,cl=o=>JSON.parse(JSON.stringify(o)),ex=()=>({s0:D0,b:S(['drive',9],['Mfuwe',22],['Kasama',30],['Karonga',28],['Monkey Bay',30],['Blantyre',30],['Harare',28],['Skukuza',26],['drive',5])});
-let PRE={[EX]:ex()},st={p:EX,...ex(),on:7,y:null,sc:'m',push:false},hist=[],held=false;
+let PRE=Object.assign(Object.create(null),{[EX]:ex()}),st={p:EX,...ex(),on:7,y:null,sc:'m',push:false},hist=[],held=false;
 /* a plan kept on the phone or pasted in is checked before it is used */
 const okB=o=>!!o&&Number.isInteger(o.s0)&&o.s0>10000&&o.s0<60000&&Array.isArray(o.b)&&o.b.length>0&&o.b.length<=80&&o.b.every(x=>x&&(x.k==='drive'||by[x.k])&&Number.isInteger(x.d)&&x.d>0&&x.d<=366);
 const trim=o=>({s0:o.s0,b:o.b.map(x=>({k:x.k,d:x.d,t:x.t?1:0}))});
@@ -132,7 +136,7 @@ $('warn').innerHTML=warn(r).map(x=>`<li>${E(x)}</li>`).join('');$('leave').value
 const b=st.b[st.on],a=by[b.k];$('pn').textContent=a?a.s+(a.s===a.c?'':', '+a.c):'Driving, long haul';$('pd').textContent=b.d+' days, '+fmt(b.f)+' to '+fmt(b.f+b.d);$('days').value=b.d;$('days').setAttribute('aria-valuetext',b.d+' days');
 const inn=new Set(r.seg.filter(s=>s.i===st.on).map(s=>s.y%12));$('yr').hidden=!a;$('yr').style.display=a?'':'none';if(a)$('yr').innerHTML=a.mm.map((m,i)=>`<i class="c${lv(m)}${inn.has(i)?' in':''}" title="${m} mm">${MN[i]}<br>${m}</i>`).join('');
 $('rm').disabled=st.b.length<2;$('tar').disabled=!a;$('tar').setAttribute('aria-pressed',!!b.t);$('push').checked=!!st.push;
-const nx=st.b[st.on+1],lim=st.push||!nx||nx.k==='drive'?60:b.d+nx.d-1;$('days').max=Math.max(2,lim);$('days').value=b.d;
+$('days').max=Math.max(2,room());$('addb').disabled=!st.push&&b.d<2;$('days').value=b.d;
 const many=P.o.length>1;$('sm').hidden=!many;$('sw').hidden=!many;$('sm').textContent='Only '+MN[P.c.y%12];$('sm').setAttribute('aria-pressed',st.sc==='m');$('sw').setAttribute('aria-pressed',st.sc==='s');
 $('tr').textContent=trade!=null?'Cancel trade':'Trade with…';$('tr').setAttribute('aria-pressed',trade!=null);
 $('ask').textContent=trade!=null?'Now tap the other stay in the calendar.':'Swap for, driest first:';$('grp').value=grp;
@@ -144,7 +148,7 @@ $('grp').innerHTML=Object.keys(GR).map(k=>`<option>${k}</option>`).join('');
 const keep=()=>{try{const v={...PRE};delete v[EX];localStorage.setItem(KEYS,JSON.stringify({st,saved:v}))}catch(e){}},say=t=>{$('msg').textContent=t};
 const open=(p,o)=>go(()=>{st={p,...cl(o),on:0,y:null,sc:'m',push:st.push};trade=null;pick(Math.min(1,st.b.length-1))});
 $('start').onchange=e=>{const p=e.target.value;if(PRE[p])open(p,PRE[p])};
-$('save').onclick=()=>{const n=$('nm').value.trim().slice(0,40)||(st.p!==EX?st.p:'');if(!n||n===EX||n==='__proto__')return say('Type a name for the plan first.');PRE[n]=trim(st);st.p=n;$('nm').value='';draw();say('Saved on this phone as “'+n+'”.')};
+$('save').onclick=()=>{const n=$('nm').value.trim().slice(0,40)||(st.p!==EX?st.p:'');if(!n||n===EX||n==='__proto__')return say('Type a name for the plan first.');if(PRE[n]&&n!==st.p&&$('save').dataset.sure!==n){$('save').dataset.sure=n;return say('There is already a plan called “'+n+'”. Press Save again to replace it.')}delete $('save').dataset.sure;PRE[n]=trim(st);st.p=n;$('nm').value='';draw();say('Saved on this phone as “'+n+'”.')};
 $('del').onclick=()=>{const n=st.p;if(n===EX)return;if($('del').dataset.sure!==n){$('del').dataset.sure=n;return say('Press Delete again to delete “'+n+'”.')}delete $('del').dataset.sure;delete PRE[n];st.p=EX;hist=[];draw();say('Deleted. The calendar still shows it until you open another.')};
 const text=()=>JSON.stringify({about:'LC76 Season Planner plan',season:{name:st.p===EX?'My plan':st.p,...trim(st)}});
 $('copy').onclick=()=>{const t=text();$('paste').value=t;const ok=()=>say('Copied. Keep it in a note, or paste it into this page on another phone.'),no=()=>{$('paste').select();say('The plan is in the box: copy it from there.')};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,no):no()};
@@ -154,16 +158,20 @@ const pick=i=>{st.on=i;const k=by[st.b[i].k];if(k)grp=Object.keys(GR).find(g=>GR
 $('cal').onclick=e=>{const i=e.target.dataset.i;if(i!=null)tapped(+i,+e.target.dataset.y)};
 function tapped(n,y){if(trade!=null){const m=trade;trade=null;if(n!==m&&st.b[n].k!=='drive'){go(()=>{const p=st.b[m],q=st.b[n];[p.k,q.k,p.t,q.t]=[q.k,p.k,q.t,p.t];st.y=y;pick(n);tidy()});return}}pick(n);st.y=y;$('tl').scrollLeft=0;draw()}
 const hop=n=>{const g=calc(st).seg,P=part();let i=g.findIndex(z=>z.i===st.on&&(P.o.length<2||z.y===P.c.y));i=Math.max(0,Math.min(g.length-1,i+n));tapped(g[i].i,g[i].y)};$('pv').onclick=()=>hop(-1);$('nx').onclick=()=>hop(1);
+$('full').onclick=()=>{const lo=$('panel').classList.toggle('lo');$('full').textContent=lo?'Show the controls':'See the whole year';$('full').setAttribute('aria-expanded',!lo)};
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>{$('end').style.height=$('panel').offsetHeight+16+'px'});ro.observe($('panel'))}
 $('tr').onclick=()=>{trade=trade==null?st.on:null;draw()};
 $('sm').onclick=()=>{st.sc='m';draw()};$('sw').onclick=()=>{st.sc='s';draw()};$('grp').onchange=e=>{grp=e.target.value;$('tl').scrollLeft=0;draw()};
 $('tl').onclick=e=>{const t=e.target.closest('[data-k]');if(!t)return;const k=t.dataset.k,b=st.b[st.on];if(k===b.k)return;const L=$('tl').scrollLeft;trade=null;go(()=>{const p=part(),y=p.c.y,mid={k,d:p.n,t:TAR[k]||0},o=[];if(p.at)o.push({k:b.k,d:p.at,t:b.t});o.push(mid);if(b.d-p.at-p.n)o.push({k:b.k,d:b.d-p.at-p.n,t:b.t});st.b.splice(st.on,1,...o);st.on=st.b.indexOf(mid);st.y=y;tidy()});$('tl').scrollLeft=L};
-/* dates are fixed: days come from, or go to, the stay that follows. The drive home always moves */
-const setD=v=>{const b=st.b[st.on],n=st.b[st.on+1];v=Math.max(1,Math.min(60,v));if(!st.push&&n&&n.k!=='drive'){v=Math.min(v,b.d+n.d-1);n.d+=b.d-v}b.d=v};
+/* dates are fixed: days come from, or go to, the stay that follows. Only the drive home, last in the list, moves */
+const last=()=>st.on+1>=st.b.length||(st.on+2===st.b.length&&st.b[st.on+1].k==='drive');
+function room(){const b=st.b[st.on];return st.push||last()?Math.max(60,b.d):b.d+st.b[st.on+1].d-1}
+const setD=v=>{const b=st.b[st.on];v=Math.max(1,Math.min(room(),v));if(!st.push&&!last())st.b[st.on+1].d+=b.d-v;b.d=v};
 $('days').oninput=e=>{const v=+e.target.value;go(()=>setD(v));held=true};$('days').onchange=()=>{held=false};
-const step=n=>go(()=>setD(st.b[st.on].d+n));$('less').onclick=()=>step(-1);$('more').onclick=()=>step(1);
+const step=n=>{const v=st.b[st.on].d+n;if(v>=1&&v<=room())go(()=>setD(v))};$('less').onclick=()=>step(-1);$('more').onclick=()=>step(1);
 $('tar').onclick=()=>go(()=>{st.b[st.on].t=st.b[st.on].t?0:1});$('push').onchange=e=>{st.push=e.target.checked;draw()};
-$('rm').onclick=()=>go(()=>{const [b]=st.b.splice(st.on,1),p=st.b[st.on-1],n=st.b[st.on];if(!st.push){const z=p&&p.k!=='drive'?p:n&&n.k!=='drive'?n:null;if(z)z.d+=b.d}st.on=Math.max(0,st.on-1);tidy()});
-$('addb').onclick=()=>go(()=>{const b=st.b[st.on],h=st.push||b.k==='drive'?10:Math.floor(b.d/2);if(h<1)return;if(!st.push&&b.k!=='drive')b.d-=h;const k=b.k==='Nairobi'?'Samburu':'Nairobi';st.b.splice(++st.on,0,{k,d:h,t:TAR[k]||0});st.sc='s'});
+$('rm').onclick=()=>go(()=>{const [b]=st.b.splice(st.on,1),p=st.b[st.on-1],n=st.b[st.on];if(!st.push){const z=n&&(p&&p.k!=='drive'?p:n.k!=='drive'?n:p||n);if(z)z.d+=b.d}st.on=Math.max(0,st.on-1);tidy()});
+$('addb').onclick=()=>go(()=>{const b=st.b[st.on],h=st.push?10:Math.floor(b.d/2);if(h<1)return;if(!st.push)b.d-=h;const k=b.k==='Nairobi'?'Samburu':'Nairobi';st.b.splice(++st.on,0,{k,d:h,t:TAR[k]||0});st.sc='s'});
 $('wkm').onclick=()=>go(()=>{st.s0-=7});$('wkp').onclick=()=>go(()=>{st.s0+=7});
 $('undo').onclick=()=>{trade=null;if(hist.length){st=JSON.parse(hist.pop());draw()}};
 try{const v=JSON.parse(localStorage.getItem(KEYS))||{};Object.entries(v.saved||{}).forEach(([n,o])=>{if(okB(o)&&n!==EX)PRE[n]=trim(o)});const o=v.st;if(okB(o)&&PRE[o.p])st={p:o.p,...trim(o),on:Number.isInteger(o.on)?Math.max(0,Math.min(o.on,o.b.length-1)):0,y:Number.isInteger(o.y)?o.y:null,sc:o.sc==='s'?'s':'m',push:!!o.push}}catch(e){}

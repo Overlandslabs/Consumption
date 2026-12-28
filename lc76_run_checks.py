@@ -95,7 +95,7 @@ def checks(fast):
         ('Places list', ['lc76_places_check.py'], True),
         ('Entry rules', ['lc76_entry_check.py'], True),
         ('Rain card', ['lc76_rain_build.py', '--check'], True),
-        ('Season planner', ['lc76_planner_check.py'], True),
+        ('Planners', ['lc76_planner_check.py'], True),
         ('Books', ['lc76_sums_check.py', '--books'], True),
     ]
     if not fast:
