@@ -24,7 +24,7 @@
 // but any tiles fetched successfully while online are cached opportunistically
 // for later offline reuse via the same runtime fetch handler.
 
-const CACHE = 'lc76-library-v41';
+const CACHE = 'lc76-library-v42';
 
 const CDN_HOSTS = [
   'cdnjs.cloudflare.com',
@@ -98,6 +98,8 @@ const PRECACHE = [
   './LC76_Fuse_Finder.html',     // R45 Fuse Finder (8 Dec 2026)
   './LC76_Rain_Season_Card.html', // R46 Rain Season Card (16 Dec 2026)
   './LC76_Rain_Seasons.json',    // R46 master: rain seasons by area (built into the page; kept offline too)
+  './LC76_Season_Planner.html',  // R47 Season Planner (28 Dec 2026)
+  './LC76_Season_Planner_Data.json', // R47 ground types, stops and road distances the page reads
   './LC76_Places.html',          // R44 Places list (2 Dec 2026)
   './LC76_Places.json',          // R44 master list the page reads
   './LC76_Basemap.json',         // R44 offline atlas map — Natural Earth, public domain (3 Dec 2026)

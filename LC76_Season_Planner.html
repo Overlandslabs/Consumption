@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>/* Light or Dark, as chosen on the Index (9 Dec 2026); otherwise the phone decides */try{var t=localStorage.getItem('lc76-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0e12">
+<meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
+<title>Season Planner</title>
+<style>
+/* R47 Season Planner (28 Dec 2026). Phone standard (Design Guidelines S12): shared blocks from
+   LC76_Library.css; only the stop list, the month buttons and the small bars are the page's own.
+   PRIVACY: this page is public, so it ships with an example only. A real plan, with its dates,
+   lives on the reader's phone and in the plan file the crew keeps. */
+.sp-stop{border-bottom:1px solid var(--lc-rule);padding:8px 0}
+.sp-stop:last-child{border-bottom:0}
+.sp-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.sp-name{font-weight:600;line-height:1.3}
+.sp-date,.sp-word{font-size:var(--lc-t-small);color:var(--lc-text-2);line-height:1.4}
+.sp-word b{font-weight:600;color:var(--lc-text)}
+.sp-n{display:grid;grid-template-columns:44px 46px 44px;align-items:center;text-align:center}
+.sp-b{min-width:44px;min-height:44px;font:inherit;font-weight:600;color:var(--lc-text);background:var(--lc-card-head);border:1px solid var(--lc-info);border-radius:8px;cursor:pointer;padding:0 10px}
+.sp-b:disabled{opacity:.4}
+.sp-b:focus-visible{outline:2px solid var(--lc-caution);outline-offset:1px}
+.sp-b[aria-pressed=true]{background:var(--lc-ink);color:var(--lc-accent);border-color:var(--lc-accent)}
+.sp-bar{height:8px;background:var(--lc-line);border-radius:4px;overflow:hidden;margin:5px 0 3px}
+.sp-bar i{display:block;height:100%;background:var(--lc-ok)}
+.sp-bar i.m{background:var(--lc-caution)}.sp-bar i.h{background:var(--lc-danger)}
+.sp-acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.sp-more{border-left:3px solid var(--lc-accent);padding:2px 0 6px 12px;margin:8px 0 4px}
+.sp-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:6px 0}
+.sp-months .sp-b{padding:0;min-width:0}
+.sp-list{max-height:320px;overflow-y:auto;border:1px solid var(--lc-rule);border-radius:8px;margin:6px 0}
+.sp-list button{display:block;width:100%;min-height:44px;text-align:left;font:inherit;color:var(--lc-text);background:none;border:0;border-bottom:1px solid var(--lc-line);padding:8px 12px;cursor:pointer}
+.sp-status{min-height:1.4em}
+textarea.lc-input{min-height:110px;font-family:'IBM Plex Mono',monospace}
+input[type=range].sp-range{width:100%;min-height:44px;accent-color:var(--lc-accent)}
+.sp-check{cursor:pointer;display:flex;gap:10px;align-items:center;min-height:44px}.sp-check input{width:22px;height:22px;accent-color:var(--lc-accent);flex:none}
+@media print{@page{margin:7mm;size:A4 portrait}.sp-acts,.sp-more,.sp-noprint{display:none!important}.sp-n{display:block}.sp-n .sp-b{display:none}.sp-bar,.sp-bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.sp-stop{break-inside:avoid}}
+</style>
+<link rel="stylesheet" href="LC76_Library.css">
+</head>
+<body class="lc-std">
+
+<div class="sticky-nav-unit lc-sticky">
+<header class="lc-mh">
+  <a href="index.html" class="lib-home-btn" title="Library Index" aria-label="Library index">⌂ Index</a>
+  <div class="lc-mh-eyebrow">Expedition · R47<span class="mh-date">Last updated: 28 December 2026</span></div>
+  <h1 class="lc-mh-title">Season Planner</h1>
+  <p class="lc-mh-sub">Put stops in order, change the nights and the dates, and see how many days of bad tracks to expect. Works offline; takes in the latest rain when there is a signal</p>
+</header>
+<nav class="toc-bar lc-menu" aria-label="Sections">
+  <a href="javascript:void(0)" onclick="document.getElementById('plan').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">Plan</a>
+  <a href="javascript:void(0)" onclick="document.getElementById('add').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">Add a place</a>
+  <a href="javascript:void(0)" onclick="document.getElementById('better').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">Better order</a>
+  <a href="javascript:void(0)" onclick="document.getElementById('rain').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">Weather now</a>
+  <a href="javascript:void(0)" onclick="document.getElementById('settings').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">Settings</a>
+  <a href="javascript:void(0)" onclick="document.getElementById('saved').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">Saved plans</a>
+  <a href="javascript:void(0)" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'});return false;" class="toc-link">How it works</a>
+</nav>
+</div>
+
+<main class="lc-content">
+
+<h2 class="lc-section" id="plan">Plan</h2>
+<div class="lc-card"><h3 class="lc-card-title" id="planTitle">Example plan</h3><div class="lc-card-body">
+  <span class="lc-result-main" id="rMain">Loading…</span>
+  <div class="lc-row"><span class="lc-row-label">Home again</span><span class="lc-row-value" id="rHome">–</span></div>
+  <div class="lc-row"><span class="lc-row-label">Days away</span><span class="lc-row-value" id="rDays">–</span></div>
+  <div class="lc-row"><span class="lc-row-label">Transit days</span><span class="lc-row-value" id="rDrive">–</span></div>
+  <div class="lc-row"><span class="lc-row-label">Distance</span><span class="lc-row-value" id="rKm">–</span></div>
+  <div class="lc-row"><span class="lc-row-label">Rainy nights in camp</span><span class="lc-row-value" id="rCamp">–</span></div>
+  <div class="lc-row"><span class="lc-row-label">Score</span><span class="lc-row-value" id="rScore">–</span></div>
+</div></div>
+<div id="warn"></div>
+<div class="lc-field sp-noprint"><label class="lc-field-label" for="start">Leave home on</label><input class="lc-input" type="date" id="start"><span class="lc-field-hint">Slide the date and every stop moves with it.</span></div>
+<div class="sp-acts"><button class="sp-b" id="undo" type="button">Undo</button><button class="sp-b" id="wkB" type="button">A week earlier</button><button class="sp-b" id="wkF" type="button">A week later</button></div>
+<div class="lc-card"><h3 class="lc-card-title">Stops</h3><div class="lc-card-body" id="stops"></div></div>
+<p class="lc-note">The bar is the chance of bad tracks on a day at that stop. Tap Change for the order, the months, a road report or your real arrival date.</p>
+
+<div class="sp-noprint"><!-- the forms stay off paper: it holds the plan and how it was worked out -->
+<h2 class="lc-section" id="add">Add a place</h2>
+<div class="lc-field"><label class="lc-field-label" for="find">Find a stop or a place from our Places list</label><input class="lc-input" type="search" id="find" autocomplete="off" placeholder="Name or country"></div>
+<div class="sp-list" id="found"></div>
+<div class="sp-acts"><button class="sp-b" id="newPlace" type="button">Add a place that is not listed</button></div>
+<div id="editor"></div>
+<p class="lc-note">Changes made here stay on this phone. To put a place on the shared list for good, use <a href="LC76_Places.html">Places We Want to Visit</a>.</p>
+
+<h2 class="lc-section" id="better">Better order</h2>
+<p class="lc-lead">Let the planner look for a better order and better nights. It tries many thousands of changes to your plan and keeps the best one it meets. It is a good answer, not a proven best.</p>
+<label class="sp-check"><input type="checkbox" id="oNights" checked><span>It may change the nights</span></label>
+<label class="sp-check"><input type="checkbox" id="oAdd"><span>It may add or drop stops that are not locked</span></label>
+<div class="lc-field"><label class="lc-field-label" for="oDays">Aim for this many days away</label><input class="lc-input" type="number" id="oDays" min="7" max="720" inputmode="numeric"><span class="lc-field-hint">Leave it empty to keep the trip about as long as it is now.</span></div>
+<button class="lc-button" id="go" type="button">Look for a better order</button>
+<p class="lc-note sp-status" id="goNote" role="status"></p>
+
+<h2 class="lc-section" id="rain">Weather now</h2>
+<p class="lc-lead">With a signal, the planner fetches three things for every stop in the plan: the rain of the last two months, a 16-day forecast, and a rough outlook for up to seven months. They replace the averages for those days.</p>
+<button class="lc-button" id="wx" type="button">Update the weather</button>
+<p class="lc-note sp-status" id="wxNote" role="status"></p>
+<div class="lc-card"><h3 class="lc-card-title">Tracks at your stops, today and ahead</h3><div class="lc-card-body" id="now"><p class="lc-note">Update the weather to fill this in.</p></div></div>
+<label class="sp-check"><input type="checkbox" id="useWx" checked><span>Use the fetched weather in the plan</span></label>
+<h3>What if the season is wetter or drier?</h3>
+<p>Move these to test the plan, or to follow a season outlook. 100% is the 1991–2020 average.</p>
+<div id="adj"></div>
+
+<h2 class="lc-section" id="settings">Settings</h2>
+<h3>What matters most</h3>
+<p>These share out the score. They are a starting guess; set your own.</p>
+<div id="weights"></div>
+<h3>Driving</h3>
+<div class="lc-field"><label class="lc-field-label" for="kmDay">Most km in a transit day</label><input class="lc-input" type="number" id="kmDay" min="80" max="900" inputmode="numeric"></div>
+<div class="lc-field"><label class="lc-field-label" for="restKm">A rest day after this many km</label><input class="lc-input" type="number" id="restKm" min="300" max="9000" inputmode="numeric"></div>
+<div class="sp-acts"><button class="sp-b" id="roads" type="button">Measure the roads (needs a signal)</button></div>
+<p class="lc-note sp-status" id="roadNote" role="status"></p>
+<h3>Limits</h3>
+<div class="lc-field"><label class="lc-field-label" for="maxDays">Longest trip, in days</label><input class="lc-input" type="number" id="maxDays" min="7" max="900" inputmode="numeric"><span class="lc-field-hint">A carnet lasts 12 months: 357 leaves a week in hand.</span></div>
+<p>Days allowed in each country on one visit. The starting figures are from the <a href="LC76_Border_Crossings_Guide.html">Border Crossings Guide</a>, and for <a href="Uganda_Overland_Profile_2026-12.html">Uganda</a> (the vehicle permit) and <a href="Rwanda_Overland_Profile_2026-12.html">Rwanda</a> from their profiles. Zimbabwe, Mozambique and Angola can be extended. Check them there before you rely on them.</p>
+<details class="lc-card"><summary class="lc-card-title"><span class="lc-summary-text">Days allowed, country by country</span><span class="lc-summary-end"><span aria-hidden="true">▼</span></span></summary><div class="lc-card-body" id="limits"></div></details>
+<div class="lc-field"><label class="lc-field-label" for="cross">Countries you are happy to enter more than once</label><input class="lc-input" type="text" id="cross"><span class="lc-field-hint">Names with commas between them. The planner tries to visit the others once only.</span></div>
+<div class="sp-acts"><button class="sp-b" id="resetSet" type="button">Put the settings back</button></div>
+
+<h2 class="lc-section" id="saved">Saved plans</h2>
+<div class="lc-field"><label class="lc-field-label" for="planName">Name of this plan</label><input class="lc-input" type="text" id="planName" autocomplete="off"></div>
+<div class="sp-acts"><button class="sp-b" id="save" type="button">Save a copy</button><button class="sp-b" id="send" type="button">Send or keep the plan file</button><button class="sp-b" id="gpx" type="button">Stops as GPX</button></div>
+<div id="plans"></div>
+<h3>Open a plan file</h3>
+<p>Use this to move a plan to the other phone, or to open one that was sent to you.</p>
+<div class="lc-field"><label class="lc-field-label" for="file">Choose a plan file</label><input class="lc-input" type="file" id="file" accept=".json,application/json,text/plain"></div>
+<div class="lc-field"><label class="lc-field-label" for="paste">Or paste the plan here</label><textarea class="lc-input" id="paste" spellcheck="false"></textarea></div>
+<div class="sp-acts"><button class="sp-b" id="open" type="button">Open it</button></div>
+<p class="lc-note sp-status" id="saveNote" role="status"></p>
+<div class="lc-alert lc-alert--caution"><p class="lc-alert-title">Caution — plans live on this phone only</p><p>This page is public, but your plan is not on it. The plan and your own places are kept in this phone's browser. Clearing the browser's data deletes them, and the page opened from the home screen may keep its own separate set. Keep a plan file as a backup.</p></div>
+
+</div>
+<h2 class="lc-section" id="how">How it works</h2>
+<p class="lc-lead">Ground remembers rain. The planner works out how much of the recent rain the ground at each stop still holds, and turns that into a chance of bad tracks.</p>
+<div class="lc-cards">
+<div class="lc-card"><h3 class="lc-card-title">Bad-track days</h3><div class="lc-card-body"><p>The chance of bad tracks each day, times how much of your day there depends on dirt, added up over the trip. The road in and out of a stop counts too. A wet day on tar counts as at most half a day.</p></div></div>
+<div class="lc-card"><h3 class="lc-card-title">Transit days</h3><div class="lc-card-body"><p>Days spent mainly getting to the next stop, with rest days on long hauls. Game drives and outings from camp do not count.</p></div></div>
+<div class="lc-card"><h3 class="lc-card-title">Score</h3><div class="lc-card-body"><p>Out of about 100, for comparing plans of the same kind. It weighs mud heavily when it is near certain and lightly when it is only possible. A difference of a point or two means nothing.</p></div></div>
+<div class="lc-card"><h3 class="lc-card-title">Road reports</h3><div class="lc-card-body"><p>What you see or are told beats the model. A report holds for 10 days and then fades out over the next 11.</p></div></div>
+</div>
+<h3>How the ground is judged</h3>
+<div class="lc-table-wrap"><table class="lc-table"><thead><tr><th>Ground</th><th class="lc-num">Holds water, days</th><th class="lc-num">Even odds of trouble, mm a month</th></tr></thead><tbody id="grounds"></tbody></table></div>
+<p class="lc-note">These limits are judgement, not measurement. They agree with 130 of 138 month-by-month statements on 15 places drawn from this library, but two of them were adjusted on that same list. Most misses are in April and November, when parks open and close by the calendar.</p>
+<div class="lc-alert lc-alert--danger"><p class="lc-alert-title">Danger — a planning aid, not a road report</p><p>It works in weeks and averages. It cannot say that a track, drift or river is safe today. Ask the rangers, walk the water, and follow the <a href="LC76_Driving_Conditions_Guide.html">Driving Conditions Guide</a>. It does not judge security, fuel, malaria or whether a gate is open.</p></div>
+<h3>Where the figures come from</h3>
+<ul>
+<li>Average rain: the <a href="LC76_Rain_Season_Card.html">Rain Season Card</a>. Change it there and the planner follows.</li>
+<li>Places: our <a href="LC76_Places.html">Places list</a>. New places on it appear here by themselves.</li>
+<li>Weather now: Open-Meteo, a free service for private use. Its past rain is a weather-model estimate, not a gauge. The seven-month outlook is weak that far ahead and only shifts the average. Fetched weather is used at the stops, not on the roads between them.</li>
+<li>Roads: OpenStreetMap distances. A distance marked “estimate” is the straight line plus 35%. A measured road can run through a country or a closed border you would avoid, so check it on the map.</li>
+</ul>
+</main>
+
+<script>
+/* engine:start — no page access in here, so it can be tested on its own */
+var SP=(function(){
+  var DIM=[31,28,31,30,31,30,31,31,30,31,30,31],MID=[],CUM=[0];(function(){var c=0;DIM.forEach(function(d){MID.push(c+d/2);c+=d;CUM.push(c)})})();
+  var DAY=86400000;
+  function dn(iso){return Math.round(Date.parse(iso+'T00:00:00Z')/DAY)}
+  function iso(n){return new Date(n*DAY).toISOString().slice(0,10)}
+  function parts(n){var d=new Date(n*DAY),m=d.getUTCMonth(),k=Math.min(d.getUTCDate(),DIM[m]);return {y:d.getUTCFullYear(),m:m,doy:CUM[m]+k-1}}
+  function climDaily(mm){var r=[];for(var d=0;d<365;d++){var x=d+.5,k=0;while(k<12&&MID[k]<=x)k++;var a=(k+11)%12,b=k%12,ta=MID[a],tb=MID[b];if(k===0)ta-=365;if(k===12)tb+=365;var f=(x-ta)/(tb-ta);r.push(mm[a]/DIM[a]*(1-f)+mm[b]/DIM[b]*f)}return r}
+  function hav(a,b){var R=6371,p=Math.PI/180,x=Math.sin((b.lat-a.lat)*p/2),y=Math.sin((b.lon-a.lon)*p/2);return 2*R*Math.asin(Math.sqrt(x*x+Math.cos(a.lat*p)*Math.cos(b.lat*p)*y*y))}
+  /* data: {ground, areas:[{station,lat,lon,mm,zone}], base ids in matrix order, km} */
+  function make(data){
+    var areas=data.areas,byStation={};areas.forEach(function(a,i){byStation[a.station]=i;a.clim=climDaily(a.mm)});
+    var baseIx={};data.baseIds.forEach(function(id,i){baseIx[id]=i});
+    function nearArea(p){var b=0,q=1e9;areas.forEach(function(a,i){var d=Math.pow(a.lat-p.lat,2)+Math.pow(a.lon-p.lon,2);if(d<q){q=d;b=i}});return b}
+    function areaOf(p,key){var s=p[key||'rain'];return s!=null&&byStation[s]!=null?byStation[s]:nearArea(p)}
+    function baseKm(a,b){var i=baseIx[a],j=baseIx[b];if(i==null||j==null)return null;if(i===j)return 0;return i>j?data.km[i-1][j]:data.km[j-1][i]}
+    /* one run of the model over a span of days, for a set of places */
+    function context(places,set,wx,from,to){
+      var n=to-from+1,W={},areaP={},spin=200;
+      function factor(zone,m){var a=set.adj,f=1;if((zone==='south'||zone==='between')&&(m>=10||m<=3))f*=a.south/100;if((zone==='east'||zone==='between')&&m>=2&&m<=4)f*=a.long/100;if(zone==='east'&&m>=9)f*=a.short/100;return f}
+      function series(ar,w){var A=areas[ar],r=new Float64Array(n+spin);for(var d=-spin;d<n;d++){var day=from+d,q=parts(day),v=A.clim[q.doy]*factor(A.zone,q.m);
+          if(w){var o=w.outlook&&w.outlook[q.y+'-'+('0'+(q.m+1)).slice(-2)];if(o!=null)v*=o;var k=day-w.from;if(k>=0&&k<w.rain.length&&w.rain[k]!=null)v=w.rain[k]}
+          r[d+spin]=v}return r}
+      function chance(r,ar,g){var G=data.ground[g],k=Math.exp(-1/G.days),q=areas[ar].mm.reduce(function(a,b){return a+b},0)/365/(1-k),o=new Float64Array(n);for(var i=0;i<r.length;i++){q=q*k+r[i];if(i>=spin)o[i-spin]=1/(1+Math.exp(-(q*(1-k)*30.4-G.mm)/G.spread))}return o}
+      function cum(a,f){var c=new Float64Array(n+1);for(var i=0;i<n;i++)c[i+1]=c[i]+f(a[i],i);return c}
+      Object.keys(places).forEach(function(id){var p=places[id];if(id==='home'){W.home={p:p};return}
+        var w=set.useWx&&wx?wx[id]:null,ar=areaOf(p),r=series(ar,w),pr=chance(r,ar,p.ground),ra=p.road_rain?areaOf(p,'road_rain'):ar;
+        /* the road in keeps its own area's rain where one is named (Turkana by way of Samburu) */
+        var road=p.road_rain||p.road_ground?chance(p.road_rain?series(ra,null):r,ra,p.road_ground||p.ground):pr.slice();
+        if(p.report&&p.report.date){var t0=dn(p.report.date),v={firm:.05,soft:.6,closed:1}[p.report.state];if(v!=null)for(var i=0;i<n;i++){var a=from+i-t0;if(a<0||a>21)continue;var h=a<=10?1:(21-a)/11;pr[i]=v*h+pr[i]*(1-h);road[i]=v*h+road[i]*(1-h)}}
+        var wet=chance4(r);
+        W[id]={p:p,raw:pr,road:road,P:cum(pr,function(x){return x}),Q:cum(pr,function(x){return x*x}),S:cum(pr,function(x,i){return p.months[parts(from+i).m]/10}),R:cum(wet,function(x){return x})}});
+      function chance4(r){var k=Math.exp(-1/4),q=r[0]/(1-k),o=new Float64Array(n);for(var i=0;i<r.length;i++){q=q*k+r[i];if(i>=spin)o[i-spin]=Math.min(.73,q*(1-k)*30.4/300)}return o}
+      function tar(ar){return areaP[ar]||(areaP[ar]=chance(series(ar,null),ar,'tar'))}
+      var via={};function along(a,b){var k=a+'|'+b;if(via[k])return via[k];var A=W[a].p,B=W[b].p,o=[];for(var i=1;i<=10;i++)o.push(nearArea({lat:A.lat+(B.lat-A.lat)*i/11,lon:A.lon+(B.lon-A.lon)*i/11}));return via[k]=o}
+      var mon=[];for(var i=0;i<n;i++)mon.push(parts(from+i).m+1);
+      var kmMemo={};function km(a,b){var k=a<b?a+'|'+b:b+'|'+a;if(kmMemo[k])return kmMemo[k];var v=set.km&&set.km[k],src='typed';if(v==null){v=baseKm(a,b);src='measured'}if(v==null&&set.osm&&set.osm[k]!=null){v=set.osm[k];src='measured'}if(v==null){v=Math.round(hav(W[a].p,W[b].p)*1.35);src='estimate'}return kmMemo[k]={km:v,src:src}}
+      return {W:W,from:from,n:n,tar:tar,along:along,km:km,mon:mon}}
+    function stay(n,id){return n<=0?0:n<3?Math.min(.35,n*.15+.05)*(id<3?2:1):Math.min(1,.5+.5*(n-2)/Math.max(1,id-2))}
+    function evaluate(stops,start,C,set,detail){
+      var d=start,prev='home',r={km:0,wet:0,w2:0,camp:0,val:0,drive:0,hot:0,fee:0,off:0,late:0,days:0,est:0},visits=[],best={},cl=null,cs=0,W=C.W,lastS=null,over=false;
+      function at(a,x){var i=x-C.from;if(i<0||i>=C.n){over=true;return 0}return a[i]}
+      function span(a,x,n){var i=x-C.from;if(i<0||i+n>C.n){over=true;return 0}return a[i+n]-a[i]}
+      function count(c,n,from){if(c!==cl){visits.push({c:c,days:0,from:from});cl=c}visits[visits.length-1].days+=n}
+      function leg(to){var K=C.km(prev,to),k=K.km,n=k<=0?0:Math.max(1,Math.ceil(k/set.kmDay))+Math.floor(k/set.restKm);r.km+=k;r.drive+=n;if(K.src==='estimate')r.est++;var L=n?C.along(prev,to):[];for(var t=0;t<n;t++){var p=at(C.tar(L[Math.min(9,Math.floor((t+.5)/n*10))]),d+t);r.wet+=p*.5;r.w2+=p*p*.5}d+=n;return {n:n,K:K}}
+      function road(x,day){var e=(x.p.road||0)/250;if(!e)return 0;var p=at(x.road,day);r.wet+=e*p;r.w2+=e*p*p;return p}
+      for(var i=0;i<stops.length;i++){var s=stops[i],x=W[s.id],p=x.p,n=s.nights,d0=d,L=leg(s.id);
+        if(s.arrived){var a=dn(s.arrived);if(a<d)r.late+=d-a;d=a}
+        count(p.country,Math.max(0,d-d0),d0);
+        var q1=road(x,d),pw=n?span(x.P,d,n)/n:0,w=pw*n*p.dirt;r.wet+=w;r.w2+=span(x.Q,d,n)*p.dirt;r.camp+=span(x.R,d,n);var ss=n?span(x.S,d,n)/n:0;
+        var q2=(p.road?at(x.road,d+n):0),g=p.value*ss*stay(n,p.nights||4)*(1-.5*pw*p.dirt)*(p.road>50&&Math.max(q1,q2)>.5?.4:1);if(g>(best[s.id]||0)){r.val+=g-(best[s.id]||0);best[s.id]=g}
+        for(var t=0;t<n;t++){var m=C.mon[d+t-C.from];if(p.hot&&p.hot.indexOf(m)>=0)r.hot++;if(p.dear&&p.dear.months.indexOf(m)>=0)r.fee+=p.dear.usd;if(s.only&&s.only.length&&s.only.indexOf(m)<0)r.off++}
+        if(detail)detail.push({i:i,id:s.id,from:d,to:d+n,chance:pw,wet:w,leg:L,season:ss});
+        road(x,d+n);count(p.country,n,d);d+=n;prev=s.id}
+      if(set.home&&stops.length)leg('home');
+      r.days=d-start;r.end=d;r.visits=visits;r.over=over;
+      var w=set.w,tw=0,k;for(k in w)tw+=w[k];tw=tw||1;
+      r.part={dry:1-r.w2/40,sea:r.val/192.5,drv:1-r.drive/90,settle:1-Math.max(0,stops.length-14)/14,heat:1-r.hot/30,fee:1-r.fee/3000};
+      r.score=0;for(k in w)r.score+=w[k]*100/tw*r.part[k];return r}
+    function broken(r,set){var o=[],seen={},cross=set.cross||[];r.visits.forEach(function(v){var lim=set.limits[v.c];if(lim&&v.days>lim)o.push({k:'long',c:v.c,days:v.days,lim:lim});seen[v.c]=(seen[v.c]||0)+1});for(var c in seen)if(seen[c]>1&&cross.indexOf(c)<0)o.push({k:'twice',c:c,n:seen[c]});if(r.days>set.maxDays)o.push({k:'trip',days:r.days,lim:set.maxDays});return o}
+    function cost(stops,start,C,set,target){var r=evaluate(stops,start,C,set);if(r.over)return -1e6;var s=r.score-r.off*3-r.late*5;broken(r,set).forEach(function(b){s-=b.k==='twice'?(b.n-1)*10:(b.days-b.lim)*3});s-=Math.max(0,r.visits.length-Object.keys(r.visits.reduce(function(a,v){a[v.c]=1;return a},{})).length-3)*3;if(target)s-=Math.abs(r.days-target)*(r.days>target?1.5:.3);return s}
+    /* simulated annealing in slices, so the phone stays usable */
+    function search(stops,start,C,set,o){var fixed=0;stops.forEach(function(s,i){if(s.arrived)fixed=i+1});var cp=function(a){return a.map(function(s){return Object.assign({},s)})};
+      var cur=cp(stops),cs=cost(cur,start,C,set,o.target),first=cs,best=cur,bs=cs,t=0,N=o.steps||60000,rnd=o.rnd||Math.random;
+      function step(k){var lim=Math.min(N,t+k);for(;t<lim;t++){var phase=(t%(N/3))/(N/3);if(t&&t%(N/3)===0){cur=cp(best);cs=bs}var T=2.2*Math.pow(1-phase,2)+.02,c=cur.slice(),L=c.length-fixed;if(L<1)break;var a=fixed+Math.floor(rnd()*L),b=fixed+Math.floor(rnd()*L),u=rnd();
+          if(o.add&&u<.12&&o.pool.length){var id=o.pool[Math.floor(rnd()*o.pool.length)];if(c.some(function(s){return s.id===id}))continue;c.splice(fixed+Math.floor(rnd()*(L+1)),0,{id:id,nights:C.W[id].p.nights||4})}
+          else if(o.add&&u<.2){if(c[a].lock||L<3)continue;c.splice(a,1)}
+          else if(u<.5||!o.nights&&u<.7){var m=c.splice(a,1)[0];c.splice(fixed+Math.floor(rnd()*L),0,m)}
+          else if(u<.62||!o.nights&&u<.85){var z=c[a];c[a]=c[b];c[b]=z}
+          else if(u<.74||!o.nights){var i=Math.min(a,b),j=Math.max(a,b);c=c.slice(0,i).concat(c.slice(i,j+1).reverse(),c.slice(j+1))}
+          else{if(c[a].lock)continue;var id0=C.W[c[a].id].p.nights||4,q=Math.round((rnd()-.5)*6);c[a]=Object.assign({},c[a],{nights:Math.max(id0<3?1:3,Math.min(Math.max(4,id0*2),c[a].nights+q))})}
+          var s=cost(c,start,C,set,o.target);if(s>cs||rnd()<Math.exp((s-cs)/T)){cur=c;cs=s;if(s>bs){bs=s;best=cp(c)}}}
+        return {done:t>=N||stops.length-fixed<1,part:t/N,best:best,gain:bs-first}}
+      return step}
+    return {context:context,evaluate:evaluate,broken:broken,cost:cost,search:search,areaOf:areaOf,nearArea:nearArea}}
+  return {make:make,dn:dn,iso:iso,parts:parts,hav:hav}})();
+/* engine:end */
+</script>
+<script>
+(function(){
+  'use strict';
+  var $=function(i){return document.getElementById(i)},KEY='lc76-season-planner';
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var DEF={w:{dry:40,sea:25,drv:20,settle:5,heat:5,fee:5},kmDay:330,restKm:1300,maxDays:357,home:true,useWx:true,adj:{south:100,long:100,short:100},cross:['Tanzania','Kenya','Uganda','South Africa'],
+    limits:{Tanzania:90,Kenya:90,Uganda:90,Rwanda:30,Zambia:90,Malawi:90,Zimbabwe:30,Botswana:90,Namibia:90,Mozambique:30,Angola:30,Lesotho:90,Eswatini:30},km:{},osm:{}};
+  var WN={dry:['Bad wet tracks','Near-certain mud counts most.'],sea:['Places at their best','The right month, and long enough to enjoy it.'],drv:['Few transit days','Fuel, wear and tiredness.'],settle:['Fewer, longer stops','More than 14 stops starts to cost.'],heat:['Avoiding the worst heat','October and November in the low valleys.'],fee:['Park fees that change by season','The Mara and the Serengeti only.']};
+  var AN={south:['Southern rains, November to April'],long:['East African long rains, March to May'],short:['East African short rains, October to December']};
+  var data,eng,lib=[],base={},S,open=null,undo=[],busy=false,ctx=null;
+  var clone=function(o){return JSON.parse(JSON.stringify(o))};
+  function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  function example(){return {name:'Example plan',start:(new Date().getFullYear()+1)+'-10-01',stops:[{id:'south-luangwa',nights:6},{id:'kasanka-bats',nights:3},{id:'shiwa-kapishya-mutinondo',nights:4},{id:'northern-zambia-waterfalls',nights:5}],set:clone(DEF),mine:{}}}
+  function fresh(){return {plan:example(),plans:[],wx:{},wxAt:null}}
+  function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('saveNote').textContent='This phone would not save the plan. Keep a plan file instead.'}}
+  /* a plan from a file, an older version or another phone: keep only what is well formed */
+  function num(v,lo,hi,d){v=Number(v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):d}
+  function isDay(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))}
+  function cleanPlace(p){if(!p||typeof p!=='object')return null;var o={name:String(p.name||'Unnamed place').slice(0,80),country:String(p.country||'').slice(0,40),lat:num(p.lat,-60,60,NaN),lon:num(p.lon,-30,80,NaN),ground:data.ground[p.ground]?p.ground:'mixed',dirt:num(p.dirt,0,1,.5),road:num(p.road,0,2000,0),value:num(p.value,0,10,6),nights:Math.round(num(p.nights,1,60,4)),months:[]};if(isNaN(o.lat)||isNaN(o.lon))return null;for(var i=0;i<12;i++)o.months.push(num(p.months&&p.months[i],0,10,7));
+    if(p.rain)o.rain=String(p.rain);if(p.road_rain)o.road_rain=String(p.road_rain);if(data.ground[p.road_ground])o.road_ground=p.road_ground;if(Array.isArray(p.hot))o.hot=p.hot.map(Number);if(p.dear&&Array.isArray(p.dear.months))o.dear={months:p.dear.months.map(Number),usd:num(p.dear.usd,0,2000,0)};
+    if(p.report&&isDay(p.report.date)&&/^(firm|soft|closed)$/.test(p.report.state))o.report={date:p.report.date,state:p.report.state,note:String(p.report.note||'').slice(0,200)};return o}
+  function cleanPlan(p){if(!p||!Array.isArray(p.stops))throw new Error('This is not a plan file.');var o={name:String(p.name||'Plan').slice(0,60),start:isDay(p.start)?p.start:today(),stops:[],set:clone(DEF),mine:{}},s=p.set||{},k,lost=0;
+    for(k in (p.mine||{})){var q=cleanPlace(p.mine[k]);if(q&&k!=='home')o.mine[k]=q}
+    p.stops.forEach(function(x){if(!x||!(o.mine[x.id]||base[x.id])||x.id==='home'){lost++;return}var t={id:x.id,nights:Math.round(num(x.nights,0,120,4))};if(x.lock)t.lock=true;if(Array.isArray(x.only)&&x.only.length)t.only=x.only.map(Number).filter(function(m){return m>=1&&m<=12});if(isDay(x.arrived))t.arrived=x.arrived;o.stops.push(t)});
+    for(k in DEF.w)o.set.w[k]=num(s.w&&s.w[k],0,100,DEF.w[k]);for(k in DEF.adj)o.set.adj[k]=num(s.adj&&s.adj[k],30,200,100);o.set.kmDay=num(s.kmDay,80,900,330);o.set.restKm=num(s.restKm,300,9000,1300);o.set.maxDays=num(s.maxDays,7,900,357);o.set.home=s.home!==false;o.set.useWx=s.useWx!==false;
+    if(Array.isArray(s.cross))o.set.cross=s.cross.map(String);for(k in (s.limits||{}))o.set.limits[k]=num(s.limits[k],1,900,90);['km','osm'].forEach(function(f){for(k in (s[f]||{})){var v=Number(s[f][k]);if(isFinite(v)&&v>=0)o.set[f][k]=v}});o.lost=lost;return o}
+
+  function P(id){return S.plan.mine[id]||base[id]}
+  function build(extra){var pl={home:base.home};S.plan.stops.forEach(function(s){pl[s.id]=P(s.id)});(extra||[]).forEach(function(id){pl[id]=P(id)});var a=SP.dn(S.plan.start),n=S.plan.stops.reduce(function(t,s){return t+s.nights+12},60);S.plan.stops.forEach(function(s){if(s.arrived)n=Math.max(n,SP.dn(s.arrived)-a+400)});
+    var lo=a;S.plan.stops.forEach(function(s){if(s.arrived)lo=Math.min(lo,SP.dn(s.arrived))});return eng.context(pl,S.plan.set,S.wx,lo-5,a+Math.max(n,(S.plan.set.maxDays||357)+200))}
+  function fmt(n,y){var q=new Date(n*86400000);return q.getUTCDate()+' '+MON[q.getUTCMonth()]+(y?' '+q.getUTCFullYear():'')}
+  function word(p){return p<.1?'firm':p<.3?'mostly firm':p<.55?'uncertain':p<.8?'often bad':'bad'}
+  function bar(p){return '<div class="sp-bar"><i class="'+(p<.3?'':p<.55?'m':'h')+'" style="width:'+Math.max(2,Math.round(p*100))+'%"></i></div>'}
+
+  function change(f){undo.push(JSON.stringify(S.plan));if(undo.length>40)undo.shift();f();draw();store()}
+  function draw(){
+    var pl=S.plan,det=[],C=ctx=build(),r=eng.evaluate(pl.stops,SP.dn(pl.start),C,pl.set,det),w='';
+    $('planTitle').textContent=pl.name;$('start').value=pl.start;if(document.activeElement!==$('planName'))$('planName').value=pl.name;$('undo').disabled=!undo.length;
+    if(!pl.stops.length){$('rMain').textContent='No stops yet';['rHome','rDays','rDrive','rKm','rCamp','rScore'].forEach(function(i){$(i).textContent='–'});$('stops').innerHTML='<p class="lc-note">Add a place below to begin.</p>';$('warn').innerHTML='';return}
+    $('rMain').innerHTML=Math.round(r.wet)+' <span class="lc-result-unit">'+(Math.round(r.wet)===1?'day':'days')+' of bad tracks to expect</span>';
+    $('rHome').textContent=fmt(r.end,1);$('rDays').textContent=r.days;$('rDrive').textContent=r.drive;$('rKm').textContent=r.km.toLocaleString('en-ZA')+' km'+(r.est?' ('+r.est+(r.est===1?' leg':' legs')+' estimated)':'');$('rCamp').textContent='about '+Math.round(r.camp);$('rScore').textContent=r.score.toFixed(0);
+    eng.broken(r,pl.set).forEach(function(b){w+='<li>'+esc(b.k==='long'?b.c+': '+b.days+' days on one visit, and the limit set is '+b.lim:b.k==='twice'?b.c+' is entered '+b.n+' times':'The trip is '+b.days+' days, and the longest you set is '+b.lim)+'.</li>'});
+    var tot={};r.visits.forEach(function(v){tot[v.c]=(tot[v.c]||0)+v.days});for(var c in tot){var lim=pl.set.limits[c],vs=r.visits.filter(function(v){return v.c===c});if(lim&&vs.length>1&&tot[c]>lim&&vs.every(function(v){return v.days<=lim}))w+='<li>'+esc(c)+': '+tot[c]+' days over '+vs.length+' visits. Check whether the limit of '+lim+' counts all visits together.</li>'}
+    if(r.off)w+='<li>'+r.off+' nights fall outside the months you allowed for a stop.</li>';if(r.late)w+='<li>A real arrival date is earlier than the plan can reach. The dates after it follow the real one.</li>';if(r.over)w+='<li>The plan runs past the period this page can work out. Shorten it, or check the dates.</li>';
+    $('warn').innerHTML=w?'<div class="lc-alert lc-alert--caution"><p class="lc-alert-title">Caution — check these</p><ul>'+w+'</ul></div>':'';
+    $('stops').innerHTML=det.map(function(x){var s=pl.stops[x.i],p=P(s.id),pc=Math.round(x.chance*100),tarry=p.ground==='tar'||p.dirt<=.1;
+      return '<div class="sp-stop" data-i="'+x.i+'"><div class="sp-top"><div><div class="sp-name">'+esc(p.name)+'</div><div class="sp-date">'+esc(p.country)+' · '+fmt(x.from)+' to '+fmt(x.to)+(s.arrived?' · arrived':'')+(s.lock?' · locked':'')+'</div></div><div class="sp-n"><button class="sp-b" type="button" data-a="less" aria-label="One night less at '+esc(p.name)+'">−</button><span>'+s.nights+'<br><span class="sp-date">'+(s.nights===1?'night':'nights')+'</span></span><button class="sp-b" type="button" data-a="more" aria-label="One night more at '+esc(p.name)+'">+</button></div></div>'+bar(x.chance)+
+      '<div class="sp-word"><b>'+pc+'%</b> – tracks '+word(x.chance)+(tarry?', but mostly tar here':'')+(p.report?' · report: '+esc(p.report.state)+', '+fmt(SP.dn(p.report.date)):'')+' · '+x.leg.K.km.toLocaleString('en-ZA')+' km to get here'+(x.leg.K.src==='estimate'?' (estimate)':'')+'</div>'+
+      (open===x.i?more(s,p,x):'<div class="sp-acts"><button class="sp-b" type="button" data-a="open">Change</button></div>')+'</div>'}).join('')}
+  function more(s,p,x){var i=x.i,n=S.plan.stops.length;return '<div class="sp-more"><div class="sp-acts"><button class="sp-b" type="button" data-a="up"'+(i?'':' disabled')+'>Earlier</button><button class="sp-b" type="button" data-a="down"'+(i<n-1?'':' disabled')+'>Later</button><button class="sp-b" type="button" data-a="lock" aria-pressed="'+!!s.lock+'">Lock</button><button class="sp-b" type="button" data-a="edit">Edit the place</button><button class="sp-b" type="button" data-a="drop">Remove</button></div>'+
+    '<p class="lc-note">Lock keeps the stop and its nights when the planner looks for a better order.</p>'+
+    '<p>Be here only in</p><div class="sp-months">'+MON.map(function(m,k){return '<button class="sp-b" type="button" data-a="only" data-m="'+(k+1)+'" aria-pressed="'+!!(s.only&&s.only.indexOf(k+1)>=0)+'">'+m+'</button>'}).join('')+'</div>'+
+    '<div class="lc-field"><label class="lc-field-label" for="f_arr">You really arrived on</label><input class="lc-input" type="date" id="f_arr" data-a="arr" value="'+esc(s.arrived||'')+'"><span class="lc-field-hint">On the road, fill this in and the rest of the plan moves with it.</span></div>'+
+    '<div class="lc-field"><label class="lc-field-label" for="f_km">Km from the stop before</label><input class="lc-input" type="number" id="f_km" data-a="km" inputmode="numeric" min="0" max="9000" value="'+x.leg.K.km+'"><span class="lc-field-hint">Type your own if you know better. Clear it to go back.</span></div>'+
+    '<div class="lc-field"><label class="lc-field-label" for="f_rep">Tracks there, as seen or reported today</label><select class="lc-input" id="f_rep" data-a="rep"><option value="">No report</option>'+[['firm','Firm'],['soft','Soft or slow'],['closed','Closed or impassable']].map(function(o){return '<option value="'+o[0]+'"'+(p.report&&p.report.state===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><span class="lc-field-hint">Dated today. It holds 10 days, then fades.</span></div>'+
+    '<div class="sp-acts"><button class="sp-b" type="button" data-a="close">Done</button></div></div>'}
+  function own(id){if(!S.plan.mine[id])S.plan.mine[id]=clone(base[id]);return S.plan.mine[id]}
+  $('stops').addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b)return;var i=+b.closest('.sp-stop').dataset.i,st=S.plan.stops,s=st[i],a=b.dataset.a;
+    if(a==='open'||a==='close'){open=a==='open'?i:null;draw();return}
+    if(a==='edit'){edit(s.id);return}
+    change(function(){if(a==='less')s.nights=Math.max(0,s.nights-1);if(a==='more')s.nights=Math.min(120,s.nights+1);if(a==='up'&&i){st.splice(i-1,0,st.splice(i,1)[0]);open=i-1}if(a==='down'&&i<st.length-1){st.splice(i+1,0,st.splice(i,1)[0]);open=i+1}if(a==='lock'){if(s.lock)delete s.lock;else s.lock=true}if(a==='drop'){st.splice(i,1);open=null}
+      if(a==='only'){var m=+b.dataset.m,o=s.only||[],k=o.indexOf(m);if(k<0)o.push(m);else o.splice(k,1);if(o.length)s.only=o;else delete s.only}})});
+  $('stops').addEventListener('change',function(e){var a=e.target.dataset.a;if(!a)return;var i=+e.target.closest('.sp-stop').dataset.i,s=S.plan.stops[i],v=e.target.value;change(function(){
+    if(a==='arr'){if(isDay(v))s.arrived=v;else delete s.arrived}
+    if(a==='km'){var b=i?S.plan.stops[i-1].id:'home',k=b<s.id?b+'|'+s.id:s.id+'|'+b;if(v===''||!(+v>=0))delete S.plan.set.km[k];else S.plan.set.km[k]=Math.min(9000,+v)}
+    if(a==='rep'){var p=own(s.id);if(v)p.report={state:v,date:today()};else delete p.report}})});
+  $('start').addEventListener('change',function(){var v=this.value;if(isDay(v))change(function(){S.plan.start=v})});
+  function shift(n){change(function(){S.plan.start=SP.iso(SP.dn(S.plan.start)+n)})}
+  $('wkB').onclick=function(){shift(-7)};$('wkF').onclick=function(){shift(7)};
+  $('undo').onclick=function(){if(!undo.length)return;S.plan=JSON.parse(undo.pop());open=null;draw();panels();store()};
+
+  /* adding and editing places */
+  function months(t){var o=[],m,re=/(January|February|March|April|May|June|July|August|September|October|November|December)(?:\s*[–-]\s*(January|February|March|April|May|June|July|August|September|October|November|December))?/g,L=['January','February','March','April','May','June','July','August','September','October','November','December'];while((m=re.exec(String(t).split(/[;(]/)[0]))){var a=L.indexOf(m[1]),b=m[2]?L.indexOf(m[2]):a;for(var k=a;;k=(k+1)%12){o[k]=1;if(k===b)break}}return L.map(function(x,i){return o.length?(o[i]?10:4):7})}
+  function fromList(p){var pos=p.position,near=null,q=60;data.stops.forEach(function(s){if(s.id==='home')return;var d=SP.hav(s,pos);if(d<q){q=d;near=s}});var o={name:p.name,country:p.country,lat:pos.lat,lon:pos.lon,value:{must:10,want:6,maybe:3}[p.priority]||3,months:months(p.best_months),ground:near?near.ground:'mixed',dirt:near?near.dirt:.5,road:0,nights:3};if(near)o.rain=near.rain;return o}
+  function all(){var o=[];data.stops.forEach(function(s){if(s.id!=='home')o.push({id:s.id,name:P(s.id).name,country:P(s.id).country,k:'stop'})});for(var k in S.plan.mine)if(!data.stops.some(function(s){return s.id===k})&&!lib.some(function(p){return p.id===k}))o.push({id:k,name:S.plan.mine[k].name,country:S.plan.mine[k].country,k:'yours'});lib.forEach(function(p){o.push({id:p.id,name:p.name,country:p.country,k:'Places list'})});return o}
+  function find(){var q=$('find').value.trim().toLowerCase(),L=all().filter(function(p){return !q?p.k!=='Places list':(p.name+' '+p.country).toLowerCase().indexOf(q)>=0});L.sort(function(a,b){return a.name.localeCompare(b.name)});$('found').innerHTML=L.slice(0,80).map(function(p){return '<button type="button" data-id="'+esc(p.id)+'">'+esc(p.name)+'<br><span class="sp-date">'+esc(p.country)+' · '+(p.k==='stop'?'judged for the model':p.k==='yours'?'your own place':'Places list – check the ground type')+'</span></button>'}).join('')||'<p class="lc-note" style="padding:10px 12px">Nothing by that name here or on the Places list. Add it below.</p>'}
+  $('find').addEventListener('input',find);
+  $('found').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var id=b.dataset.id,isLib=/^P-\d+$/.test(id)&&!S.plan.mine[id];change(function(){if(isLib)S.plan.mine[id]=cleanPlace(base[id]);S.plan.stops.push({id:id,nights:P(id).nights||3})});if(isLib)edit(id);else{$('editor').innerHTML='<p class="lc-note" role="status">Added at the end of the plan: '+esc(P(id).name)+'. Move it with Change, Earlier.</p>'}});
+  $('newPlace').onclick=function(){edit(null)};
+  function edit(id){var p=id?P(id):{name:$('find').value,country:'',lat:'',lon:'',ground:'mixed',dirt:.5,road:0,value:6,nights:4,months:[7,7,7,7,7,7,7,7,7,7,7,7]},G=data.ground;
+    var f=function(k,l,v,h,t){return '<div class="lc-field"><label class="lc-field-label" for="e_'+k+'">'+l+'</label><input class="lc-input" id="e_'+k+'" '+(t||'type="text"')+' value="'+esc(v)+'">'+(h?'<span class="lc-field-hint">'+h+'</span>':'')+'</div>'};
+    var sel=function(k,l,v,o,h){return '<div class="lc-field"><label class="lc-field-label" for="e_'+k+'">'+l+'</label><select class="lc-input" id="e_'+k+'">'+o.map(function(q){return '<option value="'+q[0]+'"'+(String(q[0])===String(v)?' selected':'')+'>'+esc(q[1])+'</option>'}).join('')+'</select>'+(h?'<span class="lc-field-hint">'+h+'</span>':'')+'</div>'};
+    var near=function(v,o){return o.reduce(function(a,b){return Math.abs(b-v)<Math.abs(a-v)?b:a})};
+    var ms=p.months.map(function(m){return m>=9});
+    $('editor').innerHTML='<div class="lc-card"><h3 class="lc-card-title">'+(id?'Edit '+esc(p.name):'A new place')+'</h3><div class="lc-card-body">'+f('name','Name',p.name)+f('country','Country',p.country)+f('pos','Position',p.lat===''?'':p.lat+', '+p.lon,'Decimal degrees, latitude first: -12.94, 31.90. Copy it from Google Maps.')+
+      sel('ground','Ground',p.ground,Object.keys(G).map(function(g){return [g,G[g].name]}),'The main ground of the tracks you would use there.')+sel('dirt','How much of your day there needs dirt tracks',near(p.dirt,[0,.1,.3,.5,.8,1]),[[0,'None'],[.1,'Hardly any'],[.3,'Some'],[.5,'Half'],[.8,'Most'],[1,'All of it']])+f('road','Km of dirt road to get in',p.road,'','type="number" inputmode="numeric" min="0" max="2000"')+
+      sel('value','How much you want it',near(p.value,[3,6,10]),[[10,'Must'],[6,'Want'],[3,'Maybe']])+f('nights','Nights to do it justice',p.nights,'','type="number" inputmode="numeric" min="1" max="60"')+
+      '<p>Best months</p><div class="sp-months" id="e_months">'+MON.map(function(m,k){return '<button class="sp-b" type="button" data-m="'+k+'" aria-pressed="'+ms[k]+'">'+m+'</button>'}).join('')+'</div><p class="lc-note" id="e_msg" role="status"></p><div class="sp-acts"><button class="lc-button" type="button" id="e_ok">'+(id?'Keep the changes':'Add to the plan')+'</button><button class="sp-b" type="button" id="e_no">Cancel</button></div></div></div>';
+    var touched=false;$('e_months').onclick=function(e){var b=e.target.closest('button');if(b){touched=true;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}};
+    $('e_no').onclick=function(){$('editor').innerHTML=''};
+    $('e_ok').onclick=function(){var m=$('e_pos').value.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/),n=$('e_name').value.trim();if(!n){$('e_msg').textContent='Give the place a name.';return}if(!m||+m[1]<-36||+m[1]>20||+m[2]<8||+m[2]>52){$('e_msg').textContent='As typed, that is not in southern or eastern Africa. Latitude comes first, for example -12.94, 31.90.';return}
+      var o=clone(p);o.name=n;o.country=$('e_country').value.trim();if(!id||+m[1]!==p.lat||+m[2]!==p.lon){delete o.rain}o.lat=+m[1];o.lon=+m[2];o.ground=$('e_ground').value;o.dirt=+$('e_dirt').value;if(Math.abs(o.dirt-p.dirt)<.11&&id&&near(p.dirt,[0,.1,.3,.5,.8,1])===o.dirt)o.dirt=p.dirt;o.road=+$('e_road').value||0;var v=+$('e_value').value;o.value=v;o.nights=+$('e_nights').value||4;
+      if(touched||!id){var on=[].map.call($('e_months').children,function(b){return b.getAttribute('aria-pressed')==='true'}),any=on.some(Boolean);o.months=on.map(function(x){return any?(x?10:4):7})}
+      var c=cleanPlace(o),k=id;if(!k){k='my-'+Date.now().toString(36)}change(function(){S.plan.mine[k]=c;if(id&&(+m[1]!==p.lat||+m[2]!==p.lon)){['osm'].forEach(function(z){for(var q in S.plan.set[z])if(q.split('|').indexOf(k)>=0)delete S.plan.set[z][q]});delete S.wx[k]}if(!id)S.plan.stops.push({id:k,nights:c.nights})});$('editor').innerHTML='<p class="lc-note" role="status">Done: '+esc(c.name)+'.</p>';find()};
+    $('editor').scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+  /* better order */
+  $('go').onclick=function(){if(busy){busy=false;return}if(S.plan.stops.length<2){$('goNote').textContent='Add at least two stops first.';return}
+    var add=$('oAdd').checked,pool=add?data.stops.filter(function(s){return s.id!=='home'}).map(function(s){return s.id}).concat(Object.keys(S.plan.mine)).filter(function(k,i,a){return a.indexOf(k)===i}):[],C=build(pool),a=SP.dn(S.plan.start),was=eng.evaluate(S.plan.stops,a,C,S.plan.set),target=$('oDays').value?num($('oDays').value,7,720,was.days):was.days,step=eng.search(S.plan.stops,a,C,S.plan.set,{nights:$('oNights').checked,add:add,pool:pool,target:target,steps:90000});
+    busy=true;$('go').textContent='Stop';(function run(){var t=Date.now(),r;do{r=step(300)}while(!r.done&&Date.now()-t<40);$('goNote').textContent='Looking… '+Math.round(r.part*100)+'%';if(!r.done&&busy){setTimeout(run,0);return}busy=false;$('go').textContent='Look for a better order';
+      if(r.gain<.05){$('goNote').textContent='Nothing better found. Your order stands.';return}
+      var now=eng.evaluate(r.best,a,C,S.plan.set);change(function(){S.plan.stops=r.best;open=null});$('goNote').textContent='Found one: '+Math.round(now.wet)+' bad-track days, was '+Math.round(was.wet)+'. '+now.km.toLocaleString('en-ZA')+' km, was '+was.km.toLocaleString('en-ZA')+'. Undo is at the top of the plan.'})()};
+
+  /* weather */
+  function chunk(a,n){var o=[];for(var i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o}
+  function get(u){var c=typeof AbortController!=='undefined'?new AbortController():null,t=c&&setTimeout(function(){c.abort()},25000);return fetch(u,c?{signal:c.signal}:{}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error('The service answered '+r.status);return r.json()})}
+  $('wx').onclick=function(){var ids=S.plan.stops.map(function(s){return s.id}).filter(function(k,i,a){return a.indexOf(k)===i});if(!ids.length)return;$('wx').disabled=true;$('wxNote').textContent='Fetching…';var got={},noOut=false;
+    chunk(ids,25).reduce(function(pr,part){return pr.then(function(){var la=part.map(function(i){return P(i).lat}).join(','),lo=part.map(function(i){return P(i).lon}).join(',');
+      return get('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&daily=precipitation_sum&past_days=61&forecast_days=16&timezone=UTC').then(function(j){j=Array.isArray(j)?j:[j];if(j.length!==part.length)throw new Error('The service left out some places');part.forEach(function(id,i){var q=j[i],p=P(id);
+          /* never take rain for the wrong place */
+          if(!q||!q.daily||Math.abs(q.latitude-p.lat)>.6||Math.abs(q.longitude-p.lon)>.6)throw new Error('The service answered for the wrong place ('+p.name+')');got[id]={from:SP.dn(q.daily.time[0]),rain:q.daily.precipitation_sum.map(function(v){return typeof v==='number'&&isFinite(v)?v:null}),lat:p.lat,lon:p.lon}})})
+        .then(function(){return get('https://seasonal-api.open-meteo.com/v1/seasonal?latitude='+la+'&longitude='+lo+'&monthly=precipitation_mean,precipitation_anomaly&forecast_days=215').then(function(j){j=Array.isArray(j)?j:[j];part.forEach(function(id,i){var m=j[i]&&j[i].monthly;if(!m||Math.abs(j[i].latitude-P(id).lat)>.9||Math.abs(j[i].longitude-P(id).lon)>.9)return;got[id].outlook={};m.time.forEach(function(t,k){var a=m.precipitation_mean[k],n=a-m.precipitation_anomaly[k];if(k&&isFinite(n)&&n>=10)got[id].outlook[t.slice(0,7)]=Math.max(.4,Math.min(2,a/n))})})}).catch(function(){noOut=true})})})},Promise.resolve())
+    .then(function(){for(var k in got)S.wx[k]=got[k];S.wxAt=Date.now();S.wxOut=!noOut;store();draw();nowCard()}).catch(function(e){$('wxNote').textContent='No update: '+(navigator.onLine===false?'there is no signal':e.name==='AbortError'?'the service took too long':e.message)+'. The planner carries on with '+(S.wxAt?'the last weather it has.':'the averages.')}).then(function(){$('wx').disabled=false})};
+  function nowCard(){if(!S.wxAt){return}var age=(Date.now()-S.wxAt)/3600000,t=SP.dn(today()),have=S.plan.stops.filter(function(s,i,a){return S.wx[s.id]&&a.findIndex(function(q){return q.id===s.id})===i});
+    $('wxNote').textContent='Updated '+new Date(S.wxAt).toLocaleString('en-ZA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(age>48?'. That is over two days ago; update it again':'')+(S.wxOut===false?'. The seven-month outlook could not be fetched':'')+'. '+(SP.dn(S.plan.start)-t>215?'Your start is more than seven months away, so this does not change the plan yet. The list below is for today.':'Days it covers now use it.');
+    if(!have.length){$('now').innerHTML='<p class="lc-note">No fetched weather for the stops in this plan yet.</p>';return}
+    var pl={home:base.home};have.forEach(function(s){pl[s.id]=P(s.id)});var set=clone(S.plan.set);set.useWx=true;var C=eng.context(pl,set,S.wx,t,t+16);
+    $('now').innerHTML=have.map(function(s){var p=P(s.id),x=C.W[s.id].raw,w=S.wx[s.id],k=t-w.from,sum=function(a,b){var q=0;for(var i=a;i<b;i++)q+=w.rain[i]||0;return Math.round(q)},left=w.rain.length-k;
+      return '<div class="sp-stop"><div class="sp-name">'+esc(p.name)+'</div>'+bar(x[0])+'<div class="sp-word"><b>'+Math.round(x[0]*100)+'%</b> today – '+word(x[0])+' · '+Math.round(x[7]*100)+'% in a week · '+Math.round(x[14]*100)+'% in two weeks<br>Rain: '+(k>=30?sum(k-30,k)+' mm in the last 30 days':'too old to total')+(left>0?', '+sum(Math.max(0,k),w.rain.length)+' mm forecast in the next '+left+' days':', no forecast days left: update it')+'</div></div>'}).join('')}
+  $('useWx').onchange=function(){var v=this.checked;change(function(){S.plan.set.useWx=v})};
+
+  /* settings */
+  function panels(){var s=S.plan.set;$('useWx').checked=s.useWx;
+    $('adj').innerHTML=Object.keys(AN).map(function(k){return '<div class="lc-field"><label class="lc-field-label" for="a_'+k+'">'+AN[k][0]+': <span id="ao_'+k+'">'+s.adj[k]+'%</span></label><input class="sp-range" type="range" min="30" max="200" step="5" id="a_'+k+'" value="'+s.adj[k]+'"></div>'}).join('');
+    $('weights').innerHTML=Object.keys(WN).map(function(k){return '<div class="lc-field"><label class="lc-field-label" for="w_'+k+'">'+WN[k][0]+': <span id="wo_'+k+'">'+s.w[k]+'</span></label><input class="sp-range" type="range" min="0" max="60" id="w_'+k+'" value="'+s.w[k]+'"><span class="lc-field-hint">'+WN[k][1]+'</span></div>'}).join('');
+    $('limits').innerHTML=Object.keys(s.limits).map(function(c,i){return '<div class="lc-field"><label class="lc-field-label" for="l_'+i+'">'+esc(c)+'</label><input class="lc-input" type="number" inputmode="numeric" min="1" max="900" id="l_'+i+'" data-c="'+esc(c)+'" value="'+s.limits[c]+'"></div>'}).join('');
+    $('kmDay').value=s.kmDay;$('restKm').value=s.restKm;$('maxDays').value=s.maxDays;$('cross').value=s.cross.join(', ');plans()}
+  function slider(box,pre,out,key,suf){$(box).addEventListener('input',function(e){var k=e.target.id.slice(2);$(out+k).textContent=e.target.value+suf});$(box).addEventListener('change',function(e){var k=e.target.id.slice(2),v=+e.target.value;change(function(){S.plan.set[key][k]=v})})}
+  slider('adj','a_','ao_','adj','%');slider('weights','w_','wo_','w','');
+  [['kmDay',80,900],['restKm',300,9000],['maxDays',7,900]].forEach(function(q){$(q[0]).addEventListener('change',function(){var v=num(this.value,q[1],q[2],DEF[q[0]]);this.value=v;change(function(){S.plan.set[q[0]]=v})})});
+  $('limits').addEventListener('change',function(e){var c=e.target.dataset.c,v=num(e.target.value,1,900,90);change(function(){S.plan.set.limits[c]=v})});
+  $('cross').addEventListener('change',function(){var v=this.value.split(',').map(function(x){return x.trim()}).filter(Boolean);change(function(){S.plan.set.cross=v})});
+  $('resetSet').onclick=function(){change(function(){var k=S.plan.set.km,o=S.plan.set.osm;S.plan.set=clone(DEF);S.plan.set.km=k;S.plan.set.osm=o});panels()};
+  $('roads').onclick=function(){var ids=['home'].concat(S.plan.stops.map(function(s){return s.id})).filter(function(k,i,a){return a.indexOf(k)===i});if(ids.length<2)return;if(ids.length>90){$('roadNote').textContent='Too many stops to measure at once (90 at most).';return}$('roads').disabled=true;$('roadNote').textContent='Measuring…';
+    get('https://router.project-osrm.org/table/v1/driving/'+ids.map(function(i){return P(i).lon+','+P(i).lat}).join(';')+'?annotations=distance').then(function(j){if(j.code!=='Ok')throw new Error('The road service could not do it');var n=0;change(function(){ids.forEach(function(a,i){ids.forEach(function(b,k){if(k<=i)return;var u=j.distances[i][k],v=j.distances[k][i];if(u==null||v==null)return;S.plan.set.osm[a<b?a+'|'+b:b+'|'+a]=Math.round((u+v)/2000);n++})})});$('roadNote').textContent='Measured. Stops judged for the model keep the distances they came with; your own places now have real ones. Check any that look odd on the map.'}).catch(function(e){$('roadNote').textContent='Not measured: '+(navigator.onLine===false?'there is no signal.':e.message+'.')}).then(function(){$('roads').disabled=false})};
+
+  /* saved plans */
+  function plans(){$('plans').innerHTML=S.plans.length?'<div class="lc-table-wrap"><table class="lc-table"><thead><tr><th>Plan</th><th class="lc-num">Bad days</th><th class="lc-num">Km</th><th class="lc-num">Days</th><th class="lc-num">Score</th><th></th></tr></thead><tbody>'+S.plans.map(function(p,i){return '<tr><td>'+esc(p.name)+'</td><td class="lc-num">'+esc(p.sum[0])+'</td><td class="lc-num">'+esc(p.sum[1])+'</td><td class="lc-num">'+esc(p.sum[2])+'</td><td class="lc-num">'+esc(p.sum[3])+'</td><td><button class="sp-b" type="button" data-o="'+i+'">Open</button> <button class="sp-b" type="button" data-x="'+i+'">Delete</button></td></tr>'}).join('')+'</tbody></table></div><p class="lc-note">Figures are as they stood when each plan was saved. Scores compare only plans with the same settings.</p>':'<p class="lc-note">No saved plans on this phone yet.</p>'}
+  $('planName').addEventListener('change',function(){var v=this.value.trim()||'Plan';change(function(){S.plan.name=v})});
+  $('save').onclick=function(){var C=build(),r=eng.evaluate(S.plan.stops,SP.dn(S.plan.start),C,S.plan.set),q={name:S.plan.name,plan:clone(S.plan),sum:[Math.round(r.wet),r.km,r.days,r.score.toFixed(0)]},i=S.plans.findIndex(function(p){return p.name===q.name});if(i>=0)S.plans[i]=q;else S.plans.push(q);store();plans();$('saveNote').textContent=(i>=0?'Saved over the earlier “':'Saved “')+q.name+'”.'};
+  var sure=null;$('plans').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.o!=null){load(S.plans[+b.dataset.o].plan);return}if(sure!==b){sure=b;b.textContent='Sure?';setTimeout(function(){if(sure===b){sure=null;b.textContent='Delete'}},4000);return}sure=null;S.plans.splice(+b.dataset.x,1);store();plans()});
+  function load(p){var c=cleanPlan(p),lost=c.lost;delete c.lost;change(function(){S.plan=c;open=null});$('oDays').value='';panels();nowCard();$('saveNote').textContent='Opened “'+c.name+'”.'+(lost?' '+lost+' stop(s) could not be read and were left out.':'');$('plan').scrollIntoView({behavior:'smooth'})}
+  function openText(t){try{var j=JSON.parse(t);load(j.plan||j)}catch(e){$('saveNote').textContent='Could not open it. '+(e instanceof SyntaxError?'The text is not complete.':e.message)}}
+  $('open').onclick=function(){if($('paste').value.trim())openText($('paste').value)};
+  $('file').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){openText(r.result)};r.readAsText(f);this.value=''});
+  function give(name,body){var type='application/octet-stream',f=null;try{f=new File([body],name,{type:type})}catch(e){}function save(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},30000)}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:name}).catch(function(e){if(!e||e.name!=='AbortError')save()});else save()}
+  var fname=function(x){return 'LC76_Plan_'+S.plan.name.replace(/[^A-Za-z0-9]+/g,'_')+'.'+x};
+  $('send').onclick=function(){give(fname('json'),JSON.stringify({about:'LC76 Season Planner plan file',plan:S.plan},null,1))};
+  $('gpx').onclick=function(){give(fname('gpx'),'<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="LC76 Overland Library" xmlns="http://www.topografix.com/GPX/1/1">\n'+S.plan.stops.map(function(s,i){var p=P(s.id);return '<wpt lat="'+p.lat+'" lon="'+p.lon+'"><name>'+esc((i+1)+' '+p.name)+'</name></wpt>'}).join('\n')+'\n</gpx>\n')};
+
+  function json(f){return fetch(f).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})}
+  Promise.all([json('LC76_Season_Planner_Data.json'),json('LC76_Rain_Seasons.json'),json('LC76_Places.json').catch(function(){return {places:[]}})]).then(function(a){
+    data=a[0];var areas=[];a[1].countries.forEach(function(c){c.areas.forEach(function(q){areas.push({station:q.station,lat:q.position.lat,lon:q.position.lon,mm:q.mm,zone:q.enso})})});data.areas=areas;data.baseIds=data.stops.map(function(s){return s.id});data.stops.forEach(function(s){base[s.id]=s});eng=SP.make(data);
+    lib=a[2].places.filter(function(p){return p.position&&typeof p.position.lat==='number'&&p.status!=='dropped'&&p.status!=='visited'});lib.forEach(function(p){base[p.id]=fromList(p)});
+    try{var o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}S=fresh();if(o&&o.plan){try{S.plan=cleanPlan(o.plan);delete S.plan.lost;S.plans=Array.isArray(o.plans)?o.plans.filter(function(p){return p&&p.plan&&Array.isArray(p.sum)}):[];S.wx=o.wx||{};S.wxAt=o.wxAt||null;S.wxOut=o.wxOut}catch(e){S=fresh()}}
+    $('grounds').innerHTML=Object.keys(data.ground).map(function(g){g=data.ground[g];return '<tr><td>'+esc(g.name)+'</td><td class="lc-num">'+g.days+'</td><td class="lc-num">'+g.mm+'</td></tr>'}).join('');
+    draw();panels();find();nowCard()}).catch(function(e){$('rMain').textContent='Could not load';$('stops').innerHTML='<p class="lc-note">The planner’s data did not load ('+esc(e.message)+'). Open the page once with a signal and it will be kept for offline use.</p>'});
+})();
+</script>
+<script>
+if('serviceWorker' in navigator && location.hostname !== 'www.claudeusercontent.com'){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js')
+      .then(function(r){console.log('LC76 SW registered');})
+      .catch(function(e){console.log('SW error:',e);});
+  });
+}
+</script>
+<script src="LC76_Library.js"></script>
+</body>
+</html>
