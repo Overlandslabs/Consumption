@@ -32,6 +32,9 @@ WHAT IT RUNS, in this order:
                                                  totals = the service workbook;
                                                  date and odometer order
                                                  (added 24 Dec 2026)
+  7f. Season planner  lc76_planner_check.py     R47 data fits the rain master;
+                                                 precached; no real plan or
+                                                 date in it (added 28 Dec 2026)
   8. Screen margins    lc76_margin_check.py       nothing runs to the edge
   8b. Design          lc76_design_check.py       the phone standard: text size,
                                                  tap targets, faces, contrast —
@@ -92,6 +95,7 @@ def checks(fast):
         ('Places list', ['lc76_places_check.py'], True),
         ('Entry rules', ['lc76_entry_check.py'], True),
         ('Rain card', ['lc76_rain_build.py', '--check'], True),
+        ('Season planner', ['lc76_planner_check.py'], True),
         ('Books', ['lc76_sums_check.py', '--books'], True),
     ]
     if not fast:
