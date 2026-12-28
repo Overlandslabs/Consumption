@@ -297,7 +297,8 @@ self.addEventListener('fetch', function (e) {
 
   // The Places list (R44) is NETWORK-FIRST: online, it always shows the
   // latest list and page; offline, the cached copy (owner, 2 Dec 2026).
-  if (sameOrigin && /\/LC76_Places\.(json|html)$/.test(url.pathname)) {
+  // The Season Planner (R47) the same way: a phone kept showing an older copy (28 Dec 2026).
+  if (sameOrigin && (/\/LC76_Places\.(json|html)$/.test(url.pathname) || /\/LC76_Season_Planner(_Data\.json|\.html)$/.test(url.pathname))) {
     e.respondWith(
       caches.open(CACHE).then(function (cache) {
         // The saved copy: used when offline, on a bad answer, or when the

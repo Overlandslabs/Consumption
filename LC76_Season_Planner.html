@@ -101,7 +101,7 @@ textarea.fi{min-height:80px;font-family:'IBM Plex Mono',monospace}
 .gr>*+*{text-align:right}.gr.hd{font-size:11px;color:var(--smoke)}
 .pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--border)}
 .pl .acts{margin:0}
-/* country by month: the bar shows the days, the words under the name say the months */
+/* country by month: a box a month with the days in it; it sits under the sliders that move it (owner, 28 Dec 2026) */
 .cg{display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px;align-items:center;border-bottom:1px solid var(--border);break-inside:avoid;padding:3px 0}
 .cg.hd{padding:0 0 2px}
 .cm{display:grid;gap:2px;font-size:11px;line-height:1.2;color:var(--smoke);text-align:center}
@@ -154,6 +154,12 @@ footer{background:var(--ink);color:var(--sand);padding:10px 4%;font-size:11px;di
 <label class="sp-check"><input type="checkbox" id="oHome" checked><span>Count the drive home at the end</span></label>
 <div class="acts"><button class="sp-b" id="undo" type="button">Undo</button><button class="sp-b" id="goSaved" type="button">Open or save a plan</button><button class="sp-b" id="resetSet" type="button">Put the settings back</button></div>
 
+</div>
+<h2 class="sec" id="countries">Country by month — <small>the number is the days you are there that month</small></h2>
+<div id="cal"></div>
+<p class="snote np">It moves with the date, the driving sliders and the drive home above, and with your stops and nights. The season and score sliders below do not move it.</p>
+
+<div class="np">
 <h2 class="sec">The season — <small>wetter or drier than the 1991–2020 average</small></h2>
 <div id="adj" class="sliders"></div>
 <div class="acts"><button class="btn main" id="wx" type="button">Update the weather</button></div>
@@ -207,10 +213,6 @@ footer{background:var(--ink);color:var(--sand);padding:10px 4%;font-size:11px;di
 <div class="rc g"><div class="rcl">Score</div><div class="rcv" id="rScore">–</div><div class="rcs">Out of about 100, to compare plans</div></div>
 </div>
 <div id="warn"></div>
-
-<h2 class="sec" id="countries">Country by month — <small>the number is the days you are there that month</small></h2>
-<div id="cal"></div>
-<p class="snote">It follows the leave-home date, the nights, the stops and the two driving sliders. The season and score sliders do not move it.</p>
 
 <h2 class="sec">Route map — <small>the number is the month you arrive</small></h2>
 <div class="map" id="map"></div>
@@ -433,7 +435,7 @@ var SP=(function(){
     var N=cols.length-1,grid=' style="grid-template-columns:repeat('+N+',minmax(0,1fr))"',w1=((box.clientWidth||358)-98)/N;
     /* nights of a run that fall in month i */
     var inMonth=function(w,i){return w.v.reduce(function(q,v){return q+Math.max(0,Math.min(v.b,cols[i+1].a)-Math.max(v.a,cols[i].a))},0)};
-    box.innerHTML='<div class="cg hd" aria-hidden="true"><span></span><span class="cm"'+grid+'>'+cols.slice(0,N).map(function(c,i){return '<span>'+(w1<21?MON[c.m][0]:MON[c.m])+(i===0||c.m===0?'<br>’'+String(c.y).slice(2):'')+'</span>'}).join('')+'</span></div>'+rows.map(function(w){var words=[],cells=cols.slice(0,N).map(function(c,i){var n=inMonth(w,i);if(n)words.push(MON[c.m]+' '+n);return '<span'+(n?' class="in"':'')+'>'+(n&&w1>=13?n:'')+'</span>'}).join('');
+    box.innerHTML='<div class="cg hd" aria-hidden="true"><span></span><span class="cm"'+grid+'>'+cols.slice(0,N).map(function(c,i){return '<span>'+(w1<21?MON[c.m][0]:MON[c.m])+(i===0||c.m===0?'<br>’'+String(c.y).slice(2):'')+'</span>'}).join('')+'</span></div>'+rows.map(function(w){var words=[],cells=cols.slice(0,N).map(function(c,i){var n=inMonth(w,i);if(n)words.push(MON[c.m]+' '+c.y+' '+n);return '<span'+(n?' class="in"':'')+'>'+(n&&w1>=13?n:'')+'</span>'}).join('');
       return '<div class="cg'+(w.road?' rd':'')+'" role="img" aria-label="'+esc(w.c+': '+w.n+(w.n===1?' day':' days')+'. '+words.join(', '))+'"><span class="cn">'+esc(w.c)+'<small>'+w.n+(w.n===1?' day':' days')+'</small></span><span class="cm"'+grid+'>'+cells+'</span></div>'}).join('')}
 
   /* the map: the library's own offline atlas (LC76_Basemap.json, Natural Earth, public domain), drawn once per view */
