@@ -30,7 +30,7 @@ body{background:var(--white);color:var(--ink);font-family:'Oswald','Arial Narrow
 .cm-specs{font-family:'IBM Plex Mono',monospace;font-size:11px;display:flex;gap:4px 12px;flex-wrap:wrap}
 .cm-specs span{color:var(--amber2)}
 .page{max-width:900px;margin:0 auto;padding:12px 4% 32px}
-h2.sec{font-size:11px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:var(--smoke);border-bottom:1px solid var(--border);padding-bottom:3px;margin:16px 0 8px}
+h2.sec{font-size:11px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:var(--smoke);border-bottom:1px solid var(--border);padding-bottom:3px;margin:16px 0 8px;scroll-margin-top:170px}
 h2.sec:first-child{margin-top:0}
 h2.sec small{font-size:11px;letter-spacing:.04em;text-transform:none}
 .sblock{margin-bottom:2px;min-width:0}
@@ -93,7 +93,7 @@ textarea.fi{min-height:80px;font-family:'IBM Plex Mono',monospace}
 .sp-bar{height:6px;background:rgba(61,43,26,.1);margin:3px 0}.sp-bar i{display:block;height:100%;background:var(--green-ok)}.sp-bar i.m{background:var(--ochre)}.sp-bar i.h{background:var(--red-warn)}
 .sp-list{max-height:264px;overflow-y:auto;border:1px solid var(--border);background:var(--white);margin:4px 0}
 .sp-list button{display:block;width:100%;text-align:left;font:inherit;line-height:1.25;color:var(--bark);background:none;border:0;border-bottom:1px solid var(--border);padding:4px 10px;cursor:pointer}
-.sp-status:empty{display:none}
+.sp-status:empty,.po{display:none}
 .home{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:center;padding:6px 0}
 .lim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 10px}
 /* ground types: a line each, the figures close to the names */
@@ -112,7 +112,7 @@ textarea.fi{min-height:80px;font-family:'IBM Plex Mono',monospace}
 .page a{color:#8f3a18}body.lc-calc .page li a,body.lc-calc .page p a{display:inline!important;min-height:0!important}
 footer{background:var(--ink);color:var(--sand);padding:10px 4%;font-size:11px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
 @media(min-width:700px){.rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.map svg{max-width:560px;margin:0 auto}}
-@media print{*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}@page{size:A4 portrait;margin:10mm}.sticky-wrap{position:static!important;padding-top:0!important}.sticky-wrap::before{content:none!important}.np,.acts,.sp-more,footer{display:none!important}.sp-stop,.rc,.gr,.map{break-inside:avoid}.fold>summary::after{content:none}.sp-row{padding:2px 0}.map svg{max-width:110mm;margin:0 auto}h2.sec{break-after:avoid}}
+@media print{.po{display:block}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}@page{size:A4 portrait;margin:10mm}.sticky-wrap{position:static!important;padding-top:0!important}.sticky-wrap::before{content:none!important}.np,.acts,.sp-more,footer{display:none!important}.sp-stop,.rc,.gr,.map{break-inside:avoid}.fold>summary::after{content:none}.sp-row{padding:2px 0}.map svg{max-width:110mm;margin:0 auto}h2.sec{break-after:avoid}}
 </style>
 <link rel="stylesheet" href="LC76_Library.css">
 </head>
@@ -134,10 +134,11 @@ footer{background:var(--ink);color:var(--sand);padding:10px 4%;font-size:11px;di
 <main class="page">
 
 <h2 class="sec" id="plan">Your trip — <small id="planTitle">Example plan</small></h2>
+<p class="po" id="setLine"></p>
 <div class="np">
 <div class="sblock"><div class="slabelwrap"><label class="slabel" for="startS">Leave home</label><span class="sval" id="v_start">–</span></div>
 <input type="range" id="startS" min="0" max="364" step="1">
-<div class="two" style="align-items:center"><input class="fi" type="date" id="start" aria-label="Leave home on this date"><p class="snote" style="margin:0">Every stop moves with the date.</p></div></div>
+<div class="two" style="align-items:center"><input class="fi" type="date" id="start" aria-label="Leave home on this date"><div class="acts" style="flex-wrap:nowrap;margin:0"><button class="sp-b" id="wkB" type="button" aria-label="A week earlier">− week</button><button class="sp-b" id="wkF" type="button" aria-label="A week later">+ week</button></div></div></div>
 <div class="sliders">
 <div class="sblock"><div class="slabelwrap"><label class="slabel" for="kmDay">Most km in a transit day</label><span class="sval" id="v_kmDay"></span></div><input type="range" id="kmDay" min="100" max="700" step="10"></div>
 <div class="sblock"><div class="slabelwrap"><label class="slabel" for="restKm">A rest day after</label><span class="sval" id="v_restKm"></span></div><input type="range" id="restKm" min="300" max="5000" step="50"></div>
@@ -155,7 +156,7 @@ footer{background:var(--ink);color:var(--sand);padding:10px 4%;font-size:11px;di
 <div id="weights" class="two"></div>
 </div>
 
-<h2 class="sec">Stops and limits — <small class="np">tap a line to open it</small></h2>
+<h2 class="sec">Stops and limits <small class="np">— tap a line to open it</small></h2>
 <details class="fold" id="stopsFold"><summary>Stops <span id="stopsSum"></span></summary><div><div id="stops"></div><p class="snote">The percentage is the chance of bad tracks, the worst of the stop and its road in or out. Tap a stop to change it.</p></div></details>
 <div id="editor" class="np"></div>
 <div class="np">
@@ -188,7 +189,7 @@ footer{background:var(--ink);color:var(--sand);padding:10px 4%;font-size:11px;di
 </div></details>
 </div>
 
-<h2 class="sec" id="result">Result — <small>based on the settings above</small></h2>
+<h2 class="sec" id="result">Result — <small>for the settings above</small></h2>
 <div class="rgrid">
 <div class="rc h"><div class="rcl">Bad-track days</div><div class="rcv" id="rMain">Loading…</div><div class="rcs">To expect on the whole trip</div></div>
 <div class="rc"><div class="rcl">Days away</div><div class="rcv" id="rDays">–</div><div class="rcs">Home <span id="rHome">–</span></div></div>
@@ -205,7 +206,7 @@ footer{background:var(--ink);color:var(--sand);padding:10px 4%;font-size:11px;di
 <div class="acts"><button class="sp-b" id="zoom" type="button" aria-pressed="false">Zoom in to the stops</button></div>
 <p class="snote">Straight lines show the order, not the roads. Tap a stop on the map to open it. Markers that would overlap are moved aside, with a thin line to the place.</p>
 
-<div class="call rd"><strong>A planning aid, not a road report.</strong> It works in weeks and averages. It cannot say that a track, drift or river is safe today. Ask the rangers, walk the water, and follow the <a href="LC76_Driving_Conditions_Guide.html">Driving Conditions Guide</a>. It does not judge security, fuel, malaria or whether a gate is open.</div>
+<div class="call rd"><strong>Danger — a planning aid, not a road report.</strong> It works in weeks and averages. It cannot say that a track, drift or river is safe today. Ask the rangers, walk the water, and follow the <a href="LC76_Driving_Conditions_Guide.html">Driving Conditions Guide</a>. It does not judge security, fuel, malaria or whether a gate is open.</div>
 
 <div class="np">
 <h2 class="sec">Weather and saved plans</h2>
@@ -224,7 +225,7 @@ footer{background:var(--ink);color:var(--sand);padding:10px 4%;font-size:11px;di
 <div class="acts"><button class="sp-b" id="open" type="button">Open it</button></div>
 </div></details>
 <p class="snote sp-status" id="saveNote" role="status"></p>
-<div class="call"><strong>Plans live on this phone only.</strong> This page is public, but your plan is not on it. The plan and your own places are kept in this phone's browser. Clearing the browser's data deletes them, and the page opened from the home screen may keep its own separate set. Keep a plan file as a backup.</div>
+<div class="call"><strong>Caution — plans live on this phone only.</strong> This page is public, but your plan is not on it. The plan and your own places are kept in this phone's browser. Clearing the browser's data deletes them, and the page opened from the home screen may keep its own separate set. Keep a plan file as a backup.</div>
 </div>
 
 <h2 class="sec" id="how">How it works</h2>
@@ -345,7 +346,7 @@ var SP=(function(){
     limits:{Tanzania:90,Kenya:90,Uganda:90,Rwanda:30,Zambia:90,Malawi:90,Zimbabwe:30,Botswana:90,Namibia:90,Mozambique:30,Angola:30,Lesotho:90,Eswatini:30},km:{},osm:{}};
   var WN={dry:['Bad wet tracks','Near-certain mud counts most.'],sea:['Places at their best','The right month, and long enough to enjoy it.'],drv:['Few transit days','Fuel, wear and tiredness.'],settle:['Fewer, longer stops','More than 14 stops starts to cost.'],heat:['Avoiding the worst heat','October and November in the low valleys.'],fee:['Park fees that change by season','The Mara and the Serengeti only.']};
   var AN={south:['Southern rains, November to April'],long:['East African long rains, March to May'],short:['East African short rains, October to December']};
-  var data,eng,lib=[],base=Object.create(null),S,open=null,undo=[],busy=false,ctx=null,run=0,dirty=false;
+  var data,eng,lib=[],base=Object.create(null),S,open=null,undo=[],busy=false,ctx=null,run=0,dirty=false,hold=null;
   var has=function(o,k){return !!o&&Object.prototype.hasOwnProperty.call(o,k)};
   var clone=function(o){return JSON.parse(JSON.stringify(o))};
   function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -374,12 +375,13 @@ var SP=(function(){
 
   function drop(){if(busy){busy=false;run++;$('go').textContent='Look for a better order';$('goNote').textContent='Stopped, because the plan changed.'}}
   /* soft: a field in the list was changed; leave the list alone while the next field is in use */
-  function change(f,soft){drop();undo.push(JSON.stringify(S.plan));if(undo.length>40)undo.shift();f();var a=document.activeElement;if(soft&&a&&a.closest('#stops')&&/INPUT|SELECT/.test(a.tagName))dirty=true;else draw();store()}
+  function change(f,soft){drop();hold=null;undo.push(JSON.stringify(S.plan));if(undo.length>40)undo.shift();f();var a=document.activeElement;if(soft&&a&&a.closest('#stops')&&/INPUT|SELECT/.test(a.tagName))dirty=true;else draw();store()}
   $('stops').addEventListener('focusout',function(){setTimeout(function(){var a=document.activeElement;if(dirty&&!(a&&a.closest('#stops')&&/INPUT|SELECT/.test(a.tagName)))draw()},350)});
   function cls(p){return p<.3?'ok':p<.55?'md':'hi'}
   function draw(){
     dirty=false;var pl=S.plan,det=[],C=ctx=build(),r=eng.evaluate(pl.stops,SP.dn(pl.start),C,pl.set,det),w='';
     $('planTitle').textContent=pl.name;$('start').value=pl.start;$('startS').value=SP.parts(SP.dn(pl.start)).doy;fill($('startS'));$('v_start').textContent=fmt(SP.dn(pl.start),1);if(document.activeElement!==$('planName'))$('planName').value=pl.name;$('undo').disabled=!undo.length;$('oHome').checked=pl.set.home;
+    $('setLine').textContent='Leave home '+fmt(SP.dn(pl.start),1)+' · at most '+pl.set.kmDay+' km in a transit day, a rest day after '+pl.set.restKm+' km · rain: south '+pl.set.adj.south+'%, East African long rains '+pl.set.adj.long+'%, short rains '+pl.set.adj.short+'% of average';
     $('stopsSum').textContent=pl.stops.length+(pl.stops.length===1?' stop':' stops')+' · '+pl.stops.reduce(function(t,s){return t+s.nights},0)+' nights';
     if(!pl.stops.length){$('rMain').textContent='No stops';['rHome','rDays','rDrive','rKm','rCamp','rScore','hWet','hDays','hKm'].forEach(function(i){$(i).textContent='–'});$('rEst').textContent='';$('stops').innerHTML='<p class="snote">Use Add a place to begin.</p>';$('warn').innerHTML='';drawMap([]);nowCard();return}
     var km=r.km.toLocaleString('en-ZA')+' km';
@@ -390,36 +392,43 @@ var SP=(function(){
     if(r.off)w+='<li>'+r.off+' nights fall outside the months you allowed for a stop.</li>';if(r.late)w+='<li>A real arrival date is earlier than the plan can reach. The dates after it follow the real one.</li>';if(r.over)w+='<li>The plan runs past the period this page can work out. Shorten it, or check the dates.</li>';
     $('warn').innerHTML=w?'<div class="call"><strong>Caution — check these</strong><ul>'+w+'</ul></div>':'';
     $('stops').innerHTML=det.map(function(x){var s=pl.stops[x.i],p=P(s.id),worst=Math.max(x.chance,x.roadIn||0,x.roadOut||0),on=open===x.i;
-      return '<div class="sp-stop" data-i="'+x.i+'"><button class="sp-row" type="button" data-a="'+(on?'close':'open')+'" aria-expanded="'+on+'"><span><span class="sp-name">'+esc(p.name)+'</span><br><span class="sp-date">'+fmt(x.from)+' to '+fmt(x.to)+' · '+x.nights+(x.nights===1?' night':' nights')+(s.lock?' · locked':'')+(s.arrived?' · arrived':'')+'</span></span><span class="sp-pc '+cls(worst)+'">'+Math.round(worst*100)+'%<small>'+word(worst)+'</small></span></button>'+(on?more(s,p,x):'')+'</div>'}).join('')+
+      return '<div class="sp-stop" data-i="'+x.i+'"><button class="sp-row" type="button" data-a="'+(on?'close':'open')+'" aria-expanded="'+on+'"><span><span class="sp-name">'+esc(p.name)+'</span><br><span class="sp-date">'+fmt(x.from)+' to '+fmt(x.to)+' · '+x.nights+(x.nights===1?' night':' nights')+(s.lock?' · locked':'')+(s.arrived?' · arrived':'')+(p.guess?' · ground guessed':'')+(p.report?' · report: '+esc(p.report.state):'')+'</span></span><span class="sp-pc '+cls(worst)+'">'+Math.round(worst*100)+'%<small>'+word(worst)+'</small></span></button><div class="sp-word po">'+info(s,p,x)+'</div>'+(on?more(s,p,x):'')+'</div>'}).join('')+
       (det.home?'<div class="home"><span><span class="sp-name">Home</span><br><span class="sp-date">Cape Town · '+fmt(det.home.to,1)+' · '+det.home.leg.n+' transit days<br><label for="f_home">Km from the last stop'+(det.home.leg.K.src==='estimate'?' (estimate)':'')+'</label></span></span><input class="fi" type="number" id="f_home" data-a="home" inputmode="numeric" min="0" max="9000" value="'+det.home.leg.K.km+'"></div>':'');
     drawMap(det);nowCard()}
 
   /* the map: the library's own offline atlas (LC76_Basemap.json, Natural Earth, public domain), drawn once per view */
-  var atlas=null,near=false,land={key:'',svg:''};
+  var atlas=null,box0=null,shown=[],spots=[],near=false,land={key:'',svg:''};
   var NAMES=[['South Africa',-30.5,23],['Namibia',-21.5,17],['Botswana',-23,23.5],['Zimbabwe',-19,30],['Mozambique',-16.5,37.5],['Angola',-12.5,17.5],['Zambia',-14.2,26],['Tanzania',-6.4,34.7],['DR Congo',-4,23.5],['Kenya',.6,38.6],['Uganda',2.6,32.6],['Malawi',-13.2,33.75],['Rwanda',-1.95,29.9]];
   function via(c){return /Tanzania|Kenya|Uganda|Rwanda/.test(c)?[[-20.2,26.27],[-14,28.6],[-8.9,33.3]]:c==='Malawi'?[[-20.2,26.27],[-15.4,28.3]]:c==='Zambia'?[[-20.2,26.27]]:[]}
-  function drawMap(det){var box=$('map');if(!atlas||!det.length){box.innerHTML='<p class="snote" style="padding:8px 12px">'+(det.length?'The map is loading, or it is not on this phone yet. Open the page once with a signal.':'Add a stop to see the map.')+'</p>';return}
+  function drawMap(det){shown=det;var box=$('map');if(!atlas||!det.length){box.innerHTML='<p class="snote" style="padding:8px 12px">'+(det.length?'The map is loading, or it is not on this phone yet. Open the page once with a signal.':'Add a stop to see the map.')+'</p>';return}
     var pts=det.map(function(x){var p=P(S.plan.stops[x.i].id);return {i:x.i,la:p.lat,lo:p.lon,name:p.name,c:p.country,m:SP.parts(x.from).m+1,w:Math.max(x.chance,x.roadIn||0,x.roadOut||0)}}),H0=base.home,la=pts.map(function(p){return p.la}),lo=pts.map(function(p){return p.lo});
     if(!near){la.push(H0.lat);lo.push(H0.lon)}
-    var pad=near?1:1.6,a0=Math.min.apply(0,la)-pad,a1=Math.max.apply(0,la)+pad,o0=Math.min.apply(0,lo)-pad,o1=Math.max.apply(0,lo)+pad,WD=360;
+    var pad=near?1:1.6,a0=Math.min.apply(0,la)-pad,a1=Math.max.apply(0,la)+pad,o0=Math.min.apply(0,lo)-pad,o1=Math.max.apply(0,lo)+pad,WD=Math.max(280,Math.min(560,box.clientWidth||360));
     if(a1-a0<6){var am=(a0+a1)/2;a0=am-3;a1=am+3}if(o1-o0<6){var om=(o0+o1)/2;o0=om-3;o1=om+3}
-    var k=Math.min(WD/(o1-o0),480/(a1-a0)),H=Math.round(Math.max(200,(a1-a0)*k)),oc=(o0+o1)/2,ac=(a0+a1)/2;
-    var X=function(l){return WD/2+(l-oc)*k},Y=function(l){return H/2-(l-ac)*k},key=[k,oc,ac,H].map(function(v){return v.toFixed(3)}).join();
+    var k=Math.min(WD/(o1-o0),1.33*WD/(a1-a0)),H=Math.round(Math.max(200,(a1-a0)*k)),oc=(o0+o1)/2,ac=(a0+a1)/2;
+    var X=function(l){return WD/2+(l-oc)*k},Y=function(l){return H/2-(l-ac)*k},key=[k,oc,ac,H,WD].map(function(v){return v.toFixed(3)}).join();
     if(land.key!==key){var ring=function(r){var o='',px=1e9,py=1e9;r.forEach(function(q,i){var x=X(q[0]),y=Y(q[1]);if(i&&i<r.length-1&&Math.abs(x-px)+Math.abs(y-py)<.8)return;o+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);px=x;py=y});return o+'Z'};
       var shape=function(fs){return fs.map(function(f){var g=f.geometry;return (g.type==='Polygon'?[g.coordinates]:g.coordinates).map(function(p){return p.map(ring).join('')}).join('')}).join('')};
-      land={key:key,svg:'<path d="'+shape(atlas.countries)+'" fill="#F5EDDA" stroke="#a08f74" stroke-width=".8"/><path d="'+shape(atlas.lakes)+'" fill="#a9c6d6"/>'}}
+      land={key:key,svg:'<rect width="'+WD+'" height="'+H+'" fill="#d9d6cf"/><rect x="'+X(box0[0]).toFixed(1)+'" y="'+Y(box0[3]).toFixed(1)+'" width="'+((box0[2]-box0[0])*k).toFixed(1)+'" height="'+((box0[3]-box0[1])*k).toFixed(1)+'" fill="#dfe8ec"/><path d="'+shape(atlas.countries)+'" fill="#F5EDDA" stroke="#a08f74" stroke-width=".8"/><path d="'+shape(atlas.lakes)+'" fill="#a9c6d6"/>'}}
     var hp=[H0.lat,H0.lon],line=[];if(!near){line.push(hp);line=line.concat(via(pts[0].c))}pts.forEach(function(p){line.push([p.la,p.lo])});if(!near&&S.plan.set.home){line=line.concat(via(pts[pts.length-1].c).reverse());line.push(hp)}
+    var out=pts.some(function(p){return p.la>box0[3]||p.la<box0[1]||p.lo<box0[0]||p.lo>box0[2]});
     /* push overlapping markers apart */
     var R=9,q=pts.map(function(p){return {x:X(p.lo),y:Y(p.la)}});for(var t=0;t<120;t++)for(var i=0;i<q.length;i++){for(var j=i+1;j<q.length;j++){var dx=q[j].x-q[i].x,dy=q[j].y-q[i].y,d=Math.sqrt(dx*dx+dy*dy);if(d>=2*R+1)continue;if(d<.01){dx=Math.cos(i+j);dy=Math.sin(i+j);d=1}var u=(2*R+1-Math.min(d,2*R))/2*.5+.05;dx/=d;dy/=d;q[i].x-=dx*u;q[i].y-=dy*u;q[j].x+=dx*u;q[j].y+=dy*u}q[i].x=Math.max(R+1,Math.min(WD-R-1,q[i].x));q[i].y=Math.max(R+1,Math.min(H-R-1,q[i].y))}
     var h='<svg viewBox="0 0 '+WD+' '+H+'" role="group" aria-label="Map of the route in order, with the month at each stop">'+land.svg+NAMES.map(function(n){var x=X(n[2]),y=Y(n[1]);return x<24||x>WD-24||y<10||y>H-6||q.some(function(m){return Math.abs(m.x-x)<n[0].length*2.7+10&&Math.abs(m.y-y+4)<15})?'':'<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" font-size="11" fill="#6b5b4e">'+n[0]+'</text>'}).join('')+'<polyline fill="none" stroke="#A8461F" stroke-width="1.6" stroke-linejoin="round" points="'+line.map(function(p){return X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)}).join(' ')+'"/>';
+    /* an arrow on each leg between stops shows the way round */
+    for(var a=1;a<pts.length;a++){var ax=X(pts[a-1].lo),ay=Y(pts[a-1].la),bx=X(pts[a].lo),by=Y(pts[a].la),ln=Math.sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay));if(ln>34)h+='<path d="M-4 -4L5 0L-4 4Z" fill="#A8461F" transform="translate('+((ax+bx)/2).toFixed(1)+' '+((ay+by)/2).toFixed(1)+') rotate('+(Math.atan2(by-ay,bx-ax)*180/Math.PI).toFixed(0)+')"/>'}
     if(!near)h+='<circle cx="'+X(H0.lon).toFixed(1)+'" cy="'+Y(H0.lat).toFixed(1)+'" r="4" fill="#0d0e12"/><text x="'+(X(H0.lon)+8).toFixed(1)+'" y="'+(Y(H0.lat)+4).toFixed(1)+'" font-size="11" font-weight="600" fill="#0d0e12">Cape Town</text>';
     pts.forEach(function(p,i){var x=X(p.lo),y=Y(p.la);if(Math.abs(x-q[i].x)+Math.abs(y-q[i].y)>4)h+='<path d="M'+x.toFixed(1)+' '+y.toFixed(1)+'L'+q[i].x.toFixed(1)+' '+q[i].y.toFixed(1)+'" stroke="#0d0e12" stroke-width=".7"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.6" fill="#0d0e12"/>'});
     pts.forEach(function(p,i){var x=q[i].x,y=q[i].y,c=cls(p.w);h+='<g class="mk" data-i="'+p.i+'" role="button" tabindex="0" aria-label="'+esc((i+1)+'. '+p.name+', '+MON[p.m-1]+', '+Math.round(p.w*100)+'% chance of bad tracks')+'">'+(c==='ok'?'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="9" fill="#036a4c" stroke="#fff"/>':c==='md'?'<path d="M'+x.toFixed(1)+' '+(y-11).toFixed(1)+'l11 11l-11 11l-11 -11z" fill="#8a4e00" stroke="#fff"/>':'<rect x="'+(x-8.5).toFixed(1)+'" y="'+(y-8.5).toFixed(1)+'" width="17" height="17" fill="#B91C1C" stroke="#fff"/>')+'<text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">'+p.m+'</text></g>'});
-    box.innerHTML=h+'</svg>'}
-  function pick(e){var g=e.target.closest('.mk');if(!g)return;e.preventDefault();open=+g.dataset.i;$('stopsFold').open=true;draw();var el=document.querySelector('.sp-stop[data-i="'+open+'"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
-  $('map').addEventListener('click',pick);$('map').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')pick(e)});
+    spots=q.map(function(m,i){return {x:m.x,y:m.y,i:pts[i].i}});box.innerHTML=h+'</svg>'+(out?'<p class="snote" style="padding:4px 12px">The map stops at the grey edge; a stop beyond it is in the right place, but without its country.</p>':'')}
+  function show(i){open=i;$('stopsFold').open=true;draw();var el=document.querySelector('.sp-stop[data-i="'+i+'"]');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.querySelector('.sp-row').focus({preventScroll:true})}}
+  /* a finger is wider than a marker: take the nearest one within 24 px */
+  $('map').addEventListener('click',function(e){var g=e.target.closest('.mk'),v=$('map').querySelector('svg');if(!v)return;var b=v.getBoundingClientRect(),k=v.viewBox.baseVal.width/b.width,x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k,best=null,d=24*k;spots.forEach(function(m){var q=Math.sqrt((m.x-x)*(m.x-x)+(m.y-y)*(m.y-y));if(q<d){d=q;best=m.i}});if(best===null&&g)best=+g.dataset.i;if(best!==null)show(best)});
+  $('map').addEventListener('keydown',function(e){var g=e.target.closest('.mk');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(+g.dataset.i)}});
+  var mw=0;window.addEventListener('resize',function(){var w=$('map').clientWidth;if(w!==mw&&eng&&w){mw=w;drawMap(shown)}});
   $('zoom').onclick=function(){near=!near;this.setAttribute('aria-pressed',near);this.textContent=near?'Show the whole route':'Zoom in to the stops';draw()};
-  function more(s,p,x){var i=x.i,n=S.plan.stops.length;var tarry=p.ground==='tar'||p.dirt<=.1;return '<div class="sp-more"><div class="sp-word">'+esc(p.country)+' · '+x.leg.K.km.toLocaleString('en-ZA')+' km to get here'+(x.leg.K.src==='estimate'?' (estimate)':'')+'<br><b>At the stop: '+Math.round(x.chance*100)+'%</b> – tracks '+word(x.chance)+(tarry?', but mostly tar here':'')+(p.road?'<br><b>Road in: '+Math.round(x.roadIn*100)+'%</b> – '+word(x.roadIn)+', '+p.road+' km of dirt'+(Math.abs(x.roadOut-x.roadIn)>=.1?'; '+Math.round(x.roadOut*100)+'% when you leave':''):'')+(x.nights!==s.nights?'<br>Really '+x.nights+' nights, as you arrived early at the next stop':'')+(p.guess?'<br>Ground type guessed: tap Edit the place':'')+(p.report?'<br>Report: '+esc(p.report.state)+', '+fmt(SP.dn(p.report.date)):'')+'</div><div class="sp-n"><button class="sp-b" type="button" data-a="less" aria-label="One night less at '+esc(p.name)+'">−</button><span>'+s.nights+(s.nights===1?' night':' nights')+'</span><button class="sp-b" type="button" data-a="more" aria-label="One night more at '+esc(p.name)+'">+</button></div><div class="acts"><button class="sp-b" type="button" data-a="up"'+(i?'':' disabled')+'>Earlier</button><button class="sp-b" type="button" data-a="down"'+(i<n-1?'':' disabled')+'>Later</button><button class="sp-b" type="button" data-a="lock" aria-pressed="'+!!s.lock+'">Lock</button><button class="sp-b" type="button" data-a="edit">Edit the place</button><button class="sp-b" type="button" data-a="drop">Remove</button></div>'+
+  function info(s,p,x){var tarry=p.ground==='tar'||p.dirt<=.1;return ''+esc(p.country)+' · '+x.leg.K.km.toLocaleString('en-ZA')+' km to get here'+(x.leg.K.src==='estimate'?' (estimate)':'')+'<br><b>At the stop: '+Math.round(x.chance*100)+'%</b> – tracks '+word(x.chance)+(tarry?', but mostly tar here':'')+(p.road?'<br><b>Road in: '+Math.round(x.roadIn*100)+'%</b> – '+word(x.roadIn)+', '+p.road+' km of dirt'+(Math.abs(x.roadOut-x.roadIn)>=.1?'; '+Math.round(x.roadOut*100)+'% when you leave':''):'')+(x.nights!==s.nights?'<br>Really '+x.nights+' nights, as you arrived early at the next stop':'')+(p.guess?'<br>Ground type guessed: tap Edit the place':'')+(p.report?'<br>Report: '+esc(p.report.state)+', '+fmt(SP.dn(p.report.date)):'')}
+  function more(s,p,x){var i=x.i,n=S.plan.stops.length;return '<div class="sp-more"><div class="sp-word">'+info(s,p,x)+'</div><div class="sp-n"><button class="sp-b" type="button" data-a="less" aria-label="One night less at '+esc(p.name)+'">−</button><span>'+s.nights+(s.nights===1?' night':' nights')+'</span><button class="sp-b" type="button" data-a="more" aria-label="One night more at '+esc(p.name)+'">+</button></div><div class="acts"><button class="sp-b" type="button" data-a="up"'+(i?'':' disabled')+'>Earlier</button><button class="sp-b" type="button" data-a="down"'+(i<n-1?'':' disabled')+'>Later</button><button class="sp-b" type="button" data-a="lock" aria-pressed="'+!!s.lock+'">Lock</button><button class="sp-b" type="button" data-a="edit">Edit the place</button><button class="sp-b" type="button" data-a="drop">Remove</button></div>'+
     '<p class="snote">Lock keeps the stop and its nights when the planner looks for a better order.</p>'+
     '<p>Be here only in</p><div class="sp-months">'+MON.map(function(m,k){return '<button class="sp-b" type="button" data-a="only" data-m="'+(k+1)+'" aria-pressed="'+!!(s.only&&s.only.indexOf(k+1)>=0)+'">'+m+'</button>'}).join('')+'</div>'+
     '<div class="fd"><label class="fl" for="f_arr">You really arrived on</label><input class="fi" type="date" id="f_arr" data-a="arr" value="'+esc(s.arrived||'')+'"><span class="snote">On the road, fill this in and the rest of the plan moves with it.</span></div>'+
@@ -428,7 +437,7 @@ var SP=(function(){
     '<div class="acts"><button class="sp-b" type="button" data-a="close">Done</button></div></div>'}
   function own(id){if(!has(S.plan.mine,id))S.plan.mine[id]=clone(base[id]);return S.plan.mine[id]}
   $('stops').addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b)return;var i=+b.closest('.sp-stop').dataset.i,st=S.plan.stops,s=st[i],a=b.dataset.a;
-    if(a==='open'||a==='close'){open=a==='open'?i:null;draw();return}
+    if(a==='open'||a==='close'){open=a==='open'?i:null;draw();var el=document.querySelector('.sp-stop[data-i="'+i+'"] .sp-row');if(el)el.focus({preventScroll:true});return}
     if(a==='edit'){edit(s.id);return}
     change(function(){if(a==='less')s.nights=Math.max(0,s.nights-1);if(a==='more')s.nights=Math.min(120,s.nights+1);if(a==='up'&&i){st.splice(i-1,0,st.splice(i,1)[0]);open=i-1}if(a==='down'&&i<st.length-1){st.splice(i+1,0,st.splice(i,1)[0]);open=i+1}if(a==='lock'){if(s.lock)delete s.lock;else s.lock=true}if(a==='drop'){st.splice(i,1);open=null}
       if(a==='only'){var m=+b.dataset.m,o=s.only||[],k=o.indexOf(m);if(k<0)o.push(m);else o.splice(k,1);if(o.length)s.only=o;else delete s.only}})});
@@ -439,7 +448,9 @@ var SP=(function(){
     if(a==='km'){var k=b<s.id?b+'|'+s.id:s.id+'|'+b;if(v===''||!(+v>=0))delete S.plan.set.km[k];else S.plan.set.km[k]=Math.min(9000,+v)}
     if(a==='rep'){var p=own(s.id);if(v)p.report={state:v,date:today()};else delete p.report}},true)},300)});
   $('start').addEventListener('change',function(){var v=this.value;if(isDay(v))change(function(){S.plan.start=v})});
-  $('undo').onclick=function(){if(!undo.length)return;drop();S.plan=JSON.parse(undo.pop());open=null;draw();panels();store();find()};
+  function shift(n){change(function(){S.plan.start=SP.iso(SP.dn(S.plan.start)+n)})}
+  $('wkB').onclick=function(){shift(-7)};$('wkF').onclick=function(){shift(7)};
+  $('undo').onclick=function(){if(!undo.length)return;drop();hold=null;S.plan=JSON.parse(undo.pop());open=null;draw();panels();store();find()};
 
   /* adding and editing places */
   function months(t){var o=[],m,re=/(January|February|March|April|May|June|July|August|September|October|November|December)(?:\s*[–-]\s*(January|February|March|April|May|June|July|August|September|October|November|December))?/g,L=['January','February','March','April','May','June','July','August','September','October','November','December'];while((m=re.exec(String(t).split(/[;(]/)[0]))){var a=L.indexOf(m[1]),b=m[2]?L.indexOf(m[2]):a;for(var k=a;;k=(k+1)%12){o[k]=1;if(k===b)break}}return L.map(function(x,i){return o.length?(o[i]?10:4):7})}
@@ -447,7 +458,7 @@ var SP=(function(){
   function all(){var o=[];data.stops.forEach(function(s){if(s.id!=='home')o.push({id:s.id,name:P(s.id).name,country:P(s.id).country,k:'stop'})});for(var k in Object.assign({},S.own,S.plan.mine))if(!data.stops.some(function(s){return s.id===k})&&!lib.some(function(p){return p.id===k}))o.push({id:k,name:P(k).name,country:P(k).country,k:'yours'});lib.forEach(function(p){o.push({id:p.id,name:p.name,country:p.country,k:'Places list'})});return o}
   function find(){var q=$('find').value.trim().toLowerCase(),L=all().filter(function(p){return !q?p.k!=='Places list':(p.name+' '+p.country).toLowerCase().indexOf(q)>=0});L.sort(function(a,b){return a.name.localeCompare(b.name)});$('found').innerHTML=L.slice(0,80).map(function(p){return '<button type="button" data-id="'+esc(p.id)+'">'+esc(p.name)+'<br><span class="sp-date">'+esc(p.country)+' · '+(p.k==='stop'?'judged for the model':p.k==='yours'?'your own place':'Places list – check the ground type')+'</span></button>'}).join('')||'<p class="snote" style="padding:10px 12px">Nothing by that name here or on the Places list. Add it below.</p>'}
   $('find').addEventListener('input',find);
-  $('found').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var id=b.dataset.id,isLib=/^P-\d+$/.test(id)&&!has(S.plan.mine,id);change(function(){if(isLib)S.plan.mine[id]=cleanPlace(base[id]);else if(!base[id]&&!has(S.plan.mine,id))S.plan.mine[id]=clone(S.own[id]);S.plan.stops.push({id:id,nights:P(id).nights||3})});if(isLib)edit(id);else{$('editor').innerHTML='<p class="snote" role="status">Added at the end of the plan: '+esc(P(id).name)+'. Move it with Change, Earlier.</p>'}});
+  $('found').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var id=b.dataset.id,isLib=/^P-\d+$/.test(id)&&!has(S.plan.mine,id);change(function(){if(isLib)S.plan.mine[id]=cleanPlace(base[id]);else if(!base[id]&&!has(S.plan.mine,id))S.plan.mine[id]=clone(S.own[id]);S.plan.stops.push({id:id,nights:P(id).nights||3})});if(isLib)edit(id);else{$('editor').innerHTML='<p class="snote" role="status">Added at the end of the plan: '+esc(P(id).name)+'. To move it, open Stops, tap it, then Earlier.</p>'}});
   $('newPlace').onclick=function(){edit(null)};
   function edit(id){var p=id?P(id):{name:$('find').value,country:'',lat:'',lon:'',ground:'mixed',dirt:.5,road:0,value:6,nights:4,months:[7,7,7,7,7,7,7,7,7,7,7,7]},G=data.ground;
     var f=function(k,l,v,h,t){return '<div class="fd"><label class="fl" for="e_'+k+'">'+l+'</label><input class="fi" id="e_'+k+'" '+(t||'type="text"')+' value="'+esc(v)+'">'+(h?'<span class="snote">'+h+'</span>':'')+'</div>'};
@@ -496,15 +507,17 @@ var SP=(function(){
   /* settings */
   function panels(){var s=S.plan.set;$('useWx').checked=s.useWx;
     $('adj').innerHTML=Object.keys(AN).map(function(k){return '<div class="sblock"><div class="slabelwrap"><label class="slabel" for="a_'+k+'">'+AN[k][0]+'</label><span class="sval" id="ao_'+k+'">'+s.adj[k]+'%</span></div><input type="range" min="30" max="200" step="5" id="a_'+k+'" value="'+s.adj[k]+'"></div>'}).join('');
-    $('weights').innerHTML=Object.keys(WN).map(function(k){return '<div class="sblock"><div class="slabelwrap"><label class="slabel" for="w_'+k+'">'+WN[k][0]+'</label><span class="sval" id="wo_'+k+'">'+s.w[k]+'</span></div><input type="range" min="0" max="60" id="w_'+k+'" value="'+s.w[k]+'"><p class="snote">'+WN[k][1]+'</p></div>'}).join('');
+    $('weights').innerHTML=Object.keys(WN).map(function(k){return '<div class="sblock"><div class="slabelwrap"><label class="slabel" for="w_'+k+'">'+WN[k][0]+'</label><span class="sval" id="wo_'+k+'">'+s.w[k]+'</span></div><input type="range" min="0" max="'+Math.max(60,s.w[k])+'" id="w_'+k+'" value="'+s.w[k]+'"><p class="snote">'+WN[k][1]+'</p></div>'}).join('');
     $('limits').innerHTML=Object.keys(s.limits).map(function(c,i){return '<div class="fd"><label class="fl" for="l_'+i+'">'+esc(c)+'</label><input class="fi" type="number" inputmode="numeric" min="1" max="900" id="l_'+i+'" data-c="'+esc(c)+'" value="'+s.limits[c]+'"></div>'}).join('');
-    ['kmDay','restKm'].forEach(function(k){$(k).value=s[k];$('v_'+k).textContent=s[k].toLocaleString('en-ZA')+' km'});[].forEach.call(document.querySelectorAll('input[type=range]'),fill);$('maxDays').value=s.maxDays;$('cross').value=s.cross.join(', ');plans()}
+    ['kmDay','restKm'].forEach(function(k){$(k).max=Math.max(k==='kmDay'?700:5000,s[k]);$(k).min=Math.min(k==='kmDay'?100:300,s[k]);$(k).value=s[k];$('v_'+k).textContent=s[k].toLocaleString('en-ZA')+' km'});[].forEach.call(document.querySelectorAll('input[type=range]'),fill);$('maxDays').value=s.maxDays;$('cross').value=s.cross.join(', ');plans()}
   /* sliders act as they move; one Undo takes back the whole drag */
-  var hold=null,raf=0;
+  var raf=0;
   function fill(e){e.style.setProperty('--v',((e.value-e.min)/(e.max-e.min)*100)+'%')}
+  /* a drag that ends where it began fires no change event: forget its starting point at the next touch */
+  document.addEventListener('pointerdown',function(){hold=null},true);
   function drag(el,set,show){
-    el.addEventListener('input',function(e){if(!e.target.matches('input[type=range]'))return;if(hold===null){hold=JSON.stringify(S.plan);drop()}set(e.target);fill(e.target);show(e.target);if(!raf)raf=requestAnimationFrame(function(){raf=0;draw()})});
-    el.addEventListener('change',function(e){if(!e.target.matches('input[type=range]'))return;if(hold===null){hold=JSON.stringify(S.plan);drop();set(e.target)}if(hold!==JSON.stringify(S.plan)){undo.push(hold);if(undo.length>40)undo.shift()}hold=null;draw();store()})}
+    el.addEventListener('input',function(e){if(!e.target.matches('input[type=range]'))return;drop();if(hold===null)hold=JSON.stringify(S.plan);set(e.target);fill(e.target);show(e.target);if(!raf)raf=requestAnimationFrame(function(){raf=0;draw()})});
+    el.addEventListener('change',function(e){if(!e.target.matches('input[type=range]'))return;if(hold===null){drop();hold=JSON.stringify(S.plan);set(e.target)}if(hold!==JSON.stringify(S.plan)){undo.push(hold);if(undo.length>40)undo.shift()}hold=null;draw();store()})}
   drag($('adj'),function(e){S.plan.set.adj[e.id.slice(2)]=+e.value},function(e){$('ao_'+e.id.slice(2)).textContent=e.value+'%'});
   drag($('weights'),function(e){S.plan.set.w[e.id.slice(2)]=+e.value},function(e){$('wo_'+e.id.slice(2)).textContent=e.value});
   ['kmDay','restKm'].forEach(function(k){drag($(k),function(e){S.plan.set[k]=+e.value},function(e){$('v_'+k).textContent=(+e.value).toLocaleString('en-ZA')+' km'})});
@@ -515,7 +528,7 @@ var SP=(function(){
   $('cross').addEventListener('change',function(){var v=this.value.split(',').map(function(x){return x.trim()}).filter(Boolean);change(function(){S.plan.set.cross=v})});
   $('resetSet').onclick=function(){change(function(){var k=S.plan.set.km,o=S.plan.set.osm;S.plan.set=clone(DEF);S.plan.set.km=k;S.plan.set.osm=o});panels()};
   $('roads').onclick=function(){var ids=['home'].concat(S.plan.stops.map(function(s){return s.id})).filter(function(k,i,a){return a.indexOf(k)===i});if(ids.length<2)return;if(ids.length>90){$('roadNote').textContent='Too many stops to measure at once (90 at most).';return}$('roads').disabled=true;$('roadNote').textContent='Measuring…';
-    get('https://router.project-osrm.org/table/v1/driving/'+ids.map(function(i){return P(i).lon+','+P(i).lat}).join(';')+'?annotations=distance').then(function(j){if(j.code!=='Ok')throw new Error('The road service could not do it');var n=0;change(function(){ids.forEach(function(a,i){ids.forEach(function(b,k){if(k<=i)return;var u=j.distances[i][k],v=j.distances[k][i];if(u==null||v==null)return;S.plan.set.osm[a<b?a+'|'+b:b+'|'+a]=Math.round((u+v)/2000);n++})})});$('roadNote').textContent='Measured. Stops judged for the model keep the distances they came with; your own places now have real ones. Check any that look odd on the map.'}).catch(function(e){$('roadNote').textContent='Not measured: '+(navigator.onLine===false?'there is no signal.':e.message+'.')}).then(function(){$('roads').disabled=false})};
+    get('https://router.project-osrm.org/table/v1/driving/'+ids.map(function(i){return P(i).lon+','+P(i).lat}).join(';')+'?annotations=distance').then(function(j){if(j.code!=='Ok')throw new Error('The road service could not do it');var n=0;change(function(){ids.forEach(function(a,i){ids.forEach(function(b,k){if(k<=i)return;var u=j.distances[i][k],v=j.distances[k][i];if(u==null||v==null)return;S.plan.set.osm[a<b?a+'|'+b:b+'|'+a]=Math.round((u+v)/2000);n++})})});$('roadNote').textContent='Measured. Stops judged for the model keep the distances they came with; your own places now have real ones. Check any that look odd on a road map.'}).catch(function(e){$('roadNote').textContent='Not measured: '+(navigator.onLine===false?'there is no signal.':e.message+'.')}).then(function(){$('roads').disabled=false})};
 
   /* saved plans */
   function plans(){$('savedSum').textContent=S.plans.length?S.plans.length+' saved':'open a plan file here';$('plans').innerHTML=S.plans.length?S.plans.map(function(p,i){return '<div class="pl"><span><span class="sp-name">'+esc(p.name)+'</span><br><span class="sp-date">'+esc(p.sum[0])+' bad days · '+esc(p.sum[1])+' km · '+esc(p.sum[2])+' days · score '+esc(p.sum[3])+'</span></span><span class="acts"><button class="sp-b" type="button" data-o="'+i+'">Open</button><button class="sp-b" type="button" data-x="'+i+'">Delete</button></span></div>'}).join('')+'<p class="snote">Figures are as they stood when each plan was saved. Scores compare only plans with the same settings.</p>':'<p class="snote">No saved plans on this phone yet.</p>'}
@@ -540,7 +553,7 @@ var SP=(function(){
       (Array.isArray(o.plans)?o.plans:[]).forEach(function(p){try{if(!Array.isArray(p.sum))return;var c=cleanPlan(p.plan);delete c.lost;S.plans.push({name:c.name,plan:c,sum:p.sum})}catch(e){}});for(var k in (o.own||{})){var q=cleanPlace(o.own[k]);if(q)S.own[k]=q}S.wx=cleanWx(o.wx);S.wxAt=isFinite(o.wxAt)?o.wxAt:null;S.wxOut=o.wxOut}
     $('grounds').innerHTML=Object.keys(data.ground).map(function(g){g=data.ground[g];return '<div class="gr"><span>'+esc(g.name)+'</span><b>'+g.days+'</b><b>'+g.mm+'</b></div>'}).join('');
     draw();panels();find();var h=location.hash.slice(1),t=h&&$(h);if(t&&t.tagName==='DETAILS'){t.open=true;t.scrollIntoView()}
-    json('LC76_Basemap.json').then(function(b){atlas=b.layers;draw();if(bad)$('warn').innerHTML=badBox}).catch(function(){});if(bad)$('saveNote').textContent=bad;var badBox='<div class="call"><strong>Caution — plan not read.</strong> '+bad+'</div>';if(bad)$('warn').innerHTML=badBox}).catch(function(e){$('rMain').textContent='Could not load';$('stops').innerHTML='<p class="snote">The planner’s data did not load ('+esc(e.message)+'). Open the page once with a signal and it will be kept for offline use.</p>'});
+    json('LC76_Basemap.json').then(function(b){atlas=b.layers;box0=b.bbox;drawMap(shown)}).catch(function(){});if(bad)$('saveNote').textContent=bad;var badBox='<div class="call"><strong>Caution — plan not read.</strong> '+bad+'</div>';if(bad)$('warn').innerHTML=badBox}).catch(function(e){$('rMain').textContent='Could not load';$('stops').innerHTML='<p class="snote">The planner’s data did not load ('+esc(e.message)+'). Open the page once with a signal and it will be kept for offline use.</p>'});
 })();
 </script>
 <script>
