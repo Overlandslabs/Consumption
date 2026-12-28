@@ -5,8 +5,7 @@ WHY. The planner names rain stations that live in LC76_Rain_Seasons.json. If a
 station is renamed there, the page would quietly use the nearest other one.
 FAILS WHEN: a stop's rain station or ground type does not exist; a stop is
 malformed; the distance table is not the size of the stop list; a file is not
-precached; or the page or its data carries a real plan (a 'start' or 'nights
-from' date): real plans stay on the crew's phones, never in this public repo.
+precached; or the page or its data carries a real plan (a full date): real plans stay on the crew's phones, never in this public repo.
 USAGE  python3 lc76_planner_check.py      Governance tool — NOT precached.
 """
 import json, os, re, sys
@@ -41,7 +40,7 @@ def main():
     if [len(r) for r in d['km']] != list(range(1, len(ids))) or any(k <= 0 for r in d['km'] for k in r):
         errs.append('the distance table does not fit the stop list')
     page = read(PAGE)
-    if re.search(r'20\d\d-\d\d-\d\d', page + read(DATA)):
+    if re.search(r'20\d\d-\d\d-\d\d|\b\d{1,2} [A-Z][a-z]{2,8} 20(2[89]|3\d)', page + read(DATA)):
         errs.append('a full date stands in the page or its data: plans and trip dates stay out of this repo')
     sw = read('sw.js')
     for f in (PAGE, DATA):
