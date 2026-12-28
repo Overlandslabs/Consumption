@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>/* Light or Dark, as chosen on the Index (9 Dec 2026); otherwise the phone decides */try{var t=localStorage.getItem('lc76-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10,602 +9,166 @@
 <meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
 <title>Season Planner</title>
 <style>
-/* R47 Season Planner. Laid out like the other calculators (owner, 28 Dec 2026: 'the layout follows the same
-   pattern and feel as the other calculators ... adjustments and sliders in the beginning and then see the
-   result later on'): body.lc-calc, the calculators' own palette, sliders first, result tiles after.
-   PRIVACY: this page is public, so it ships with an example only. A real plan, with its dates,
-   lives on the reader's phone and in the plan file the crew keeps. */
-:root{--clay:#C4572A;--ochre:#D4963A;--sand:#E8D5A3;--cream:#F5EDDA;--bark:#3D2B1A;--smoke:#6B5B4E;--white:#FDFAF4;--border:rgba(61,43,26,.15);--ink:#0d0e12;--green-ok:#036a4c;--red-warn:#B91C1C;--amber:#8a4e00;--amber2:#e07800}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-html{overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none}
-body{background:var(--white);color:var(--ink);font-family:'Oswald','Arial Narrow',sans-serif;font-size:14px;line-height:1.45;overflow-x:clip;overscroll-behavior-x:none}
-.sticky-wrap{position:sticky;top:0;z-index:100;background:var(--ink);padding-top:env(safe-area-inset-top)}
-.sticky-wrap::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:100vh;background:var(--ink)}
-.calc-masthead{position:relative;background:var(--ink);color:#fff;padding:14px 4% 12px;overflow:hidden}
-.calc-masthead::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#b86800,var(--amber2),transparent)}
-.cm-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
-.cm-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.8rem,5vw,2.6rem);font-weight:400;letter-spacing:.06em;color:#fff;line-height:1;margin-bottom:4px}
+/* R48 Season Planner (owner, 28 Dec 2026: 'a very simple high level planner ... based on the rain season card
+   colours and areas' and 'to interchange dates and areas'). The dates stay put; areas are swapped into them.
+   Rain, areas and colours come from LC76_Rain_Seasons.json (R46's master), read as it stands.
+   The detailed tool is the Route Planner (R47), which was called Season Planner until 28 Dec 2026.
+   PRIVACY: this page is public, so it ships with an example only. Real plans stay on the reader's phone. */
+:root{--clay:#C4572A;--ochre:#D4963A;--sand:#E8D5A3;--cream:#F5EDDA;--bark:#3D2B1A;--smoke:#6B5B4E;--white:#FDFAF4;--border:rgba(61,43,26,.3);--ink:#0d0e12;--amber2:#e07800;--empty:#e6dcc6;--drive:#5f6573}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;min-width:0}
+html{overflow-x:clip}
+body{background:var(--white);color:var(--ink);font-family:'Oswald','Arial Narrow',sans-serif;font-size:14px;line-height:1.4;overflow-x:clip}
+.calc-masthead{position:relative;background:var(--ink);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 4% 8px;border-bottom:3px solid #b86800}
+.cm-eyebrow{padding-right:96px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em}
+.cm-title{font-family:'Bebas Neue',sans-serif;font-size:28px;font-weight:400;letter-spacing:.06em;line-height:1.05}
 .cm-title em{font-style:italic;color:var(--amber2)}
-.cm-sub{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;color:rgba(255,200,100,.75);margin-bottom:6px;padding-right:90px}
-.cm-specs{font-family:'IBM Plex Mono',monospace;font-size:11px;display:flex;gap:4px 12px;flex-wrap:wrap}
-.cm-specs span{color:var(--amber2)}
-.page{max-width:900px;margin:0 auto;padding:12px 4% 32px}
-h2.sec{font-size:11px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:var(--smoke);border-bottom:1px solid var(--border);padding-bottom:3px;margin:16px 0 8px;scroll-margin-top:170px}
-h2.sec:first-child{margin-top:0}
-h2.sec small{font-size:11px;letter-spacing:.04em;text-transform:none}
-.sblock{margin-bottom:2px;min-width:0}
-.slabelwrap{display:flex;align-items:baseline;gap:10px}
-.slabel{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--smoke)}
-.sval{font-size:14px;font-weight:600;color:var(--clay)}
-input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:4px;--v:50%;background:linear-gradient(to right,var(--clay) var(--v),rgba(61,43,26,.15) var(--v));outline:none;cursor:pointer;border-radius:2px}
-input[type=range]::-webkit-slider-runnable-track{-webkit-appearance:none;height:4px;border-radius:2px}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--clay);border:3px solid var(--white);margin-top:-9px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--clay);border:none;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
-.snote{font-size:12px;color:var(--smoke);line-height:1.35;margin:2px 0 6px}
-.sblock .snote{font-size:11px;font-style:italic;line-height:1.25;margin:0 0 4px}
-.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
-.rc{background:var(--cream);padding:7px 12px;border-left:3px solid var(--ochre);min-width:0}
-.rc.h{border-left-color:var(--clay)}.rc.g{border-left-color:var(--green-ok)}
-.rcl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--smoke)}
-.rcv{font-size:22px;font-weight:700;color:var(--clay);line-height:1.15}
-.rcs{font-size:11px;color:var(--smoke);line-height:1.3}
-.call{padding:8px 12px;margin:8px 0;border-left:4px solid var(--ochre);background:#FFFBEB;font-size:13px;color:var(--smoke)}
-.call.rd{border-left-color:var(--red-warn);background:#FEF2F2}
-.call strong{color:var(--bark)}.call ul{padding-left:18px}
-.fold{background:var(--cream);border:1px solid var(--border);border-left:3px solid var(--ochre);margin-bottom:6px;scroll-margin-top:170px}
-.fold>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;cursor:pointer;list-style:none;font-weight:600;color:var(--bark)}
-.fold>summary::-webkit-details-marker{display:none}
-.fold>summary span{font-weight:400;font-size:12px;color:var(--smoke);margin-left:auto;text-align:right}
-.fold>summary::after{content:'\25BE';color:var(--clay)}
-.fold>summary:not(:has(span))::after{margin-left:auto}
-.fold[open]>summary::after{content:'\25B4'}
-.fold>div{padding:2px 12px 10px;border-top:1px solid var(--border)}
-.fold p{margin:6px 0}.fold ul{padding-left:18px}.fold li{margin:4px 0}
-.fold h3{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--smoke);margin:12px 0 2px}
-.fd{padding:4px 0;min-width:0}
-.fl{display:block;font-size:12px;color:var(--smoke)}
-/* the date box: Safari gives it a width of its own and it ran past the right margin; it now keeps to its column */
-.fi{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;padding:6px 10px;font-family:inherit;color:var(--ink);background:var(--white);border:1px solid var(--ochre);border-radius:0;text-align:left}
-.fi::-webkit-date-and-time-value{text-align:left}
-select.fi{-webkit-appearance:auto;appearance:auto}
-.fi:focus-visible,.sp-b:focus-visible,.btn:focus-visible,summary:focus-visible{outline:2px solid var(--clay);outline-offset:1px}
-textarea.fi{min-height:80px;font-family:'IBM Plex Mono',monospace}
-.btn,.sp-b{font-family:inherit;font-size:13px;font-weight:600;padding:4px 12px;border:1px solid var(--border);border-left:3px solid var(--ochre);background:var(--cream);color:var(--bark);cursor:pointer;border-radius:0}
-.fold .sp-b,.fold .btn{background:var(--white)}
-.btn.main,.fold .btn.main{background:var(--bark);color:var(--cream);border-color:var(--bark)}
-.sp-b:disabled{opacity:.45}
-.sp-b[aria-pressed=true],.fold .sp-b[aria-pressed=true]{background:var(--clay);color:#fff;border-color:var(--clay)}
-.acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.sp-check{cursor:pointer;font-size:13px}.sp-check input{accent-color:var(--clay);flex:none}
-.sp-stop{border-bottom:1px solid var(--border)}.sp-stop:last-child{border-bottom:0}
-.sp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;padding:5px 0;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.sp-name{font-weight:600;line-height:1.25;color:var(--bark)}
-.sp-date{font-size:11px;color:var(--smoke);line-height:1.3;font-weight:400}
-.sp-pc{font-size:15px;font-weight:700;text-align:right}
-.sp-pc small{display:block;font-size:11px;font-weight:400;color:var(--smoke)}
-.ok{color:var(--green-ok)}.md{color:var(--amber)}.hi{color:var(--red-warn)}
-.sp-word{font-size:12px;color:var(--smoke);line-height:1.4;padding:3px 0}.sp-word b{color:var(--bark);font-weight:600}
-.sp-more{padding:2px 0 8px 10px;border-left:3px solid var(--clay);margin:0 0 8px}
-.sp-n{display:grid;grid-template-columns:44px 80px 44px;align-items:center;text-align:center}
-.sp-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:3px 0}
-.sp-months .sp-b{padding:0;border-left-width:1px}
-.sp-bar{height:6px;background:rgba(61,43,26,.1);margin:3px 0}.sp-bar i{display:block;height:100%;background:var(--green-ok)}.sp-bar i.m{background:var(--ochre)}.sp-bar i.h{background:var(--red-warn)}
-.sp-list{max-height:264px;overflow-y:auto;border:1px solid var(--border);background:var(--white);margin:4px 0}
-.sp-list button{display:block;width:100%;text-align:left;font:inherit;line-height:1.25;color:var(--bark);background:none;border:0;border-bottom:1px solid var(--border);padding:4px 10px;cursor:pointer}
-.sp-status:empty,.po{display:none}
-.home{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:center;padding:6px 0}
-.lim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 10px}
-/* ground types: a line each, the figures close to the names */
-.gr{display:grid;grid-template-columns:minmax(0,1fr) 54px 62px;gap:0 10px;padding:3px 0;border-bottom:1px solid var(--border);line-height:1.3;align-items:end;max-width:420px}
-.gr>*+*{text-align:right}.gr.hd{font-size:11px;color:var(--smoke)}
-.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--border)}
-.pl .acts{margin:0}
-/* country by month: a box a month with the days in it; it sits under the sliders that move it (owner, 28 Dec 2026) */
-.cg{display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px;align-items:center;border-bottom:1px solid var(--border);break-inside:avoid;padding:3px 0}
-.cg.hd{padding:0 0 2px}
-.cm{display:grid;gap:2px;font-size:11px;line-height:1.2;color:var(--smoke);text-align:center}
-.cm span{min-width:0;overflow:hidden}
-.cg:not(.hd) .cm span{height:26px;line-height:26px;background:rgba(61,43,26,.07);font-weight:600;color:#fff}
-.cg .cm span.in{background:#A8461F}.cg.rd .cm span.in{background:#6b6255}
-.cn{font-weight:600;line-height:1.2;color:var(--bark)}.cn small{display:block;font-size:11px;font-weight:400;color:var(--smoke)}
-.map{background:#dfe8ec;border:1px solid var(--border);border-left:3px solid var(--clay)}
-.map svg{display:block;width:100%;height:auto}
-.map .mk{cursor:pointer}
-.lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:11px;color:var(--smoke);margin:4px 0}
-.lg svg{width:12px;height:12px;vertical-align:-2px;margin-right:4px}
-.lib-home-btn{position:absolute;top:12px;right:14px;z-index:5;display:inline-flex;align-items:center;gap:5px;font-family:'Oswald','Arial Narrow',sans-serif;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:#D4963A;background:rgba(212,150,58,.15);border:1px solid #D4963A;border-radius:20px;padding:5px 12px;min-height:32px;white-space:nowrap}
-.lib-home-btn:hover,.lib-home-btn:focus-visible{background:rgba(212,150,58,.32)}
-/* links: deep clay, and a link in a list keeps the line's height */
-.page a{color:#8f3a18}body.lc-calc .page li a,body.lc-calc .page p a{display:inline!important;min-height:0!important}
-footer{background:var(--ink);color:var(--sand);padding:10px 4%;font-size:11px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
-@media(min-width:700px){.rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.map svg{max-width:560px;margin:0 auto}}
-@media print{.po{display:block}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}@page{size:A4 portrait;margin:10mm}.sticky-wrap{position:static!important;padding-top:0!important}.sticky-wrap::before{content:none!important}.np,.acts,.sp-more,footer{display:none!important}.sp-stop,.rc,.gr,.map{break-inside:avoid}.fold>summary::after{content:none}.sp-row{padding:2px 0}.map svg{max-width:110mm;margin:0 auto}h2.sec{break-after:avoid}}
+.lib-home-btn{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:#D4963A;background:rgba(212,150,58,.15);border:1px solid #D4963A;border-radius:20px;padding:5px 12px;white-space:nowrap}
+.w{max-width:820px;margin:0 auto;padding-inline:4%}
+button,select,.nm{font:inherit;color:var(--bark);background:var(--cream);border:1px solid var(--border);border-radius:0;padding:0 10px}
+button{cursor:pointer}button:disabled{opacity:.45}
+:focus-visible{outline:2px solid var(--clay);outline-offset:1px}
+.c0{background:#036a4c}.c1{background:#3f7615}.c2{background:#a84d00}.c3{background:#b91c1c}.c4{background:#7a1414}.cd{background:var(--drive)}
+.start{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-block:8px 2px}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;padding-block:5px 7px;line-height:1.3}
+.res b{font:400 44px/1 "Bebas Neue",Oswald,sans-serif}.res p{margin:0}.res .d{color:var(--smoke);font-size:14px}
+.tot{display:flex;height:22px;margin-top:10px;border-radius:4px;overflow:hidden}.tot i{display:block}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;padding-block:6px 10px}.key i{display:inline-block;width:14px;height:14px;border-radius:2px;margin-inline-end:5px;vertical-align:-2px}
+.m{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;margin-bottom:2px}.m>span{font-size:14px;line-height:1.1}
+.bar{display:flex;height:24px;background:var(--empty);border-radius:3px;overflow:hidden}
+.bar b{min-width:0;min-height:0;height:24px;line-height:20px;border:0;border-radius:0;border-inline-end:1px solid var(--white);color:#fff;padding:0 5px;font-size:14px;text-align:start;white-space:nowrap;overflow:hidden;position:relative;flex:none}
+.bar .gap{flex:none}.bar .tar::after{content:"";position:absolute;inset-inline:3px;bottom:2px;border-bottom:2px dashed #fff}
+.bar .on{box-shadow:inset 0 0 0 3px #ffb347;z-index:1}
+.warn{margin:10px 0;padding:0;list-style:none}.warn li{background:#FFFBEB;border:1px solid #b86800;border-radius:4px;padding:6px 10px;margin-bottom:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:12px}
+.note{font-size:14px;max-width:66ch;padding-block:6px 12px}.note p{margin:0 0 10px}
+#panel{position:fixed;inset-inline:0;bottom:0;background:var(--white);border-top:3px solid #e07800;z-index:5;box-shadow:0 -4px 14px #0004;padding-bottom:env(safe-area-inset-bottom,0)}
+#panel .w{padding-block:6px 8px}.hd{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;text-align:center;margin-bottom:4px}.hd button{padding:0;font-size:24px}.hd h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:22px;letter-spacing:.02em;line-height:1.05}.hd span{font-size:13px;line-height:1.2;display:block}
+.sl{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;margin-block:0 4px}.sl button{padding:0;font-size:22px}
+input[type=range]{width:100%;height:44px;accent-color:#e07800;margin:0}
+.yr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;margin-bottom:2px}.yr i{font-style:normal;color:#fff;text-align:center;font-size:13px;line-height:1.15;padding-block:3px}.yr .in{box-shadow:inset 0 0 0 2px #ffb347}
+.ac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ac button{padding:0 4px;font-size:14px}.ac button[aria-pressed=true]{background:#0d0e12;color:#fff}
+#leave{min-width:76px}summary{min-height:44px;line-height:44px;cursor:pointer}
+.gr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;line-height:1.2;margin-block:5px}.gr select{padding:0 4px;flex:none;max-width:62%}
+.tl{display:grid;grid-template-rows:44px 44px;grid-auto-flow:column;grid-auto-columns:max-content;gap:4px;overflow-x:auto;padding-bottom:4px}
+body.lc-calc .tl button{color:#fff;border:0;min-height:0;font-size:14px;line-height:1.15;padding:3px 8px;text-align:start;white-space:nowrap}.tl small{display:block;font-size:13px}.tl .now{box-shadow:inset 0 0 0 3px #ffb347}
+.fx{display:flex;align-items:center;gap:8px;min-height:44px}.fx input{width:22px;height:22px;accent-color:#e07800}
+.ac button[aria-pressed=true]{background:var(--clay);color:#fff}
+/* the calendar is one touch surface, like a map: its blocks are 26px high so the whole year and the controls fit one
+   phone screen. The arrows beside the stay's name (44px) reach every block, by finger, keyboard or VoiceOver */
+#cal{cursor:pointer;touch-action:manipulation}.bar b{font-weight:400;display:block;cursor:pointer}
+.bar{height:26px}.bar b{height:26px;line-height:22px}
+.note a{color:#8f3a18}body.lc-calc .note p a{display:inline!important;min-height:0!important}.note h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:22px;margin:14px 0 4px;color:var(--bark)}
+.sv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-bottom:8px}.nm{width:100%}textarea.nm{min-height:70px;padding:6px 10px}
+.msg{min-height:20px}.po{display:none}#end{height:380px}
+@media print{@page{size:A4 portrait;margin:10mm}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.np,#panel,#end{display:none!important}.po{display:block}.po li{list-style:none;break-inside:avoid}.bar .on{box-shadow:none}.m{break-inside:avoid}}
 </style>
 <link rel="stylesheet" href="LC76_Library.css">
 </head>
 <body class="lc-calc">
-
-<div class="sticky-wrap"><header class="calc-masthead">
+<header class="calc-masthead">
   <a href="index.html" class="lib-home-btn" title="Library Index" aria-label="Library index">⌂ Index</a>
-  <div class="cm-eyebrow">Field Tool · R47</div>
+  <div class="cm-eyebrow">R48 · Last updated: 28 December 2026</div>
   <h1 class="cm-title">Season <em>Planner</em></h1>
-  <div class="cm-sub">Move the sliders and see how many days of bad tracks to expect</div>
-  <div class="cm-specs">
-    <div>Bad-track days: <span id="hWet">–</span></div>
-    <div>Away: <span id="hDays">–</span></div>
-    <div>Distance: <span id="hKm">–</span></div>
-    <div>Last updated: <span>28 December 2026</span></div>
-  </div>
-</header></div>
-
-<main class="page">
-
-<h2 class="sec" id="plan">Your trip — <small id="planTitle">Example plan</small></h2>
-<p class="po" id="setLine"></p>
-<div class="np">
-<div class="sblock"><div class="slabelwrap"><label class="slabel" for="startS">Leave home</label><span class="sval" id="v_start">–</span></div>
-<input type="range" id="startS" min="0" max="364" step="1">
-<div class="two" style="align-items:center"><input class="fi" type="date" id="start" aria-label="Leave home on this date"><div class="acts" style="flex-wrap:nowrap;margin:0"><button class="sp-b" id="wkB" type="button" aria-label="A week earlier">− week</button><button class="sp-b" id="wkF" type="button" aria-label="A week later">+ week</button></div></div></div>
-<div class="sliders">
-<div class="sblock"><div class="slabelwrap"><label class="slabel" for="kmDay">Most km in a transit day</label><span class="sval" id="v_kmDay"></span></div><input type="range" id="kmDay" min="100" max="700" step="10"></div>
-<div class="sblock"><div class="slabelwrap"><label class="slabel" for="restKm">A rest day after</label><span class="sval" id="v_restKm"></span></div><input type="range" id="restKm" min="300" max="5000" step="50"></div>
-</div>
-<label class="sp-check"><input type="checkbox" id="oHome" checked><span>Count the drive home at the end</span></label>
-<div class="acts"><button class="sp-b" id="undo" type="button">Undo</button><button class="sp-b" id="goSaved" type="button">Open or save a plan</button><button class="sp-b" id="resetSet" type="button">Put the settings back</button></div>
-
-</div>
-<h2 class="sec" id="countries">Country by month — <small>the number is the days you are there that month</small></h2>
-<div id="cal"></div>
-<p class="snote np">It moves with the date, the driving sliders and the drive home above, and with your stops and nights. The season and score sliders below do not move it.</p>
-
-<div class="np">
-<h2 class="sec">The season — <small>wetter or drier than the 1991–2020 average</small></h2>
-<div id="adj" class="sliders"></div>
-<div class="acts"><button class="btn main" id="wx" type="button">Update the weather</button></div>
-<p class="snote sp-status" id="wxNote" role="status"></p>
-<label class="sp-check"><input type="checkbox" id="useWx" checked><span>Use the fetched weather in the plan</span></label>
-
-<h2 class="sec" id="settings">What matters most — <small>shares out the score; a starting guess, set your own</small></h2>
-<div id="weights" class="two"></div>
-</div>
-
-<h2 class="sec">Stops and limits <small class="np">— tap a line to open it</small></h2>
-<details class="fold" id="stopsFold"><summary>Stops <span id="stopsSum"></span></summary><div><div id="stops"></div><p class="snote">The percentage is the chance of bad tracks, the worst of the stop and its road in or out. Tap a stop to change it.</p></div></details>
-<div id="editor" class="np"></div>
-<div class="np">
-<details class="fold" id="add"><summary>Add a place</summary><div>
-<div class="fd"><label class="fl" for="find">Find a stop or a place from our Places list</label><input class="fi" type="search" id="find" autocomplete="off" placeholder="Name or country"></div>
-<div class="sp-list" id="found"></div>
-<div class="acts"><button class="sp-b" id="newPlace" type="button">Add a place that is not listed</button></div>
-<p class="snote">Changes made here stay on this phone. A place already in a plan keeps the details it had when you added it. To put a place on the shared list for good, use <a href="LC76_Places.html">Places We Want to Visit</a>.</p>
-</div></details>
-<details class="fold" id="better"><summary>Look for a better order</summary><div>
-<p>The planner tries many thousands of changes to your plan and keeps the best one it meets. It is a good answer, not a proven best.</p>
-<label class="sp-check"><input type="checkbox" id="oNights" checked><span>It may change the nights</span></label>
-<label class="sp-check"><input type="checkbox" id="oAdd"><span>It may add or drop stops that are not locked</span></label>
-<div class="fd"><label class="fl" for="oDays">Aim for this many days away</label><input class="fi" type="number" id="oDays" min="7" max="356" inputmode="numeric"></div>
-<p class="snote">Leave it empty to keep the trip about as long as it is now. The longest trip under Limits still holds.</p>
-<button class="btn main" id="go" type="button">Look for a better order</button>
-<p class="snote sp-status" id="goNote" role="status"></p>
-</div></details>
-<details class="fold" id="limitsFold"><summary>Limits and distances <span>days in each country</span></summary><div>
-<div class="fd"><label class="fl" for="maxDays">Longest trip, in days</label><input class="fi" type="number" id="maxDays" min="7" max="356" inputmode="numeric"></div>
-<p class="snote">The limit is 356 days away, the drive home included. A carnet lasts 12 months, so that leaves about a week in hand. You can set it lower, not higher.</p>
-<h3>Days allowed on one visit</h3>
-<div id="limits" class="lim"></div>
-<p class="snote">The starting figures are from the <a href="LC76_Border_Crossings_Guide.html">Border Crossings Guide</a>, and for <a href="Uganda_Overland_Profile_2026-12.html">Uganda</a> (the vehicle permit) and <a href="Rwanda_Overland_Profile_2026-12.html">Rwanda</a> from their profiles. Zimbabwe, Mozambique and Angola can be extended. Check them there before you rely on them.</p>
-<p class="snote">These are days for people. The car's own permit can be shorter: Malawi about 30 days, and Rwanda may give 15. Days spent only driving through a country are not counted, so leave room.</p>
-<div class="fd"><label class="fl" for="cross">Countries you are happy to enter more than once</label><input class="fi" type="text" id="cross"></div>
-<p class="snote">Names with commas between them. The planner tries to visit the others once only.</p>
-<div class="acts"><button class="sp-b" id="roads" type="button">Measure the roads (needs a signal)</button></div>
-<p class="snote sp-status" id="roadNote" role="status"></p>
-</div></details>
-</div>
-
-<h2 class="sec" id="result">Result — <small>for the settings above</small></h2>
-<div class="rgrid">
-<div class="rc h"><div class="rcl">Bad-track days</div><div class="rcv" id="rMain">Loading…</div><div class="rcs">To expect on the whole trip</div></div>
-<div class="rc"><div class="rcl">Days away</div><div class="rcv" id="rDays">–</div><div class="rcs">Home <span id="rHome">–</span></div></div>
-<div class="rc"><div class="rcl">Distance</div><div class="rcv" id="rKm">–</div><div class="rcs" id="rEst"></div></div>
-<div class="rc"><div class="rcl">Transit days</div><div class="rcv" id="rDrive">–</div><div class="rcs">Mainly driving, rest days included</div></div>
-<div class="rc"><div class="rcl">Rainy nights</div><div class="rcv" id="rCamp">–</div><div class="rcs">In camp, about</div></div>
-<div class="rc g"><div class="rcl">Score</div><div class="rcv" id="rScore">–</div><div class="rcs">Out of about 100, to compare plans</div></div>
-</div>
-<div id="warn"></div>
-
-<h2 class="sec">Route map — <small>the number is the month you arrive</small></h2>
-<div class="map" id="map"></div>
-<div class="lg"><span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="6" fill="#036a4c"/></svg>Firm or mostly firm</span><span><svg viewBox="0 0 12 12"><path d="M6 0L12 6L6 12L0 6Z" fill="#8a4e00"/></svg>Uncertain</span><span><svg viewBox="0 0 12 12"><rect width="12" height="12" fill="#B91C1C"/></svg>Often bad or bad</span></div>
-<div class="acts"><button class="sp-b" id="zoom" type="button" aria-pressed="false">Zoom in to the stops</button></div>
-<p class="snote">Straight lines show the order, not the roads. Tap a stop on the map to open it. Markers that would overlap are moved aside, with a thin line to the place.</p>
-
-<div class="call rd"><strong>Danger — a planning aid, not a road report.</strong> It works in weeks and averages. It cannot say that a track, drift or river is safe today. Ask the rangers, walk the water, and follow the <a href="LC76_Driving_Conditions_Guide.html">Driving Conditions Guide</a>. It does not judge security, fuel, malaria or whether a gate is open.</div>
-
-<div class="np">
-<h2 class="sec">Weather and saved plans</h2>
-<details class="fold" id="rain"><summary>Tracks at your stops now <span id="nowSum">update the weather first</span></summary><div>
-<div id="now"><p class="snote">Update the weather to fill this in.</p></div>
-<p class="snote">With a signal, the planner fetches three things for every stop in the plan: the rain of the last two months, a 16-day forecast, and a rough outlook for up to seven months. The rain and the forecast replace the averages for those days; the outlook moves the average up or down. Months that have a fetched outlook ignore the wetter and drier sliders. This sends the positions of your stops to Open-Meteo, not your names or dates.</p>
-</div></details>
-<details class="fold" id="saved"><summary>Saved plans <span id="savedSum"></span></summary><div>
-<div class="fd"><label class="fl" for="planName">Name of this plan</label><input class="fi" type="text" id="planName" autocomplete="off"></div>
-<div class="acts"><button class="sp-b" id="save" type="button">Save a copy</button><button class="sp-b" id="send" type="button">Send or keep the plan file</button><button class="sp-b" id="fresh" type="button">New plan</button><button class="sp-b" id="gpx" type="button">Stops as GPX</button></div>
-<div id="plans"></div>
-<h3>Open a plan file</h3>
-<p>Use this to move a plan to the other phone, or to open one that was sent to you.</p>
-<div class="fd"><label class="fl" for="file">Choose a plan file</label><input class="fi" type="file" id="file" accept=".json,application/json,text/plain"></div>
-<div class="fd"><label class="fl" for="paste">Or paste the plan here</label><textarea class="fi" id="paste" spellcheck="false"></textarea></div>
-<div class="acts"><button class="sp-b" id="open" type="button">Open it</button></div>
-</div></details>
-<p class="snote sp-status" id="saveNote" role="status"></p>
-<div class="call"><strong>Caution — plans live on this phone only.</strong> This page is public, but your plan is not on it. The plan and your own places are kept in this phone's browser. Clearing the browser's data deletes them, and the page opened from the home screen may keep its own separate set. Keep a plan file as a backup.</div>
-</div>
-
-<h2 class="sec" id="how">How it works</h2>
-<details class="fold"><summary>From rain to bad-track days</summary><div>
-<p>Ground remembers rain. The planner works out how much of the recent rain the ground at each stop still holds, and turns that into a chance of bad tracks.</p>
-<ul>
-<li><strong>Bad-track days.</strong> The chance of bad tracks each day, times how much of your day there depends on dirt, added up over the trip. The road in and out of a stop counts too. On the drive between stops, a wet day on tar counts as at most half a day.</li>
-<li><strong>Transit days.</strong> Days spent mainly getting to the next stop, with rest days on long hauls. Game drives and outings from camp do not count.</li>
-<li><strong>Score.</strong> Out of about 100, for comparing plans of the same kind. It weighs mud heavily when it is near certain and lightly when it is only possible. A difference of a point or two means nothing.</li>
-<li><strong>Road reports.</strong> What you see or are told beats the model. A report holds for 10 days and then fades out over the next 11.</li>
-</ul></div></details>
-<details class="fold"><summary>How the ground is judged</summary><div>
-<div class="gr hd"><span>Ground</span><span>Holds water, days</span><span>Even odds, mm a month</span></div>
-<div id="grounds"></div>
-<p class="snote">Even odds: the monthly rain at which bad tracks are as likely as not. These limits are judgement, not measurement. They agree with 130 of 138 month-by-month statements on 15 places drawn from this library, but two of them were adjusted on that same list. Most misses are in April and November, when parks open and close by the calendar. The driving limits, the scales behind the score and the fading of road reports are judgement too.</p>
-</div></details>
-<details class="fold"><summary>Where the figures come from</summary><div><ul>
-<li>Average rain: the <a href="LC76_Rain_Season_Card.html">Rain Season Card</a>. Change it there and the planner follows.</li>
-<li>Places: our <a href="LC76_Places.html">Places list</a>. New places on it appear here by themselves.</li>
-<li>Weather now: Open-Meteo, a free service for private use. Its past rain is a weather-model estimate, not a gauge. The seven-month outlook is weak that far ahead and only shifts the average. Fetched weather is used at the stops, not on the roads between them.</li>
-<li>Roads: OpenStreetMap distances. A distance marked “estimate” is the straight line plus 35%. A measured road can run through a country or a closed border you would avoid, so check it on a road map. Between Tanzania and Kenya they were checked against the crossings at Sirari, Namanga, Holili and Lunga Lunga; the gate between the Serengeti and the Mara is not a crossing. Between Uganda and the Serengeti some run through Kenya. The roads that came with the planner go from Cape Town to Malawi and East Africa by Nata and Zambia, not by Tete in Mozambique. Measuring roads sends the positions of your stops to the OSRM service.</li>
-</ul></div></details>
+</header>
+<main class="w">
+<div class="start np"><select id="start" aria-label="Open a plan"></select><button id="undo" type="button">Undo</button></div>
+<div class="res" aria-live="polite" id="plan"><b id="big">–</b><div><p id="say"></p><p class="d" id="cmp"></p></div></div>
+<div id="cal" aria-hidden="true"></div><div class="tot" id="tot" aria-hidden="true"></div><div class="key" id="key"></div>
+<ul class="warn" id="warn"></ul><ul class="po" id="plist"></ul>
+<div class="ctl np"><label for="leave">Leave home</label><button id="wkm" type="button" aria-label="Leave a week earlier">− week</button><select id="leave"></select><button id="wkp" type="button" aria-label="Leave a week later">+ week</button><span id="lday"></span></div>
+<section class="note np" id="saved"><h2>Keep and share plans</h2>
+<div class="sv"><input class="nm" id="nm" type="text" maxlength="40" placeholder="Name this plan" aria-label="Plan name"><button id="save" type="button">Save</button><button id="del" type="button">Delete</button></div>
+<textarea class="nm" id="paste" aria-label="Paste a plan here" placeholder="Paste a plan here"></textarea>
+<div class="ctl"><button id="open" type="button">Open pasted plan</button><button id="copy" type="button">Copy this plan</button></div><p class="msg" id="msg" role="status"></p>
+<p>Plans live on this phone only. Clearing the browser's data deletes them, so keep a copy in a note.</p></section>
+<section class="note" id="how"><h2>What it shows, and what it doesn't</h2>
+<p>Tap dates in the calendar, then tap another area to put it there. The other dates stay as they are. “Trade with” swaps the areas of two stays. The slider takes days from the stay that follows, or gives them back.</p>
+<p>The areas, figures and colours are those of the <a href="LC76_Rain_Season_Card.html">Rain Season Card</a>: average rain in the month. Any one year can differ. Wet means 100 mm or more in the month.</p>
+<p>The colour is rain, not mud. A dashed line marks a stay near tar, where rain matters less. The planner marks Nairobi, Kampala and Rwanda so; that is a judgement, and you can change it for each stay under More. Turkana can be dry while the road to it is cut by rain further south.</p>
+<p>Notes on long drives are rough: a straight line plus 35%, at 330 km a day. Days allowed in a country are the Route Planner's starting values. Check them in the <a href="LC76_Border_Crossings_Guide.html">Border Crossings Guide</a>.</p>
+<p>When the shape looks right, test it in the <a href="LC76_Route_Planner.html">Route Planner</a>, which adds the ground, the distances and the latest rain.</p></section>
+<div id="end"></div>
 </main>
-<footer>LC76 Overland Library · Season Planner</footer>
-
-<script>
-/* engine:start — no page access in here, so it can be tested on its own */
-var SP=(function(){
-  var DIM=[31,28,31,30,31,30,31,31,30,31,30,31],MID=[],CUM=[0];(function(){var c=0;DIM.forEach(function(d){MID.push(c+d/2);c+=d;CUM.push(c)})})();
-  var DAY=86400000;
-  function dn(iso){return Math.round(Date.parse(iso+'T00:00:00Z')/DAY)}
-  function iso(n){return new Date(n*DAY).toISOString().slice(0,10)}
-  function parts(n){var d=new Date(n*DAY),m=d.getUTCMonth(),k=Math.min(d.getUTCDate(),DIM[m]);return {y:d.getUTCFullYear(),m:m,doy:CUM[m]+k-1}}
-  function climDaily(mm){var r=[];for(var d=0;d<365;d++){var x=d+.5,k=0;while(k<12&&MID[k]<=x)k++;var a=(k+11)%12,b=k%12,ta=MID[a],tb=MID[b];if(k===0)ta-=365;if(k===12)tb+=365;var f=(x-ta)/(tb-ta);r.push(mm[a]/DIM[a]*(1-f)+mm[b]/DIM[b]*f)}return r}
-  function hav(a,b){var R=6371,p=Math.PI/180,x=Math.sin((b.lat-a.lat)*p/2),y=Math.sin((b.lon-a.lon)*p/2);return 2*R*Math.asin(Math.sqrt(x*x+Math.cos(a.lat*p)*Math.cos(b.lat*p)*y*y))}
-  /* data: {ground, areas:[{station,lat,lon,mm,zone}], base ids in matrix order, km} */
-  function make(data){
-    var areas=data.areas,byStation={};areas.forEach(function(a,i){byStation[a.station]=i;a.clim=climDaily(a.mm)});
-    var baseIx={};data.baseIds.forEach(function(id,i){baseIx[id]=i});
-    function nearArea(p){var b=0,q=1e9;areas.forEach(function(a,i){var d=Math.pow(a.lat-p.lat,2)+Math.pow(a.lon-p.lon,2);if(d<q){q=d;b=i}});return b}
-    function areaOf(p,key){var s=p[key||'rain'];return s!=null&&byStation[s]!=null?byStation[s]:nearArea(p)}
-    function moved(i,p){var b=data.stops&&data.stops[i];return !!b&&!!p&&(Math.abs(b.lat-p.lat)>.05||Math.abs(b.lon-p.lon)>.05)}
-    function baseKm(a,b,pa,pb){var i=baseIx[a],j=baseIx[b];if(i==null||j==null||moved(i,pa)||moved(j,pb))return null;if(i===j)return 0;return i>j?data.km[i-1][j]:data.km[j-1][i]}
-    /* one run of the model over a span of days, for a set of places */
-    function context(places,set,wx,from,to){
-      var n=to-from+1,W={},areaP={},spin=200;
-      function factor(zone,m){var a=set.adj,f=1;if((zone==='south'||zone==='between')&&(m>=10||m<=3))f*=a.south/100;if((zone==='east'||zone==='between')&&m>=2&&m<=4)f*=a.long/100;if(zone==='east'&&m>=9)f*=a.short/100;return f}
-      function series(ar,w){var A=areas[ar],r=new Float64Array(n+spin);for(var d=-spin;d<n;d++){var day=from+d,q=parts(day),v=A.clim[q.doy],o=w&&w.outlook?w.outlook[q.y+'-'+('0'+(q.m+1)).slice(-2)]:null;
-          /* a fetched outlook takes the place of the wetter/drier setting for its month, never both */
-          v*=o!=null?o:factor(A.zone,q.m);
-          if(w){var k=day-w.from;if(k>=0&&k<w.rain.length&&w.rain[k]!=null)v=w.rain[k]}
-          r[d+spin]=v}return r}
-      function chance(r,ar,g){var G=data.ground[g],k=Math.exp(-1/G.days),q=areas[ar].mm.reduce(function(a,b){return a+b},0)/365/(1-k),o=new Float64Array(n);for(var i=0;i<r.length;i++){q=q*k+r[i];if(i>=spin)o[i-spin]=1/(1+Math.exp(-(q*(1-k)*30.4-G.mm)/G.spread))}return o}
-      function cum(a,f){var c=new Float64Array(n+1);for(var i=0;i<n;i++)c[i+1]=c[i]+f(a[i],i);return c}
-      Object.keys(places).forEach(function(id){var p=places[id];if(id==='home'){W.home={p:p};return}
-        var w=set.useWx&&wx?wx[id]:null;if(w&&(Math.abs(w.lat-p.lat)>.05||Math.abs(w.lon-p.lon)>.05))w=null;var ar=areaOf(p),r=series(ar,w),pr=chance(r,ar,p.ground),ra=p.road_rain?areaOf(p,'road_rain'):ar;
-        /* the road in keeps its own area's rain where one is named (Turkana by way of Samburu) */
-        var road=p.road_rain||p.road_ground?chance(p.road_rain?series(ra,null):r,ra,p.road_ground||p.ground):pr.slice();
-        if(p.report&&p.report.date){var t0=dn(p.report.date),v={firm:.05,soft:.6,closed:1}[p.report.state];if(v!=null)for(var i=0;i<n;i++){var a=from+i-t0;if(a<0||a>21)continue;var h=a<=10?1:(21-a)/11;pr[i]=v*h+pr[i]*(1-h);road[i]=v*h+road[i]*(1-h)}}
-        var wet=chance4(r);
-        W[id]={p:p,raw:pr,road:road,P:cum(pr,function(x){return x}),Q:cum(pr,function(x){return x*x}),S:cum(pr,function(x,i){return p.months[parts(from+i).m]/10}),R:cum(wet,function(x){return x})}});
-      function chance4(r){var k=Math.exp(-1/4),q=r[0]/(1-k),o=new Float64Array(n);for(var i=0;i<r.length;i++){q=q*k+r[i];if(i>=spin)o[i-spin]=Math.min(.73,q*(1-k)*30.4/300)}return o}
-      function tar(ar){return areaP[ar]||(areaP[ar]=chance(series(ar,null),ar,'tar'))}
-      var via={};function along(a,b){var k=a+'|'+b;if(via[k])return via[k];var A=W[a].p,B=W[b].p,o=[];for(var i=1;i<=10;i++)o.push(nearArea({lat:A.lat+(B.lat-A.lat)*i/11,lon:A.lon+(B.lon-A.lon)*i/11}));return via[k]=o}
-      var mon=[];for(var i=0;i<n;i++)mon.push(parts(from+i).m+1);
-      var kmMemo={};function km(a,b){var k=a<b?a+'|'+b:b+'|'+a;if(kmMemo[k])return kmMemo[k];var v=set.km&&set.km[k],src='typed';if(v==null){v=baseKm(a,b,W[a].p,W[b].p);src='measured'}if(v==null&&set.osm&&set.osm[k]!=null){v=set.osm[k];src='measured'}if(v==null){v=Math.round(hav(W[a].p,W[b].p)*1.35);src='estimate'}return kmMemo[k]={km:v,src:src}}
-      return {W:W,from:from,n:n,tar:tar,along:along,km:km,mon:mon}}
-    function stay(n,id){return n<=0?0:n<3?Math.min(.35,n*.15+.05)*(id<3?2:1):Math.min(1,.5+.5*(n-2)/Math.max(1,id-2))}
-    function evaluate(stops,start,C,set,detail){
-      var d=start,prev='home',r={km:0,wet:0,w2:0,camp:0,val:0,drive:0,hot:0,fee:0,off:0,late:0,days:0,est:0},visits=[],best={},cl=null,cs=0,W=C.W,lastS=null,over=false,early=start,road0=0;
-      function at(a,x){var i=x-C.from;if(i<0||i>=C.n){over=true;return 0}return a[i]}
-      function span(a,x,n){var i=x-C.from;if(i<0||i+n>C.n){over=true;return 0}return a[i+n]-a[i]}
-      function count(c,n,from){if(c!==cl){visits.push({c:c,days:0,from:from});cl=c}visits[visits.length-1].days+=n}
-      function leg(to){var K=C.km(prev,to),k=K.km,n=k<=0?0:Math.max(1,Math.ceil(k/set.kmDay))+Math.floor(k/set.restKm);r.km+=k;r.drive+=n;if(K.src==='estimate')r.est++;var L=n?C.along(prev,to):[],here=0,dest=W[to].p.country;for(var h=0;h<n;h++)if(areas[L[Math.min(9,Math.floor((h+.5)/n*10))]].country===dest)here++;for(var t=0;t<n;t++){var p=at(C.tar(L[Math.min(9,Math.floor((t+.5)/n*10))]),d+t);r.wet+=p*.5;r.w2+=p*p*.5}d+=n;return {n:n,K:K,here:Math.max(n?1:0,here)}}
-      function road(x,day){var e=(x.p.road||0)/250;if(!e)return 0;var p=at(x.road,day);r.wet+=e*p;r.w2+=e*p*p;return p}
-      for(var i=0;i<stops.length;i++){var s=stops[i],x=W[s.id],p=x.p,n=s.nights,d0=d,L=leg(s.id);
-        road0+=L.n;if(s.arrived){var a=dn(s.arrived);if(a<d)r.late+=d-a;
-          /* really away since at least the drive to here; and days waited belong to the country before */
-          early=Math.min(early,a-road0);if(a>d&&prev!=='home')count(W[prev].p.country,a-d,d0);d=a}
-        /* of the days driving in, only those inside this country count against its limit */
-        var inside=prev!=='home'&&W[prev].p.country===p.country?L.n:L.here;if(L.n)count(p.country,inside,d-inside);
-        /* the next stop was really reached early: this stay was cut short */
-        var nx=stops[i+1];if(nx&&nx.arrived){var kn=C.km(s.id,nx.id).km,ln=kn<=0?0:Math.max(1,Math.ceil(kn/set.kmDay))+Math.floor(kn/set.restKm);n=Math.max(0,Math.min(n,dn(nx.arrived)-d-ln))}
-        var q1=road(x,d),pw=n?span(x.P,d,n)/n:0,w=pw*n*p.dirt;r.wet+=w;r.w2+=span(x.Q,d,n)*p.dirt;r.camp+=span(x.R,d,n);var ss=n?span(x.S,d,n)/n:0;
-        var q2=(p.road?at(x.road,d+n):0),g=p.value*ss*stay(n,p.nights||4)*(1-.5*pw*p.dirt)*(p.road>50&&Math.max(q1,q2)>.5?.4:1);if(g>(best[s.id]||0)){r.val+=g-(best[s.id]||0);best[s.id]=g}
-        for(var t=0;t<n;t++){var m=C.mon[d+t-C.from];if(p.hot&&p.hot.indexOf(m)>=0)r.hot++;if(p.dear&&p.dear.months.indexOf(m)>=0)r.fee+=p.dear.usd;if(s.only&&s.only.length&&s.only.indexOf(m)<0)r.off++}
-        if(detail)detail.push({i:i,id:s.id,from:d,to:d+n,nights:n,chance:n?pw:at(x.raw,d),roadIn:p.road?q1:null,roadOut:p.road?q2:null,wet:w,leg:L,season:ss});
-        road(x,d+n);count(p.country,n,d);d+=n;prev=s.id}
-      if(set.home&&stops.length){var hl=leg('home');if(detail)detail.home={leg:hl,to:d}}
-      r.days=d-start;r.end=d;r.early=early;
-      /* days away for the limit: from the real start, and always with the drive home */
-      var hk=!set.home&&stops.length?C.km(prev,'home').km:0;r.away=d-early+(hk>0?Math.max(1,Math.ceil(hk/set.kmDay))+Math.floor(hk/set.restKm):0);r.visits=visits;r.over=over;
-      var w=set.w,tw=0,k;for(k in w)tw+=w[k];tw=tw||1;
-      r.part={dry:1-r.w2/40,sea:r.val/192.5,drv:1-r.drive/90,settle:1-Math.max(0,stops.length-14)/14,heat:1-r.hot/30,fee:1-r.fee/3000};
-      r.score=0;for(k in w)r.score+=w[k]*100/tw*r.part[k];return r}
-    function broken(r,set){var o=[],seen={},cross=set.cross||[];r.visits.forEach(function(v){var lim=set.limits[v.c];if(lim&&v.days>lim)o.push({k:'long',c:v.c,days:v.days,lim:lim});seen[v.c]=(seen[v.c]||0)+1});for(var c in seen)if(seen[c]>1&&cross.indexOf(c)<0)o.push({k:'twice',c:c,n:seen[c]});if(r.away>set.maxDays)o.push({k:'trip',days:r.away,lim:set.maxDays});return o}
-    function cost(stops,start,C,set,target){var r=evaluate(stops,start,C,set);if(r.over)return -1e6;var s=r.score-r.off*3-r.late*5;broken(r,set).forEach(function(b){s-=b.k==='twice'?(b.n-1)*10:(b.days-b.lim)*3});s-=Math.max(0,r.visits.length-Object.keys(r.visits.reduce(function(a,v){a[v.c]=1;return a},{})).length-3)*3;if(target)s-=Math.abs(r.days-target)*(r.days>target?1.5:.3);return s}
-    /* simulated annealing in slices, so the phone stays usable */
-    function search(stops,start,C,set,o){var fixed=0;stops.forEach(function(s,i){if(s.arrived)fixed=i+1});var cp=function(a){return a.map(function(s){return Object.assign({},s)})};
-      var cur=cp(stops),cs=cost(cur,start,C,set,o.target),first=cs,best=cur,bs=cs,t=0,N=o.steps||60000,rnd=o.rnd||Math.random;
-      function step(k){var lim=Math.min(N,t+k);for(;t<lim;t++){var phase=(t%(N/3))/(N/3);if(t&&t%(N/3)===0){cur=cp(best);cs=bs}var T=2.2*Math.pow(1-phase,2)+.02,c=cur.slice(),L=c.length-fixed;if(L<1)break;var a=fixed+Math.floor(rnd()*L),b=fixed+Math.floor(rnd()*L),u=rnd();
-          if(o.add&&u<.12&&o.pool.length){var id=o.pool[Math.floor(rnd()*o.pool.length)];if(c.some(function(s){return s.id===id}))continue;c.splice(fixed+Math.floor(rnd()*(L+1)),0,{id:id,nights:C.W[id].p.nights||4})}
-          else if(o.add&&u<.2){if(c[a].lock||L<3)continue;c.splice(a,1)}
-          else if(u<.5||!o.nights&&u<.7){var m=c.splice(a,1)[0];c.splice(fixed+Math.floor(rnd()*L),0,m)}
-          else if(u<.62||!o.nights&&u<.85){var z=c[a];c[a]=c[b];c[b]=z}
-          else if(u<.74||!o.nights){var i=Math.min(a,b),j=Math.max(a,b);c=c.slice(0,i).concat(c.slice(i,j+1).reverse(),c.slice(j+1))}
-          else{if(c[a].lock)continue;var id0=C.W[c[a].id].p.nights||4,q=Math.round((rnd()-.5)*6);c[a]=Object.assign({},c[a],{nights:Math.max(id0<3?1:3,Math.min(Math.max(4,id0*2),c[a].nights+q))})}
-          var s=cost(c,start,C,set,o.target);if(s>cs||rnd()<Math.exp((s-cs)/T)){cur=c;cs=s;if(s>bs){bs=s;best=cp(c)}}}
-        return {done:t>=N||stops.length-fixed<1,part:t/N,best:best,gain:bs-first}}
-      return step}
-    return {context:context,evaluate:evaluate,broken:broken,cost:cost,search:search,areaOf:areaOf,nearArea:nearArea}}
-  return {make:make,dn:dn,iso:iso,parts:parts,hav:hav}})();
-/* engine:end */
-</script>
-<script>
-(function(){
-  'use strict';
-  var $=function(i){return document.getElementById(i)},KEY='lc76-season-planner';
-  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-  var DEF={w:{dry:40,sea:25,drv:20,settle:5,heat:5,fee:5},kmDay:330,restKm:1300,maxDays:356,home:true,useWx:true,adj:{south:100,long:100,short:100},cross:['Tanzania','Kenya','Uganda','South Africa'],
-    limits:{Tanzania:90,Kenya:90,Uganda:90,Rwanda:30,Zambia:90,Malawi:90,Zimbabwe:30,Botswana:90,Namibia:90,Mozambique:30,Angola:30,Lesotho:90,Eswatini:30},km:{},osm:{}};
-  var WN={dry:['Bad wet tracks','Near-certain mud counts most.'],sea:['Places at their best','The right month, and long enough to enjoy it.'],drv:['Few transit days','Fuel, wear and tiredness.'],settle:['Fewer, longer stops','More than 14 stops starts to cost.'],heat:['Avoiding the worst heat','October and November in the low valleys.'],fee:['Park fees that change by season','The Mara and the Serengeti only.']};
-  var AN={south:['Southern rains, November to April'],long:['East African long rains, March to May'],short:['East African short rains, October to December']};
-  var data,eng,lib=[],base=Object.create(null),S,open=null,undo=[],busy=false,ctx=null,run=0,dirty=false,hold=null;
-  var has=function(o,k){return !!o&&Object.prototype.hasOwnProperty.call(o,k)};
-  var clone=function(o){return JSON.parse(JSON.stringify(o))};
-  function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-  function example(){return {name:'Example plan',start:(new Date().getFullYear()+1)+'-10-01',stops:[{id:'south-luangwa',nights:6},{id:'kasanka-bats',nights:3},{id:'shiwa-kapishya-mutinondo',nights:4},{id:'northern-zambia-waterfalls',nights:5}],set:clone(DEF),mine:{}}}
-  function fresh(){return {plan:example(),plans:[],wx:{},wxAt:null,own:{}}}
-  function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('saveNote').textContent='This phone would not save the plan. Keep a plan file instead.'}}
-  /* a plan from a file, an older version or another phone: keep only what is well formed */
-  function num(v,lo,hi,d){v=Number(v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):d}
-  function limit(v){return v===''||v==null?356:Math.round(num(v,7,356,356))}
-  function isDay(s){return /^20[2-5]\d-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))}
-  function cleanWx(w){var o={};for(var k in w||{}){var q=w[k];if(!q||!Array.isArray(q.rain)||q.rain.length>400||!isFinite(q.from)||!isFinite(q.lat)||!isFinite(q.lon))continue;o[k]={from:+q.from,lat:+q.lat,lon:+q.lon,at:+q.at||0,rain:q.rain.map(function(v){return typeof v==='number'&&isFinite(v)?v:null})};if(q.outlook&&typeof q.outlook==='object'){o[k].outlook={};for(var m in q.outlook)if(isFinite(q.outlook[m]))o[k].outlook[m]=num(q.outlook[m],.4,2,1)}}return o}
-  function cleanPlace(p){if(!p||typeof p!=='object')return null;var o={name:String(p.name||'Unnamed place').slice(0,80),country:String(p.country||'').slice(0,40),lat:num(p.lat,-60,60,NaN),lon:num(p.lon,-30,80,NaN),ground:data.ground[p.ground]?p.ground:'mixed',dirt:num(p.dirt,0,1,.5),road:num(p.road,0,2000,0),value:num(p.value,0,10,6),nights:Math.round(num(p.nights,1,60,4)),months:[]};if(isNaN(o.lat)||isNaN(o.lon))return null;for(var i=0;i<12;i++)o.months.push(num(p.months&&p.months[i],0,10,7));
-    if(p.rain)o.rain=String(p.rain);if(p.road_rain)o.road_rain=String(p.road_rain);if(data.ground[p.road_ground])o.road_ground=p.road_ground;if(Array.isArray(p.hot))o.hot=p.hot.map(Number);if(p.dear&&Array.isArray(p.dear.months))o.dear={months:p.dear.months.map(Number),usd:num(p.dear.usd,0,2000,0)};
-    if(p.report&&isDay(p.report.date)&&/^(firm|soft|closed)$/.test(p.report.state))o.report={date:p.report.date,state:p.report.state,note:String(p.report.note||'').slice(0,200)};if(p.guess)o.guess=true;return o}
-  /* A real arrival is a day that has been, on or after the start, and not before an earlier one. On an iPhone a tap
-     on an empty date box fills in today, which put a stop of a future trip two years early (owner, 28 Dec 2026). */
-  function real(pl){var t=SP.dn(today()),a=SP.dn(pl.start),last=a,at=-1,bad=[],st=pl.stops.map(function(s,i){if(!s.arrived)return s;var v=SP.dn(s.arrived);if(v>=last&&v<=t){last=v;at=i;return s}var c=Object.assign({},s);delete c.arrived;bad.push({i:i,why:v>t?'it has not come yet':v<a?'it is before you leave home':'it is before the arrival at '+P(pl.stops[at].id).name+', so check both'});return c});return {stops:st,bad:bad,last:at}}
-  /* taken out for good only when it is plainly a stray tap: the trip lies ahead and the date is 60 days or more before it */
-  function cleanPlan(p){if(!p||!Array.isArray(p.stops))throw new Error('This is not a plan file.');var o={name:String(p.name||'Plan').slice(0,60),start:isDay(p.start)?p.start:today(),stops:[],set:clone(DEF),mine:{}},s=p.set||{},k,lost=0;
-    for(k in (p.mine||{})){var q=cleanPlace(p.mine[k]);if(q&&k!=='home')o.mine[k]=q}
-    p.stops.forEach(function(x){if(!x||!(has(o.mine,x.id)||base[x.id])||x.id==='home'){lost++;return}var t={id:x.id,nights:Math.round(num(x.nights,0,120,4))};if(x.lock)t.lock=true;if(Array.isArray(x.only)&&x.only.length)t.only=x.only.map(Number).filter(function(m){return m>=1&&m<=12});if(isDay(x.arrived))t.arrived=x.arrived;o.stops.push(t)});
-    for(k in DEF.w)o.set.w[k]=num(s.w&&s.w[k],0,100,DEF.w[k]);for(k in DEF.adj)o.set.adj[k]=num(s.adj&&s.adj[k],30,200,100);o.set.kmDay=num(s.kmDay,80,900,330);o.set.restKm=num(s.restKm,300,9000,1300);o.set.maxDays=limit(s.maxDays);o.set.home=s.home!==false;o.set.useWx=s.useWx!==false;
-    if(Array.isArray(s.cross))o.set.cross=s.cross.map(String);for(k in (s.limits||{}))o.set.limits[k]=num(s.limits[k],1,900,90);['km','osm'].forEach(function(f){for(k in (s[f]||{})){var v=Number(s[f][k]);if(isFinite(v)&&v>=0)o.set[f][k]=v}});o.lost=lost;o.early=0;if(SP.dn(o.start)>SP.dn(today()))o.stops.forEach(function(x){if(x.arrived&&SP.dn(o.start)-SP.dn(x.arrived)>=60){delete x.arrived;o.early++}});return o}
-
-  function P(id){return has(S.plan.mine,id)?S.plan.mine[id]:base[id]||S.own[id]}
-  function build(extra){var pl={home:base.home},st=real(S.plan).stops;S.plan.stops.forEach(function(s){pl[s.id]=P(s.id)});(extra||[]).forEach(function(id){pl[id]=P(id)});var a=SP.dn(S.plan.start),n=S.plan.stops.reduce(function(t,s){return t+s.nights+12},60);st.forEach(function(s){if(s.arrived)n=Math.max(n,SP.dn(s.arrived)-a+400)});
-    var lo=a;st.forEach(function(s){if(s.arrived)lo=Math.min(lo,SP.dn(s.arrived))});return eng.context(pl,S.plan.set,S.wx,lo-5,a+Math.max(n,(S.plan.set.maxDays||356)+200))}
-  function fmt(n,y){var q=new Date(n*86400000);return q.getUTCDate()+' '+MON[q.getUTCMonth()]+(y?' '+q.getUTCFullYear():'')}
-  function word(p){return p<.1?'likely firm':p<.3?'mostly firm':p<.55?'uncertain':p<.8?'often bad':'bad'}
-  function bar(p){return '<div class="sp-bar"><i class="'+(p<.3?'':p<.55?'m':'h')+'" style="width:'+Math.max(2,Math.round(p*100))+'%"></i></div>'}
-
-  function drop(){if(busy){busy=false;run++;$('go').textContent='Look for a better order';$('goNote').textContent='Stopped, because the plan changed.'}}
-  /* soft: a field in the list was changed; leave the list alone while the next field is in use */
-  function change(f,soft){drop();hold=null;undo.push(JSON.stringify(S.plan));if(undo.length>40)undo.shift();f();var a=document.activeElement;if(soft&&a&&a.closest('#stops')&&/INPUT|SELECT/.test(a.tagName))dirty=true;else draw();store()}
-  $('stops').addEventListener('focusout',function(){setTimeout(function(){var a=document.activeElement;if(dirty&&!(a&&a.closest('#stops')&&/INPUT|SELECT/.test(a.tagName)))draw()},350)});
-  function cls(p){return p<.3?'ok':p<.55?'md':'hi'}
-  function draw(){
-    dirty=false;var fix=real(S.plan),pl=Object.assign({},S.plan,{stops:fix.stops}),det=[],C=ctx=build(),r=eng.evaluate(pl.stops,SP.dn(pl.start),C,pl.set,det),w='';
-    $('planTitle').textContent=pl.name;$('start').value=pl.start;$('startS').value=SP.parts(SP.dn(pl.start)).doy;fill($('startS'));$('v_start').textContent=fmt(SP.dn(pl.start),1);if(document.activeElement!==$('planName'))$('planName').value=pl.name;$('undo').disabled=!undo.length;$('oHome').checked=pl.set.home;
-    $('setLine').textContent='Leave home '+fmt(SP.dn(pl.start),1)+' · at most '+pl.set.kmDay+' km in a transit day, a rest day after '+pl.set.restKm+' km · rain: south '+pl.set.adj.south+'%, East African long rains '+pl.set.adj.long+'%, short rains '+pl.set.adj.short+'% of average';
-    $('stopsSum').textContent=pl.stops.length+(pl.stops.length===1?' stop':' stops')+' · '+pl.stops.reduce(function(t,s){return t+s.nights},0)+' nights';
-    if(!pl.stops.length){$('rMain').textContent='No stops';['rHome','rDays','rDrive','rKm','rCamp','rScore','hWet','hDays','hKm'].forEach(function(i){$(i).textContent='–'});$('rEst').textContent='';$('stops').innerHTML='<p class="snote">Use Add a place to begin.</p>';$('warn').innerHTML='';$('cal').innerHTML='';drawMap([]);nowCard();return}
-    var km=r.km.toLocaleString('en-ZA')+' km';
-    $('rMain').textContent=$('hWet').textContent=Math.round(r.wet);$('rDays').textContent=$('hDays').textContent=(r.end-r.early)+(r.end-r.early===1?' day':' days');$('rKm').textContent=$('hKm').textContent=km;$('rEst').textContent=r.est?r.est+(r.est===1?' leg':' legs')+' estimated':'By road';
-    $('rHome').textContent=pl.set.home?fmt(r.end,1):'drive not counted';$('rDrive').textContent=r.drive;$('rCamp').textContent=Math.round(r.camp);$('rScore').textContent=r.score.toFixed(0);
-    var over=r.away-pl.set.maxDays;$('rDays').className='rcv';
-    if(over>0){$('rDays').className='rcv hi';$('rHome').textContent+=' · '+over+(over===1?' day':' days')+' too many';$('hDays').textContent+=' ('+over+' too many)'}
-    eng.broken(r,pl.set).forEach(function(b){if(b.k==='trip')return;w+='<li>'+esc(b.k==='long'?b.c+': '+b.days+' days on one visit, and the limit set is '+b.lim:b.k==='twice'?b.c+' is entered '+b.n+' times':'The trip is '+b.days+' days, and the longest you set is '+b.lim)+'.</li>'});
-    fix.bad.forEach(function(q){var s=S.plan.stops[q.i];w+='<li>The real arrival date at '+esc(P(s.id).name)+', '+fmt(SP.dn(s.arrived),1)+', is not used: '+esc(q.why)+'.</li>'});var tot={};r.visits.forEach(function(v){tot[v.c]=(tot[v.c]||0)+v.days});for(var c in tot){var lim=pl.set.limits[c],vs=r.visits.filter(function(v){return v.c===c});if(lim&&vs.length>1&&tot[c]>lim&&vs.every(function(v){return v.days<=lim}))w+='<li>'+esc(c)+': '+tot[c]+' days over '+vs.length+' visits. Check whether the limit of '+lim+' counts all visits together.</li>'}
-    if(r.off)w+='<li>'+r.off+' nights fall outside the months you allowed for a stop.</li>';if(r.late)w+='<li>A real arrival date is earlier than the plan can reach. The dates after it follow the real one.</li>';if(r.over)w+='<li>The plan runs past the period this page can work out. Shorten it, or check the dates.</li>';
-    $('warn').innerHTML=(over>0?'<div class="call rd"><strong>Too long: '+r.away+' days away with the drive home, and the limit is '+pl.set.maxDays+'.</strong> Take out '+over+(over===1?' day':' days')+'.<div class="acts"><button class="sp-b" type="button" id="trim">Shorten the longest stays</button></div></div>':'')+(w?'<div class="call"><strong>Caution — check these</strong><ul>'+w+'</ul></div>':'');
-    lastCal=[det,r];drawCal(det,r);
-    $('stops').innerHTML=det.map(function(x){var s=pl.stops[x.i],p=P(s.id),worst=Math.max(x.chance,x.roadIn||0,x.roadOut||0),on=open===x.i;
-      return '<div class="sp-stop" data-i="'+x.i+'"><button class="sp-row" type="button" data-a="'+(on?'close':'open')+'" aria-expanded="'+on+'"><span><span class="sp-name">'+esc(p.name)+'</span><br><span class="sp-date">'+fmt(x.from)+' to '+fmt(x.to)+' · '+x.nights+(x.nights===1?' night':' nights')+(s.lock?' · locked':'')+(s.arrived?' · arrived':'')+(p.guess?' · ground guessed':'')+(p.report?' · report: '+esc(p.report.state):'')+'</span></span><span class="sp-pc '+cls(worst)+'">'+Math.round(worst*100)+'%<small>'+word(worst)+'</small></span></button><div class="sp-word po">'+info(s,p,x)+'</div>'+(on?more(s,p,x):'')+'</div>'}).join('')+
-      (det.home?'<div class="home"><span><span class="sp-name">Home</span><br><span class="sp-date">Cape Town · '+fmt(det.home.to,1)+' · '+det.home.leg.n+' transit days<br><label for="f_home">Km from the last stop'+(det.home.leg.K.src==='estimate'?' (estimate)':'')+'</label></span></span><input class="fi" type="number" id="f_home" data-a="home" inputmode="numeric" min="0" max="9000" value="'+det.home.leg.K.km+'"></div>':'');
-    drawMap(det);nowCard()}
-
-  /* never more than the limit: take nights, one at a time, from the longest stays that are not locked */
-  function trim(stops){var C=build(stops.map(function(s){return s.id})),a=SP.dn(S.plan.start),out=stops.map(function(s){return Object.assign({},s)}),from=0,n=0;
-    /* nights before a real arrival are history and cannot shorten the trip */
-    out.forEach(function(s,i){if(s.arrived)from=i});
-    while(n++<5000){if(eng.evaluate(out,a,C,S.plan.set).away<=S.plan.set.maxDays)return out;var b=null;out.forEach(function(s,i){if(i>=from&&!s.lock&&s.nights>1&&(!b||s.nights>b.nights))b=s});if(!b)return null;b.nights--}return null}
-  $('warn').addEventListener('click',function(e){if(e.target.id!=='trim')return;var t=trim(real(S.plan).stops);if(t)change(function(){S.plan.stops=t});else e.target.outerHTML='<span>Shorter stays alone cannot do it, so nothing was changed. Remove a stop, unlock one, or check the start date and the real arrival dates.</span>'});
-
-  /* which country, when: one row a country, one column a month */
-  var lastCal=null;
-  function drawCal(det,r){var box=$('cal'),pl=Object.assign({},S.plan,{stops:real(S.plan).stops}),a=r.early,end=pl.set.home?r.end:det[det.length-1].to,runs=[],rows=[],by=Object.create(null);
-    det.forEach(function(x){var c=P(x.id).country||'No country given',l=runs[runs.length-1],f=x.from-x.leg.here,g;if(l&&pl.stops[x.i].arrived)l.b=Math.max(l.b,x.from-x.leg.n);if(l&&l.c===c)l.b=Math.max(l.b,x.to);else{g=l?Math.max(l.b,f):Math.max(a,f);runs.push({c:c,a:g,b:Math.max(g,x.to)})}});
-    var road=[],t=a;runs.forEach(function(v){if(v.a>t)road.push({a:t,b:v.a});t=Math.max(t,v.b);if(!by[v.c]){by[v.c]={c:v.c,v:[],n:0};rows.push(by[v.c])}by[v.c].v.push(v);by[v.c].n+=v.b-v.a});if(end>t)road.push({a:t,b:end});
-    if(road.length)rows.push({c:'Driving between countries',v:road,n:road.reduce(function(q,v){return q+v.b-v.a},0),road:1});
-    var p0=SP.parts(a),p1=SP.parts(Math.max(a,end-1)),cols=[],y=p0.y,m=p0.m;while(cols.length<30&&(y<p1.y||y===p1.y&&m<=p1.m)){cols.push({y:y,m:m,a:SP.dn(y+'-'+('0'+(m+1)).slice(-2)+'-01')});if(++m>11){m=0;y++}}cols.push({a:SP.dn(y+'-'+('0'+(m+1)).slice(-2)+'-01')});
-    var N=cols.length-1,grid=' style="grid-template-columns:repeat('+N+',minmax(0,1fr))"',w1=((box.clientWidth||358)-98)/N;
-    /* nights of a run that fall in month i */
-    var inMonth=function(w,i){return w.v.reduce(function(q,v){return q+Math.max(0,Math.min(v.b,cols[i+1].a)-Math.max(v.a,cols[i].a))},0)};
-    box.innerHTML='<div class="cg hd" aria-hidden="true"><span></span><span class="cm"'+grid+'>'+cols.slice(0,N).map(function(c,i){return '<span>'+(w1<21?MON[c.m][0]:MON[c.m])+(i===0||c.m===0?'<br>’'+String(c.y).slice(2):'')+'</span>'}).join('')+'</span></div>'+rows.map(function(w){var words=[],cells=cols.slice(0,N).map(function(c,i){var n=inMonth(w,i);if(n)words.push(MON[c.m]+' '+c.y+' '+n);return '<span'+(n?' class="in"':'')+'>'+(n&&w1>=13?n:'')+'</span>'}).join('');
-      return '<div class="cg'+(w.road?' rd':'')+'" role="img" aria-label="'+esc(w.c+': '+w.n+(w.n===1?' day':' days')+'. '+words.join(', '))+'"><span class="cn">'+esc(w.c)+'<small>'+w.n+(w.n===1?' day':' days')+'</small></span><span class="cm"'+grid+'>'+cells+'</span></div>'}).join('')}
-
-  /* the map: the library's own offline atlas (LC76_Basemap.json, Natural Earth, public domain), drawn once per view */
-  var atlas=null,box0=null,shown=[],spots=[],near=false,land={key:'',svg:''};
-  var NAMES=[['South Africa',-30.5,23],['Namibia',-21.5,17],['Botswana',-23,23.5],['Zimbabwe',-19,30],['Mozambique',-16.5,37.5],['Angola',-12.5,17.5],['Zambia',-14.2,26],['Tanzania',-6.4,34.7],['DR Congo',-4,23.5],['Kenya',.6,38.6],['Uganda',2.6,32.6],['Malawi',-13.2,33.75],['Rwanda',-1.95,29.9]];
-  function via(c){return /Tanzania|Kenya|Uganda|Rwanda/.test(c)?[[-20.2,26.27],[-14,28.6],[-8.9,33.3]]:c==='Malawi'?[[-20.2,26.27],[-15.4,28.3]]:c==='Zambia'?[[-20.2,26.27]]:[]}
-  function drawMap(det){shown=det;var box=$('map');if(!atlas||!det.length){box.innerHTML='<p class="snote" style="padding:8px 12px">'+(det.length?'The map is loading, or it is not on this phone yet. Open the page once with a signal.':'Add a stop to see the map.')+'</p>';return}
-    var pts=det.map(function(x){var p=P(S.plan.stops[x.i].id);return {i:x.i,la:p.lat,lo:p.lon,name:p.name,c:p.country,m:SP.parts(x.from).m+1,w:Math.max(x.chance,x.roadIn||0,x.roadOut||0)}}),H0=base.home,la=pts.map(function(p){return p.la}),lo=pts.map(function(p){return p.lo});
-    if(!near){la.push(H0.lat);lo.push(H0.lon)}
-    var pad=near?1:1.6,a0=Math.min.apply(0,la)-pad,a1=Math.max.apply(0,la)+pad,o0=Math.min.apply(0,lo)-pad,o1=Math.max.apply(0,lo)+pad,WD=Math.max(280,Math.min(560,box.clientWidth||360));
-    if(a1-a0<6){var am=(a0+a1)/2;a0=am-3;a1=am+3}if(o1-o0<6){var om=(o0+o1)/2;o0=om-3;o1=om+3}
-    var k=Math.min(WD/(o1-o0),1.33*WD/(a1-a0)),H=Math.round(Math.max(200,(a1-a0)*k)),oc=(o0+o1)/2,ac=(a0+a1)/2;
-    var X=function(l){return WD/2+(l-oc)*k},Y=function(l){return H/2-(l-ac)*k},key=[k,oc,ac,H,WD].map(function(v){return v.toFixed(3)}).join();
-    if(land.key!==key){var ring=function(r){var o='',px=1e9,py=1e9;r.forEach(function(q,i){var x=X(q[0]),y=Y(q[1]);if(i&&i<r.length-1&&Math.abs(x-px)+Math.abs(y-py)<.8)return;o+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);px=x;py=y});return o+'Z'};
-      var shape=function(fs){return fs.map(function(f){var g=f.geometry;return (g.type==='Polygon'?[g.coordinates]:g.coordinates).map(function(p){return p.map(ring).join('')}).join('')}).join('')};
-      land={key:key,svg:'<rect width="'+WD+'" height="'+H+'" fill="#d9d6cf"/><rect x="'+X(box0[0]).toFixed(1)+'" y="'+Y(box0[3]).toFixed(1)+'" width="'+((box0[2]-box0[0])*k).toFixed(1)+'" height="'+((box0[3]-box0[1])*k).toFixed(1)+'" fill="#dfe8ec"/><path d="'+shape(atlas.countries)+'" fill="#F5EDDA" stroke="#a08f74" stroke-width=".8"/><path d="'+shape(atlas.lakes)+'" fill="#a9c6d6"/>'}}
-    var hp=[H0.lat,H0.lon],line=[];if(!near){line.push(hp);line=line.concat(via(pts[0].c))}pts.forEach(function(p){line.push([p.la,p.lo])});if(!near&&S.plan.set.home){line=line.concat(via(pts[pts.length-1].c).reverse());line.push(hp)}
-    var out=pts.some(function(p){return p.la>box0[3]||p.la<box0[1]||p.lo<box0[0]||p.lo>box0[2]});
-    /* push overlapping markers apart */
-    var R=9,q=pts.map(function(p){return {x:X(p.lo),y:Y(p.la)}});for(var t=0;t<120;t++)for(var i=0;i<q.length;i++){for(var j=i+1;j<q.length;j++){var dx=q[j].x-q[i].x,dy=q[j].y-q[i].y,d=Math.sqrt(dx*dx+dy*dy);if(d>=2*R+1)continue;if(d<.01){dx=Math.cos(i+j);dy=Math.sin(i+j);d=1}var u=(2*R+1-Math.min(d,2*R))/2*.5+.05;dx/=d;dy/=d;q[i].x-=dx*u;q[i].y-=dy*u;q[j].x+=dx*u;q[j].y+=dy*u}q[i].x=Math.max(R+1,Math.min(WD-R-1,q[i].x));q[i].y=Math.max(R+1,Math.min(H-R-1,q[i].y))}
-    var h='<svg viewBox="0 0 '+WD+' '+H+'" role="group" aria-label="Map of the route in order, with the month at each stop">'+land.svg+NAMES.map(function(n){var x=X(n[2]),y=Y(n[1]);return x<24||x>WD-24||y<10||y>H-6||q.some(function(m){return Math.abs(m.x-x)<n[0].length*2.7+10&&Math.abs(m.y-y+4)<15})?'':'<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" font-size="11" fill="#6b5b4e">'+n[0]+'</text>'}).join('')+'<polyline fill="none" stroke="#A8461F" stroke-width="1.6" stroke-linejoin="round" points="'+line.map(function(p){return X(p[1]).toFixed(1)+','+Y(p[0]).toFixed(1)}).join(' ')+'"/>';
-    /* an arrow on each leg between stops shows the way round */
-    for(var a=1;a<pts.length;a++){var ax=X(pts[a-1].lo),ay=Y(pts[a-1].la),bx=X(pts[a].lo),by=Y(pts[a].la),ln=Math.sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay));if(ln>34)h+='<path d="M-4 -4L5 0L-4 4Z" fill="#A8461F" transform="translate('+((ax+bx)/2).toFixed(1)+' '+((ay+by)/2).toFixed(1)+') rotate('+(Math.atan2(by-ay,bx-ax)*180/Math.PI).toFixed(0)+')"/>'}
-    if(!near)h+='<circle cx="'+X(H0.lon).toFixed(1)+'" cy="'+Y(H0.lat).toFixed(1)+'" r="4" fill="#0d0e12"/><text x="'+(X(H0.lon)+8).toFixed(1)+'" y="'+(Y(H0.lat)+4).toFixed(1)+'" font-size="11" font-weight="600" fill="#0d0e12">Cape Town</text>';
-    pts.forEach(function(p,i){var x=X(p.lo),y=Y(p.la);if(Math.abs(x-q[i].x)+Math.abs(y-q[i].y)>4)h+='<path d="M'+x.toFixed(1)+' '+y.toFixed(1)+'L'+q[i].x.toFixed(1)+' '+q[i].y.toFixed(1)+'" stroke="#0d0e12" stroke-width=".7"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.6" fill="#0d0e12"/>'});
-    pts.forEach(function(p,i){var x=q[i].x,y=q[i].y,c=cls(p.w);h+='<g class="mk" data-i="'+p.i+'" role="button" tabindex="0" aria-label="'+esc((i+1)+'. '+p.name+', '+MON[p.m-1]+', '+Math.round(p.w*100)+'% chance of bad tracks')+'">'+(c==='ok'?'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="9" fill="#036a4c" stroke="#fff"/>':c==='md'?'<path d="M'+x.toFixed(1)+' '+(y-11).toFixed(1)+'l11 11l-11 11l-11 -11z" fill="#8a4e00" stroke="#fff"/>':'<rect x="'+(x-8.5).toFixed(1)+'" y="'+(y-8.5).toFixed(1)+'" width="17" height="17" fill="#B91C1C" stroke="#fff"/>')+'<text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">'+p.m+'</text></g>'});
-    spots=q.map(function(m,i){return {x:m.x,y:m.y,i:pts[i].i}});box.innerHTML=h+'</svg>'+(out?'<p class="snote" style="padding:4px 12px">The map stops at the grey edge; a stop beyond it is in the right place, but without its country.</p>':'')}
-  function show(i){open=i;$('stopsFold').open=true;draw();var el=document.querySelector('.sp-stop[data-i="'+i+'"]');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.querySelector('.sp-row').focus({preventScroll:true})}}
-  /* a finger is wider than a marker: take the nearest one within 24 px */
-  $('map').addEventListener('click',function(e){var g=e.target.closest('.mk'),v=$('map').querySelector('svg');if(!v)return;var b=v.getBoundingClientRect(),k=v.viewBox.baseVal.width/b.width,x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k,best=null,d=24*k;spots.forEach(function(m){var q=Math.sqrt((m.x-x)*(m.x-x)+(m.y-y)*(m.y-y));if(q<d){d=q;best=m.i}});if(best===null&&g)best=+g.dataset.i;if(best!==null)show(best)});
-  $('map').addEventListener('keydown',function(e){var g=e.target.closest('.mk');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(+g.dataset.i)}});
-  var mw=0;window.addEventListener('resize',function(){var w=$('map').clientWidth;if(w!==mw&&eng&&w){mw=w;drawMap(shown);if(lastCal&&S.plan.stops.length)drawCal(lastCal[0],lastCal[1])}});
-  $('zoom').onclick=function(){near=!near;this.setAttribute('aria-pressed',near);this.textContent=near?'Show the whole route':'Zoom in to the stops';draw()};
-  function info(s,p,x){var tarry=p.ground==='tar'||p.dirt<=.1;return ''+esc(p.country)+' · '+x.leg.K.km.toLocaleString('en-ZA')+' km to get here'+(x.leg.K.src==='estimate'?' (estimate)':'')+'<br><b>At the stop: '+Math.round(x.chance*100)+'%</b> – tracks '+word(x.chance)+(tarry?', but mostly tar here':'')+(p.road?'<br><b>Road in: '+Math.round(x.roadIn*100)+'%</b> – '+word(x.roadIn)+', '+p.road+' km of dirt'+(Math.abs(x.roadOut-x.roadIn)>=.1?'; '+Math.round(x.roadOut*100)+'% when you leave':''):'')+(x.nights!==s.nights?'<br>Really '+x.nights+' nights, as you arrived early at the next stop':'')+(p.guess?'<br>Ground type guessed: tap Edit the place':'')+(p.report?'<br>Report: '+esc(p.report.state)+', '+fmt(SP.dn(p.report.date)):'')}
-  /* never an empty date box: an iPhone fills it with today at a tap. A button records the arrival, at the next stop only */
-  function arrival(s,i){if(S.plan.stops[i].arrived)return '<div class="fd"><label class="fl" for="f_arr">You really arrived on</label><input class="fi" type="date" id="f_arr" data-a="arr" value="'+esc(S.plan.stops[i].arrived)+'"></div><div class="acts"><button class="sp-b" type="button" data-a="noarr">Take the arrival out</button></div>';
-    if(SP.dn(S.plan.start)>SP.dn(today()))return '';
-    return i===real(S.plan).last+1?'<div class="acts"><button class="sp-b" type="button" data-a="here">We have arrived here</button></div><p class="snote">It fills in today; change the date if it was earlier. The rest of the plan moves with it.</p>':''}
-  function more(s,p,x){var i=x.i,n=S.plan.stops.length;return '<div class="sp-more"><div class="sp-word">'+info(s,p,x)+'</div><div class="sp-n"><button class="sp-b" type="button" data-a="less" aria-label="One night less at '+esc(p.name)+'">−</button><span>'+s.nights+(s.nights===1?' night':' nights')+'</span><button class="sp-b" type="button" data-a="more" aria-label="One night more at '+esc(p.name)+'">+</button></div><div class="acts"><button class="sp-b" type="button" data-a="up"'+(i?'':' disabled')+'>Earlier</button><button class="sp-b" type="button" data-a="down"'+(i<n-1?'':' disabled')+'>Later</button><button class="sp-b" type="button" data-a="lock" aria-pressed="'+!!s.lock+'">Lock</button><button class="sp-b" type="button" data-a="edit">Edit the place</button><button class="sp-b" type="button" data-a="drop">Remove</button></div>'+
-    '<p class="snote">Lock keeps the stop and its nights when the planner looks for a better order.</p>'+
-    '<p>Be here only in</p><div class="sp-months">'+MON.map(function(m,k){return '<button class="sp-b" type="button" data-a="only" data-m="'+(k+1)+'" aria-pressed="'+!!(s.only&&s.only.indexOf(k+1)>=0)+'">'+m+'</button>'}).join('')+'</div>'+
-    arrival(s,i)+
-    '<div class="fd"><label class="fl" for="f_km">Km from the stop before</label><input class="fi" type="number" id="f_km" data-a="km" inputmode="numeric" min="0" max="9000" value="'+x.leg.K.km+'"><span class="snote">Type your own if you know better. Clear it to go back.</span></div>'+
-    '<div class="fd"><label class="fl" for="f_rep">Tracks there, as seen or reported today</label><select class="fi" id="f_rep" data-a="rep"><option value="">No report</option>'+[['firm','Firm'],['soft','Soft or slow'],['closed','Closed or impassable']].map(function(o){return '<option value="'+o[0]+'"'+(p.report&&p.report.state===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><span class="snote">Dated today. It holds 10 days, then fades.</span></div>'+
-    '<div class="acts"><button class="sp-b" type="button" data-a="close">Done</button></div></div>'}
-  function own(id){if(!has(S.plan.mine,id))S.plan.mine[id]=clone(base[id]);return S.plan.mine[id]}
-  $('stops').addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b)return;var i=+b.closest('.sp-stop').dataset.i,st=S.plan.stops,s=st[i],a=b.dataset.a;
-    if(a==='open'||a==='close'){open=a==='open'?i:null;draw();var el=document.querySelector('.sp-stop[data-i="'+i+'"] .sp-row');if(el)el.focus({preventScroll:true});return}
-    if(a==='edit'){edit(s.id);return}
-    change(function(){if(a==='less')s.nights=Math.max(0,s.nights-1);if(a==='more')s.nights=Math.min(120,s.nights+1);if(a==='up'&&i){st.splice(i-1,0,st.splice(i,1)[0]);open=i-1}if(a==='down'&&i<st.length-1){st.splice(i+1,0,st.splice(i,1)[0]);open=i+1}if(a==='lock'){if(s.lock)delete s.lock;else s.lock=true}if(a==='here')s.arrived=today();if(a==='noarr')delete s.arrived;if(a==='drop'){st.splice(i,1);open=null}
-      if(a==='only'){var m=+b.dataset.m,o=s.only||[],k=o.indexOf(m);if(k<0)o.push(m);else o.splice(k,1);if(o.length)s.only=o;else delete s.only}})});
-  $('stops').addEventListener('change',function(e){var a=e.target.dataset.a;if(!a)return;var i=a==='home'?S.plan.stops.length:+e.target.closest('.sp-stop').dataset.i,s=S.plan.stops[i]||{id:'home'},b=i?S.plan.stops[i-1].id:'home',v=e.target.value;if(a==='home')a='km';
-    /* wait a moment: redrawing at once would take the button from under the finger that left this field */
-    setTimeout(function(){change(function(){
-    if(a==='arr'&&isDay(v))s.arrived=v;
-    if(a==='km'){var k=b<s.id?b+'|'+s.id:s.id+'|'+b;if(v===''||!(+v>=0))delete S.plan.set.km[k];else S.plan.set.km[k]=Math.min(9000,+v)}
-    if(a==='rep'){var p=own(s.id);if(v)p.report={state:v,date:today()};else delete p.report}},true)},300)});
-  $('start').addEventListener('change',function(){var v=this.value;if(isDay(v))change(function(){S.plan.start=v});else this.value=S.plan.start});
-  function shift(n){change(function(){S.plan.start=SP.iso(SP.dn(S.plan.start)+n)})}
-  $('wkB').onclick=function(){shift(-7)};$('wkF').onclick=function(){shift(7)};
-  $('undo').onclick=function(){if(!undo.length)return;drop();hold=null;S.plan=JSON.parse(undo.pop());open=null;draw();panels();store();find()};
-
-  /* adding and editing places */
-  function months(t){var o=[],m,re=/(January|February|March|April|May|June|July|August|September|October|November|December)(?:\s*[–-]\s*(January|February|March|April|May|June|July|August|September|October|November|December))?/g,L=['January','February','March','April','May','June','July','August','September','October','November','December'];while((m=re.exec(String(t).split(/[;(]/)[0]))){var a=L.indexOf(m[1]),b=m[2]?L.indexOf(m[2]):a;for(var k=a;;k=(k+1)%12){o[k]=1;if(k===b)break}}return L.map(function(x,i){return o.length?(o[i]?10:4):7})}
-  function fromList(p){var pos=p.position,near=null,q=60;data.stops.forEach(function(s){if(s.id==='home')return;var d=SP.hav(s,pos);if(d<q){q=d;near=s}});var o={name:p.name,country:p.country,lat:pos.lat,lon:pos.lon,value:{must:10,want:6,maybe:3}[p.priority]||3,months:months(p.best_months),guess:true,ground:near?near.ground:'mixed',dirt:near?near.dirt:.5,road:0,nights:3};if(near)o.rain=near.rain;return o}
-  function all(){var o=[];data.stops.forEach(function(s){if(s.id!=='home')o.push({id:s.id,name:P(s.id).name,country:P(s.id).country,k:'stop'})});for(var k in Object.assign({},S.own,S.plan.mine))if(!data.stops.some(function(s){return s.id===k})&&!lib.some(function(p){return p.id===k}))o.push({id:k,name:P(k).name,country:P(k).country,k:'yours'});lib.forEach(function(p){o.push({id:p.id,name:p.name,country:p.country,k:'Places list'})});return o}
-  function find(){var q=$('find').value.trim().toLowerCase(),L=all().filter(function(p){return !q?p.k!=='Places list':(p.name+' '+p.country).toLowerCase().indexOf(q)>=0});L.sort(function(a,b){return a.name.localeCompare(b.name)});$('found').innerHTML=L.slice(0,80).map(function(p){return '<button type="button" data-id="'+esc(p.id)+'">'+esc(p.name)+'<br><span class="sp-date">'+esc(p.country)+' · '+(p.k==='stop'?'judged for the model':p.k==='yours'?'your own place':'Places list – check the ground type')+'</span></button>'}).join('')||'<p class="snote" style="padding:10px 12px">Nothing by that name here or on the Places list. Add it below.</p>'}
-  $('find').addEventListener('input',find);
-  $('found').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var id=b.dataset.id,isLib=/^P-\d+$/.test(id)&&!has(S.plan.mine,id);change(function(){if(isLib)S.plan.mine[id]=cleanPlace(base[id]);else if(!base[id]&&!has(S.plan.mine,id))S.plan.mine[id]=clone(S.own[id]);S.plan.stops.push({id:id,nights:P(id).nights||3})});if(isLib)edit(id);else{$('editor').innerHTML='<p class="snote" role="status">Added at the end of the plan: '+esc(P(id).name)+'. To move it, open Stops, tap it, then Earlier.</p>'}});
-  $('newPlace').onclick=function(){edit(null)};
-  function edit(id){var p=id?P(id):{name:$('find').value,country:'',lat:'',lon:'',ground:'mixed',dirt:.5,road:0,value:6,nights:4,months:[7,7,7,7,7,7,7,7,7,7,7,7]},G=data.ground;
-    var f=function(k,l,v,h,t){return '<div class="fd"><label class="fl" for="e_'+k+'">'+l+'</label><input class="fi" id="e_'+k+'" '+(t||'type="text"')+' value="'+esc(v)+'">'+(h?'<span class="snote">'+h+'</span>':'')+'</div>'};
-    var sel=function(k,l,v,o,h){return '<div class="fd"><label class="fl" for="e_'+k+'">'+l+'</label><select class="fi" id="e_'+k+'">'+o.map(function(q){return '<option value="'+q[0]+'"'+(String(q[0])===String(v)?' selected':'')+'>'+esc(q[1])+'</option>'}).join('')+'</select>'+(h?'<span class="snote">'+h+'</span>':'')+'</div>'};
-    var near=function(v,o){return o.reduce(function(a,b){return Math.abs(b-v)<Math.abs(a-v)?b:a})};
-    var ms=p.months.map(function(m){return m>=9});
-    $('editor').innerHTML='<details class="fold" open><summary>'+(id?'Edit '+esc(p.name):'A new place')+'</summary><div>'+f('name','Name',p.name)+f('country','Country',p.country)+f('pos','Position',p.lat===''?'':p.lat+', '+p.lon,'Decimal degrees, latitude first: -12.94, 31.90. Copy it from Google Maps.')+
-      sel('ground','Ground',p.ground,Object.keys(G).map(function(g){return [g,G[g].name]}),'The main ground of the tracks you would use there.')+sel('dirt','How much of your day there needs dirt tracks',near(p.dirt,[0,.1,.3,.5,.8,1]),[[0,'None'],[.1,'Hardly any'],[.3,'Some'],[.5,'Half'],[.8,'Most'],[1,'All of it']])+f('road','Km of dirt road to get in',p.road,'','type="number" inputmode="numeric" min="0" max="2000"')+
-      sel('value','How much you want it',near(p.value,[3,6,10]),[[10,'Must'],[6,'Want'],[3,'Maybe']])+f('nights','Nights to do it justice',p.nights,'','type="number" inputmode="numeric" min="1" max="60"')+
-      '<p>Best months</p><div class="sp-months" id="e_months">'+MON.map(function(m,k){return '<button class="sp-b" type="button" data-m="'+k+'" aria-pressed="'+ms[k]+'">'+m+'</button>'}).join('')+'</div><p class="snote" id="e_msg" role="status"></p><div class="acts"><button class="btn main" type="button" id="e_ok">'+(id?'Keep the changes':'Add to the plan')+'</button><button class="sp-b" type="button" id="e_no">Cancel</button></div></div></details>';
-    var touched=false;$('e_months').onclick=function(e){var b=e.target.closest('button');if(b){touched=true;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}};
-    $('e_no').onclick=function(){$('editor').innerHTML=''};
-    $('e_ok').onclick=function(){var m=$('e_pos').value.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/),n=$('e_name').value.trim();if(!n){$('e_msg').textContent='Give the place a name.';return}if(!m||+m[1]<-36||+m[1]>20||+m[2]<8||+m[2]>52){$('e_msg').textContent='As typed, that is not in southern or eastern Africa. Latitude comes first, for example -12.94, 31.90.';return}
-      var o=clone(p);o.name=n;o.country=$('e_country').value.trim();if(!id||+m[1]!==p.lat||+m[2]!==p.lon){delete o.rain}o.lat=+m[1];o.lon=+m[2];o.ground=$('e_ground').value;o.dirt=+$('e_dirt').value;if(Math.abs(o.dirt-p.dirt)<.11&&id&&near(p.dirt,[0,.1,.3,.5,.8,1])===o.dirt)o.dirt=p.dirt;o.road=+$('e_road').value||0;var v=+$('e_value').value;o.value=v;o.nights=+$('e_nights').value||4;
-      if(touched||!id){var on=[].map.call($('e_months').children,function(b){return b.getAttribute('aria-pressed')==='true'}),any=on.some(Boolean);o.months=on.map(function(x){return any?(x?10:4):7})}
-      delete o.guess;var c=cleanPlace(o),k=id;if(!k){k='my-'+Date.now().toString(36)}change(function(){S.plan.mine[k]=c;if(!base[k])S.own[k]=clone(c);if(id&&(+m[1]!==p.lat||+m[2]!==p.lon)){['osm','km'].forEach(function(z){for(var q in S.plan.set[z])if(q.split('|').indexOf(k)>=0)delete S.plan.set[z][q]});delete S.wx[k]}if(!id)S.plan.stops.push({id:k,nights:c.nights})});$('editor').innerHTML='<p class="snote" role="status">Done: '+esc(c.name)+'.</p>';find()};
-    $('editor').scrollIntoView({behavior:'smooth',block:'nearest'})}
-
-  /* better order */
-  $('go').onclick=function(){if(busy){busy=false;return}if(S.plan.stops.length<2){$('goNote').textContent='Add at least two stops first.';return}
-    var add=$('oAdd').checked,pool=add?data.stops.filter(function(s){return s.id!=='home'}).map(function(s){return s.id}).concat(Object.keys(S.plan.mine),Object.keys(S.own)).filter(function(k,i,a){return a.indexOf(k)===i}):[],C=build(pool),a=SP.dn(S.plan.start),now0=real(S.plan).stops,was=eng.evaluate(now0,a,C,S.plan.set),target=$('oDays').value?num($('oDays').value,7,S.plan.set.maxDays,was.days):Math.min(was.days,S.plan.set.maxDays),step=eng.search(now0,a,C,S.plan.set,{nights:$('oNights').checked,add:add,pool:pool,target:target,steps:90000});
-    var mineRun=++run;busy=true;$('go').textContent='Stop';(function turn(){if(mineRun!==run)return;var t=Date.now(),r;do{r=step(300)}while(!r.done&&Date.now()-t<40);$('goNote').textContent='Looking… '+Math.round(r.part*100)+'%';if(!r.done&&busy){setTimeout(turn,0);return}busy=false;$('go').textContent='Look for a better order';
-      if(r.gain<.05){$('goNote').textContent='Nothing better found. Your order stands.';return}
-      var cut=$('oNights').checked?trim(r.best):null,cutN=!!cut&&cut.some(function(s,i){return s.nights!==r.best[i].nights});if(cut)r.best=cut;var now=eng.evaluate(r.best,a,C,S.plan.set);change(function(){r.best.forEach(function(s){if(!base[s.id]&&!has(S.plan.mine,s.id))S.plan.mine[s.id]=clone(S.own[s.id])});S.plan.stops=r.best;open=null});$('goNote').textContent=(r.done?'Found one: ':'Best so far: ')+''+Math.round(now.wet)+' bad-track days, was '+Math.round(was.wet)+'. '+now.km.toLocaleString('en-ZA')+' km, was '+was.km.toLocaleString('en-ZA')+'. '+(cutN?'Nights were cut to keep to the limit. ':'')+'Undo is at the top of the plan.'})()};
-
-  /* weather */
-  function chunk(a,n){var o=[];for(var i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o}
-  function get(u){var c=typeof AbortController!=='undefined'?new AbortController():null,t=c&&setTimeout(function(){c.abort()},25000);return fetch(u,c?{signal:c.signal}:{}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error('The service answered '+r.status);return r.json()})}
-  $('wx').onclick=function(){var ids=S.plan.stops.map(function(s){return s.id}).filter(function(k,i,a){return a.indexOf(k)===i});if(!ids.length)return;$('wx').disabled=true;$('wxNote').textContent='Fetching…';var got={},noOut=false;
-    chunk(ids,25).reduce(function(pr,part){return pr.then(function(){var la=part.map(function(i){return P(i).lat}).join(','),lo=part.map(function(i){return P(i).lon}).join(',');
-      return get('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&daily=precipitation_sum&past_days=61&forecast_days=16&timezone=UTC').then(function(j){j=Array.isArray(j)?j:[j];if(j.length!==part.length)throw new Error('The service left out some places');part.forEach(function(id,i){var q=j[i],p=P(id);
-          /* never take rain for the wrong place */
-          if(!q||!q.daily||Math.abs(q.latitude-p.lat)>.6||Math.abs(q.longitude-p.lon)>.6)throw new Error('The service answered for the wrong place ('+p.name+')');got[id]={from:SP.dn(q.daily.time[0]),rain:q.daily.precipitation_sum.map(function(v){return typeof v==='number'&&isFinite(v)?v:null}),lat:p.lat,lon:p.lon,at:Date.now()}})})
-        .then(function(){return get('https://seasonal-api.open-meteo.com/v1/seasonal?latitude='+la+'&longitude='+lo+'&monthly=precipitation_mean,precipitation_anomaly&forecast_days=215').then(function(j){j=Array.isArray(j)?j:[j];part.forEach(function(id,i){var m=j[i]&&j[i].monthly;if(!m||Math.abs(j[i].latitude-P(id).lat)>.9||Math.abs(j[i].longitude-P(id).lon)>.9)return;got[id].outlook={};m.time.forEach(function(t,k){var a=m.precipitation_mean[k],n=a-m.precipitation_anomaly[k];if(k&&isFinite(n)&&n>=10)got[id].outlook[t.slice(0,7)]=Math.max(.4,Math.min(2,a/n))})})}).catch(function(){noOut=true})})})},Promise.resolve())
-    .then(function(){for(var k in got)S.wx[k]=got[k];S.wxAt=Date.now();S.wxOut=!noOut;store();draw()}).catch(function(e){$('wxNote').textContent='No update: '+(navigator.onLine===false?'there is no signal':e.name==='AbortError'?'the service took too long':e.message)+'. The planner carries on with '+(S.wxAt?'the last weather it has.':'the averages.')}).then(function(){$('wx').disabled=false})};
-  function nowCard(){if(!S.wxAt)return;var age=(Date.now()-S.wxAt)/3600000,t=SP.dn(today()),have=S.plan.stops.filter(function(s,i,a){var w=S.wx[s.id],p=P(s.id);return w&&Math.abs(w.lat-p.lat)<=.05&&Math.abs(w.lon-p.lon)<=.05&&a.findIndex(function(q){return q.id===s.id})===i}),none=S.plan.stops.filter(function(s,i,a){return have.every(function(h){return h.id!==s.id})&&a.findIndex(function(q){return q.id===s.id})===i}).map(function(s){return P(s.id).name});
-    $('nowSum').textContent='as of '+fmt(SP.dn(today()));$('wxNote').textContent='Updated '+new Date(S.wxAt).toLocaleString('en-ZA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(age>48?'. That is over two days ago; update it again':'')+(S.wxOut===false?'. The seven-month outlook could not be fetched':'')+'. '+(SP.dn(S.plan.start)-t>215?'Your start is more than seven months away, so this does not change the plan yet. The list under Tracks at your stops now is for today.':(S.plan.set.useWx?'The plan uses it for the days it covers.':'The plan is not using it: tick the box to use it.'))+(none.length?' No fetched weather yet for '+(none.length>3?none.length+' of the stops':none.join(', '))+'. Update again to fill in.':'');
-    if(!have.length){$('now').innerHTML='<p class="snote">No fetched weather for the stops in this plan yet.</p>';return}
-    var pl={home:base.home};have.forEach(function(s){pl[s.id]=P(s.id)});var set=clone(S.plan.set);set.useWx=true;var C=eng.context(pl,set,S.wx,t,t+16);
-    $('now').innerHTML=have.map(function(s){var p=P(s.id),x=C.W[s.id].raw,w=S.wx[s.id],k=t-w.from,sum=function(a,b){var q=0;for(var i=a;i<b;i++)q+=w.rain[i]||0;return Math.round(q)},whole=k>=30&&k<=62&&w.rain.slice(k-30,k).every(function(v){return v!=null}),left=w.rain.length-k;
-      return '<div class="sp-stop"><div class="sp-name">'+esc(p.name)+'</div>'+bar(x[0])+'<div class="sp-word"><b>'+Math.round(x[0]*100)+'%</b> today – '+word(x[0])+' · '+Math.round(x[7]*100)+'% in a week · '+Math.round(x[14]*100)+'% in two weeks<br>Rain: '+(whole?sum(k-30,k)+' mm in the last 30 days':'the last 30 days are not all in, update it')+(left>0?', '+sum(Math.max(0,k),w.rain.length)+' mm forecast in the next '+left+' days':', no forecast days left: update it')+(w.at&&S.wxAt-w.at>43200000?' · fetched '+fmt(Math.floor(w.at/86400000)):'')+'</div></div>'}).join('')}
-  $('oHome').onchange=function(){var v=this.checked;change(function(){S.plan.set.home=v})};
-  $('fresh').onclick=function(){var s=S.plan.set;change(function(){S.plan={name:'New plan',start:S.plan.start,stops:[],set:clone(s),mine:{}};open=null});$('saveNote').textContent='A new, empty plan with the same settings. Undo brings the old one back.';$('add').open=true;$('add').scrollIntoView({behavior:'smooth'})};
-  $('useWx').onchange=function(){var v=this.checked;change(function(){S.plan.set.useWx=v})};
-
-  /* settings */
-  function panels(){var s=S.plan.set;$('useWx').checked=s.useWx;
-    $('adj').innerHTML=Object.keys(AN).map(function(k){return '<div class="sblock"><div class="slabelwrap"><label class="slabel" for="a_'+k+'">'+AN[k][0]+'</label><span class="sval" id="ao_'+k+'">'+s.adj[k]+'%</span></div><input type="range" min="30" max="200" step="5" id="a_'+k+'" value="'+s.adj[k]+'"></div>'}).join('');
-    $('weights').innerHTML=Object.keys(WN).map(function(k){return '<div class="sblock"><div class="slabelwrap"><label class="slabel" for="w_'+k+'">'+WN[k][0]+'</label><span class="sval" id="wo_'+k+'">'+s.w[k]+'</span></div><input type="range" min="0" max="'+Math.max(60,s.w[k])+'" id="w_'+k+'" value="'+s.w[k]+'"><p class="snote">'+WN[k][1]+'</p></div>'}).join('');
-    $('limits').innerHTML=Object.keys(s.limits).map(function(c,i){return '<div class="fd"><label class="fl" for="l_'+i+'">'+esc(c)+'</label><input class="fi" type="number" inputmode="numeric" min="1" max="900" id="l_'+i+'" data-c="'+esc(c)+'" value="'+s.limits[c]+'"></div>'}).join('');
-    ['kmDay','restKm'].forEach(function(k){$(k).max=Math.max(k==='kmDay'?700:5000,s[k]);$(k).min=Math.min(k==='kmDay'?100:300,s[k]);$(k).value=s[k];$('v_'+k).textContent=s[k].toLocaleString('en-ZA')+' km'});[].forEach.call(document.querySelectorAll('input[type=range]'),fill);$('maxDays').value=s.maxDays;$('cross').value=s.cross.join(', ');plans()}
-  /* sliders act as they move; one Undo takes back the whole drag */
-  var raf=0;
-  function fill(e){e.style.setProperty('--v',((e.value-e.min)/(e.max-e.min)*100)+'%')}
-  /* a drag that ends where it began fires no change event: forget its starting point at the next touch */
-  document.addEventListener('pointerdown',function(){hold=null},true);
-  function drag(el,set,show){
-    el.addEventListener('input',function(e){if(!e.target.matches('input[type=range]'))return;drop();if(hold===null)hold=JSON.stringify(S.plan);set(e.target);fill(e.target);show(e.target);if(!raf)raf=requestAnimationFrame(function(){raf=0;draw()})});
-    el.addEventListener('change',function(e){if(!e.target.matches('input[type=range]'))return;if(hold===null){drop();hold=JSON.stringify(S.plan);set(e.target)}if(hold!==JSON.stringify(S.plan)){undo.push(hold);if(undo.length>40)undo.shift()}hold=null;draw();store()})}
-  drag($('adj'),function(e){S.plan.set.adj[e.id.slice(2)]=+e.value},function(e){$('ao_'+e.id.slice(2)).textContent=e.value+'%'});
-  drag($('weights'),function(e){S.plan.set.w[e.id.slice(2)]=+e.value},function(e){$('wo_'+e.id.slice(2)).textContent=e.value});
-  ['kmDay','restKm'].forEach(function(k){drag($(k),function(e){S.plan.set[k]=+e.value},function(e){$('v_'+k).textContent=(+e.value).toLocaleString('en-ZA')+' km'})});
-  drag($('startS'),function(e){var y=+S.plan.start.slice(0,4),d=new Date(Date.UTC(2001,0,1+(+e.value)));S.plan.start=y+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2)},function(){});
-  $('maxDays').addEventListener('change',function(){var v=limit(this.value);this.value=v;change(function(){S.plan.set.maxDays=v})});
-  $('goSaved').onclick=function(){$('saved').open=true;$('saved').scrollIntoView({behavior:'smooth'})};
-  $('limits').addEventListener('change',function(e){var c=e.target.dataset.c,v=num(e.target.value,1,900,90);change(function(){S.plan.set.limits[c]=v})});
-  $('cross').addEventListener('change',function(){var v=this.value.split(',').map(function(x){return x.trim()}).filter(Boolean);change(function(){S.plan.set.cross=v})});
-  $('resetSet').onclick=function(){change(function(){var k=S.plan.set.km,o=S.plan.set.osm;S.plan.set=clone(DEF);S.plan.set.km=k;S.plan.set.osm=o});panels()};
-  $('roads').onclick=function(){var ids=['home'].concat(S.plan.stops.map(function(s){return s.id})).filter(function(k,i,a){return a.indexOf(k)===i});if(ids.length<2)return;if(ids.length>90){$('roadNote').textContent='Too many stops to measure at once (90 at most).';return}$('roads').disabled=true;$('roadNote').textContent='Measuring…';
-    get('https://router.project-osrm.org/table/v1/driving/'+ids.map(function(i){return P(i).lon+','+P(i).lat}).join(';')+'?annotations=distance').then(function(j){if(j.code!=='Ok')throw new Error('The road service could not do it');var n=0;change(function(){ids.forEach(function(a,i){ids.forEach(function(b,k){if(k<=i)return;var u=j.distances[i][k],v=j.distances[k][i];if(u==null||v==null)return;S.plan.set.osm[a<b?a+'|'+b:b+'|'+a]=Math.round((u+v)/2000);n++})})});$('roadNote').textContent='Measured. Stops judged for the model keep the distances they came with; your own places now have real ones. Check any that look odd on a road map.'}).catch(function(e){$('roadNote').textContent='Not measured: '+(navigator.onLine===false?'there is no signal.':e.message+'.')}).then(function(){$('roads').disabled=false})};
-
-  /* saved plans */
-  function plans(){$('savedSum').textContent=S.plans.length?S.plans.length+' saved':'open a plan file here';$('plans').innerHTML=S.plans.length?S.plans.map(function(p,i){return '<div class="pl"><span><span class="sp-name">'+esc(p.name)+'</span><br><span class="sp-date">'+esc(p.sum[0])+' bad days · '+esc(p.sum[1])+' km · '+esc(p.sum[2])+' days · score '+esc(p.sum[3])+'</span></span><span class="acts"><button class="sp-b" type="button" data-o="'+i+'">Open</button><button class="sp-b" type="button" data-x="'+i+'">Delete</button></span></div>'}).join('')+'<p class="snote">Figures are as they stood when each plan was saved. Scores compare only plans with the same settings.</p>':'<p class="snote">No saved plans on this phone yet.</p>'}
-  $('planName').addEventListener('change',function(){var v=this.value.trim()||'Plan';change(function(){S.plan.name=v})});
-  $('save').onclick=function(){var C=build(),r=eng.evaluate(real(S.plan).stops,SP.dn(S.plan.start),C,S.plan.set),q={name:S.plan.name,plan:clone(S.plan),sum:[Math.round(r.wet),r.km,r.end-r.early,r.score.toFixed(0)]},i=S.plans.findIndex(function(p){return p.name===q.name});if(i>=0)S.plans[i]=q;else S.plans.push(q);store();plans();$('saveNote').textContent=(i>=0?'Saved over the earlier “':'Saved “')+q.name+'”.'};
-  var sure=null;$('plans').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.o!=null){load(S.plans[+b.dataset.o].plan);return}if(sure!==b){sure=b;b.textContent='Sure?';setTimeout(function(){if(sure===b){sure=null;b.textContent='Delete'}},4000);return}sure=null;S.plans.splice(+b.dataset.x,1);store();plans()});
-  function load(p){var c=cleanPlan(p),lost=c.lost,early=c.early;delete c.lost;delete c.early;for(var k in c.mine)if(!base[k])S.own[k]=clone(c.mine[k]);change(function(){S.plan=c;open=null});find();$('oDays').value='';panels();$('saveNote').textContent='Opened “'+c.name+'”.'+(lost?' '+lost+' stop(s) could not be read and were left out.':'')+(early?' '+early+' real arrival date(s) taken out, because the trip has not started.':'');$('plan').scrollIntoView({behavior:'smooth'})}
-  function openText(t){try{var j=JSON.parse(t);load(j&&j.plan||j)}catch(e){$('saveNote').textContent='Could not open it. '+(e instanceof SyntaxError?'The text is not complete.':e.message)}}
-  $('open').onclick=function(){if($('paste').value.trim())openText($('paste').value)};
-  $('file').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){openText(r.result)};r.readAsText(f);this.value=''});
-  function give(name,body){var type='application/octet-stream',f=null;try{f=new File([body],name,{type:type})}catch(e){}function save(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},30000)}
-    if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:name}).catch(function(e){if(!e||e.name!=='AbortError')save()});else save()}
-  var fname=function(x){return 'LC76_Plan_'+S.plan.name.replace(/[^A-Za-z0-9]+/g,'_')+'.'+x};
-  $('send').onclick=function(){give(fname('json'),JSON.stringify({about:'LC76 Season Planner plan file',plan:S.plan},null,1))};
-  $('gpx').onclick=function(){give(fname('gpx'),'<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="LC76 Overland Library" xmlns="http://www.topografix.com/GPX/1/1">\n'+S.plan.stops.map(function(s,i){var p=P(s.id);return '<wpt lat="'+p.lat+'" lon="'+p.lon+'"><name>'+esc((i+1)+' '+p.name)+'</name></wpt>'}).join('\n')+'\n</gpx>\n')};
-
-  function json(f){return fetch(f).then(function(r){if(!r.ok)throw new Error(f+' '+r.status);return r.json()})}
-  Promise.all([json('LC76_Season_Planner_Data.json'),json('LC76_Rain_Seasons.json'),json('LC76_Places.json').catch(function(){return {places:[]}})]).then(function(a){
-    data=a[0];var areas=[];a[1].countries.forEach(function(c){c.areas.forEach(function(q){areas.push({country:c.country,station:q.station,lat:q.position.lat,lon:q.position.lon,mm:q.mm,zone:q.enso})})});data.areas=areas;data.baseIds=data.stops.map(function(s){return s.id});data.stops.forEach(function(s){base[s.id]=s});eng=SP.make(data);
-    lib=a[2].places.filter(function(p){return p.position&&typeof p.position.lat==='number'&&p.status!=='dropped'&&p.status!=='visited'});lib.forEach(function(p){base[p.id]=fromList(p)});
-    try{var o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}S=fresh();var bad='';if(o&&typeof o==='object'){try{S.plan=cleanPlan(o.plan);delete S.plan.lost;delete S.plan.early}catch(e){bad='The plan kept on this phone could not be read, so this is the example. Open your plan file or a saved plan.'}
-      (Array.isArray(o.plans)?o.plans:[]).forEach(function(p){try{if(!Array.isArray(p.sum))return;var c=cleanPlan(p.plan);delete c.lost;delete c.early;S.plans.push({name:c.name,plan:c,sum:p.sum})}catch(e){}});for(var k in (o.own||{})){var q=cleanPlace(o.own[k]);if(q)S.own[k]=q}S.wx=cleanWx(o.wx);S.wxAt=isFinite(o.wxAt)?o.wxAt:null;S.wxOut=o.wxOut}
-    $('grounds').innerHTML=Object.keys(data.ground).map(function(g){g=data.ground[g];return '<div class="gr"><span>'+esc(g.name)+'</span><b>'+g.days+'</b><b>'+g.mm+'</b></div>'}).join('');
-    draw();panels();find();var h=location.hash.slice(1),t=h&&$(h);if(t&&t.tagName==='DETAILS'){t.open=true;t.scrollIntoView()}
-    json('LC76_Basemap.json').then(function(b){atlas=b.layers;box0=b.bbox;drawMap(shown)}).catch(function(){});if(bad)$('saveNote').textContent=bad;var badBox='<div class="call"><strong>Caution — plan not read.</strong> '+bad+'</div>';if(bad)$('warn').innerHTML=badBox}).catch(function(e){$('rMain').textContent='Could not load';$('stops').innerHTML='<p class="snote">The planner’s data did not load ('+esc(e.message)+'). Open the page once with a signal and it will be kept for offline use.</p>'});
-})();
-</script>
+<div id="panel" class="np" role="region" aria-label="The chosen stay"><div class="w"><div class="hd"><button id="pv" type="button" aria-label="Dates before these">‹</button><div aria-live="polite"><h2 id="pn"></h2><span id="pd"></span></div><button id="nx" type="button" aria-label="Dates after these">›</button></div>
+<div class="sl"><button id="less" aria-label="One day less">−</button><input type="range" id="days" min="1" max="60" aria-label="Days here"><button id="more" aria-label="One day more">+</button></div>
+<div id="swap"><div class="ac" id="scope"><button id="sm"></button><button id="sw">Whole stay</button><button id="tr">Trade with…</button></div>
+<div class="gr"><span id="ask"></span><select id="grp" aria-label="Which countries to show"></select></div>
+<div class="tl" id="tl" role="group" aria-label="Areas for these dates, driest first"></div></div>
+<details id="moreb"><summary>More: rain all year, add, remove</summary><div class="yr" id="yr"></div>
+<div class="ac"><button id="tar">Near tar</button><button id="addb">Add a stay after</button><button id="rm">Remove</button></div>
+<label class="fx"><input type="checkbox" id="push"> Move all later dates when I slide</label></details></div></div>
+<script>{
+fetch('LC76_Rain_Seasons.json').then(r=>r.json()).then(R=>{
+/* short names for the blocks; an area not named here shows its rain station */
+const SH={"Seronera": "Serengeti", "Mara lodges": "Masai Mara", "Lodwar": "Turkana", "Mombasa": "Kenya coast", "Nairobi": "Nairobi, Rift", "Samburu": "Samburu", "Amboseli": "Amboseli, Tsavo", "Kampala": "Jinja, Kampala", "Kisoro": "South-west Uganda", "Kigali": "Rwanda", "Kigoma": "Lake Tanganyika", "Mbeya": "Southern highlands", "Karonga": "North Malawi", "Monkey Bay": "South Lake Malawi", "Lilongwe": "Lilongwe", "Mfuwe": "Luangwa", "Nyamepi (Mana Pools)": "Mana Pools", "Skukuza": "Kruger, Lowveld", "Kasama": "Northern Zambia", "Mtwara, Tanzania": "Far north Mozambique", "Mtwara": "South coast", "Dar es Salaam": "Dar, north coast"};
+const A=R.countries.flatMap(c=>c.areas.map(a=>({k:a.station,n:a.name,s:SH[a.station]||a.station,c:c.country,mm:a.mm,a:a.position.lat,o:a.position.lon}))),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const KEY=['Dry','Light','Some rain','Wet','Very wet'],by=Object.fromEntries(A.map(a=>[a.k,a])),$=i=>document.getElementById(i),DAY=864e5,TAR={Kampala:1,Kigali:1,Nairobi:1};
+const GR={'East Africa':['Kenya','Uganda','Rwanda','Tanzania'],'Malawi, Zambia, Zimbabwe':['Malawi','Zambia','Zimbabwe'],'Southern Africa':['South Africa','Lesotho','Eswatini','Namibia','Botswana','Mozambique','Angola']};let grp='East Africa',trade=null;
+const lv=x=>x<25?0:x<50?1:x<100?2:x<150?3:4,E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const S=(...r)=>r.map(([k,d,t])=>({k,d,t:t?1:0})),EX='Example',KEYS='lc76-season-calendar',NY=new Date().getFullYear()+1;
+const D0=Date.UTC(NY,5,1)/DAY,cl=o=>JSON.parse(JSON.stringify(o)),ex=()=>({s0:D0,b:S(['drive',9],['Mfuwe',22],['Kasama',30],['Karonga',28],['Monkey Bay',30],['Blantyre',30],['Harare',28],['Skukuza',26],['drive',5])});
+let PRE={[EX]:ex()},st={p:EX,...ex(),on:7,y:null,sc:'m',push:false},hist=[],held=false;
+/* a plan kept on the phone or pasted in is checked before it is used */
+const okB=o=>!!o&&Number.isInteger(o.s0)&&o.s0>10000&&o.s0<60000&&Array.isArray(o.b)&&o.b.length>0&&o.b.length<=80&&o.b.every(x=>x&&(x.k==='drive'||by[x.k])&&Number.isInteger(x.d)&&x.d>0&&x.d<=366);
+const trim=o=>({s0:o.s0,b:o.b.map(x=>({k:x.k,d:x.d,t:x.t?1:0}))});
+const dt=n=>new Date(n*DAY),fmt=n=>dt(n).getUTCDate()+' '+MN[dt(n).getUTCMonth()];
+const nm=b=>b.k==='drive'?'Driving':by[b.k].s;
+function calc(o){let n=o.s0;const t=[0,0,0,0,0],seg=[];let off=0,wet=0;o.b.forEach((b,i)=>{b.f=n;for(let j=0;j<b.d;j++,n++){const q=dt(n),y=q.getUTCFullYear()*12+q.getUTCMonth(),l=b.k==='drive'?-1:lv(by[b.k].mm[q.getUTCMonth()]);if(l>=0){t[l]++;if(l>2){wet++;if(!b.t)off++}}const z=seg[seg.length-1];if(z&&z.i===i&&z.y===y)z.n++;else seg.push({i,y,l,n:1,d:q.getUTCDate()})}});return{t,seg,off,wet,end:n,days:n-o.s0}}
+function warn(r){const w=[],L={Tanzania:90,Kenya:90,Uganda:90,Rwanda:30,Zambia:90,Malawi:90,Zimbabwe:30,Botswana:90,Namibia:90,Mozambique:30,Angola:30,Lesotho:90,Eswatini:30};if(r.days>356)w.push('Away '+r.days+' days: over your 356.');let c='',d=0;const z={};const end=()=>{if(c&&c!=='South Africa'&&d>(L[c]||90))w.push(c+': '+d+' days in one visit, over the '+(L[c]||90)+' allowed.')};st.b.forEach(b=>{if(b.k==='drive')return;const k=by[b.k].c;z[k]=(z[k]||0)+b.d;if(k===c)d+=b.d;else{end();c=k;d=b.d}});end();if(z.Zambia>90&&!w.some(x=>x.startsWith('Zambia')))w.push('Zambia: '+z.Zambia+' days in all, over the 90 allowed in a year.');let p=null;st.b.forEach(b=>{if(b.k==='drive'){p=null;return}if(p){const k=km(by[p.k],by[b.k]);if(k>=1500)w.push(nm(p)+' to '+nm(b)+': very roughly '+(Math.round(k/100)*100).toLocaleString('en')+' km, '+Math.ceil(k/330)+' driving days.')}p=b});return w}
+function km(a,b){const p=Math.PI/180,x=Math.sin((b.a-a.a)*p/2),y=Math.sin((b.o-a.o)*p/2);return 1.35*12742*Math.asin(Math.sqrt(x*x+Math.cos(a.a*p)*Math.cos(b.a*p)*y*y))}
+/* the dates being changed: one month of the stay, or all of it */
+function part(){const b=st.b[st.on],o=[];for(let j=0;j<b.d;j++){const q=dt(b.f+j),y=q.getUTCFullYear()*12+q.getUTCMonth();const z=o[o.length-1];if(z&&z.y===y)z.n++;else o.push({y,at:j,n:1})}let c=o.find(z=>z.y===st.y)||o[0];const one=st.sc==='m'&&o.length>1;return{o,c,at:one?c.at:0,n:one?c.n:b.d,ms:one?[c]:o}}
+function tidy(){const id=st.b[st.on],o=[];st.b.forEach(b=>{const z=o[o.length-1];if(z&&z.k===b.k&&b.k!=='drive'){z.d+=b.d;if(b===id)st.on=o.length-1}else{o.push(b);if(b===id)st.on=o.length-1}});st.b=o}
+function draw(){const r=calc(st);st.on=Math.min(st.on,st.b.length-1);const P=part();
+$('start').innerHTML=Object.keys(PRE).map(k=>`<option value="${E(k)}">${E(k)}</option>`).join('');$('start').value=st.p;$('del').disabled=st.p===EX;
+$('big').textContent=r.wet;$('say').textContent='wet days: '+r.off+' away from tar, '+(r.wet-r.off)+' near it';
+const base=calc(cl(PRE[st.p]||ex()));$('cmp').textContent=`Away ${r.days} days. `+(r.wet!==base.wet||r.off!==base.off?`${st.p} as opened: ${base.wet} wet, ${base.off} away from tar.`:`Home ${fmt(r.end)} ${dt(r.end).getUTCFullYear()}.`);
+const T=r.t.reduce((a,b)=>a+b,0)||1;$('tot').innerHTML=r.t.map((n,i)=>`<i class="c${i}" style="width:${n/T*100}%"></i>`).join('');
+$('key').innerHTML=r.t.map((n,i)=>`<span><i class="c${i}"></i>${KEY[i]} ${n}</span>`).join('');
+const y0=dt(st.s0).getUTCFullYear()*12+dt(st.s0).getUTCMonth(),y1=r.seg[r.seg.length-1].y;let h='';
+for(let y=y0;y<=y1;y++){const q=r.seg.filter(s=>s.y===y),dim=new Date(Date.UTC(y/12|0,y%12+1,0)).getUTCDate();h+=`<div class="m"><span>${MN[y%12]}${y===y0||y%12===0?' ’'+String(y/12|0).slice(2):''}</span><div class="bar">${q[0].d>1?`<span class="gap" style="width:${(q[0].d-1)/dim*100}%"></span>`:''}${q.map(s=>{const b=st.b[s.i],n=nm(b);return`<b data-i="${s.i}" data-y="${s.y}" class="c${s.l<0?'d':s.l}${b.t?' tar':''}${s.i===st.on&&(P.o.length<2||st.sc==='s'||s.y===P.c.y)?' on':''}" style="width:${s.n/dim*100}%${s.n<4?';padding:0':''}">${s.n<4?'':E(n)}</b>`}).join('')}</div></div>`}
+$('cal').innerHTML=h;
+$('warn').innerHTML=warn(r).map(x=>`<li>${E(x)}</li>`).join('');$('leave').value=dt(st.s0).getUTCMonth();$('lday').textContent=fmt(st.s0)+' '+dt(st.s0).getUTCFullYear();$('plist').innerHTML=st.b.map(b=>`<li>${E(fmt(b.f))} to ${E(fmt(b.f+b.d))}: ${E(b.k==='drive'?'Driving':by[b.k].s+', '+by[b.k].c)}, ${b.d} days</li>`).join('');$('undo').disabled=!hist.length;
+const b=st.b[st.on],a=by[b.k];$('pn').textContent=a?a.s+(a.s===a.c?'':', '+a.c):'Driving, long haul';$('pd').textContent=b.d+' days, '+fmt(b.f)+' to '+fmt(b.f+b.d);$('days').value=b.d;$('days').setAttribute('aria-valuetext',b.d+' days');
+const inn=new Set(r.seg.filter(s=>s.i===st.on).map(s=>s.y%12));$('yr').hidden=!a;$('yr').style.display=a?'':'none';if(a)$('yr').innerHTML=a.mm.map((m,i)=>`<i class="c${lv(m)}${inn.has(i)?' in':''}" title="${m} mm">${MN[i]}<br>${m}</i>`).join('');
+$('rm').disabled=st.b.length<2;$('tar').disabled=!a;$('tar').setAttribute('aria-pressed',!!b.t);$('push').checked=!!st.push;
+const nx=st.b[st.on+1],lim=st.push||!nx||nx.k==='drive'?60:b.d+nx.d-1;$('days').max=Math.max(2,lim);$('days').value=b.d;
+const many=P.o.length>1;$('sm').hidden=!many;$('sw').hidden=!many;$('sm').textContent='Only '+MN[P.c.y%12];$('sm').setAttribute('aria-pressed',st.sc==='m');$('sw').setAttribute('aria-pressed',st.sc==='s');
+$('tr').textContent=trade!=null?'Cancel trade':'Trade with…';$('tr').setAttribute('aria-pressed',trade!=null);
+$('ask').textContent=trade!=null?'Now tap the other stay in the calendar.':'Swap for, driest first:';$('grp').value=grp;
+const T2=P.ms.reduce((x,z)=>x+z.n,0),mean=q=>P.ms.reduce((x,z)=>x+q.mm[z.y%12]*z.n,0)/T2;
+$('tl').innerHTML=A.filter(q=>GR[grp].includes(q.c)).map(q=>[mean(q),q]).sort((x,y)=>x[0]-y[0]).map(([m,q])=>`<button data-k="${E(q.k)}" class="c${lv(Math.round(m))}${q.k===b.k?' now':''}" aria-pressed="${q.k===b.k}">${E(q.s)}<small>${E(q.c)} ${Math.round(m)} mm</small></button>`).join('')+`<button data-k="drive" class="cd${b.k==='drive'?' now':''}" aria-pressed="${b.k==='drive'}">Driving<small>on the road</small></button>`;
+keep()}
+function go(f){if(!held){hist.push(JSON.stringify(st));if(hist.length>60)hist.shift()}f();draw()}
+$('grp').innerHTML=Object.keys(GR).map(k=>`<option>${k}</option>`).join('');
+const keep=()=>{try{const v={...PRE};delete v[EX];localStorage.setItem(KEYS,JSON.stringify({st,saved:v}))}catch(e){}},say=t=>{$('msg').textContent=t};
+const open=(p,o)=>go(()=>{st={p,...cl(o),on:0,y:null,sc:'m',push:st.push};trade=null;pick(Math.min(1,st.b.length-1))});
+$('start').onchange=e=>{const p=e.target.value;if(PRE[p])open(p,PRE[p])};
+$('save').onclick=()=>{const n=$('nm').value.trim().slice(0,40)||(st.p!==EX?st.p:'');if(!n||n===EX||n==='__proto__')return say('Type a name for the plan first.');PRE[n]=trim(st);st.p=n;$('nm').value='';draw();say('Saved on this phone as “'+n+'”.')};
+$('del').onclick=()=>{const n=st.p;if(n===EX)return;if($('del').dataset.sure!==n){$('del').dataset.sure=n;return say('Press Delete again to delete “'+n+'”.')}delete $('del').dataset.sure;delete PRE[n];st.p=EX;hist=[];draw();say('Deleted. The calendar still shows it until you open another.')};
+const text=()=>JSON.stringify({about:'LC76 Season Planner plan',season:{name:st.p===EX?'My plan':st.p,...trim(st)}});
+$('copy').onclick=()=>{const t=text();$('paste').value=t;const ok=()=>say('Copied. Keep it in a note, or paste it into this page on another phone.'),no=()=>{$('paste').select();say('The plan is in the box: copy it from there.')};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,no):no()};
+$('open').onclick=()=>{let o;try{o=JSON.parse($('paste').value)}catch(e){return say('That is not a plan. Paste the whole text, from the first bracket to the last.')}if(o&&o.plan)return say('That is a Route Planner plan. Open it there.');o=o&&o.season;if(!okB(o))return say('That is not a Season Planner plan, or it names an area the Rain Season Card does not have.');let n=String(o.name||'My plan').slice(0,40);if(n===EX||n==='__proto__')n='My plan';const n0=n;for(let i=2;PRE[n]&&JSON.stringify(PRE[n])!==JSON.stringify(trim(o));i++)n=n0+' '+i;PRE[n]=trim(o);open(n,PRE[n]);$('paste').value='';say('Opened “'+n+'”.');scrollTo(0,0)};
+$('leave').innerHTML=MN.map((m,i)=>`<option value="${i}">${m}</option>`).join('');$('leave').onchange=e=>go(()=>{st.s0=Date.UTC(dt(st.s0).getUTCFullYear(),+e.target.value,1)/DAY});
+const pick=i=>{st.on=i;const k=by[st.b[i].k];if(k)grp=Object.keys(GR).find(g=>GR[g].includes(k.c))};
+$('cal').onclick=e=>{const i=e.target.dataset.i;if(i!=null)tapped(+i,+e.target.dataset.y)};
+function tapped(n,y){if(trade!=null){const m=trade;trade=null;if(n!==m&&st.b[n].k!=='drive'){go(()=>{const p=st.b[m],q=st.b[n];[p.k,q.k,p.t,q.t]=[q.k,p.k,q.t,p.t];st.y=y;pick(n);tidy()});return}}pick(n);st.y=y;$('tl').scrollLeft=0;draw()}
+const hop=n=>{const g=calc(st).seg,P=part();let i=g.findIndex(z=>z.i===st.on&&(P.o.length<2||z.y===P.c.y));i=Math.max(0,Math.min(g.length-1,i+n));tapped(g[i].i,g[i].y)};$('pv').onclick=()=>hop(-1);$('nx').onclick=()=>hop(1);
+$('tr').onclick=()=>{trade=trade==null?st.on:null;draw()};
+$('sm').onclick=()=>{st.sc='m';draw()};$('sw').onclick=()=>{st.sc='s';draw()};$('grp').onchange=e=>{grp=e.target.value;$('tl').scrollLeft=0;draw()};
+$('tl').onclick=e=>{const t=e.target.closest('[data-k]');if(!t)return;const k=t.dataset.k,b=st.b[st.on];if(k===b.k)return;const L=$('tl').scrollLeft;trade=null;go(()=>{const p=part(),y=p.c.y,mid={k,d:p.n,t:TAR[k]||0},o=[];if(p.at)o.push({k:b.k,d:p.at,t:b.t});o.push(mid);if(b.d-p.at-p.n)o.push({k:b.k,d:b.d-p.at-p.n,t:b.t});st.b.splice(st.on,1,...o);st.on=st.b.indexOf(mid);st.y=y;tidy()});$('tl').scrollLeft=L};
+/* dates are fixed: days come from, or go to, the stay that follows. The drive home always moves */
+const setD=v=>{const b=st.b[st.on],n=st.b[st.on+1];v=Math.max(1,Math.min(60,v));if(!st.push&&n&&n.k!=='drive'){v=Math.min(v,b.d+n.d-1);n.d+=b.d-v}b.d=v};
+$('days').oninput=e=>{const v=+e.target.value;go(()=>setD(v));held=true};$('days').onchange=()=>{held=false};
+const step=n=>go(()=>setD(st.b[st.on].d+n));$('less').onclick=()=>step(-1);$('more').onclick=()=>step(1);
+$('tar').onclick=()=>go(()=>{st.b[st.on].t=st.b[st.on].t?0:1});$('push').onchange=e=>{st.push=e.target.checked;draw()};
+$('rm').onclick=()=>go(()=>{const [b]=st.b.splice(st.on,1),p=st.b[st.on-1],n=st.b[st.on];if(!st.push){const z=p&&p.k!=='drive'?p:n&&n.k!=='drive'?n:null;if(z)z.d+=b.d}st.on=Math.max(0,st.on-1);tidy()});
+$('addb').onclick=()=>go(()=>{const b=st.b[st.on],h=st.push||b.k==='drive'?10:Math.floor(b.d/2);if(h<1)return;if(!st.push&&b.k!=='drive')b.d-=h;const k=b.k==='Nairobi'?'Samburu':'Nairobi';st.b.splice(++st.on,0,{k,d:h,t:TAR[k]||0});st.sc='s'});
+$('wkm').onclick=()=>go(()=>{st.s0-=7});$('wkp').onclick=()=>go(()=>{st.s0+=7});
+$('undo').onclick=()=>{trade=null;if(hist.length){st=JSON.parse(hist.pop());draw()}};
+try{const v=JSON.parse(localStorage.getItem(KEYS))||{};Object.entries(v.saved||{}).forEach(([n,o])=>{if(okB(o)&&n!==EX)PRE[n]=trim(o)});const o=v.st;if(okB(o)&&PRE[o.p])st={p:o.p,...trim(o),on:Number.isInteger(o.on)?Math.max(0,Math.min(o.on,o.b.length-1)):0,y:Number.isInteger(o.y)?o.y:null,sc:o.sc==='s'?'s':'m',push:!!o.push}}catch(e){}
+pick(st.on);draw()}).catch(()=>{document.getElementById('say').textContent='The rain figures did not load. Open the page once with a signal, then try again.'});
+}</script>
 <script>
 if('serviceWorker' in navigator && location.hostname !== 'www.claudeusercontent.com'){
   window.addEventListener('load',function(){

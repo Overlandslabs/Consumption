@@ -32,7 +32,7 @@ WHAT IT RUNS, in this order:
                                                  totals = the service workbook;
                                                  date and odometer order
                                                  (added 24 Dec 2026)
-  7f. Season planner  lc76_planner_check.py     R47 data fits the rain master;
+  7f. Planners        lc76_planner_check.py     R47 and R48 fit the rain master;
                                                  precached; no real plan or
                                                  date in it (added 28 Dec 2026)
   8. Screen margins    lc76_margin_check.py       nothing runs to the edge
