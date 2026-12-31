@@ -74,7 +74,9 @@ def classify(mm):
 
 LEVELS = [(150, 'vwet', 'very wet, 150 mm or more'), (100, 'wet', 'wet, 100–149 mm'),
           (50, 'some', 'some rain, 50–99 mm'), (25, 'light', 'light rain, 25–49 mm'), (0, 'dry', 'dry, under 25 mm')]
-LEVEL_FILL = {'vwet': '#7a1414', 'wet': '#B91C1C', 'some': '#a84d00', 'light': '#3f7615', 'dry': '#036a4c'}
+# light (dry) to dark (very wet), so the steps hold in grey and for a colour-blind reader (owner, 31 Dec 2026).
+# The same five sit in the page's own styles and legend, and in LC76_Season_Planner.html (.c0 to .c4).
+LEVEL_FILL = {'vwet': '#5a0b18', 'wet': '#a01818', 'some': '#b05a00', 'light': '#979a2a', 'dry': '#86d1a8'}
 
 
 def level(v):
@@ -91,7 +93,7 @@ def chart(a):
              f'<line x1="12" y1="{16 + h}" x2="348" y2="{16 + h}" stroke="#6a7080" stroke-width="1"/>']
     for i, v in enumerate(mm):
         bh = round(h * v / top); x = x0 + i * 27; y = 16 + h - bh
-        parts.append(f'<rect x="{x}" y="{y}" width="{w - 4}" height="{bh}" fill="{LEVEL_FILL[level(v)[0]]}"/>')
+        parts.append(f'<rect x="{x}" y="{y}" width="{w - 4}" height="{bh}" fill="{LEVEL_FILL[level(v)[0]]}" stroke="#4b5160" stroke-width=".75"/>')
         parts.append(f'<text x="{x + (w - 4) / 2}" y="{y - 3}" text-anchor="middle" font-family="Oswald,Arial Narrow,sans-serif" font-size="12" '
                      f'font-weight="{600 if v == top else 400}" fill="#0d0e12">{v}</text>')
         parts.append(f'<text x="{x + (w - 4) / 2}" y="{16 + h + 16}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="12" fill="#4b5160">{MON[i][0]}</text>')
