@@ -65,13 +65,19 @@ body.lc-calc .tl button{color:#fff;border:0;min-height:0;font-size:14px;line-hei
    phone screen. The arrows beside the stay's name (44px) reach every block, by finger, keyboard or VoiceOver */
 #cal{cursor:pointer;touch-action:manipulation}.bar b{font-weight:400;display:block;cursor:pointer}
 .bar{height:26px}.bar b{height:26px;line-height:22px}
+/* the months slide sideways together when a name needs more room than the screen gives; the month's name stays put
+   (owner, 31 Dec 2026: 'It should be able to move so that I can see the complete row'). fit() sets --w */
+#cal{overflow-x:auto;overscroll-behavior-x:contain}
+.m{display:flex;width:calc(46px + max(100% - 46px,var(--w,0px)))}.m>span{flex:none;width:46px;position:sticky;left:0;z-index:2;background:var(--white);line-height:26px}.m>.bar{flex:1}
+/* a stay's name stays in view while any of the stay does; clip, unlike hidden, lets it stick */
+.bar,.bar b{overflow:clip}.bar b u{display:inline-block;text-decoration:none;position:sticky;left:51px}
 .note a{color:#8f3a18}body.lc-calc .note p a{display:inline!important;min-height:0!important}.note h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:22px;margin:14px 0 4px;color:var(--bark)}
 .sv{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-bottom:8px}.nm{width:100%}textarea.nm{min-height:70px;padding:6px 10px}
 .msg{min-height:20px}.po{display:none}#end{height:360px}
 #panel{max-height:72vh;overflow-y:auto}#panel>.w{position:relative}#full{position:absolute;right:4%;bottom:auto;margin-top:0;font-size:13px}details[open]{padding-top:0}summary{padding-right:130px}
 #panel.lo :is(.sl,#swap,#moreb){display:none}#panel.lo #full{position:static;width:100%}
 @media(max-height:900px){.tl{grid-template-rows:44px}#panel .sl{margin:0}.gr{margin-block:2px}}
-@media print{@page{size:A4 portrait;margin:10mm}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.np,#panel,#end{display:none!important}.po{display:block}.po li{list-style:none;break-inside:avoid}.bar .on{box-shadow:none}.m{break-inside:avoid}}
+@media print{@page{size:A4 portrait;margin:10mm}#cal{overflow:visible}.m{width:100%}.m>span,.bar b u{position:static}.bar b{white-space:normal}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.np,#panel,#end{display:none!important}.po{display:block}.po li{list-style:none;break-inside:avoid}.bar .on{box-shadow:none}.m{break-inside:avoid}}
 </style>
 <link rel="stylesheet" href="LC76_Library.css">
 </head>
@@ -85,13 +91,13 @@ body.lc-calc .tl button{color:#fff;border:0;min-height:0;font-size:14px;line-hei
     <div>Wet days: <span id="hWet">–</span></div>
     <div>Away: <span id="hDays">–</span></div>
     <div>Home: <span id="hHome">–</span></div>
-    <div>Last updated: <span>28 December 2026</span></div>
+    <div>Last updated: <span>31 December 2026</span></div>
   </div>
 </header></div>
 <main class="w">
 <div class="start np"><select id="start" aria-label="Open a plan"></select><button id="undo" type="button">Undo</button></div>
 <div class="res" aria-live="polite" id="plan"><b id="big">–</b><div><p id="say"></p><p class="d" id="cmp"></p></div></div>
-<div id="cal" aria-hidden="true"></div><div class="tot" id="tot" aria-hidden="true"></div><div class="key" id="key"></div>
+<div id="cal" tabindex="-1" aria-hidden="true"></div><div class="tot" id="tot" aria-hidden="true"></div><div class="key" id="key"></div>
 <ul class="warn" id="warn"></ul><ul class="po" id="plist"></ul>
 <div class="ctl np"><span>Leave home</span><button id="wkm" type="button" aria-label="Leave a week earlier">− week</button><select id="leave" aria-label="Month we leave home"></select><button id="wkp" type="button" aria-label="Leave a week later">+ week</button><span id="lday"></span></div>
 <section class="note np" id="saved"><h2>Keep and share plans</h2>
@@ -100,7 +106,7 @@ body.lc-calc .tl button{color:#fff;border:0;min-height:0;font-size:14px;line-hei
 <div class="ctl"><button id="open" type="button">Open pasted plan</button><button id="copy" type="button">Copy this plan</button></div><p class="msg" id="msg" role="status"></p>
 <p>Plans live on this phone only. Clearing the browser's data deletes them, so keep a copy in a note.</p></section>
 <section class="note" id="how"><h2>What it shows, and what it doesn't</h2>
-<p>Tap dates in the calendar, then tap another area to put it there. The other dates stay as they are. “Trade with” swaps the areas of two stays. The slider takes days from the stay that follows, or gives them back.</p>
+<p>Slide the calendar sideways to read a long row. Tap dates in it, then tap another area to put it there. The other dates stay as they are. “Trade with” swaps the areas of two stays. The slider takes days from the stay that follows, or gives them back.</p>
 <p>The areas, figures and colours are those of the <a href="LC76_Rain_Season_Card.html">Rain Season Card</a>: average rain in the month. Any one year can differ. Wet means 100 mm or more in the month.</p>
 <p>The colour is rain, not mud. A dashed line marks a stay near tar, where rain matters less. The planner marks Nairobi, Kampala and Rwanda so; that is a judgement, and you can change it for each stay under More. Turkana can be dry while the road to it is cut by rain further south.</p>
 <p>Notes on long drives are rough: a straight line plus 35%, at 330 km a day. Days allowed in a country are the Route Planner's starting values. Check them in the <a href="LC76_Border_Crossings_Guide.html">Border Crossings Guide</a>.</p>
@@ -145,8 +151,8 @@ const base=calc(cl(PRE[st.p]||ex()));$('cmp').textContent=r.wet!==base.wet||r.of
 const T=r.t.reduce((a,b)=>a+b,0)||1;$('tot').innerHTML=r.t.map((n,i)=>`<i class="c${i}" style="width:${n/T*100}%"></i>`).join('');
 $('key').innerHTML=r.t.map((n,i)=>`<span><i class="c${i}"></i>${KEY[i]} ${n}</span>`).join('');
 const y0=dt(st.s0).getUTCFullYear()*12+dt(st.s0).getUTCMonth(),y1=r.seg[r.seg.length-1].y;let h='';
-for(let y=y0;y<=y1;y++){const q=r.seg.filter(s=>s.y===y),dim=new Date(Date.UTC(y/12|0,y%12+1,0)).getUTCDate();h+=`<div class="m"><span>${MN[y%12]}${y===y0||y%12===0?' ’'+String(y/12|0).slice(2):''}</span><div class="bar">${q[0].d>1?`<span class="gap" style="width:${(q[0].d-1)/dim*100}%"></span>`:''}${q.map(s=>{const b=st.b[s.i],n=nm(b);return`<b data-i="${s.i}" data-y="${s.y}" class="c${s.l<0?'d':s.l}${b.t?' tar':''}${s.i===st.on&&(P.o.length<2||st.sc==='s'||s.y===P.c.y)?' on':''}" style="width:${s.n/dim*100}%${s.n<4?';padding:0':''}">${s.n<4?'':E(n)}</b>`}).join('')}</div></div>`}
-$('cal').innerHTML=h;
+for(let y=y0;y<=y1;y++){const q=r.seg.filter(s=>s.y===y),dim=new Date(Date.UTC(y/12|0,y%12+1,0)).getUTCDate();h+=`<div class="m"><span>${MN[y%12]}${y===y0||y%12===0?' ’'+String(y/12|0).slice(2):''}</span><div class="bar">${q[0].d>1?`<span class="gap" style="width:${(q[0].d-1)/dim*100}%"></span>`:''}${q.map(s=>{const b=st.b[s.i],n=nm(b);return`<b data-i="${s.i}" data-y="${s.y}" data-p="${s.n/dim}" class="c${s.l<0?'d':s.l}${b.t?' tar':''}${s.i===st.on&&(P.o.length<2||st.sc==='s'||s.y===P.c.y)?' on':''}" style="width:${s.n/dim*100}%${s.n<4?';padding:0':''}">${s.n<4?'':`<u>${E(n)}</u>`}</b>`}).join('')}</div></div>`}
+const X=$('cal').scrollLeft;$('cal').innerHTML=h;fit();$('cal').scrollLeft=X;
 $('warn').innerHTML=warn(r).map(x=>`<li>${E(x)}</li>`).join('');const ly=dt(st.s0).getUTCFullYear();$('leave').innerHTML=[...new Set([ly,NY,NY+1,NY+2])].sort().map(y=>MN.map((m,i)=>`<option value="${y*12+i}">${m} ${y}</option>`).join('')).join('');$('leave').value=ly*12+dt(st.s0).getUTCMonth();$('lday').textContent=fmt(st.s0)+' '+ly;$('plist').innerHTML=st.b.map(b=>`<li>${E(fmt(b.f))} to ${E(fmt(b.f+b.d))}: ${E(b.k==='drive'?'Driving':by[b.k].s+', '+by[b.k].c)}, ${b.d} days</li>`).join('');$('undo').disabled=!hist.length;
 const b=st.b[st.on],a=by[b.k];$('pn').textContent=a?a.s+(a.s===a.c?'':', '+a.c):'Driving, long haul';$('pd').textContent=b.d+' days, '+fmt(b.f)+' to '+fmt(b.f+b.d);$('days').value=b.d;$('days').setAttribute('aria-valuetext',b.d+' days');
 const inn=new Set(r.seg.filter(s=>s.i===st.on).map(s=>s.y%12));$('yr').hidden=!a;$('yr').style.display=a?'':'none';if(a)$('yr').innerHTML=a.mm.map((m,i)=>`<i class="c${lv(m)}${inn.has(i)?' in':''}" title="${m} mm">${MN[i]}<br>${m}</i>`).join('');
@@ -158,7 +164,12 @@ $('ask').textContent=trade!=null?'Now tap the other stay in the calendar.':'Swap
 const T2=P.ms.reduce((x,z)=>x+z.n,0),mean=q=>P.ms.reduce((x,z)=>x+q.mm[z.y%12]*z.n,0)/T2;
 $('tl').innerHTML=A.filter(q=>GR[grp].includes(q.c)).map(q=>[mean(q),q]).sort((x,y)=>x[0]-y[0]).map(([m,q])=>`<button data-k="${E(q.k)}" class="c${lv(Math.round(m))}${q.k===b.k?' now':''}" aria-pressed="${q.k===b.k}">${E(q.s)}<small>${E(q.c)} ${Math.round(m)} mm</small></button>`).join('')+`<button data-k="drive" class="cd${b.k==='drive'?' now':''}" aria-pressed="${b.k==='drive'}">Driving<small>on the road</small></button>`;
 keep()}
-function go(f){if(!held){hist.push(JSON.stringify(st));if(hist.length>60)hist.shift()}f();draw()}
+/* how wide a month must be for every name to show in full. Stays under 4 days carry no name, so they don't count */
+let W=0;function fit(){const c=$('cal');c.style.setProperty('--w','0px');let w=held?W:0;c.querySelectorAll('.bar u').forEach(u=>{const b=u.parentNode,n=u.offsetWidth+12;if(n>b.offsetWidth)w=Math.max(w,Math.ceil(n/b.dataset.p))});W=w;c.style.setProperty('--w',w+'px')}
+/* slide the calendar just far enough to show the chosen dates */
+function show(){const c=$('cal'),b=c.querySelector('.on');if(!b)return;const r=b.getBoundingClientRect(),q=c.getBoundingClientRect(),l=r.left-q.left-46,e=r.right-q.right;if(l<0||r.width>q.width-46)c.scrollLeft+=l;else if(e>0)c.scrollLeft+=e}
+addEventListener('resize',()=>{const x=$('cal').scrollLeft;fit();$('cal').scrollLeft=x});if(document.fonts)document.fonts.ready.then(()=>{fit();show()});
+function go(f){if(!held){hist.push(JSON.stringify(st));if(hist.length>60)hist.shift()}f();draw();if(!held)show()}
 $('grp').innerHTML=Object.keys(GR).map(k=>`<option>${k}</option>`).join('');
 const keep=()=>{try{const v={...PRE};delete v[EX];localStorage.setItem(KEYS,JSON.stringify({v:2,st,saved:v}))}catch(e){}},say=t=>{$('msg').textContent=t};
 const open=(p,o)=>go(()=>{st={p,...cl(o),on:0,y:null,sc:'m',push:st.push};trade=null;pick(Math.min(1,st.b.length-1))});
@@ -170,9 +181,9 @@ $('copy').onclick=()=>{const t=text();$('paste').value=t;const ok=()=>say('Copie
 $('open').onclick=()=>{let o;try{o=JSON.parse($('paste').value)}catch(e){return say('That is not a plan. Paste the whole text, from the first bracket to the last.')}if(o&&o.plan)return say('That is a Route Planner plan. Open it there.');o=o&&o.season;if(!okB(o))return say('That is not a Season Planner plan, or it names an area the Rain Season Card does not have.');let n=String(o.name||'My plan').slice(0,40);if(n===EX||n==='__proto__')n='My plan';const n0=n;for(let i=2;PRE[n]&&JSON.stringify(PRE[n])!==JSON.stringify(trim(o));i++)n=n0+' '+i;PRE[n]=trim(o);open(n,PRE[n]);$('paste').value='';say('Opened “'+n+'”.');scrollTo(0,0)};
 $('leave').onchange=e=>go(()=>{const v=+e.target.value;st.s0=Date.UTC(v/12|0,v%12,1)/DAY});
 const pick=i=>{st.on=i;const k=by[st.b[i].k];if(k)grp=Object.keys(GR).find(g=>GR[g].includes(k.c))};
-$('cal').onclick=e=>{const i=e.target.dataset.i;if(i!=null)tapped(+i,+e.target.dataset.y)};
+$('cal').onclick=e=>{const b=e.target.closest('[data-i]');if(b)tapped(+b.dataset.i,+b.dataset.y)};
 function tapped(n,y){if(trade!=null){const m=trade;trade=null;if(n!==m&&st.b[n].k!=='drive'){go(()=>{const p=st.b[m],q=st.b[n];[p.k,q.k,p.t,q.t]=[q.k,p.k,q.t,p.t];st.y=y;pick(n);tidy()});return}}pick(n);st.y=y;$('tl').scrollLeft=0;draw()}
-const hop=n=>{const g=calc(st).seg,P=part();let i=g.findIndex(z=>z.i===st.on&&(P.o.length<2||z.y===P.c.y));i=Math.max(0,Math.min(g.length-1,i+n));tapped(g[i].i,g[i].y)};$('pv').onclick=()=>hop(-1);$('nx').onclick=()=>hop(1);
+const hop=n=>{const g=calc(st).seg,P=part();let i=g.findIndex(z=>z.i===st.on&&(P.o.length<2||z.y===P.c.y));i=Math.max(0,Math.min(g.length-1,i+n));tapped(g[i].i,g[i].y);show()};$('pv').onclick=()=>hop(-1);$('nx').onclick=()=>hop(1);
 $('full').onclick=()=>{const lo=$('panel').classList.toggle('lo');$('full').textContent=lo?'Show the controls':'See the whole year';$('full').setAttribute('aria-expanded',!lo)};
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>{$('end').style.height=$('panel').offsetHeight+16+'px'});ro.observe($('panel'))}
 $('tr').onclick=()=>{trade=trade==null?st.on:null;draw()};
@@ -182,17 +193,17 @@ $('tl').onclick=e=>{const t=e.target.closest('[data-k]');if(!t)return;const k=t.
 const last=()=>st.on+1>=st.b.length||(st.on+2===st.b.length&&st.b[st.on+1].k==='drive');
 function room(){const b=st.b[st.on];return st.push||last()?Math.max(60,b.d):b.d+st.b[st.on+1].d-1}
 const setD=v=>{const b=st.b[st.on];v=Math.max(1,Math.min(room(),v));if(!st.push&&!last())st.b[st.on+1].d+=b.d-v;b.d=v};
-$('days').oninput=e=>{const v=+e.target.value;go(()=>setD(v));held=true};$('days').onchange=()=>{held=false};
+$('days').oninput=e=>{const v=+e.target.value;go(()=>setD(v));held=true};$('days').onchange=()=>{held=false;show()};
 const step=n=>{const v=st.b[st.on].d+n;if(v>=1&&v<=room())go(()=>setD(v))};$('less').onclick=()=>step(-1);$('more').onclick=()=>step(1);
 $('tar').onclick=()=>go(()=>{st.b[st.on].t=st.b[st.on].t?0:1});$('push').onchange=e=>{st.push=e.target.checked;draw()};
 $('rm').onclick=()=>go(()=>{const [b]=st.b.splice(st.on,1),p=st.b[st.on-1],n=st.b[st.on];if(!st.push){const z=n&&(p&&p.k!=='drive'?p:n.k!=='drive'?n:p||n);if(z)z.d+=b.d}st.on=Math.max(0,st.on-1);tidy()});
 $('addb').onclick=()=>go(()=>{const b=st.b[st.on],h=st.push?10:Math.floor(b.d/2);if(h<1)return;if(!st.push)b.d-=h;const k=b.k==='Nairobi'?'Samburu':'Nairobi';st.b.splice(++st.on,0,{k,d:h,t:TAR[k]||0});st.sc='s'});
 $('wkm').onclick=()=>go(()=>{st.s0-=7});$('wkp').onclick=()=>go(()=>{st.s0+=7});
-$('undo').onclick=()=>{trade=null;if(hist.length){st=JSON.parse(hist.pop());draw()}};
+$('undo').onclick=()=>{trade=null;if(hist.length){st=JSON.parse(hist.pop());draw();show()}};
 try{const v=JSON.parse(localStorage.getItem(KEYS))||{};Object.entries(v.saved||{}).forEach(([n,o])=>{if(okB(o)&&n!==EX)PRE[n]=trim(o)});const o=v.st;if(okB(o)&&PRE[o.p])st={p:o.p,...trim(o),on:Number.isInteger(o.on)?Math.max(0,Math.min(o.on,o.b.length-1)):0,y:Number.isInteger(o.y)?o.y:null,sc:o.sc==='s'?'s':'m',push:!!o.push};if(v.v)seen=1}catch(e){}
 /* the example first opened in 2027; it moves to its year once, keeping the day and month */
 if(!seen&&st.p===EX&&dt(st.s0).getUTCFullYear()<2028){const q=dt(st.s0);st.s0=Date.UTC(2028,q.getUTCMonth(),q.getUTCDate())/DAY}
-pick(st.on);draw()}).catch(()=>{document.getElementById('say').textContent='The rain figures did not load. Open the page once with a signal, then try again.'});
+pick(st.on);draw();show()}).catch(()=>{document.getElementById('say').textContent='The rain figures did not load. Open the page once with a signal, then try again.'});
 }</script>
 <script>
 if('serviceWorker' in navigator && location.hostname !== 'www.claudeusercontent.com'){
